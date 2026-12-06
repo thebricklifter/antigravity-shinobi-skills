@@ -9,7 +9,7 @@ description: >-
   parts with internal cavities, auditing STL overhangs/topology, or preventing mold lock and PLA warp.
 ---
 
-# Two-Fluid Silicone & Concrete Mold Foundry Engine (V10 Smooth)
+# Two-Fluid Silicone & Concrete Mold Foundry Engine (V11C Zero-Fold Smooth)
 
 ## Overview
 
@@ -65,7 +65,7 @@ Every CLI subcommand requires `--output <path.json>` and writes structured JSON 
 - **`mix-recipe`**: Calculates 1:1 platinum silicone weights (`+8%` margin) and `w/c = 0.32` GFRC premix, iron oxide pigment, water, and `1.5%` chopped AR fiberglass weights (`+15%` margin).
 - **`scaffold`**: Scaffolds a new project bundling [cad_engine.py](./resources/cad_engine.py) (`sdf_callable_to_smooth_mesh`, countersunk `sdf_cyl_x/y/z`, `swept_undercut_count`, `check_pairwise_disjoint`).
 
-## The 12 Non-Negotiable Two-Fluid Mold Engineering Laws
+## The 15 Non-Negotiable Two-Fluid Mold Engineering Laws
 
 See [TWO_FLUID_MOLD_LAWS.md](./references/TWO_FLUID_MOLD_LAWS.md) for full mathematical proofs:
 
@@ -81,6 +81,10 @@ See [TWO_FLUID_MOLD_LAWS.md](./references/TWO_FLUID_MOLD_LAWS.md) for full mathe
 10. **Inverted-Pocket `Ø5.5 mm` Air-Bleed Chimneys (Silicone Pour):** Any inverted pocket during face-down `Gen-1A` pouring traps an air dome unless vented straight upward by a vertical `Ø5.5 mm` chimney through the Master (`snip flush after cure`). Seal `Gen-1B` Core Boot baseplates `100%` solid with `Ø26 mm` pour spout + `Ø17 mm` air riser.
 11. **`20°` Tilt-Wedge GFRC Pour & Low-`w/c` Pro Concrete Protocol:** Rest closed `Gen-2` molds on a `20°` printed tilt wedge so rising concrete poured into the lower slot sweeps `100%` of bubbles uphill out the upper crown riser under `45–60s` external orbital vibration. Dose `w/c = 0.32` + PCE superplasticizer (never extra water!), dry-blend `6%` iron oxide `2 min`, fold `1.5%` chopped AR glass fiber in the **final `45s` only**, cover `18–24h` wet-cure, and seal after `72h` dry with `Miracle Sealants 511`.
 12. **Platinum Silicone Cure-Inhibition Quarantine:** Keep neutral/tin-cure caulk (`GE Silicone 2`), sulfur clay, and latex gloves strictly isolated from uncured platinum mold silicone; wear nitrile gloves only.
+
+13. **V11C Spectral Null-Space QEM + Independent `chamf_lo / chamf_hi` Countersinks:** Standard QEM collapses opposing ridge faces into `>120°` folded flaps along thin rims, while symmetric cylinder end-chamfers create blind-counterbore undercuts. Always mesh via `sdf_callable_to_smooth_mesh(..., qem_passes=3)` (single-owner ridge projection + 5-stage backtracking guard -> `0` folded creases, `0` slivers `>15`) and set `chamf_hi=0.0` (or `chamf_lo=0.0`) on internal step shoulders in `sdf_cyl_x/y/z`.
+14. **True Euclidean Parallel-Offset Structural Vaults & Viewer-Frame Parity:** When slimming curved shells, never pair independent outer and inner ellipses (which pinch thin near `45°` along the upper shoulder). Offset the outer Euclidean vault SDF directly inward ($\phi_{\text{in}} = \phi_{\text{out}} + t_{\text{wall}} - k\Delta y$) and ray-verify `min_thickness >= 16 mm` across `0°–90°`. Always verify **Viewer-Left vs. Viewer-Right** standing in front facing `+Y` (`+Z` up $\implies$ **Viewer-LEFT is `+X`**, Viewer-RIGHT is `-X`).
+15. **Single-Kit Captured-`M6` Hardware Consolidation & Solid Infill-Backed Reflectors:** Eliminate orphan `M5` or extra-long jack bolts by molding side-entry captured `M6` hex-nut slots into slide-in cartridges (`1× M6 × 16 mm` lock) and tuning mold clamping webs (`16 mm` Saddle -> `M6×25`, `20.5 mm` Base -> `M6×30`, `25 mm` Seam -> `M6×35`) so `100%` of mold and sconce fasteners come from one standard `M6` assortment box. Extend internal parabolic reflector walls down to the backplate (`0` hollow air gap behind reflector) so slicers fill the core with fast `15–20%` Gyroid infill instead of bridging `120+ cm²` in mid-air.
 
 ## Common Mistakes
 

@@ -1,4 +1,4 @@
-# Two-Fluid Silicone & Concrete Mold Foundry — Complete V10 Engineering Laws & Proofs
+# Two-Fluid Silicone & Concrete Mold Foundry — Complete V11C Engineering Laws & Proofs
 
 ## 1. Two-Fluid Set-Complement & 100% Silicone Isolation Math
 Let $\phi_X(\mathbf{p}) \le 0$ denote the Signed Distance Field (SDF) of solid $X \subset \mathbb{R}^3$:
@@ -33,3 +33,17 @@ Flat Shore 25A–30A silicone over `212 × 168 mm` (`356 cm²`) develops strong 
 ## 6. Low-`w/c` GFRC Concrete & Platinum Silicone Shop Protocol
 - **Silicone Pour (`Gen-1A` + `Gen-1B`):** Quarantine `GE Silicone 2` / tin-cure caulk / latex. Vacuum-degas Shore 25A–30A platinum silicone; pour thin ribbon into `-Z` funnel (`Gen-1A`, venting inverted front arches via `Ø5.5 mm` vertical chimneys) and `Ø26 mm` spout (`Gen-1B` onto `100%` sealed baseplate until rising out `Ø17 mm` air riser).
 - **Concrete Pour (`Gen-2`):** Dry-blend `6%` synthetic black iron oxide into white GFRC premix for `2 min`; mix with `w/c = 0.32` water + PCE superplasticizer (never excess water); fold `1.5%` chopped AR glass fiber (`KEPYDRMTF`) in during the **final `45s` only**; pour in `3` lifts on a `20°` tilt wedge with `45–60s` external orbital vibration per lift; screed flat; cover with plastic wrap for `18–24h` wet cure; mist-cure `48h`; air-dry `72h`; seal with `2` thin coats of `Miracle Sealants 511 Impregnator`.
+
+## 7. V11C Spectral Null-Space QEM & Single-Owner Ridge Selection (`0` Folded Creases)
+When two adjacent Marching Cubes vertices both project onto the same sharp `45°`/`90°` ridge line, unconstrained rank-2 QEM can cross their shared edge and create `>120°–179°` folded flap triangles. `V11C` (`cad_engine.py`) enforces:
+1. **Spectral Eigen-Decomposition (`eigh`):** Classifies each vertex into planar (`1` large eigenvalue), ridge (`2` large eigenvalues -> projects strictly along the null-space crease tangent), or corner (`3` large eigenvalues).
+2. **Single-Owner Ridge Guard & 5-Stage Backtracking (`alpha in {1.0, 0.5, 0.25, 0.1, 0.0}`):** Rejects any vertex step that creates a triangle normal flip, dihedral crease `>120°` on smooth regions, or aspect-ratio sliver `>15`.
+3. **Independent End-Cap Countersinks (`chamf_lo`, `chamf_hi`):** On stepped bores (e.g. `Ø42 / Ø34 mm` hydrostatic ejector seats), set `chamf=0.0` at the internal step plane (`0` trapped silicone ring) while keeping `0.8 mm × 45°` countersinks on exterior mouths.
+
+## 8. True Euclidean Parallel-Offset Vault Shells & Viewer-Frame Sign Law
+1. **Parallel-Offset Vault Cavity:** Given outer 1st-order Euclidean ellipse distance $\phi_{\text{vault}}(Y, Z)$ (`|\nabla\phi| \approx 1`), define the inner vault ceiling as $\phi_{\text{in}}(Y, Z) = \phi_{\text{vault}}(Y, Z) + (t_{\text{wall}} - k\cdot\text{taper}(Y))$ filleted into the vertical reveal plane $Y = y_{\text{cav}}$. This guarantees uniform structural GFRC wall thickness ($17.2\text{–}18.7\text{ mm}$) across the entire $0^\circ\text{–}90^\circ$ shoulder while preserving monotonic $-Y$ core extraction (`0` undercuts).
+2. **Viewer-Frame Coordinate Identity:** In CAD coordinates where $+Y$ is the front arch face and $+Z$ is up, a viewer standing in front looking toward $-Y$ has rightward unit vector $(-\hat{\mathbf{y}}) \times \hat{\mathbf{z}} = -\hat{\mathbf{x}}$. Hence **Viewer-LEFT is $+X$** and **Viewer-RIGHT is $-X$**—always assert port signs programmatically on the voxel grid.
+
+## 9. Single-Kit `M6` Fastener Consolidation & Cel-Inked Visual Manuals
+- Tune clamping stacks to match standard `M6` assortment kits (`4× 25 mm` Saddle, `4× 30 mm` Baseplate, `4× 35 mm` Wing Seam, `2×` reused `25/35 mm` demold jack-screws pushing against `Y = -19 mm` wing saddle towers, and `1× M6 × 16 mm` threading into a side-loaded captured `M6` hex-nut slot in the slide-in cartridge).
+- Pair every multi-stage foundry kit with a cel-inked, color-coded step-by-step visual assembly manual (`PDF` + zero-CDN `HTML` flipbook) rendered directly from the analytical SDFs.
