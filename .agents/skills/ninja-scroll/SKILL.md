@@ -28,6 +28,8 @@ Group discovered skills into the core operational phases:
 - **⚡ Execution, Swarm, Local Launch & Bug Finishing:** `shadow-clone`, `rasengan`, `kunai`, `summoning-jutsu`
 - **✨ Visual Polish & Competency Trials:** `sexy-jutsu`, `chunin-exam`, `byakugan`
 - **🛡️ Defense, Internal Affairs & Release:** `anbu-black-ops`, `sand-coffin`, `jiraiya`
+- **🎬 PHAC / FFF Cinema, Cel-Shaded Video & Democratic Engines:** `cel-video-engine`, `democratic-ballot-engine`, `cinema-booth-players`, `vision-video-vfx-lab`
+- **🏺 Hardware, 3D Printing, Foundry, Lighting & CAD Studios:** `two-fluid-mold-foundry`, `architectural-solar-lighting`, `webgl-cad-turntable-studio`
 - *(Plus any newly added custom skills discovered in the directory)*
 
 ### Step 3: Unfurl the Output Contract
@@ -92,6 +94,24 @@ Every Ninja Scroll invocation must follow this exact structure:
 
 ---
 
+### 🎬 V. PHAC / FFF Creative, Cinema & Democratic Engines
+| Jutsu / Skill | Trigger | Role & Core Superpower | When to Summon |
+| :--- | :--- | :--- | :--- |
+| **Cel Video Engine** | `/cel-video-engine` | 3D Cell-Shaded CMYK Halftone & Occluded Wireframe Video Engine | Building 3D cel-shaded videos, glowing architectural wireframes, screenprint bumpers, HAL/CRT IVRs, or procedural 48 kHz soundtracks. |
+| **Democratic Ballot Engine** | `/democratic-ballot-engine` | Fairness Docket, Bipolar Top 5/Bottom 5 & Rolling QR Crowd Ballots | Designing participatory voting, balanced review dockets, surgical unopened rebalancing, 30s HMAC QR crowd ballots, or anti-cheat tallies. |
+| **Cinema Booth Players** | `/cinema-booth-players` | Online Streaming, Dual-Screen HDMI Booth, Dual-Deck IVR & -19 dBFS Trim | Building HTTP 206/S3 video players, Dual-Screen theater booths, interactive branching video menus, top-subtitle sightlines, or offline showtime kits. |
+| **Vision Video VFX Lab** | `/vision-video-vfx-lab` | Non-Destructive Apple Vision Face/Hand VFX & Subtitle OCR | Running APFS-isolated video VFX overlays, 4-point facial/sleeve occlusion mattes, A/B review studios, or burned-in subtitle OCR. |
+
+---
+
+### 🏺 VI. Hardware, 3D Printing, Foundry, Lighting & CAD Studios
+| Jutsu / Skill | Trigger | Role & Core Superpower | When to Summon |
+| :--- | :--- | :--- | :--- |
+| **Two-Fluid Mold Foundry** | `/two-fluid-mold-foundry` | V10 Smooth Silicone + GFRC Mold CAD, Zero-Support Slicer Audit & Dual-Pin Ejector Engine | Designing 3D-printed mother molds for silicone + concrete/resin casting, Newton+QEM smooth STLs, Prusa MK3 anti-warp kerfs, overhang/slit audits, 6-DOF conical + M6 clamping, or benchtop ejector press tools. |
+| **Architectural Solar Lighting** | `/architectural-solar-lighting` | 5-Layer Rainwater Shedding, Parabolic White-Reflector Optics & Dusk-to-Dawn Solar Engine | Designing weatherproof outdoor sconces/lanterns (`22°` sills, `360°` drip kerfs, breathable weeps), hidden top-COB white reflectors, zero-waste `2.00"` half-sheet stained-glass cuts, or winter solar Wh budgets. |
+| **WebGL CAD Turntable Studio** | `/webgl-cad-turntable-studio` | Zero-CDN WebGL2 360° Fastener/Indexing Turntables, Kinematic Cutaways & `.STL` Macro Proofs | Rendering CSP-safe inline `<=430px` 3D exploded assemblies (`M6` bolts + `45°` cones), cross-section fluid/ejector sliders, printer build-plate grids, headless `jsc` verification, or zoomed `.stl` smoothness proofs. |
+
+---
+
 ### 🔄 The S-Rank Mission Lifecycle
 `S Rank Mission` $\rightarrow$ `Genjutsu` *(locks Idea + Local vs. Public Internet + Local vs. GitHub)* $\rightarrow$ `Sharingan` *(if needed)* $\rightarrow$ `Shikamaru` $\rightarrow$ `Shadow Clone` / `Rasengan` / `Kunai` $\rightarrow$ `Byakugan` $\rightarrow$ `Sexy Jutsu` *(if UI)* $\rightarrow$ `Chunin Exam` + `ANBU` $\rightarrow$ `Sand Coffin` *(only if Public Internet)* $\rightarrow$ `Jiraiya` *(only if GitHub)*
-```

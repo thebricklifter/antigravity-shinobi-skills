@@ -38,6 +38,14 @@ A complete, end-to-end tactical suite of **16 custom agent skills (Jutsus)** for
 | **[`jiraiya`](.agents/skills/jiraiya/SKILL.md)** | `/jiraiya` | **The Master Author & GitHub Ship:** Sanitizes the workspace, verifies the target GitHub identity (`Personal: thebricklifter` vs. `Work: haydenamaro-ai`), crafts conventional commits, and writes a human-readable Grand Release Chronicle. |
 | **[`ninja-scroll`](.agents/skills/ninja-scroll/SKILL.md)** | `/ninja-scroll` | **Interactive Jutsu Directory:** Scans workspace and global skill directories and presents a categorized tactical command card and pipeline map. |
 
+
+### 🏺 Hardware, 3D Printing, Two-Fluid Foundry, Exterior Lighting & WebGL2 CAD Studios
+| Skill | Invoke Command | Role & Purpose |
+| :--- | :--- | :--- |
+| **[`two-fluid-mold-foundry`](.agents/skills/two-fluid-mold-foundry/SKILL.md)** | `/two-fluid-mold-foundry` | **V10 Smooth Silicone + GFRC Mold Foundry:** Newton+QEM sub-micron smooth STL meshing (`0.00 µm` bore RMS), 3-piece strip-away PLA mother boxes, Prusa MK3 anti-warp kerfing, `slicer-overhang-audit`, 6-DOF conical + external `M6` clamping, `Ø5.5 mm` air chimneys, and dual-pin benchtop ejector press kinematics. |
+| **[`architectural-solar-lighting`](.agents/skills/architectural-solar-lighting/SKILL.md)** | `/architectural-solar-lighting` | **5-Layer Exterior Water Shedding & Indirect Solar Optics:** Weatherproof outdoor cast sconces (`22°` sloped sills, `360°` capillary drip kerfs, internal drainage gutters, breathable rear weeps, `XFasten` cord bay, `Miracle 511`), parabolic Matte-White integrating reflectors with top-baffled COB LEDs, zero-waste `2.00"` half-sheet stained-glass sizing, and winter `solar-budget` CLI. |
+| **[`webgl-cad-turntable-studio`](.agents/skills/webgl-cad-turntable-studio/SKILL.md)** | `/webgl-cad-turntable-studio` | **Zero-CDN WebGL2 360° Indexing Turntables & `.STL` Macro Proofs:** CSP-safe inline `<=430px` 3D exploded assemblies (`M6` bolts + `45°` cones), cross-section fluid/ejector press sliders, printer build-plate grids, headless macOS `jsc-verify`, and `2×`-SSAA binary `.stl` macro smoothness renders. |
+
 ---
 
 ## 🔄 The S-Rank Mission Pipeline
