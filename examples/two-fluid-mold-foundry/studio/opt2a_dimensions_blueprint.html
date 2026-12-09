@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="py-2 space-y-2.5 min-w-0">
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)] text-xs">
+      <div class="flex items-center gap-1 overflow-x-auto whitespace-nowrap min-w-0" id="viewTabs">
+        <button data-v="front" onclick="setView('front')" class="px-2.5 py-1 rounded font-semibold transition-colors">Front</button>
+        <button data-v="side" onclick="setView('side')" class="px-2.5 py-1 rounded font-semibold transition-colors">Side Profile</button>
+        <button data-v="bottom" onclick="setView('bottom')" class="px-2.5 py-1 rounded font-semibold transition-colors">Bottom (Cord &amp; M5)</button>
+        <button data-v="rear" onclick="setView('rear')" class="px-2.5 py-1 rounded font-semibold transition-colors">Wall Drill Map</button>
+      </div>
+      <div class="flex items-center gap-1 rounded border border-[var(--card-border)] p-0.5 shrink-0">
+        <button id="uMm" onclick="setUnit('mm')" class="px-2 py-0.5 rounded font-mono font-semibold">mm</button>
+        <button id="uIn" onclick="setUnit('in')" class="px-2 py-0.5 rounded font-mono font-semibold">in</button>
+      </div>
+    </div>
+
+    <div class="w-full overflow-x-auto">
+      <svg id="bpSvg" viewBox="0 0 760 328" class="w-full h-auto block" style="max-height:345px;min-width:320px;"></svg>
+    </div>
+  </div>
+
+<script>
+let curView = "front";
+let curUnit = "mm";
+
+function u(mm, decIn = 2) {
+  if (curUnit === "mm") {
+    const s = Number.isInteger(mm) ? mm.toFixed(0) : mm.toFixed(1);
+    return s + " mm";
+  }
+  return (mm / 25.4).toFixed(decIn) + '"';
+}
+
+function dimLine(x1, y1, x2, y2, label, offX = 0, offY = -8, color = "var(--foreground)", ext = null) {
+  const dx = x2 - x1, dy = y2 - y1;
+  const len = Math.hypot(dx, dy) || 1;
+  const ux = dx / len, uy = dy / len;
+  const px = -uy, py = ux;
+  const a = 6;
+  const p1a = `${(x1 + ux * a + px * 3.5).toFixed(1)},${(y1 + uy * a + py * 3.5).toFixed(1)}`;
+  const p1b = `${(x1 + ux * a - px * 3.5).toFixed(1)},${(y1 + uy * a - py * 3.5).toFixed(1)}`;
+  const p2a = `${(x2 - ux * a + px * 3.5).toFixed(1)},${(y2 - uy * a + py * 3.5).toFixed(1)}`;
+  const p2b = `${(x2 - ux * a - px * 3.5).toFixed(1)},${(y2 - uy * a - py * 3.5).toFixed(1)}`;
+  let extSvg = "";
+  if (ext) {
+    extSvg = `<line x1="${ext[0]}" y1="${ext[1]}" x2="${x1}" y2="${y1}" stroke="var(--muted-foreground)" stroke-width="1" stroke-dasharray="3,3" opacity="0.65"/>
+              <line x1="${ext[2]}" y1="${ext[3]}" x2="${x2}" y2="${y2}" stroke="var(--muted-foreground)" stroke-width="1" stroke-dasharray="3,3" opacity="0.65"/>`;
+  }
+  const mx = (x1 + x2) / 2 + offX;
+  const my = (y1 + y2) / 2 + offY;
+  return `${extSvg}
+    <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="1.5"/>
+    <polygon points="${x1},${y1} ${p1a} ${p1b}" fill="${color}"/>
+    <polygon points="${x2},${y2} ${p2a} ${p2b}" fill="${color}"/>
+    <text x="${mx}" y="${my}" fill="${color}" font-size="12.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">${label}</text>`;
+}
+
+function render() {
+  document.querySelectorAll("#viewTabs button").forEach((b) => {
+    const on = b.dataset.v === curView;
+    b.style.background = on ? "var(--primary)" : "var(--card)";
+    b.style.color = on ? "var(--primary-foreground)" : "var(--muted-foreground)";
+    b.style.border = on ? "1px solid var(--primary)" : "1px solid var(--card-border)";
+  });
+  ["mm", "in"].forEach((k) => {
+    const el = document.getElementById(k === "mm" ? "uMm" : "uIn");
+    const on = curUnit === k;
+    el.style.background = on ? "var(--primary)" : "transparent";
+    el.style.color = on ? "var(--primary-foreground)" : "var(--muted-foreground)";
+  });
+
+  const svg = document.getElementById("bpSvg");
+  const S = 1.32; // px per mm
+
+  if (curView === "front") {
+    const cx = 365, yBot = 256;
+    const W = 212 * S, H = 168 * S, Hsp = 108 * S;
+    const xL = cx - W / 2, xR = cx + W / 2;
+    const yTop = yBot - H, ySp = yBot - Hsp;
+    const archC = [-58, 0, 58];
+    const archCols = ["#22d3ee", "#facc15", "#e879f9"];
+    const archNames = ["Cyan", "Yellow", "Magenta"];
+    let archesSvg = "";
+    archC.forEach((ax, idx) => {
+      const acx = cx + ax * S;
+      const aw = 35 * S, ar = 17.5 * S;
+      const aySill = yBot - 26 * S;
+      const ayCrown = yBot - 102 * S;
+      const aySpring = ayCrown + ar;
+      // Sloped 22 deg stone reveal frame + stained glass arch
+      archesSvg += `
+        <path d="M ${acx - aw/2 - 3},${aySill + 5} L ${acx - aw/2 - 3},${aySpring} A ${ar + 3},${ar + 3} 0 0,1 ${acx + aw/2 + 3},${aySpring} L ${acx + aw/2 + 3},${aySill + 5} Z"
+              fill="#1e242d" stroke="#475569" stroke-width="1.2"/>
+        <path d="M ${acx - aw/2},${aySill} L ${acx - aw/2},${aySpring} A ${ar},${ar} 0 0,1 ${acx + aw/2},${aySpring} L ${acx + aw/2},${aySill} Z"
+              fill="${archCols[idx]}" fill-opacity="0.88" stroke="#0f172a" stroke-width="1.6"/>
+        <text x="${acx}" y="${(aySill + aySpring)/2 + 8}" fill="#0f172a" font-size="12" font-weight="800" text-anchor="middle">${archNames[idx]}</text>`;
+    });
+
+    const cordX = cx - 58 * S; // Viewer-Left when facing front!
+    const m5X = cx + 58 * S;   // Viewer-Right when facing front!
+
+    svg.innerHTML = `
+      <defs>
+        <linearGradient id="stoneFront" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#3f4754"/>
+          <stop offset="36%" stop-color="#2b313c"/>
+          <stop offset="100%" stop-color="#212630"/>
+        </linearGradient>
+      </defs>
+      <!-- Solar DC Barrel Cord (Viewer-Left) -->
+      <rect x="${cordX - 8}" y="${yBot}" width="16" height="10" rx="2" fill="#18181b" stroke="#64748b" stroke-width="1.2"/>
+      <line x1="${cordX}" y1="${yBot + 10}" x2="${cordX}" y2="${yBot + 38}" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+      <text x="${cordX}" y="${yBot + 54}" fill="var(--link)" font-size="12" font-weight="700" text-anchor="middle">LEFT: Solar DC Cord (${u(58, 2)} off ctr)</text>
+      <circle cx="${m5X}" cy="${yBot + 4}" r="3.5" fill="#94a3b8"/>
+      <text x="${m5X + 18}" y="${yBot + 54}" fill="var(--muted-foreground)" font-size="12" font-weight="600" text-anchor="middle">RIGHT: M5 Lock Screw</text>
+
+      <!-- Main Concrete Shell -->
+      <rect x="${xL}" y="${yTop}" width="${W}" height="${H}" rx="4" fill="url(#stoneFront)" stroke="var(--foreground)" stroke-width="2"/>
+      <line x1="${xL}" y1="${ySp}" x2="${xR}" y2="${ySp}" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5,4"/>
+      ${archesSvg}
+
+      <!-- Top Overall Width 212 mm -->
+      ${dimLine(xL, yTop - 16, xR, yTop - 16, `WIDTH ${u(212, 2)}`, 0, -7, "var(--foreground)", [xL, yTop, xR, yTop])}
+
+      <!-- Right Total Height 168 mm & Vault Split -->
+      ${dimLine(xR + 28, yTop, xR + 28, yBot, u(168, 2), 42, 4, "var(--foreground)", [xR, yTop, xR, yBot])}
+      ${dimLine(xL - 26, ySp, xL - 26, yBot, `Face ${u(108, 2)}`, -48, 4, "var(--muted-foreground)", [xL, ySp, xL, yBot])}
+      ${dimLine(xL - 26, yTop, xL - 26, ySp, `Vault ${u(60, 2)}`, -48, 4, "var(--muted-foreground)", [xL, yTop, xL, ySp])}
+
+      <!-- Arch Pitch & Opening Callouts -->
+      ${dimLine(cx - 58 * S, yBot - 102 * S - 14, cx, yBot - 102 * S - 14, `Pitch ${u(58, 2)}`, 0, -6, "var(--accent)", [cx - 58*S, yBot - 102*S, cx, yBot - 102*S])}
+      <text x="652" y="138" fill="var(--foreground)" font-size="12.5" font-weight="700" text-anchor="middle">Each Arch Window:</text>
+      <text x="652" y="156" fill="var(--muted-foreground)" font-size="12" font-family="ui-monospace, monospace" text-anchor="middle">${u(35, 2)} W × ${u(76, 2)} H</text>
+      <text x="652" y="174" fill="var(--muted-foreground)" font-size="12" font-family="ui-monospace, monospace" text-anchor="middle">Sill at ${u(26, 2)} up</text>
+      <text x="652" y="196" fill="var(--foreground)" font-size="12" font-weight="700" text-anchor="middle">3× Cut Glass Panes:</text>
+      <text x="652" y="214" fill="var(--muted-foreground)" font-size="12" font-family="ui-monospace, monospace" text-anchor="middle">${u(50.5, 2)} × ${u(90, 2)} × ${u(3, 2)}</text>
+    `;
+  } else if (curView === "side") {
+    const S2 = 1.42;
+    const xWall = 235, yBot = 264;
+    const D = 98 * S2, H = 168 * S2, Hsp = 108 * S2, Rv = 60 * S2;
+    const xFront = xWall + D;
+    const yTop = yBot - H, ySp = yBot - Hsp;
+    const xCav = xWall + 76 * S2;
+    const yArchSillOut = yBot - 26 * S2 + Math.tan(22 * Math.PI / 180) * (22 * S2);
+    const yArchSillIn = yBot - 26 * S2;
+    const yArchCrown = yBot - 102 * S2;
+
+    svg.innerHTML = `
+      <!-- Exterior Wall Reference -->
+      <rect x="${xWall - 22}" y="${yTop - 14}" width="22" height="${H + 28}" fill="var(--card)" stroke="var(--card-border)" stroke-width="1.5"/>
+      <text x="${xWall - 32}" y="${(yTop + yBot)/2}" fill="var(--muted-foreground)" font-size="12" font-weight="700" text-anchor="end">EXTERIOR</text>
+      <text x="${xWall - 32}" y="${(yTop + yBot)/2 + 16}" fill="var(--muted-foreground)" font-size="12" font-weight="700" text-anchor="end">WALL</text>
+
+      <!-- Quarter-Vault Side Section -->
+      <path d="M ${xWall},${yBot} L ${xFront},${yBot} L ${xFront},${ySp} A ${D},${Rv} 0 0,0 ${xWall},${yTop} Z"
+            fill="#2b313c" stroke="var(--foreground)" stroke-width="2"/>
+
+      <!-- Internal Cavity + 22mm Deep Arch Reveal + 22 deg Sloped Sill -->
+      <path d="M ${xWall + 6*S2},${yBot - 17*S2} L ${xCav},${yBot - 17*S2} L ${xCav},${yBot - 151*S2} L ${xWall + 6*S2},${yBot - 140*S2} Z"
+            fill="#f8fafc" fill-opacity="0.92" stroke="#64748b" stroke-width="1.3"/>
+      <polygon points="${xCav},${yArchSillIn} ${xFront},${yArchSillOut} ${xFront},${yArchCrown} ${xCav},${yArchCrown}"
+               fill="#22d3ee" fill-opacity="0.32" stroke="#38bdf8" stroke-width="1.4" stroke-dasharray="4,2"/>
+      <rect x="${xWall + 71.2*S2}" y="${yBot - 110.8*S2}" width="${3.2*S2}" height="${90*S2}" fill="#22d3ee" stroke="#0f172a" stroke-width="1"/>
+
+      <!-- French Cleat Pocket -->
+      <polygon points="${xWall},${yBot - 44*S2} ${xWall + 5*S2},${yBot - 44*S2} ${xWall + 5*S2},${yBot - 101*S2} ${xWall},${yBot - 106*S2}"
+               fill="#4ade80" stroke="#166534" stroke-width="1.2"/>
+
+      <!-- Dimensions -->
+      ${dimLine(xWall, yBot + 24, xFront, yBot + 24, `TOTAL DEPTH ${u(98, 2)}`, 0, 17, "var(--foreground)", [xWall, yBot, xFront, yBot])}
+      ${dimLine(xCav, yTop + 18, xFront, yTop + 18, `Reveal ${u(22, 2)}`, 14, -7, "var(--link)", [xCav, yArchCrown, xFront, yArchCrown])}
+      ${dimLine(xFront + 32, yTop, xFront + 32, yBot, `HEIGHT ${u(168, 2)}`, 54, 4, "var(--foreground)", [xFront, yTop, xFront, yBot])}
+      ${dimLine(xFront + 118, ySp, xFront + 118, yBot, `Vertical ${u(108, 2)}`, 52, 4, "var(--muted-foreground)", [xFront, ySp, xFront, yBot])}
+      ${dimLine(xFront + 118, yTop, xFront + 118, ySp, `Curve ${u(60, 2)}`, 48, 4, "var(--muted-foreground)", [xWall, yTop, xFront, ySp])}
+
+      <text x="615" y="218" fill="var(--foreground)" font-size="12.5" font-weight="700" text-anchor="middle">22° Rain-Shedding Sill</text>
+      <text x="615" y="236" fill="var(--muted-foreground)" font-size="12" text-anchor="middle">+ 360° Bottom Drip Groove</text>
+      <text x="615" y="258" fill="var(--muted-foreground)" font-size="12" text-anchor="middle">Cast Weight: ~3.35 kg (7.4 lb)</text>
+    `;
+  } else if (curView === "bottom") {
+    const S3 = 1.65;
+    const cx = 365, yWall = 76;
+    const W = 212 * S3, D = 98 * S3;
+    const xL = cx - W / 2, xR = cx + W / 2;
+    const yFront = yWall + D;
+    const cordX = cx - 58 * S3; // Viewer-Left facing front!
+    const m5X = cx + 58 * S3;   // Viewer-Right facing front!
+    const portY = yWall + 28 * S3;
+
+    svg.innerHTML = `
+      <text x="${cx}" y="24" fill="var(--muted-foreground)" font-size="12" font-weight="700" text-anchor="middle">WALL SIDE (Y = 0) — 3 Rear Condensation Weep Slots</text>
+      <!-- Bottom Concrete Footprint -->
+      <rect x="${xL}" y="${yWall}" width="${W}" height="${D}" rx="5" fill="#272d38" stroke="var(--foreground)" stroke-width="2"/>
+      <!-- 360 Capillary Drip Kerf -->
+      <rect x="${xL + 10*S3}" y="${yWall + 10*S3}" width="${W - 20*S3}" height="${D - 22*S3}" rx="3" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="6,3"/>
+
+      <!-- 3 Rear Condensation Weeps -->
+      <rect x="${cx - 77*S3}" y="${yWall}" width="${6.5*S3}" height="${12*S3}" fill="#38bdf8" fill-opacity="0.5"/>
+      <rect x="${cx - 4.5*S3}" y="${yWall}" width="${9*S3}" height="${18*S3}" fill="#38bdf8" fill-opacity="0.5"/>
+      <rect x="${cx + 70.5*S3}" y="${yWall}" width="${6.5*S3}" height="${12*S3}" fill="#38bdf8" fill-opacity="0.5"/>
+
+      <!-- Viewer-LEFT DC Barrel Bay (+X = +58 mm) -->
+      <rect x="${cordX - 11*S3}" y="${yWall + 18*S3}" width="${22*S3}" height="${28*S3}" rx="5" fill="#0ea5e9" fill-opacity="0.35" stroke="#38bdf8" stroke-width="2"/>
+      <circle cx="${cordX}" cy="${portY}" r="${8.5*S3}" fill="#0284c7" stroke="#e0f2fe" stroke-width="1.5"/>
+      <text x="${cordX}" y="${portY + 38}" fill="#38bdf8" font-size="12.5" font-weight="800" text-anchor="middle">LEFT: Solar DC Bay</text>
+      <text x="${cordX}" y="${portY + 54}" fill="#bae6fd" font-size="12" font-family="ui-monospace, monospace" text-anchor="middle">${u(22, 2)} × ${u(28, 2)}</text>
+
+      <!-- Viewer-RIGHT M5 Security Counterbore (-X = -58 mm) -->
+      <circle cx="${m5X}" cy="${portY}" r="${10.6*S3}" fill="#334155" stroke="#cbd5e1" stroke-width="1.8"/>
+      <circle cx="${m5X}" cy="${portY}" r="${5.0*S3}" fill="#0f172a" stroke="#94a3b8" stroke-width="1.2"/>
+      <text x="${m5X}" y="${portY + 38}" fill="#e2e8f0" font-size="12.5" font-weight="700" text-anchor="middle">RIGHT: M5×16 Lock</text>
+      <text x="${m5X}" y="${portY + 54}" fill="#94a3b8" font-size="12" font-family="ui-monospace, monospace" text-anchor="middle">Ø${u(21.2, 2)} C'bore</text>
+
+      <text x="${cx}" y="${yFront + 18}" fill="var(--foreground)" font-size="12" font-weight="800" text-anchor="middle">▲ FRONT ARCH FACE (STANDING IN FRONT LOOKING UP) ▲</text>
+
+      <!-- Dimensions -->
+      ${dimLine(xL, yWall - 22, xR, yWall - 22, `TOTAL WIDTH ${u(212, 2)}`, 0, -7, "var(--foreground)", [xL, yWall, xR, yWall])}
+      ${dimLine(xL, yFront + 36, cordX, yFront + 36, `${u(48, 2)} from Left Edge`, 0, 16, "var(--link)", [xL, yFront, cordX, portY])}
+      ${dimLine(cordX, yFront + 36, m5X, yFront + 36, `${u(116, 2)} Center-to-Center`, 0, 16, "var(--muted-foreground)", [cordX, portY, m5X, portY])}
+      ${dimLine(xR + 24, yWall, xR + 24, portY, `${u(28, 2)} off Wall`, 48, 4, "var(--link)", [m5X, yWall, m5X, portY])}
+      ${dimLine(xL - 24, yWall, xL - 24, yFront, `DEPTH ${u(98, 2)}`, -48, 4, "var(--foreground)", [xL, yWall, xL, yFront])}
+    `;
+  } else {
+    // Wall Drill Map (Rear French Cleat Hole Spacing!)
+    const S4 = 1.32;
+    const cx = 365, yBot = 262;
+    const W = 212 * S4, H = 168 * S4;
+    const xL = cx - W / 2, xR = cx + W / 2, yTop = yBot - H;
+    const clW = 104.4 * S4, clH = 64 * S4;
+    const clYBot = yBot - 44 * S4, clYTop = yBot - 108 * S4;
+    const screwY = yBot - 72 * S4;
+    const scL = cx - 28 * S4, scR = cx + 28 * S4;
+
+    svg.innerHTML = `
+      <!-- Dashed Sconce Outline on Wall -->
+      <rect x="${xL}" y="${yTop}" width="${W}" height="${H}" rx="4" fill="var(--card)" stroke="var(--foreground)" stroke-width="1.8" stroke-dasharray="7,4"/>
+      <text x="${cx}" y="${yTop + 20}" fill="var(--muted-foreground)" font-size="12" font-weight="700" text-anchor="middle">SCONCE WALL FOOTPRINT (${u(212, 2)} × ${u(168, 2)})</text>
+
+      <!-- Green 14_Wall_French_Cleat -->
+      <rect x="${cx - clW/2}" y="${clYTop}" width="${clW}" height="${clH}" rx="4" fill="#22c55e" fill-opacity="0.28" stroke="#16a34a" stroke-width="2"/>
+      <text x="${cx}" y="${clYTop - 8}" fill="var(--success)" font-size="12.5" font-weight="800" text-anchor="middle">14 Wall French Cleat (${u(104.4, 2)} × ${u(64, 2)} × ${u(7.5, 2)})</text>
+
+      <!-- 2x Slotted #8 Wall Anchor Holes (X = ±28 mm, Z = 72 mm) -->
+      <rect x="${scL - 6}" y="${screwY - 4}" width="12" height="8" rx="4" fill="var(--foreground)"/>
+      <rect x="${scR - 6}" y="${screwY - 4}" width="12" height="8" rx="4" fill="var(--foreground)"/>
+      <line x1="${scL}" y1="${screwY - 12}" x2="${scL}" y2="${screwY + 12}" stroke="var(--error)" stroke-width="1.5"/>
+      <line x1="${scR}" y1="${screwY - 12}" x2="${scR}" y2="${screwY + 12}" stroke="var(--error)" stroke-width="1.5"/>
+
+      <!-- Drill Spacing Callouts -->
+      ${dimLine(scL, screwY + 34, scR, screwY + 34, `DRILL SPACING ${u(56, 2)}`, 0, 17, "var(--error)", [scL, screwY, scR, screwY])}
+      ${dimLine(xR + 28, screwY, xR + 28, yBot, `Drill ${u(72, 2)} Above Base`, 68, 4, "var(--error)", [scR, screwY, xR, yBot])}
+      ${dimLine(xL - 26, yTop, xL - 26, yBot, `Height ${u(168, 2)}`, -48, 4, "var(--foreground)", [xL, yTop, xL, yBot])}
+      ${dimLine(xL, yTop - 16, xR, yTop - 16, `Width ${u(212, 2)}`, 0, -7, "var(--foreground)", [xL, yTop, xR, yTop])}
+    `;
+  }
+}
+
+function setView(v) { curView = v; render(); }
+function setUnit(uMode) { curUnit = uMode; render(); }
+window.addEventListener("themechange", render);
+render();
+</script>
+</body>
+</html>

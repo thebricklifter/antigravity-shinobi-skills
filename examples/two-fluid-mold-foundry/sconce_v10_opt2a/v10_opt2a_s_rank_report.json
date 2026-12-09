@@ -1,0 +1,206 @@
+{
+  "variant": "opt2a_front_3_arch_deep_vault_v11_zero_fold_viewer_left_dc",
+  "sconce_envelope_mm": [
+    212.0,
+    98.0,
+    168.0
+  ],
+  "barrel_jack_viewer_side_facing_fixture": "LEFT (+X = +58.0 mm)",
+  "m5_security_screw_viewer_side_facing_fixture": "RIGHT (-X = -58.0 mm)",
+  "closed_mold_pairs_verified_zero_clip": 82,
+  "concrete_within_4mm_of_plastic_voxels": 0,
+  "all_3_condensation_weeps_molded_open": true,
+  "all_8_swept_undercuts_zero": {
+    "gen1A_base_drop_+Y": 0,
+    "gen1A_left_wing_-X": 0,
+    "gen1A_right_wing_+X": 0,
+    "gen1B_base_drop_+Y": 0,
+    "gen1B_left_clam_-X": 0,
+    "gen1B_right_clam_+X": 0,
+    "gen2_krigid_pull_-Y": 0,
+    "hw_cartridge_slide_-Y": 0
+  },
+  "hole_circularity_accuracy_um": {
+    "jacket_base_M6_bore_rms_um": 1.4,
+    "jacket_base_34mm_ejector_rms_um": 1.9,
+    "k_rigid_8mm_port_rms_um": 0.0
+  },
+  "all_11_mold_slicer_parts_zero_supports": true,
+  "volumes_cm3": {
+    "concrete_shell": 1239.1,
+    "s_outer_silicone": 991.3,
+    "s_core_silicone": 611.2
+  },
+  "parts": {
+    "01_Gen1A_Positive_Master.stl": {
+      "prusaslicer_xyz_mm": [
+        241.02,
+        170.85,
+        129.0
+      ],
+      "first_layer_bed_contact_cm2": 339.7,
+      "steep_overhang_area_cm2": 35.4,
+      "recommended_supports": "None (0 supports!)",
+      "mesh_pitch_mm": 0.62,
+      "triangles": 2195708
+    },
+    "02_Gen1A_Outer_Mother_Baseplate.stl": {
+      "prusaslicer_xyz_mm": [
+        241.01,
+        206.02,
+        12.84
+      ],
+      "first_layer_bed_contact_cm2": 423.7,
+      "steep_overhang_area_cm2": 39.3,
+      "recommended_supports": "None (0 supports!)",
+      "mesh_pitch_mm": 0.6,
+      "triangles": 1337482
+    },
+    "03_Gen1A_Outer_Mother_Left_Wing.stl": {
+      "prusaslicer_xyz_mm": [
+        206.02,
+        138.17,
+        120.68
+      ],
+      "first_layer_bed_contact_cm2": 243.1,
+      "steep_overhang_area_cm2": 15.1,
+      "recommended_supports": "None (0 supports!)",
+      "mesh_pitch_mm": 0.62,
+      "triangles": 1488354
+    },
+    "04_Gen1A_Outer_Mother_Right_Wing.stl": {
+      "prusaslicer_xyz_mm": [
+        206.03,
+        138.11,
+        120.58
+      ],
+      "first_layer_bed_contact_cm2": 243.2,
+      "steep_overhang_area_cm2": 15.3,
+      "recommended_supports": "None (0 supports!)",
+      "mesh_pitch_mm": 0.62,
+      "triangles": 1490176
+    },
+    "05_Gen1A_Stepped_Ejector_Plugs_x2.stl": {
+      "prusaslicer_xyz_mm": [
+        144.4,
+        40.4,
+        9.23
+      ],
+      "first_layer_bed_contact_cm2": 24.5,
+      "steep_overhang_area_cm2": 0.0,
+      "recommended_supports": "None (0 supports!)",
+      "mesh_pitch_mm": 0.48,
+      "triangles": 136380
+    },
+    "05B_Dual_Pin_Ejector_Press_Tool.stl": {
+      "prusaslicer_xyz_mm": [
+        176.03,
+        58.02,
+        31.16
+      ],
+      "first_layer_bed_contact_cm2": 90.4,
+      "steep_overhang_area_cm2": 0.0,
+      "recommended_supports": "None (0 supports!)",
+      "mesh_pitch_mm": 0.5,
+      "triangles": 469582
+    },
+    "06_Gen1B_Inner_Core_Bridge.stl": {
+      "prusaslicer_xyz_mm": [
+        241.02,
+        120.86,
+        99.03
+      ],
+      "first_layer_bed_contact_cm2": 230.3,
+      "steep_overhang_area_cm2": 14.9,
+      "recommended_supports": "None (0 supports!)",
+      "mesh_pitch_mm": 0.6,
+      "triangles": 1296416
+    },
+    "07_Gen1B_Core_Boot_Baseplate.stl": {
+      "prusaslicer_xyz_mm": [
+        241.01,
+        191.02,
+        12.24
+      ],
+      "first_layer_bed_contact_cm2": 422.5,
+      "steep_overhang_area_cm2": 26.4,
+      "recommended_supports": "None (0 supports!)",
+      "mesh_pitch_mm": 0.6,
+      "triangles": 1217982
+    },
+    "08_Gen1B_Core_Boot_Left_Wing.stl": {
+      "prusaslicer_xyz_mm": [
+        191.06,
+        110.04,
+        120.64
+      ],
+      "first_layer_bed_contact_cm2": 174.8,
+      "steep_overhang_area_cm2": 11.2,
+      "recommended_supports": "None (0 supports!)",
+      "mesh_pitch_mm": 0.62,
+      "triangles": 1240582
+    },
+    "09_Gen1B_Core_Boot_Right_Wing.stl": {
+      "prusaslicer_xyz_mm": [
+        191.11,
+        110.02,
+        120.57
+      ],
+      "first_layer_bed_contact_cm2": 174.9,
+      "steep_overhang_area_cm2": 11.2,
+      "recommended_supports": "None (0 supports!)",
+      "mesh_pitch_mm": 0.62,
+      "triangles": 1239944
+    },
+    "10_Gen2_20deg_Concrete_Pour_Tilt_Wedge.stl": {
+      "prusaslicer_xyz_mm": [
+        234.04,
+        114.68,
+        36.69
+      ],
+      "first_layer_bed_contact_cm2": 264.0,
+      "steep_overhang_area_cm2": 0.0,
+      "recommended_supports": "None (0 supports!)",
+      "mesh_pitch_mm": 0.6,
+      "triangles": 1018348
+    },
+    "opt2a_concrete_shell.stl": {
+      "triangles": 2152540,
+      "mesh_pitch_mm": 0.6
+    },
+    "11_Stage3_Unibody_White_Reflector_Cartridge.stl": {
+      "prusaslicer_xyz_mm": [
+        183.62,
+        121.81,
+        73.85
+      ],
+      "first_layer_bed_contact_cm2": 159.1,
+      "steep_overhang_area_cm2": 255.2,
+      "triangles": 1881770,
+      "mesh_pitch_mm": 0.58
+    },
+    "12_Stage3_Glass_Keeper_Cap.stl": {
+      "prusaslicer_xyz_mm": [
+        172.44,
+        32.29,
+        4.25
+      ],
+      "first_layer_bed_contact_cm2": 13.3,
+      "steep_overhang_area_cm2": 0.0,
+      "triangles": 91200,
+      "mesh_pitch_mm": 0.48
+    },
+    "13_Stage3_Wall_French_Cleat.stl": {
+      "prusaslicer_xyz_mm": [
+        104.23,
+        60.82,
+        7.59
+      ],
+      "first_layer_bed_contact_cm2": 58.2,
+      "steep_overhang_area_cm2": 0.0,
+      "triangles": 256542,
+      "mesh_pitch_mm": 0.48
+    }
+  },
+  "elapsed_seconds": 239.7
+}

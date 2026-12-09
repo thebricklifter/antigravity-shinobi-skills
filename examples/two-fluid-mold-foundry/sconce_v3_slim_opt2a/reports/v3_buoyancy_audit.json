@@ -1,0 +1,24 @@
+{
+  "assumptions": {
+    "silicone_density_g_cm3": 1.08,
+    "concrete_density_g_cm3": 2.25,
+    "fdm_effective_density_g_cm3": 0.26,
+    "vibration_surge_multiplier": 1.35,
+    "hold_down_clamp_force_N": 2400.0
+  },
+  "fluid_1A_master_in_silicone": {
+    "net_upward_float_N": 18.86,
+    "net_upward_float_lbs": 4.24,
+    "safety_factor": 127.3
+  },
+  "fluid_1B_skeleton_in_silicone": {
+    "net_upward_float_N": 7.92,
+    "net_upward_float_lbs": 1.78,
+    "safety_factor": 303.0
+  },
+  "fluid_2_booted_core_in_vibrated_concrete": {
+    "net_upward_float_peak_N": 14.16,
+    "net_upward_float_peak_lbs": 3.18,
+    "safety_factor": 169.4
+  }
+}

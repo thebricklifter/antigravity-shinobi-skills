@@ -1,0 +1,22 @@
+{
+  "inputs": {
+    "sill_slope_deg": 22.0,
+    "drip_kerf_mm": [
+      3.5,
+      3.0
+    ],
+    "gutter_slope_deg": 1.5,
+    "rear_weep_count": 3,
+    "cord_recess_depth_mm": 9.0,
+    "breathable_masonry_sealer": true
+  },
+  "layer_checks": {
+    "layer1_steep_rain_sill_gte_15deg": true,
+    "layer2_capillary_drip_kerf_gte_2_5mm": true,
+    "layer3_internal_drainage_gutter_sloped": true,
+    "layer4_breathable_rear_weeps_gte_2": true,
+    "layer5_recessed_cord_bay_and_breathable_sealer": true
+  },
+  "all_5_water_layers_verified": true,
+  "failed_layers": []
+}

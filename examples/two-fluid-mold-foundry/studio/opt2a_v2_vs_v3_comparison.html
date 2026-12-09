@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="py-2 space-y-2 min-w-0">
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)] text-xs">
+      <div class="flex items-center gap-1 overflow-x-auto whitespace-nowrap min-w-0" id="vTabs">
+        <button data-v="side" onclick="setTab('side')" class="px-2.5 py-1 rounded font-semibold transition-colors">Side Profile &amp; Vault Thickness</button>
+        <button data-v="front" onclick="setTab('front')" class="px-2.5 py-1 rounded font-semibold transition-colors">Front Silhouette (V2 vs V3)</button>
+        <button data-v="m6" onclick="setTab('m6')" class="px-2.5 py-1 rounded font-semibold transition-colors">100% Single-Kit M6 Map</button>
+      </div>
+      <div class="flex items-center gap-1 rounded border border-[var(--card-border)] p-0.5 shrink-0">
+        <button id="btnMm" onclick="setUnit('mm')" class="px-2 py-0.5 rounded font-mono font-semibold">mm</button>
+        <button id="btnIn" onclick="setUnit('in')" class="px-2 py-0.5 rounded font-mono font-semibold">in</button>
+      </div>
+    </div>
+
+    <div class="w-full overflow-x-auto">
+      <svg id="cmpSvg" viewBox="0 0 760 336" class="w-full h-auto block" style="max-height:352px;min-width:330px;"></svg>
+    </div>
+  </div>
+
+<script>
+let tab = "side";
+let unit = "mm";
+
+function u(mm, d = 2) {
+  if (unit === "mm") {
+    return (Number.isInteger(mm) ? mm.toFixed(0) : mm.toFixed(1)) + " mm";
+  }
+  return (mm / 25.4).toFixed(d) + '"';
+}
+
+function vaultPath(xWall, yBot, S, depth, zSp, height, innerOff, cavD, zFloor) {
+  // True analytical SDF contour of concrete_shell(0, Y, Z): outer ellipse + exact Euclidean normal offset inner vault!
+  const rz = height - zSp;
+  let outerPts = [`${xWall.toFixed(1)},${yBot.toFixed(1)}`, `${(xWall + depth * S).toFixed(1)},${yBot.toFixed(1)}`, `${(xWall + depth * S).toFixed(1)},${(yBot - zSp * S).toFixed(1)}`];
+  for (let i = 1; i <= 36; i++) {
+    const th = (i / 36) * (Math.PI / 2);
+    const y = depth * Math.cos(th);
+    const z = zSp + rz * Math.sin(th);
+    outerPts.push(`${(xWall + y * S).toFixed(1)},${(yBot - z * S).toFixed(1)}`);
+  }
+
+  // Exact inward parallel curve at distance innerOff, clipped cleanly by Y <= cavD!
+  let innerPts = [`${(xWall + 6 * S).toFixed(1)},${(yBot - zFloor * S).toFixed(1)}`, `${(xWall + cavD * S).toFixed(1)},${(yBot - zFloor * S).toFixed(1)}`];
+  for (let i = 0; i <= 48; i++) {
+    const th = (i / 48) * (Math.PI / 2);
+    const yo = depth * Math.cos(th);
+    const zo = zSp + rz * Math.sin(th);
+    const nx = Math.cos(th) / depth;
+    const nz = Math.sin(th) / rz;
+    const nlen = Math.hypot(nx, nz);
+    const yi = yo - innerOff * (nx / nlen);
+    const zi = zo - innerOff * (nz / nlen);
+    if (yi <= cavD && yi >= 6.0) {
+      innerPts.push(`${(xWall + yi * S).toFixed(1)},${(yBot - zi * S).toFixed(1)}`);
+    }
+  }
+  innerPts.push(`${(xWall + 6 * S).toFixed(1)},${(yBot - (height - innerOff) * S).toFixed(1)}`);
+  return { outer: "M " + outerPts.join(" L ") + " Z", inner: "M " + innerPts.join(" L ") + " Z" };
+}
+
+function dimH(x1, x2, y, txt, col = "var(--foreground)", dyTxt = -7) {
+  return `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${col}" stroke-width="1.6"/>
+    <polygon points="${x1},${y} ${x1+6},${y-3.5} ${x1+6},${y+3.5}" fill="${col}"/>
+    <polygon points="${x2},${y} ${x2-6},${y-3.5} ${x2-6},${y+3.5}" fill="${col}"/>
+    <text x="${(x1+x2)/2}" y="${y + dyTxt}" fill="${col}" font-size="12.5" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">${txt}</text>`;
+}
+
+function render() {
+  document.querySelectorAll("#vTabs button").forEach((b) => {
+    const on = b.dataset.v === tab;
+    b.style.background = on ? "var(--primary)" : "var(--card)";
+    b.style.color = on ? "var(--primary-foreground)" : "var(--muted-foreground)";
+    b.style.border = on ? "1px solid var(--primary)" : "1px solid var(--card-border)";
+  });
+  ["mm", "in"].forEach((k) => {
+    const el = document.getElementById(k === "mm" ? "btnMm" : "btnIn");
+    el.style.background = unit === k ? "var(--primary)" : "transparent";
+    el.style.color = unit === k ? "var(--primary-foreground)" : "var(--muted-foreground)";
+  });
+
+  const svg = document.getElementById("cmpSvg");
+
+  if (tab === "side") {
+    const S = 1.38;
+    const yBot = 278;
+    // Left: Preserved V2 (98 mm deep)
+    const xW2 = 88;
+    const v2 = vaultPath(xW2, yBot, S, 98, 108, 168, 16.8, 76, 16.5);
+    // Right: New V3 Slim (78 mm deep — -20 mm shallower + uniform 17.2-18.7 mm upper-right arch!)
+    const xW3 = 442;
+    const v3 = vaultPath(xW3, yBot, S, 78, 110, 168, 17.8, 60, 17.0);
+
+    // Upper-right 45 deg callout on V3
+    const th45 = Math.PI / 4;
+    const yo45 = 78 * Math.cos(th45), zo45 = 110 + 58 * Math.sin(th45);
+    const nx = Math.cos(th45)/78, nz = Math.sin(th45)/58, nl = Math.hypot(nx, nz);
+    const yi45 = yo45 - 17.8*(nx/nl), zi45 = zo45 - 17.8*(nz/nl);
+    const pxO = xW3 + yo45*S, pyO = yBot - zo45*S;
+    const pxI = xW3 + yi45*S, pyI = yBot - zi45*S;
+
+    svg.innerHTML = `
+      <!-- V2 Preserved Baseline -->
+      <text x="${xW2 + 65}" y="26" fill="var(--muted-foreground)" font-size="13" font-weight="800" text-anchor="middle">V2 PRESERVED BASELINE</text>
+      <rect x="${xW2 - 14}" y="${yBot - 174*S}" width="14" height="${180*S}" fill="var(--card)" stroke="var(--card-border)"/>
+      <path d="${v2.outer}" fill="#334155" opacity="0.72" stroke="var(--muted-foreground)" stroke-width="1.8"/>
+      <path d="${v2.inner}" fill="var(--background)" stroke="#64748b" stroke-width="1.2"/>
+      ${dimH(xW2, xW2 + 98*S, yBot + 24, `Depth ${u(98, 2)}`, "var(--muted-foreground)", 17)}
+
+      <line x1="345" y1="20" x2="345" y2="318" stroke="var(--card-border)" stroke-width="1.5" stroke-dasharray="4,4"/>
+
+      <!-- V3 Slim -->
+      <text x="${xW3 + 72}" y="26" fill="var(--success)" font-size="13.5" font-weight="800" text-anchor="middle">NEW V3 SLIM (-2.0 cm Shallower!)</text>
+      <rect x="${xW3 - 14}" y="${yBot - 174*S}" width="14" height="${180*S}" fill="var(--card)" stroke="var(--card-border)"/>
+      <!-- Ghost dashed V2 depth line for instant visual comparison -->
+      <path d="M ${xW3 + 98*S},${yBot} L ${xW3 + 98*S},${yBot - 108*S}" stroke="var(--muted-foreground)" stroke-width="1.3" stroke-dasharray="4,4" opacity="0.55"/>
+      <text x="${xW3 + 98*S + 6}" y="${yBot - 52*S}" fill="var(--muted-foreground)" font-size="12" opacity="0.8">← -${u(20, 2)}</text>
+
+      <path d="${v3.outer}" fill="#27303f" stroke="var(--foreground)" stroke-width="2.2"/>
+      <path d="${v3.inner}" fill="var(--background)" stroke="#38bdf8" stroke-width="1.4"/>
+      <!-- Stained glass & parabolic white reflector inside V3 -->
+      <rect x="${xW3 + 55.2*S}" y="${yBot - 111*S}" width="${3*S}" height="${90*S}" fill="#22d3ee"/>
+      <path d="M ${xW3 + 26*S},${yBot - 20*S} Q ${xW3 + 21*S},${yBot - 65*S} ${xW3 + 26*S},${yBot - 110*S}" fill="none" stroke="#facc15" stroke-width="2.5"/>
+
+      <!-- Uniform 17.8mm Upper-Right Vault Thickness Callout -->
+      <line x1="${pxI}" y1="${pyI}" x2="${pxO}" y2="${pyO}" stroke="#22c55e" stroke-width="3"/>
+      <circle cx="${pxI}" cy="${pyI}" r="3" fill="#22c55e"/>
+      <circle cx="${pxO}" cy="${pyO}" r="3" fill="#22c55e"/>
+      <line x1="${pxO + 4}" y1="${pyO - 4}" x2="${pxO + 44}" y2="${pyO - 24}" stroke="#22c55e" stroke-width="1.5"/>
+      <text x="${pxO + 48}" y="${pyO - 28}" fill="var(--success)" font-size="12.5" font-weight="800">Uniform ${u(17.8, 2)} Vault!</text>
+      <text x="${pxO + 48}" y="${pyO - 12}" fill="var(--muted-foreground)" font-size="12">(min ${u(17.2, 2)} around full 90° curve)</text>
+
+      ${dimH(xW3, xW3 + 78*S, yBot + 24, `SLIM DEPTH ${u(78, 2)}`, "var(--success)", 17)}
+    `;
+  } else if (tab === "front") {
+    const S = 1.24;
+    const yBot = 272;
+    // Left: V2 (212 x 168 mm)
+    const cx2 = 190, w2 = 212*S, h2 = 168*S;
+    // Right: V3 Slim (186 x 168 mm — -26 mm narrower, taller-proportioned 31x78 arches!)
+    const cx3 = 560, w3 = 186*S, h3 = 168*S;
+
+    function drawArches(cx, pitch, aw, z0, z1) {
+      const cols = ["#22d3ee", "#facc15", "#e879f9"];
+      return [-pitch, 0, pitch].map((ax, i) => {
+        const acx = cx + ax*S, r = (aw/2)*S;
+        const ys = yBot - z0*S, yc = yBot - z1*S, ysp = yc + r;
+        return `<path d="M ${acx-r},${ys} L ${acx-r},${ysp} A ${r},${r} 0 0,1 ${acx+r},${ysp} L ${acx+r},${ys} Z" fill="${cols[i]}" stroke="#0f172a" stroke-width="1.5"/>`;
+      }).join("");
+    }
+
+    svg.innerHTML = `
+      <!-- V2 Front -->
+      <text x="${cx2}" y="24" fill="var(--muted-foreground)" font-size="13" font-weight="800" text-anchor="middle">V2 PRESERVED (${u(212, 2)} × ${u(168, 2)})</text>
+      <rect x="${cx2 - w2/2}" y="${yBot - h2}" width="${w2}" height="${h2}" rx="4" fill="#334155" opacity="0.75" stroke="var(--muted-foreground)" stroke-width="1.8"/>
+      ${drawArches(cx2, 58, 35, 26, 102)}
+      ${dimH(cx2 - w2/2, cx2 + w2/2, yBot + 22, `Width ${u(212, 2)} (Ratio 1.26:1)`, "var(--muted-foreground)", 17)}
+
+      <line x1="378" y1="20" x2="378" y2="318" stroke="var(--card-border)" stroke-width="1.5" stroke-dasharray="4,4"/>
+
+      <!-- V3 Slim Front -->
+      <text x="${cx3}" y="24" fill="var(--success)" font-size="13.5" font-weight="800" text-anchor="middle">NEW V3 SLIM (-2.6 cm Narrower · Vertical Feel!)</text>
+      <!-- Ghost V2 width outline -->
+      <rect x="${cx3 - w2/2}" y="${yBot - h2}" width="${w2}" height="${h2}" rx="4" fill="none" stroke="var(--muted-foreground)" stroke-width="1.2" stroke-dasharray="4,4" opacity="0.45"/>
+      <rect x="${cx3 - w3/2}" y="${yBot - h3}" width="${w3}" height="${h3}" rx="4" fill="#232a36" stroke="var(--foreground)" stroke-width="2.2"/>
+      <line x1="${cx3 - w3/2}" y1="${yBot - 110*S}" x2="${cx3 + w3/2}" y2="${yBot - 110*S}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4,3"/>
+      ${drawArches(cx3, 48, 31, 26, 104)}
+
+      <!-- Viewer-Left Cord + Viewer-Right M6 Lock -->
+      <line x1="${cx3 - 48*S}" y1="${yBot}" x2="${cx3 - 48*S}" y2="${yBot + 16}" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+      <text x="${cx3 - 58}" y="${yBot + 46}" fill="var(--link)" font-size="12" font-weight="700" text-anchor="middle">LEFT: Solar Cord</text>
+      <circle cx="${cx3 + 48*S}" cy="${yBot + 4}" r="3.5" fill="#22c55e"/>
+      <text x="${cx3 + 64}" y="${yBot + 46}" fill="var(--success)" font-size="12" font-weight="700" text-anchor="middle">RIGHT: M6×16 Lock!</text>
+
+      ${dimH(cx3 - w3/2, cx3 + w3/2, yBot + 20, `SLIM WIDTH ${u(186, 2)} (Ratio 1.11:1)`, "var(--success)", 15)}
+    `;
+  } else {
+    // 100% Single-Kit M6 Map!
+    svg.innerHTML = `
+      <text x="380" y="28" fill="var(--foreground)" font-size="14" font-weight="800" text-anchor="middle">100% COVERED BY YOUR 238-PC M6 KIT — ZERO M5 SCREWS NEEDED!</text>
+      <g transform="translate(24, 48)">
+        <rect x="0" y="0" width="344" height="122" rx="10" fill="var(--card)" stroke="var(--card-border)" stroke-width="1.5"/>
+        <text x="16" y="26" fill="var(--primary)" font-size="13" font-weight="800">1. MOLD CLAMPING (Swap Bag 1 → Bag 2 → Bag 3)</text>
+        <text x="16" y="50" fill="var(--foreground)" font-size="12.5" font-family="ui-monospace, monospace">• 4× M6 × 25 mm  → Top Saddle Hold-Downs</text>
+        <text x="16" y="72" fill="var(--foreground)" font-size="12.5" font-family="ui-monospace, monospace">• 4× M6 × 30 mm  → Bottom Baseplate Corners</text>
+        <text x="16" y="94" fill="var(--foreground)" font-size="12.5" font-family="ui-monospace, monospace">• 4× M6 × 35 mm  → Side Wing Center Seam</text>
+        <text x="16" y="113" fill="var(--muted-foreground)" font-size="12">+ 12× M6 Hex Nuts + 12× Flat Washers (kit has 50 &amp; 65!)</text>
+
+        <rect x="364" y="0" width="348" height="122" rx="10" fill="var(--card)" stroke="var(--success)" stroke-width="1.8"/>
+        <text x="380" y="26" fill="var(--success)" font-size="13" font-weight="800">2. NEW V3 CAPTURED-M6 SCONCE LOCK (Zero M5!)</text>
+        <text x="380" y="50" fill="var(--foreground)" font-size="12.5" font-family="ui-monospace, monospace">• 1× M6 × 16 mm  (kit has 6 pcs!)</text>
+        <text x="380" y="72" fill="var(--foreground)" font-size="12.5" font-family="ui-monospace, monospace">• 1× M6 Hex Nut  (slides into Cartridge 12)</text>
+        <text x="380" y="94" fill="var(--foreground)" font-size="12.5" font-family="ui-monospace, monospace">• 1× M6 Washer   (recessed 10.5 mm inside base)</text>
+        <text x="380" y="113" fill="var(--muted-foreground)" font-size="12">(Dab clear silicone over screw head for rain rust shield)</text>
+
+        <rect x="0" y="138" width="712" height="124" rx="10" fill="var(--card)" stroke="var(--card-border)" stroke-width="1.5"/>
+        <text x="16" y="164" fill="var(--foreground)" font-size="13" font-weight="800">3. CONCRETE DEMOLD JACKS + WALL MASONRY SCREWS</text>
+        <text x="16" y="190" fill="var(--foreground)" font-size="12.5">• <tspan font-weight="700">Step 13 Core Demold:</tspan> Reuse 2× of the M6×25 mm or M6×35 mm bolts from the kit (pushes off wing towers!)</text>
+        <text x="16" y="214" fill="var(--foreground)" font-size="12.5">• <tspan font-weight="700">Included 4 mm Hex Key:</tspan> Fits every M6 button-head screw in the kit (only add a 10 mm wrench for nuts)</text>
+        <text x="16" y="238" fill="var(--muted-foreground)" font-size="12.5">• <tspan font-weight="700" fill="var(--foreground)">Only Non-Kit Screws:</tspan> 2× Masonry / Wall Screws (56→48 mm spacing @ Z = 72 mm) to mount Wall Cleat 14</text>
+      </g>
+    `;
+  }
+}
+
+function setTab(t) { tab = t; render(); }
+function setUnit(uMode) { unit = uMode; render(); }
+window.addEventListener("themechange", render);
+render();
+</script>
+</body>
+</html>

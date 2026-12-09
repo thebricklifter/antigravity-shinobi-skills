@@ -1,0 +1,28 @@
+{
+  "inputs": {
+    "cmd": "solar-budget",
+    "strip_watts_per_m": 8.0,
+    "strip_length_mm": 140.0,
+    "battery_wh": 18.5,
+    "panel_watts": 6.0,
+    "winter_sun_hours": 2.8,
+    "night_hours": 14.0,
+    "target_dimmer_pct": 30.0,
+    "output": "~/.gemini/antigravity/brain/13732f5c-8206-4c0b-b29d-e6ac312c9d15/scratch/v3_solar_budget.json"
+  },
+  "power_analysis": {
+    "full_power_watts": 1.12,
+    "dimmed_power_watts": 0.336,
+    "night_energy_wh": 5.19,
+    "winter_daily_harvest_wh": 12.1,
+    "net_winter_daily_balance_wh": 6.9,
+    "battery_autonomy_nights": 3.56,
+    "max_winter_sustainable_dimmer_pct": 74.0
+  },
+  "dusk_to_dawn_winter_sustainable": true,
+  "wiring_notes": [
+    "Measure physical printed cut-marks on the COB LED strip before cutting; never cut between solder pads.",
+    "Verify external photocell voltage rating matches solar battery DC bus (3.7V/5V/12V DC vs 120V AC).",
+    "Mount COB LED inside top ceiling baffle above arch peak grazing a curved Matte-White reflector (25-38 mm air gap)."
+  ]
+}

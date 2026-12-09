@@ -1,0 +1,24 @@
+{
+  "units": 1,
+  "silicone_shore_25A_30A_1to1": {
+    "gen1A_outer_part_A_g": 473,
+    "gen1A_outer_part_B_g": 473,
+    "gen1B_core_part_A_g": 272,
+    "gen1B_core_part_B_g": 272,
+    "cure_inhibition_warning": "Keep neutral/tin-cure caulk (GE Silicone 2), sulfur clay, and latex gloves strictly away from uncured platinum silicone."
+  },
+  "gfrc_concrete_batch": {
+    "total_wet_slurry_g": 2309,
+    "white_gfrc_dry_premix_g": 1859,
+    "iron_oxide_pigment_g": 112,
+    "water_w_c_0_32_g": 335,
+    "chopped_ar_fiberglass_g": 35,
+    "mixing_and_curing_protocol": [
+      "Dry-blend iron oxide pigment into white GFRC premix for 2 minutes before adding water.",
+      "Use PCE superplasticizer for creamy flow at w/c = 0.32; NEVER add extra water to make concrete flow.",
+      "Fold chopped AR fiberglass in gently during the final 45 seconds only to prevent fiber clumping.",
+      "Pour in 3 lifts on a 20-deg tilt wedge with 45-60s external orbital vibration per lift.",
+      "Screed flat, cover tightly with plastic wrap for 18-24h wet cure, mist-bag 48h, air-dry 72h, then apply 2 coats Miracle Sealants 511."
+    ]
+  }
+}

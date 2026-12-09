@@ -1,0 +1,207 @@
+{
+  "stl_dir": "/tmp/v3_audit/molds",
+  "thresholds": {
+    "min_z_mm": 6.5,
+    "min_bed_cm2": 8.0,
+    "max_ceil_cm2": 6.0
+  },
+  "total_files": 11,
+  "all_zero_support_ready": true,
+  "failing_files": [],
+  "files": [
+    {
+      "file": "01_Gen1A_Positive_Master.stl",
+      "xyz_span_mm": [
+        215.02,
+        170.43,
+        107.99
+      ],
+      "z_min_mm": 0.0,
+      "bed_contact_cm2": 298.24,
+      "flat_ceiling_above_threshold_cm2": 4.9,
+      "ceiling_z_levels_mm": [
+        31.0,
+        43.0,
+        44.0,
+        55.0,
+        62.0,
+        63.0,
+        64.0,
+        65.0,
+        66.0,
+        67.0
+      ],
+      "zero_support_ready": true
+    },
+    {
+      "file": "02_Gen1A_Outer_Mother_Baseplate.stl",
+      "xyz_span_mm": [
+        215.01,
+        206.02,
+        12.92
+      ],
+      "z_min_mm": 0.0,
+      "bed_contact_cm2": 373.65,
+      "flat_ceiling_above_threshold_cm2": 0.0,
+      "ceiling_z_levels_mm": [],
+      "zero_support_ready": true
+    },
+    {
+      "file": "03_Gen1A_Outer_Mother_Left_Wing.stl",
+      "xyz_span_mm": [
+        206.02,
+        118.09,
+        107.65
+      ],
+      "z_min_mm": 0.0,
+      "bed_contact_cm2": 203.96,
+      "flat_ceiling_above_threshold_cm2": 4.68,
+      "ceiling_z_levels_mm": [
+        10.0,
+        12.0,
+        13.0,
+        16.0,
+        17.0,
+        41.0,
+        42.0,
+        53.0,
+        95.0
+      ],
+      "zero_support_ready": true
+    },
+    {
+      "file": "04_Gen1A_Outer_Mother_Right_Wing.stl",
+      "xyz_span_mm": [
+        206.02,
+        118.14,
+        107.53
+      ],
+      "z_min_mm": 0.0,
+      "bed_contact_cm2": 203.88,
+      "flat_ceiling_above_threshold_cm2": 4.75,
+      "ceiling_z_levels_mm": [
+        10.0,
+        12.0,
+        13.0,
+        16.0,
+        17.0,
+        41.0,
+        42.0,
+        53.0,
+        95.0
+      ],
+      "zero_support_ready": true
+    },
+    {
+      "file": "05B_Dual_Pin_Ejector_Press_Tool.stl",
+      "xyz_span_mm": [
+        156.03,
+        58.02,
+        31.16
+      ],
+      "z_min_mm": 0.0,
+      "bed_contact_cm2": 79.22,
+      "flat_ceiling_above_threshold_cm2": 0.0,
+      "ceiling_z_levels_mm": [],
+      "zero_support_ready": true
+    },
+    {
+      "file": "05_Gen1A_Stepped_Ejector_Plugs_x2.stl",
+      "xyz_span_mm": [
+        130.4,
+        40.4,
+        9.22
+      ],
+      "z_min_mm": 0.0,
+      "bed_contact_cm2": 24.46,
+      "flat_ceiling_above_threshold_cm2": 0.0,
+      "ceiling_z_levels_mm": [],
+      "zero_support_ready": true
+    },
+    {
+      "file": "06_Gen1B_Inner_Core_Bridge.stl",
+      "xyz_span_mm": [
+        215.01,
+        118.47,
+        81.09
+      ],
+      "z_min_mm": 0.0,
+      "bed_contact_cm2": 200.66,
+      "flat_ceiling_above_threshold_cm2": 0.0,
+      "ceiling_z_levels_mm": [],
+      "zero_support_ready": true
+    },
+    {
+      "file": "07_Gen1B_Core_Boot_Baseplate.stl",
+      "xyz_span_mm": [
+        215.01,
+        191.02,
+        12.23
+      ],
+      "z_min_mm": 0.0,
+      "bed_contact_cm2": 375.04,
+      "flat_ceiling_above_threshold_cm2": 0.0,
+      "ceiling_z_levels_mm": [],
+      "zero_support_ready": true
+    },
+    {
+      "file": "08_Gen1B_Core_Boot_Left_Wing.stl",
+      "xyz_span_mm": [
+        191.03,
+        94.04,
+        107.63
+      ],
+      "z_min_mm": 0.0,
+      "bed_contact_cm2": 145.28,
+      "flat_ceiling_above_threshold_cm2": 5.71,
+      "ceiling_z_levels_mm": [
+        10.0,
+        12.0,
+        13.0,
+        18.0,
+        19.0,
+        43.0,
+        44.0,
+        55.0,
+        95.0
+      ],
+      "zero_support_ready": true
+    },
+    {
+      "file": "09_Gen1B_Core_Boot_Right_Wing.stl",
+      "xyz_span_mm": [
+        191.03,
+        94.04,
+        107.63
+      ],
+      "z_min_mm": 0.0,
+      "bed_contact_cm2": 145.15,
+      "flat_ceiling_above_threshold_cm2": 5.7,
+      "ceiling_z_levels_mm": [
+        10.0,
+        12.0,
+        13.0,
+        18.0,
+        19.0,
+        43.0,
+        44.0,
+        55.0,
+        95.0
+      ],
+      "zero_support_ready": true
+    },
+    {
+      "file": "10_Gen2_20deg_Concrete_Pour_Tilt_Wedge.stl",
+      "xyz_span_mm": [
+        208.03,
+        114.65,
+        36.68
+      ],
+      "z_min_mm": 0.0,
+      "bed_contact_cm2": 234.58,
+      "flat_ceiling_above_threshold_cm2": 0.0,
+      "ceiling_z_levels_mm": [],
+      "zero_support_ready": true
+    }
+  ]
+}

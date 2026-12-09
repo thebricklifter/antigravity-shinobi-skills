@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="py-1.5 space-y-2 min-w-0">
+    <!-- Single Compact Control Row (<= 430px total widget height for inline chat) -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)] text-xs">
+      <div class="flex items-center gap-1 overflow-x-auto whitespace-nowrap">
+        <button id="st-bed" onclick="jumpStep(0)" class="px-2 py-1 rounded font-medium border transition">1 · Off Bed</button>
+        <button id="st-03" onclick="jumpStep(50)" class="px-2 py-1 rounded font-medium border transition">2 · Stand 03 Up</button>
+        <button id="st-flip" onclick="jumpStep(82)" class="px-2 py-1 rounded font-medium border transition">3 · Flip 01 Down</button>
+        <button id="st-fit" onclick="jumpStep(100)" class="px-2 py-1 rounded font-medium border transition">4 · Clicked!</button>
+      </div>
+      <div class="flex items-center gap-2 min-w-0 flex-1 sm:flex-initial justify-end">
+        <input id="fit-slider" type="range" min="0" max="100" value="100" oninput="onSlide(this.value)" class="accent-[var(--primary)] w-24 sm:w-28" aria-label="Assembly progress" />
+        <button id="btn-play" onclick="togglePlay()" class="px-2.5 py-1 rounded font-medium bg-[var(--primary)] text-[var(--primary-foreground)] shrink-0">▶ Replay</button>
+      </div>
+    </div>
+
+    <!-- 360° Interactive WebGL2 Viewport -->
+    <div class="relative w-full rounded border border-[var(--card-border)] overflow-hidden" style="height: 364px;">
+      <canvas id="gl-fit" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+      <div id="load-msg" class="absolute inset-0 flex items-center justify-center bg-black/65 text-white text-xs font-mono">
+        Building Exact V3 Slim STLs (01 Master + 02 Baseplate + 03 Left Wing)…
+      </div>
+      <div class="absolute top-2 left-2.5 right-2.5 flex flex-wrap items-center justify-between gap-1.5 pointer-events-none text-xs">
+        <span id="hud-step" class="px-2 py-0.5 rounded bg-black/75 text-amber-200 border border-amber-500/40 font-mono"></span>
+        <div class="flex items-center gap-1.5 pointer-events-auto">
+          <button onclick="toggleGhost()" id="btn-ghost" class="px-2 py-0.5 rounded bg-black/75 text-sky-300 border border-sky-500/50 font-mono">
+            Ghost 04+05: OFF
+          </button>
+          <button onclick="toggleSpin()" id="btn-spin" class="px-2 py-0.5 rounded bg-black/75 text-slate-200 border border-slate-600 font-mono">
+            ⟳ Spin: ON
+          </button>
+        </div>
+      </div>
+      <div class="absolute bottom-2 left-2.5 right-2.5 flex flex-wrap items-center justify-between gap-1.5 pointer-events-none text-xs text-slate-100">
+        <span class="bg-black/75 px-2 py-0.5 rounded">01 Cream · 02 Terracotta · 03 Apricot · Drag to orbit · Scroll to zoom</span>
+        <span class="bg-black/75 px-2 py-0.5 rounded font-mono text-cyan-300">Gold=45° Cones · Cyan=M6 Bolts</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CORNERS = [[0,0,0],[1,0,0],[1,1,0],[0,1,0],[0,0,1],[1,0,1],[1,1,1],[0,1,1]];
+    const EDGES = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+    const FACES_CCW = [[0,3,2,1],[4,5,6,7],[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5]];
+
+    const MC = (() => {
+      const elook = {};
+      EDGES.forEach(([u, v], i) => { elook[u + ',' + v] = i; elook[v + ',' + u] = i; });
+      const tris = Array.from({ length: 256 }, () => []);
+      const cWeights = Array.from({ length: 256 }, () => [[], []]);
+      for (let mask = 0; mask < 256; mask++) {
+        const nextE = new Map();
+        for (const f of FACES_CCW) {
+          const bits = f.map(v => (mask >> v) & 1);
+          const fe = [0,1,2,3].map(m => elook[f[m] + ',' + f[(m+1)%4]]);
+          const s = bits[0]+bits[1]+bits[2]+bits[3];
+          if (s === 0 || s === 4) continue;
+          if ((bits[0]===1 && bits[1]===0 && bits[2]===1 && bits[3]===0) ||
+              (bits[0]===0 && bits[1]===1 && bits[2]===0 && bits[3]===1)) {
+            for (let m = 0; m < 4; m++) if (bits[m] === 1) nextE.set(fe[(m+3)%4], fe[m]);
+          } else {
+            let en = -1, ex = -1;
+            for (let m = 0; m < 4; m++) {
+              if (bits[m] === 0 && bits[(m+1)%4] === 1) en = fe[m];
+              else if (bits[m] === 1 && bits[(m+1)%4] === 0) ex = fe[m];
+            }
+            nextE.set(en, ex);
+          }
+        }
+        const vis = new Set();
+        let cSlot = 0;
+        for (const eStart of nextE.keys()) {
+          if (vis.has(eStart)) continue;
+          const cyc = [];
+          let cur = eStart;
+          while (!vis.has(cur)) { vis.add(cur); cyc.push(cur); cur = nextE.get(cur); }
+          if (cyc.length === 3) tris[mask].push([cyc[0], cyc[1], cyc[2]]);
+          else if (cyc.length >= 4) {
+            const vid = 12 + cSlot;
+            cWeights[mask][cSlot] = cyc.slice();
+            for (let k = 0; k < cyc.length; k++) tris[mask].push([cyc[k], cyc[(k+1)%cyc.length], vid]);
+            cSlot++;
+          }
+        }
+      }
+      return { tris, cWeights };
+    })();
+
+    function chPair(d1, d2, c) {
+      if (c <= 0) return Math.max(d1, d2);
+      const a1 = Math.max(d1 + c, 0), a2 = Math.max(d2 + c, 0);
+      const dSh = Math.max(d1, d2);
+      return (a1 > 0 && a2 > 0) ? Math.max(dSh, (a1 + a2) * 0.70710678 - c) : dSh;
+    }
+    function sBox(x, y, z, x0, x1, y0, y1, z0, z1, r = 0) {
+      const dx = Math.abs(x - 0.5*(x0+x1)) - (0.5*(x1-x0) - r);
+      const dy = Math.abs(y - 0.5*(y0+y1)) - (0.5*(y1-y0) - r);
+      const dz = Math.abs(z - 0.5*(z0+z1)) - (0.5*(z1-z0) - r);
+      return Math.hypot(Math.max(dx,0), Math.max(dy,0), Math.max(dz,0)) + Math.min(Math.max(dx, dy, dz), 0) - r;
+    }
+    function sCylX(x, y, z, cy, cz, r, x0, x1, ch = 0) {
+      const dr = Math.hypot(y - cy, z - cz) - r, dx = Math.abs(x - 0.5*(x0+x1)) - 0.5*(x1-x0);
+      return ch > 0 ? chPair(dr, dx, ch) : (Math.hypot(Math.max(dr,0), Math.max(dx,0)) + Math.min(Math.max(dr, dx), 0));
+    }
+    function sCylY(x, y, z, cx, cz, r, y0, y1, ch = 0) {
+      const dr = Math.hypot(x - cx, z - cz) - r, dy = Math.abs(y - 0.5*(y0+y1)) - 0.5*(y1-y0);
+      return ch > 0 ? chPair(dr, dy, ch) : (Math.hypot(Math.max(dr,0), Math.max(dy,0)) + Math.min(Math.max(dr, dy), 0));
+    }
+    function sConeZ(x, y, z, cx, cy, z0, z1, r0, r1) {
+      const t = Math.max(0, Math.min(1, (z - z0) / Math.max(0.5, z1 - z0)));
+      return Math.max(Math.hypot(x - cx, y - cy) - (r0 + t * (r1 - r0)), z0 - z, z - z1);
+    }
+    function sConePinY(x, y, z, cx, cz, yTip, yBase, rTip = 2.4, rBase = 4.2) {
+      const yLo = Math.min(yTip, yBase), yHi = Math.max(yTip, yBase);
+      const t = Math.max(0, Math.min(1, (y - yTip) / (yBase - yTip)));
+      return chPair(Math.hypot(x - cx, z - cz) - (rTip + t*(rBase - rTip)), Math.max(yLo - y, y - yHi), 0.4);
+    }
+    function sDeepArchY(x, y, z, cx, w, zSillInner, zPeak, yGlass, yFront) {
+      const r = 0.5 * w, zSp = zPeak - r;
+      const zBot = zSillInner - 0.404 * Math.max(0, y - yGlass);
+      const dx = Math.abs(x - cx) - r, dz = Math.max(zBot - z, z - zSp);
+      const dRect = Math.hypot(Math.max(dx,0), Math.max(dz,0)) + Math.min(Math.max(dx, dz), 0);
+      return Math.max(Math.min(dRect, Math.hypot(x - cx, z - zSp) - r), yGlass - 3 - y, y - (yFront + 6));
+    }
+    function vaultEllDist(y, z, yBack, ry, zSp, rz) {
+      if (z <= zSp) return y - (yBack + ry);
+      const dy = Math.max(y - yBack, 0), dz = Math.max(z - zSp, 0);
+      const u = dy / ry, v = dz / rz, q = Math.hypot(u, v);
+      if (q <= 1e-5) return -Math.min(ry, rz);
+      const gq = Math.max(Math.hypot(u / Math.max(q * ry, 1e-6), v / Math.max(q * rz, 1e-6)), 1 / Math.max(ry, rz));
+      return (q - 1) / gq;
+    }
+    function sAllEdgeVault(x, y, z, hw, yBack, yFront, zBot, zSp, zTop, draftDeg = 1.0, chamf = 2.4) {
+      const depth = Math.max(1, yFront - yBack);
+      const yRel = Math.max(0, Math.min(depth, y - yBack));
+      const shrink = Math.tan(draftDeg * Math.PI / 180) * yRel;
+      const hwLoc = hw - shrink, zbLoc = zBot + shrink * 0.5, ry = depth, rz = Math.max(5, (zTop - shrink * 0.5) - zSp);
+      const dTopFront = vaultEllDist(y, z, yBack, ry, zSp, rz);
+      const dx = Math.abs(x) - hwLoc, dBack = yBack - y, dBot = zbLoc - z, cs = 0.75 * chamf;
+      return chPair(dx, Math.max(chPair(dBot, dTopFront, cs), chPair(dBot, dBack, cs), chPair(dBack, dTopFront, cs)), chamf);
+    }
+    function sRimHandleY(x, y, z, xOuter, sgn, yTopRim, z0, z1) {
+      const xa = sgn < 0 ? -xOuter : (xOuter - 11.5), xb = sgn < 0 ? (-xOuter + 11.5) : xOuter;
+      const outer = sBox(x, y, z, xa, xb, yTopRim - 16.5, yTopRim + 3, z0, z1, 2.2);
+      const hole = sBox(x, y, z, xa - 2, xb + 2, yTopRim - 10, yTopRim + 1, z0 + 6.5, z1 - 6.5, 2.4);
+      return chPair(Math.max(outer, -hole), sgn < 0 ? (-x - xOuter) : (x - xOuter), 1.4);
+    }
+
+    function buildV3First3SDFs() {
+      // Exact Option 2A V3 Slim Dimensions (186 x 78 x 168 mm)
+      const hw = 93.0, depth = 78.0, zSp = 110.0, height = 168.0, cavD = 60.0, bxPos = 48.0, archW = 31.0, ejX = 45.0;
+      const jWallX = hw + 14.5;  // 107.5 mm
+      const boltX  = hw + 7.6;   // 100.6 mm
+      const coneX  = hw + 2.0;   // 95.0 mm
+      const jbX    = hw - 24.0;  // 69.0 mm
+      const zJLo   = -19.0, zJHi = height + 19.0; // -19 .. 187 mm
+
+      const outer = (x,y,z) => sAllEdgeVault(x,y,z, hw, 0, depth, 0, zSp, height, 1.0, 2.4);
+      const cavMain = (x,y,z) => {
+        const taper = 0.04366 * (cavD - Math.max(0, Math.min(cavD, y)));
+        const dVOut = vaultEllDist(Math.max(y, 0), z, 0, depth, zSp, height - zSp);
+        const dVIn = dVOut + (18.0 - 0.30 * taper);
+        const boxIn = sBox(x,y,z, -((hw-16.5)+taper), (hw-16.5)+taper, -6, cavD, 17.0 - 0.22*taper, (height-17.6) + 0.30*taper, 2.8);
+        return chPair(boxIn, dVIn, 3.0);
+      };
+      const rabbet = (x,y,z) => sBox(x,y,z, -(hw-11.5), hw-11.5, -3, 6, 15.5, 138.0, 2.2);
+      const arches = (x,y,z) => Math.min(
+        sDeepArchY(x,y,z, -bxPos, archW, 26, 104, cavD, depth),
+        sDeepArchY(x,y,z, 0, archW, 26, 104, cavD, depth),
+        sDeepArchY(x,y,z, +bxPos, archW, 26, 104, cavD, depth)
+      );
+      const botPorts = (x,y,z) => Math.min(
+        Math.max(sBox(x,y,z, bxPos-11, bxPos+11, 16.5, 41.5, -2, 9, 3.2), (y - 33.5) - (9.0 - z)),
+        sConeZ(x,y,z, -bxPos, 27.0, -2.0, 10.5, 10.8, 7.6)
+      );
+
+      const saddleGuard = (x,y,z, pad=0) => {
+        const xg = hw + 0.2 - pad;
+        return Math.min(sBox(x,y,z, -120, -xg, -25, -4.8+pad, 43.5-pad, 124.5+pad, 2.0), sBox(x,y,z, xg, 120, -25, -4.8+pad, 43.5-pad, 124.5+pad, 2.0));
+      };
+      const omegaOuter = (x,y,z) => {
+        const xdz = 0.0524 * Math.abs(x), hwy = (hw + 8.5) - 0.02618 * Math.max(0, Math.min(depth + 26, y + 16));
+        const raw = Math.max(
+          Math.min(sAllEdgeVault(x,y,z, hw+8.5, -16, depth+9, -5.8, zSp+4, height+5.8, 1.3, 3.0), sBox(x,y,z, -(hw+8.5), hw+8.5, -16, 22, -5.8, height+5.8, 2.5)),
+          sBox(x,y,z, -hwy, hwy, -16, depth+9, -5.8 + xdz*0.25, height+5.8 - xdz*0.25)
+        );
+        return Math.max(raw, -saddleGuard(x,y,z, 0));
+      };
+      const moldPosExact = (x,y,z) => {
+        const yn = Math.max(0, -y), flz = 0.18 * yn;
+        const skirt = Math.max(sAllEdgeVault(x, Math.max(y,0), z, hw, -25, depth, -flz, zSp, height+flz, 1.0, 2.4), -18 - y, y - 2.6);
+        const hs = Math.min(outer(x,y,z), skirt);
+        return Math.min(Math.max(hs, -arches(x,y,z), -botPorts(x,y,z)), cavMain(x,y,z), rabbet(x,y,z));
+      };
+      const sOuter = (x,y,z) => Math.max(omegaOuter(x,y,z), -moldPosExact(x,y,z));
+
+      const bridgeSlab = (x,y,z) => sBox(x,y,z, -jWallX, jWallX, -30.5, -19.6, 44.0, 124.0, 5.5);
+      // 01: Positive Master
+      const mPos = (x,y,z) => {
+        const ycl = Math.max(y, -16.0);
+        const mBody = chPair(moldPosExact(x, ycl, z) + 0.55, -30.5 - y, 1.5);
+        const mClean = Math.max(mBody, -(sOuter(x,y,z) - 0.55));
+        const holes = Math.min(
+          sCylY(x,y,z, -boltX, 53, 3.2, -32, -18, 0.8), sCylY(x,y,z, -boltX, 115, 3.2, -32, -18, 0.8),
+          sCylY(x,y,z, +boltX, 53, 3.2, -32, -18, 0.8), sCylY(x,y,z, +boltX, 115, 3.2, -32, -18, 0.8),
+          sCylY(x,y,z, -bxPos, 64, 2.75, -32, cavD, 0.8), sCylY(x,y,z, 0, 64, 2.75, -32, cavD, 0.8), sCylY(x,y,z, +bxPos, 64, 2.75, -32, cavD, 0.8)
+        );
+        return Math.max(Math.min(mClean, bridgeSlab(x,y,z)), -holes);
+      };
+
+      const saddleNibs = (x,y,z) => Math.min(
+        sConePinY(x,y,z, -boltX, 68, -16.6, -20.2, 2.1, 4.1), sConePinY(x,y,z, -boltX, 100, -16.6, -20.2, 2.1, 4.1),
+        sConePinY(x,y,z, +boltX, 68, -16.6, -20.2, 2.1, 4.1), sConePinY(x,y,z, +boltX, 100, -16.6, -20.2, 2.1, 4.1)
+      );
+
+      // 02: Outer Mother Baseplate
+      const jacketBase = (x,y,z) => {
+        const slab = sBox(x,y,z, -jWallX, jWallX, depth+9.8, depth+19.2, zJLo, zJHi, 7.5);
+        const ej = Math.min(
+          sCylY(x,y,z, -ejX, 84, 17, depth+9, depth+20, 0.9), sCylY(x,y,z, +ejX, 84, 17, depth+9, depth+20, 0.9),
+          sCylY(x,y,z, -ejX, 84, 21, depth+9, depth+14.2, 0.8), sCylY(x,y,z, +ejX, 84, 21, depth+9, depth+14.2, 0.8)
+        );
+        const bolts = Math.min(
+          sCylY(x,y,z, -jbX, -13.5, 3.2, depth+9, depth+20, 0.8), sCylY(x,y,z, -jbX, height+13.5, 3.2, depth+9, depth+20, 0.8),
+          sCylY(x,y,z, +jbX, -13.5, 3.2, depth+9, depth+20, 0.8), sCylY(x,y,z, +jbX, height+13.5, 3.2, depth+9, depth+20, 0.8)
+        );
+        return Math.max(slab, -ej, -bolts);
+      };
+      const baseCones = (x,y,z) => Math.min(
+        sConePinY(x,y,z, -coneX, -12, depth+6.2, depth+10.6, 2.4, 4.4), sConePinY(x,y,z, -coneX, height+12, depth+6.2, depth+10.6, 2.4, 4.4),
+        sConePinY(x,y,z, +coneX, -12, depth+6.2, depth+10.6, 2.4, 4.4), sConePinY(x,y,z, +coneX, height+12, depth+6.2, depth+10.6, 2.4, 4.4)
+      );
+
+      // 03 & 04: Outer Mother Left & Right Wings
+      const jWings = (x,y,z) => {
+        const xdz = 0.0524 * Math.abs(x), hwy = (hw + 8.5) - 0.02618 * Math.max(0, Math.min(depth + 26, y + 16));
+        const raw = Math.max(
+          Math.min(
+            sBox(x,y,z, -jWallX, jWallX, -16.0, depth+9.0, zJLo, zJHi, 2.0),
+            sBox(x,y,z, -jWallX, jWallX, -19.0, -4.0, 44.0, 124.0, 2.2),
+            sRimHandleY(x,y,z, jWallX, -1, -16, 2, 40), sRimHandleY(x,y,z, jWallX, -1, -16, 128, 166),
+            sRimHandleY(x,y,z, jWallX, +1, -16, 2, 40), sRimHandleY(x,y,z, jWallX, +1, -16, 128, 166)
+          ),
+          -sBox(x,y,z, -(hw+0.8), hw+0.8, -22, -16, 42, 126, 1.5)
+        );
+        const cutRaw = Math.max(
+          Math.min(sAllEdgeVault(x,y,z, hw+9.3, -16.5, depth+14, -6.6, zSp+4.8, height+6.6, 1.3, 3.0), sBox(x,y,z, -(hw+9.3), hw+9.3, -16.5, 22.8, -6.6, height+6.6, 2.5)),
+          sBox(x,y,z, -(hwy+0.8), hwy+0.8, -16.5, depth+14, -6.6 + xdz*0.25, height+6.6 - xdz*0.25)
+        );
+        const cut = Math.max(cutRaw, -saddleGuard(x,y,z, -0.8));
+        const pockets = Math.min(
+          // Top Saddle sockets + nut windows
+          sConePinY(x,y,z, -boltX, 68, -15.6, -19.5, 2.4, 4.6), sConePinY(x,y,z, -boltX, 100, -15.6, -19.5, 2.4, 4.6),
+          sConePinY(x,y,z, +boltX, 68, -15.6, -19.5, 2.4, 4.6), sConePinY(x,y,z, +boltX, 100, -15.6, -19.5, 2.4, 4.6),
+          sBox(x,y,z, -jWallX-2, -coneX, -14.4, -4.8, 46.5, 59.5, 1.4), sBox(x,y,z, -jWallX-2, -coneX, -14.4, -4.8, 108.5, 121.5, 1.4),
+          sBox(x,y,z, coneX, jWallX+2, -14.4, -4.8, 46.5, 59.5, 1.4), sBox(x,y,z, coneX, jWallX+2, -14.4, -4.8, 108.5, 121.5, 1.4),
+          // Seam & Base nut pockets
+          sBox(x,y,z, -34,-12.5, 0.5,23.5, zJLo-2,-8.4, 1.4), sBox(x,y,z, 12.5,34, 0.5,23.5, zJLo-2,-8.4, 1.4),
+          sBox(x,y,z, -34,-12.5, 38.5,61.5, zJLo-2,-8.4, 1.4), sBox(x,y,z, 12.5,34, 38.5,61.5, zJLo-2,-8.4, 1.4),
+          sBox(x,y,z, -34,-12.5, 0.5,23.5, height+8.4,zJHi+2, 1.4), sBox(x,y,z, 12.5,34, 0.5,23.5, height+8.4,zJHi+2, 1.4),
+          sBox(x,y,z, -34,-12.5, 38.5,61.5, height+8.4,zJHi+2, 1.4), sBox(x,y,z, 12.5,34, 38.5,61.5, height+8.4,zJHi+2, 1.4),
+          sCylX(x,y,z, 12.0, -13.5, 3.2, -13, 13), sCylX(x,y,z, 50.0, -13.5, 3.2, -13, 13),
+          sCylX(x,y,z, 12.0, height+13.5, 3.2, -13, 13), sCylX(x,y,z, 50.0, height+13.5, 3.2, -13, 13),
+          sBox(x,y,z, -80,-54.5, depth-21.5,depth-1.5, zJLo-2,-8.4, 1.4), sBox(x,y,z, 54.5,80, depth-21.5,depth-1.5, zJLo-2,-8.4, 1.4),
+          sBox(x,y,z, -80,-54.5, depth-21.5,depth-1.5, height+8.4,zJHi+2, 1.4), sBox(x,y,z, 54.5,80, depth-21.5,depth-1.5, height+8.4,zJHi+2, 1.4)
+        );
+        return Math.max(raw, -cut, -pockets);
+      };
+
+      const ejPlugs = (x,y,z) => Math.min(
+        sCylY(x,y,z, -ejX, 84, 16.3, depth+10, depth+19.2, 0.9), sCylY(x,y,z, -ejX, 84, 20.2, depth+10, depth+13.4, 0.8),
+        sCylY(x,y,z, +ejX, 84, 16.3, depth+10, depth+19.2, 0.9), sCylY(x,y,z, +ejX, 84, 20.2, depth+10, depth+13.4, 0.8)
+      );
+
+      function m6BoltY(x, y, z, cx, cz, yHead, yTip) {
+        const y0 = Math.min(yHead, yTip), y1 = Math.max(yHead, yTip);
+        const shank = sCylY(x, y, z, cx, cz, 3.0, y0, y1);
+        const head = yHead < yTip ? sCylY(x, y, z, cx, cz, 5.6, yHead - 4.4, yHead) : sCylY(x, y, z, cx, cz, 5.6, yHead, yHead + 4.4);
+        return Math.min(shank, head);
+      }
+      function m6BoltX(x, y, z, cy, cz, xHead, xTip) {
+        return Math.min(sCylX(x,y,z, cy,cz, 3.0, xHead, xTip), sCylX(x,y,z, cy,cz, 5.6, xHead-4.4, xHead), sCylX(x,y,z, cy,cz, 5.4, xTip, xTip+4.4));
+      }
+
+      const boltsBaseL = (x,y,z) => Math.min(m6BoltY(x,y,z, -jbX, -13.5, depth+19.5, depth-10), m6BoltY(x,y,z, -jbX, height+13.5, depth+19.5, depth-10));
+      const boltsTopL  = (x,y,z) => Math.min(m6BoltY(x,y,z, -boltX, 53.0, -30.5, -5.5), m6BoltY(x,y,z, -boltX, 115.0, -30.5, -5.5));
+      const boltsGhost = (x,y,z) => Math.min(
+        m6BoltY(x,y,z, +jbX, -13.5, depth+19.5, depth-10), m6BoltY(x,y,z, +jbX, height+13.5, depth+19.5, depth-10),
+        m6BoltY(x,y,z, +boltX, 53.0, -30.5, -5.5), m6BoltY(x,y,z, +boltX, 115.0, -30.5, -5.5),
+        m6BoltX(x,y,z, 12.0, -13.5, -16, 16), m6BoltX(x,y,z, 50.0, -13.5, -16, 16),
+        m6BoltX(x,y,z, 12.0, height+13.5, -16, 16), m6BoltX(x,y,z, 50.0, height+13.5, -16, 16)
+      );
+
+      return {
+        mPos, saddleNibs, jacketBase, baseCones,
+        jacketL: (x,y,z) => chPair(jWings(x,y,z), x + 0.05, 0.6),
+        jacketR: (x,y,z) => chPair(jWings(x,y,z), 0.05 - x, 0.6),
+        ejPlugs, boltsBaseL, boltsTopL, boltsGhost
+      };
+    }
+
+    function meshSDF(gl, fn, bounds, pitch) {
+      const [[x0,x1],[y0,y1],[z0,z1]] = bounds;
+      const nx = Math.ceil((x1 - x0) / pitch) + 3, ny = Math.ceil((y1 - y0) / pitch) + 3, nz = Math.ceil((z1 - z0) / pitch) + 3;
+      const ox = x0 - pitch, oy = y0 - pitch, oz = z0 - pitch;
+      const grid = new Float32Array(nx * ny * nz), sY = nz, sX = ny * nz;
+      for (let i = 0; i < nx; i++) {
+        const px = ox + i * pitch, bi = (i === 0 || i === nx - 1);
+        for (let j = 0; j < ny; j++) {
+          const py = oy + j * pitch, bij = bi || (j === 0 || j === ny - 1), base = i * sX + j * sY;
+          for (let k = 0; k < nz; k++) {
+            if (bij || k === 0 || k === nz - 1) grid[base + k] = 10.0;
+            else { let v = fn(px, py, oz + k * pitch); if (Math.abs(v) < 1e-4) v = 1e-4; grid[base + k] = v; }
+          }
+        }
+      }
+      const posArr = [], idxArr = [], keyMap = new Map(), sK = 5, sJ = nz * sK, sI = ny * sJ;
+      function getEV(gi, gj, gk, ax, xA, yA, zA, sA, xB, yB, zB, sB) {
+        const key = gi * sI + gj * sJ + gk * sK + ax;
+        let vid = keyMap.get(key);
+        if (vid !== undefined) return vid;
+        const t = Math.max(0.03, Math.min(0.97, sA / (sA - sB)));
+        vid = posArr.length / 3;
+        posArr.push(xA + t*(xB - xA), yA + t*(yB - yA), zA + t*(zB - zA));
+        keyMap.set(key, vid);
+        return vid;
+      }
+      const cVal = new Float32Array(8), cX = new Float32Array(8), cY = new Float32Array(8), cZ = new Float32Array(8), slotVid = new Int32Array(14);
+      for (let i = 0; i < nx - 1; i++) for (let j = 0; j < ny - 1; j++) for (let k = 0; k < nz - 1; k++) {
+        let mask = 0;
+        for (let c = 0; c < 8; c++) { const v = grid[(i+CORNERS[c][0])*sX + (j+CORNERS[c][1])*sY + (k+CORNERS[c][2])]; cVal[c] = v; if (v < 0) mask |= (1 << c); }
+        if (mask === 0 || mask === 255) continue;
+        for (let c = 0; c < 8; c++) { cX[c] = ox + (i+CORNERS[c][0])*pitch; cY[c] = oy + (j+CORNERS[c][1])*pitch; cZ[c] = oz + (k+CORNERS[c][2])*pitch; }
+        for (let e = 0; e < 12; e++) {
+          const u = EDGES[e][0], v = EDGES[e][1];
+          if (((mask >> u) & 1) === ((mask >> v) & 1)) continue;
+          const cu = CORNERS[u], cv = CORNERS[v], ax = cu[0] !== cv[0] ? 0 : (cu[1] !== cv[1] ? 1 : 2);
+          slotVid[e] = getEV(i+Math.min(cu[0],cv[0]), j+Math.min(cu[1],cv[1]), k+Math.min(cu[2],cv[2]), ax, cX[u],cY[u],cZ[u],cVal[u], cX[v],cY[v],cZ[v],cVal[v]);
+        }
+        for (let cs = 0; cs < 2; cs++) {
+          const cyc = MC.cWeights[mask][cs];
+          if (!cyc.length) continue;
+          let mx = 0, my = 0, mz = 0;
+          for (const eid of cyc) { const vv = slotVid[eid]*3; mx += posArr[vv]; my += posArr[vv+1]; mz += posArr[vv+2]; }
+          slotVid[12+cs] = posArr.length / 3;
+          posArr.push(mx/cyc.length, my/cyc.length, mz/cyc.length);
+        }
+        for (const [a, b, c] of MC.tris[mask]) idxArr.push(slotVid[a], slotVid[b], slotVid[c]);
+      }
+      const nv = posArr.length / 3, nrmArr = new Float32Array(posArr.length), eh = 0.14, inv2h = 0.5 / eh;
+      for (let m = 0; m < nv; m++) {
+        let px = posArr[m*3], py = posArr[m*3+1], pz = posArr[m*3+2];
+        for (let it = 0; it < 2; it++) {
+          const f0 = fn(px, py, pz);
+          if (Math.abs(f0) < 0.006) break;
+          const gx = (fn(px+eh,py,pz)-fn(px-eh,py,pz))*inv2h, gy = (fn(px,py+eh,pz)-fn(px,py-eh,pz))*inv2h, gz = (fn(px,py,pz+eh)-fn(px,py,pz-eh))*inv2h;
+          const g2 = gx*gx + gy*gy + gz*gz;
+          if (g2 > 0.08) { const st = Math.max(-0.5*pitch, Math.min(0.5*pitch, -0.82 * f0 / g2)); px += st*gx; py += st*gy; pz += st*gz; }
+        }
+        posArr[m*3] = px; posArr[m*3+1] = py; posArr[m*3+2] = pz;
+        const gx = fn(px+eh,py,pz)-fn(px-eh,py,pz), gy = fn(px,py+eh,pz)-fn(px,py-eh,pz), gz = fn(px,py,pz+eh)-fn(px,py,pz-eh), gln = Math.hypot(gx,gy,gz) || 1;
+        nrmArr[m*3] = gx/gln; nrmArr[m*3+1] = gy/gln; nrmArr[m*3+2] = gz/gln;
+      }
+      const vboPos = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vboPos); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(posArr), gl.STATIC_DRAW);
+      const vboNrm = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vboNrm); gl.bufferData(gl.ARRAY_BUFFER, nrmArr, gl.STATIC_DRAW);
+      const ibo = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(idxArr), gl.STATIC_DRAW);
+      return { vboPos, vboNrm, ibo, count: idxArr.length };
+    }
+
+    function buildTableGrid(gl) {
+      // Subtle workbench plane at Z = -0.3 mm
+      const pos = [-380,-160,-0.3, 380,-160,-0.3, 380,160,-0.3, -380,160,-0.3];
+      const nrm = [0,0,1, 0,0,1, 0,0,1, 0,0,1];
+      const idx = [0,1,2, 0,2,3];
+      const vboPos = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vboPos); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pos), gl.STATIC_DRAW);
+      const vboNrm = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vboNrm); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(nrm), gl.STATIC_DRAW);
+      const ibo = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(idx), gl.STATIC_DRAW);
+      return { vboPos, vboNrm, ibo, count: 6 };
+    }
+
+    const VS = `#version 300 es
+      layout(location=0) in vec3 a_pos;
+      layout(location=1) in vec3 a_nrm;
+      uniform mat4 u_proj, u_view, u_model;
+      out vec3 v_nrm, v_pos;
+      void main() {
+        vec4 wp = u_model * vec4(a_pos, 1.0);
+        v_pos = wp.xyz;
+        v_nrm = mat3(u_model) * a_nrm;
+        gl_Position = u_proj * u_view * wp;
+      }`;
+    const FS = `#version 300 es
+      precision highp float;
+      in vec3 v_nrm, v_pos;
+      uniform vec4 u_color;
+      uniform int u_mode;
+      out vec4 outColor;
+      void main() {
+        if (u_mode == 2) {
+          float gx = abs(mod(v_pos.x + 400.0, 25.0) - 12.5);
+          float gy = abs(mod(v_pos.y + 400.0, 25.0) - 12.5);
+          float line = (gx > 11.9 || gy > 11.9) ? 1.0 : 0.0;
+          vec3 col = mix(u_color.rgb, u_color.rgb * 1.25 + vec3(0.06), line);
+          outColor = vec4(col, u_color.a);
+          return;
+        }
+        vec3 N = normalize(v_nrm);
+        if (!gl_FrontFacing) N = -N;
+        vec3 L1 = normalize(vec3(0.46, -0.58, 0.67));
+        vec3 L2 = normalize(vec3(-0.55, 0.44, 0.71));
+        float d1 = max(dot(N, L1), 0.0), d2 = max(dot(N, L2), 0.0);
+        vec3 lit = u_color.rgb * (0.42 + 0.54 * d1 + 0.24 * d2);
+        if (u_mode == 1) lit = min(lit * 1.24 + vec3(0.10), vec3(1.0));
+        outColor = vec4(lit, u_color.a);
+      }`;
+
+    function mat4Mul(a, b) {
+      const o = new Float32Array(16);
+      for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c*4+r] = a[r]*b[c*4] + a[4+r]*b[c*4+1] + a[8+r]*b[c*4+2] + a[12+r]*b[c*4+3];
+      return o;
+    }
+    function mat4Translate(tx, ty, tz) { return new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, tx,ty,tz,1]); }
+    function mat4RotX(rad) { const c = Math.cos(rad), s = Math.sin(rad); return new Float32Array([1,0,0,0, 0,c,s,0, 0,-s,c,0, 0,0,0,1]); }
+    function mat4RotY(rad) { const c = Math.cos(rad), s = Math.sin(rad); return new Float32Array([c,0,-s,0, 0,1,0,0, s,0,c,0, 0,0,0,1]); }
+    function mat4Persp(fov, asp, n, f) { const t = 1/Math.tan(fov*0.5), nf = 1/(n-f); return new Float32Array([t/asp,0,0,0, 0,t,0,0, 0,0,(f+n)*nf,-1, 0,0,2*f*n*nf,0]); }
+    function mat4LookAt(eye, tgt, up) {
+      let zx=eye[0]-tgt[0], zy=eye[1]-tgt[1], zz=eye[2]-tgt[2], zl=Math.hypot(zx,zy,zz)||1; zx/=zl; zy/=zl; zz/=zl;
+      let xx=up[1]*zz-up[2]*zy, xy=up[2]*zx-up[0]*zz, xz=up[0]*zy-up[1]*zx, xl=Math.hypot(xx,xy,xz)||1; xx/=xl; xy/=xl; xz/=xl;
+      let yx=zy*xz-zz*xy, yy=zz*xx-zx*xz, yz=zx*xy-zy*xx;
+      return new Float32Array([xx,yx,zx,0, xy,yy,zy,0, xz,yz,zz,0, -(xx*eye[0]+xy*eye[1]+xz*eye[2]), -(yx*eye[0]+yy*eye[1]+yz*eye[2]), -(zx*eye[0]+zy*eye[1]+zz*eye[2]), 1]);
+    }
+    function smooth(x) { const c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c); }
+
+    const canvas = document.getElementById('gl-fit');
+    const gl = canvas.getContext('webgl2', { antialias: true, depth: true, alpha: false });
+    let prog, locs, meshes = null;
+    let progress = 1.0;        // Starts in clear assembled view, or replays 0 -> 100%
+    let playing = true;        // Auto-plays gentle assembly loop once built!
+    let playPhase = 0.0;       // Cycle timer
+    let autoSpin = true;
+    let showGhost = false;
+    let yaw = 0.42, pitch = 0.34, zoomMul = 1.0;
+    let dragging = false, lx = 0, ly = 0, lastTs = performance.now();
+
+    // Upright Mold Frame on Z=0 Workbench: x_u = x_cad, y_u = z_cad - 84, z_u = 97.2 - y_cad
+    const TO_UPRIGHT = mat4Mul(mat4Translate(0, -84.0, 97.2), mat4RotX(-Math.PI * 0.5));
+
+    function getTransforms(t) {
+      // 02 Baseplate stays flat on Z=0 with 4 Gold cones pointing UP the entire time!
+      const m02 = TO_UPRIGHT;
+
+      // 03 Left Wing:
+      // t=0: Lies flat on outer left wall (x_cad=-107.5 on Z=0) at left of 02
+      // t=0..0.34: Rises, rotates +90° upright, hovers +44 mm above 02's Left 2 cones
+      // t=0.34..0.50: Drops straight down -Z onto 02's Left 2 Gold cones!
+      const pA = smooth(t / 0.34);
+      const pB = smooth((t - 0.34) / 0.16);
+      let m03, boltBaseAlpha = 0, mBoltBase;
+      if (t <= 0.34) {
+        const ang = (1 - pA) * (-Math.PI * 0.5);
+        const pivot = [-54, 0, 58];
+        // At pA=0 (ang=-pi/2): (x_u+54, y_u, z_u-58) -> (-(z_u-58), y_u, x_u+54).
+        // For x_u=-107.5 -> z_rot = -53.5 -> want Z=0 -> cz = +53.5!
+        const cx = (1 - pA) * (-228) + pA * (-54);
+        const cz = (1 - pA) * 53.5 + pA * (58 + 44) + 46 * Math.sin(Math.PI * pA);
+        m03 = mat4Mul(mat4Translate(cx, 0, cz), mat4Mul(mat4RotY(ang), mat4Mul(mat4Translate(-pivot[0], 0, -pivot[2]), TO_UPRIGHT)));
+      } else {
+        const dz3 = (1 - pB) * 44.0;
+        m03 = mat4Mul(mat4Translate(0, 0, dz3), TO_UPRIGHT);
+        boltBaseAlpha = smooth((t - 0.32) / 0.08);
+        mBoltBase = mat4Mul(mat4Translate(0, 0, -(1 - pB) * 34.0), TO_UPRIGHT);
+      }
+
+      // 01 Positive Master:
+      // t=0..0.50: Sits on right of 02, flat ear-bridge on Z=0, 3 arches pointing UP!
+      // t=0.50..0.82: Rises high, flips 180° arches-DOWN, hovers +48 mm over 03's top tower!
+      // t=0.82..1.00: Drops straight down -Z onto 03's top cones (arches float 9.8 mm above 02!)
+      const pC = smooth((t - 0.50) / 0.32);
+      const pD = smooth((t - 0.82) / 0.18);
+      let m01, boltTopAlpha = 0, mBoltTop;
+      if (t <= 0.82) {
+        const ang1 = (1 - pC) * Math.PI;
+        const pivZ = 73.5;
+        // At pC=0 (ang1=pi): z_u=127.7 (ear-bridge) -> -(127.7 - 73.5) = -54.2 -> want Z=0 -> cz = +54.2!
+        const cx1 = (1 - pC) * 232.0;
+        const cz1 = (1 - pC) * 54.2 + pC * (pivZ + 48.0) + 88.0 * Math.sin(Math.PI * pC);
+        m01 = mat4Mul(mat4Translate(cx1, 0, cz1), mat4Mul(mat4RotY(ang1), mat4Mul(mat4Translate(0, 0, -pivZ), TO_UPRIGHT)));
+      } else {
+        const dz1 = (1 - pD) * 48.0;
+        m01 = mat4Mul(mat4Translate(0, 0, dz1), TO_UPRIGHT);
+        boltTopAlpha = smooth((t - 0.80) / 0.08);
+        mBoltTop = mat4Mul(mat4Translate(0, 0, (1 - pD) * 42.0), TO_UPRIGHT);
+      }
+
+      return { m01, m02, m03, boltBaseAlpha, mBoltBase, boltTopAlpha, mBoltTop };
+    }
+
+    function ensureBuilt() {
+      if (meshes) return meshes;
+      const s = buildV3First3SDFs();
+      meshes = {
+        grid:       buildTableGrid(gl),
+        mPos:       meshSDF(gl, s.mPos,       [[-110,110],[-33,81],[-4,172]], 2.3),
+        saddleNibs: meshSDF(gl, s.saddleNibs, [[-108,108],[-22,-15],[60,108]], 1.1),
+        jacketBase: meshSDF(gl, s.jacketBase, [[-110,110],[86,99],[-21,189]], 2.2),
+        baseCones:  meshSDF(gl, s.baseCones,  [[-102,102],[82,90],[-18,186]], 1.1),
+        jacketL:    meshSDF(gl, s.jacketL,    [[-110,2],[-21,89],[-21,189]], 2.4),
+        jacketR:    meshSDF(gl, s.jacketR,    [[-2,110],[-21,89],[-21,189]], 2.4),
+        ejPlugs:    meshSDF(gl, s.ejPlugs,    [[-68,68],[86,99],[62,106]], 1.7),
+        boltsBaseL: meshSDF(gl, s.boltsBaseL, [[-78,-60],[65,104],[-21,189]], 1.2),
+        boltsTopL:  meshSDF(gl, s.boltsTopL,  [[-108,-92],[-37,-3],[45,123]], 1.2),
+        boltsGhost: meshSDF(gl, s.boltsGhost, [[-22,108],[-37,104],[-21,189]], 1.4)
+      };
+      document.getElementById('load-msg').classList.add('hidden');
+      return meshes;
+    }
+
+    function updateHud() {
+      const p = Math.round(progress * 100);
+      document.getElementById('fit-slider').value = p;
+      const activeKey = p < 20 ? 'bed' : (p < 62 ? '03' : (p < 92 ? 'flip' : 'fit'));
+      ['bed', '03', 'flip', 'fit'].forEach(k => {
+        document.getElementById('st-' + k).className = 'px-2 py-1 rounded font-medium border transition ' +
+          (k === activeKey
+            ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent'
+            : 'bg-[var(--card)] text-[var(--foreground)] border-[var(--card-border)]');
+      });
+      const msg = p < 20
+        ? '1/4 Off Prusa Bed: 02 Cones UP · 03 Flat on Side · 01 Arches UP'
+        : (p < 62
+          ? '2/4 Stand 03 Upright 90° -> Click Left 2 Cones (+ 2× M6×30 Below)'
+          : (p < 92
+            ? '3/4 Flip 01 Upside-Down 180° (Arches DOWN, Match Curved Vault!)'
+            : '4/4 Clicked! 01 Floats 9.8 mm Above 02 (Wait for 04+05 to Pour)'));
+      document.getElementById('hud-step').textContent = msg;
+    }
+
+    function drawFrame() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(280, Math.floor(rect.width * dpr)), h = Math.max(220, Math.floor(rect.height * dpr));
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+      gl.viewport(0, 0, w, h);
+
+      const isLight = document.documentElement.classList.contains('light');
+      if (isLight) gl.clearColor(0.94, 0.95, 0.97, 1.0);
+      else gl.clearColor(0.07, 0.09, 0.13, 1.0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+      const m = ensureBuilt();
+      const tf = getTransforms(progress);
+      const spread = 1 - smooth((progress - 0.15) / 0.70);
+      const dist = (455 + 295 * spread) * zoomMul;
+      const tgt = [4 * spread, -6, 52];
+      const eye = [
+        tgt[0] + dist * Math.cos(pitch) * Math.sin(yaw),
+        tgt[1] - dist * Math.cos(pitch) * Math.cos(yaw),
+        tgt[2] + dist * Math.sin(pitch)
+      ];
+
+      gl.useProgram(prog);
+      gl.uniformMatrix4fv(locs.proj, false, mat4Persp(0.62, w / h, 15.0, 3200.0));
+      gl.uniformMatrix4fv(locs.view, false, mat4LookAt(eye, tgt, [0, 0, 1]));
+
+      const ID = new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);
+      const GOLD = [1.0, 0.80, 0.14, 1.0];
+      const CYAN = [0.16, 0.90, 1.0, 1.0];
+
+      const list = [
+        { mesh: m.grid,       model: ID,     color: isLight ? [0.87,0.89,0.92,1] : [0.11,0.14,0.20,1], mode: 2 },
+        { mesh: m.jacketBase, model: tf.m02, color: [0.84,0.47,0.22,1], mode: 0 },
+        { mesh: m.baseCones,  model: tf.m02, color: GOLD,               mode: 1 },
+        { mesh: m.jacketL,    model: tf.m03, color: [0.95,0.62,0.28,1], mode: 0 },
+        { mesh: m.mPos,       model: tf.m01, color: [0.92,0.88,0.79,1], mode: 0 },
+        { mesh: m.saddleNibs, model: tf.m01, color: GOLD,               mode: 1 }
+      ];
+      if (tf.boltBaseAlpha > 0.02) {
+        list.push({ mesh: m.boltsBaseL, model: tf.mBoltBase, color: [CYAN[0],CYAN[1],CYAN[2], tf.boltBaseAlpha], mode: 1 });
+      }
+      if (tf.boltTopAlpha > 0.02) {
+        list.push({ mesh: m.boltsTopL,  model: tf.mBoltTop,  color: [CYAN[0],CYAN[1],CYAN[2], tf.boltTopAlpha],  mode: 1 });
+      }
+      if (showGhost) {
+        list.push({ mesh: m.jacketR,    model: TO_UPRIGHT, color: [0.38,0.78,1.0, 0.36], mode: 0 });
+        list.push({ mesh: m.ejPlugs,    model: TO_UPRIGHT, color: [0.32,0.90,0.58, 0.48], mode: 0 });
+        list.push({ mesh: m.boltsGhost, model: TO_UPRIGHT, color: [0.22,0.92,1.0, 0.44], mode: 1 });
+      }
+
+      gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
+      gl.depthMask(true); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE);
+      for (const it of list) if (it.color[3] >= 0.99) renderItem(it);
+
+      gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK);
+      for (const it of list) if (it.color[3] < 0.99) renderItem(it);
+      gl.depthMask(true); gl.disable(gl.CULL_FACE);
+    }
+
+    function renderItem(it) {
+      gl.uniformMatrix4fv(locs.model, false, it.model);
+      gl.uniform4fv(locs.color, it.color);
+      gl.uniform1i(locs.mode, it.mode);
+      gl.bindBuffer(gl.ARRAY_BUFFER, it.mesh.vboPos); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, it.mesh.vboNrm); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, it.mesh.ibo);
+      gl.drawElements(gl.TRIANGLES, it.mesh.count, gl.UNSIGNED_INT, 0);
+    }
+
+    function jumpStep(val) {
+      playing = false;
+      document.getElementById('btn-play').textContent = '▶ Replay';
+      progress = val / 100;
+      if (val === 0) yaw = 0.08;
+      updateHud();
+      drawFrame();
+    }
+    function onSlide(v) {
+      playing = false;
+      document.getElementById('btn-play').textContent = '▶ Replay';
+      progress = Number(v) / 100;
+      updateHud();
+      drawFrame();
+    }
+    function togglePlay() {
+      playing = !playing;
+      if (playing) {
+        playPhase = 0.0;
+        progress = 0.0;
+        yaw = 0.14;
+        document.getElementById('btn-play').textContent = '⏸ Pause';
+        lastTs = performance.now();
+        requestAnimationFrame(loop);
+      } else {
+        document.getElementById('btn-play').textContent = '▶ Replay';
+      }
+    }
+    function toggleGhost() {
+      showGhost = !showGhost;
+      document.getElementById('btn-ghost').textContent = 'Ghost 04+05: ' + (showGhost ? 'ON' : 'OFF');
+      drawFrame();
+    }
+    function toggleSpin() {
+      autoSpin = !autoSpin;
+      document.getElementById('btn-spin').textContent = '⟳ Spin: ' + (autoSpin ? 'ON' : 'OFF');
+      if (autoSpin || playing) { lastTs = performance.now(); requestAnimationFrame(loop); }
+    }
+
+    function loop(ts) {
+      if (!playing && !autoSpin) return;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000); lastTs = ts;
+      if (playing) {
+        // 10.5s cycle: 1.4s hold on bed -> 5.8s smooth flip & click -> 3.3s hold clicked!
+        playPhase = (playPhase + dt) % 10.5;
+        if (playPhase < 1.4) progress = 0.0;
+        else if (playPhase < 7.2) progress = (playPhase - 1.4) / 5.8;
+        else progress = 1.0;
+        updateHud();
+      }
+      if (autoSpin && !dragging) {
+        yaw += dt * (progress > 0.92 ? 0.44 : 0.16);
+      }
+      drawFrame();
+      requestAnimationFrame(loop);
+    }
+
+    function init() {
+      gl.getExtension('OES_element_index_uint');
+      const vs = gl.createShader(gl.VERTEX_SHADER); gl.shaderSource(vs, VS); gl.compileShader(vs);
+      const fs = gl.createShader(gl.FRAGMENT_SHADER); gl.shaderSource(fs, FS); gl.compileShader(fs);
+      prog = gl.createProgram(); gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+      locs = {
+        proj: gl.getUniformLocation(prog, 'u_proj'),
+        view: gl.getUniformLocation(prog, 'u_view'),
+        model: gl.getUniformLocation(prog, 'u_model'),
+        color: gl.getUniformLocation(prog, 'u_color'),
+        mode: gl.getUniformLocation(prog, 'u_mode')
+      };
+      canvas.addEventListener('pointerdown', e => { dragging = true; lx = e.clientX; ly = e.clientY; canvas.setPointerCapture(e.pointerId); });
+      canvas.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        yaw += (e.clientX - lx) * 0.009;
+        pitch = Math.max(-1.15, Math.min(1.32, pitch + (e.clientY - ly) * 0.009));
+        lx = e.clientX; ly = e.clientY; drawFrame();
+      });
+      canvas.addEventListener('pointerup', () => { dragging = false; });
+      canvas.addEventListener('wheel', e => {
+        e.preventDefault();
+        zoomMul = Math.max(0.45, Math.min(2.2, zoomMul * (e.deltaY > 0 ? 1.08 : 0.92)));
+        drawFrame();
+      }, { passive: false });
+      window.addEventListener('resize', drawFrame);
+      window.addEventListener('themechange', drawFrame);
+      // Start live assembly animation from Off Bed -> Stand 03 -> Flip 01 -> Clicked!
+      playPhase = 0.0;
+      progress = 0.0;
+      yaw = 0.16;
+      document.getElementById('btn-play').textContent = '⏸ Pause';
+      updateHud();
+      drawFrame();
+      requestAnimationFrame(loop);
+    }
+    init();
+  </script>
+</body>
+</html>

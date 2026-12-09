@@ -1,0 +1,63 @@
+{
+  "stl_dir": "./scratch/slicer_ready_opt2a_v3_stage3",
+  "printer_bed_sorted_mm": [
+    210.0,
+    210.0,
+    250.0
+  ],
+  "total_files": 3,
+  "all_closed_2manifold": true,
+  "all_fit_printer_bed": true,
+  "failing_manifold_files": [],
+  "failing_bed_files": [],
+  "files": [
+    {
+      "file": "11_Stage3_Unibody_White_Reflector_Cartridge.stl",
+      "bytes": 67050084,
+      "triangles": 1341000,
+      "sorted_dims_mm": [
+        57.84,
+        119.75,
+        158.82
+      ],
+      "volume_cm3": 395.04,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_tris": 0,
+      "closed_2manifold": true,
+      "fits_printer_bed": true
+    },
+    {
+      "file": "12_Stage3_Glass_Keeper_Cap.stl",
+      "bytes": 3708884,
+      "triangles": 74176,
+      "sorted_dims_mm": [
+        3.84,
+        26.45,
+        147.62
+      ],
+      "volume_cm3": 5.23,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_tris": 0,
+      "closed_2manifold": true,
+      "fits_printer_bed": true
+    },
+    {
+      "file": "13_Stage3_Wall_French_Cleat.stl",
+      "bytes": 10791684,
+      "triangles": 215832,
+      "sorted_dims_mm": [
+        7.59,
+        59.85,
+        88.23
+      ],
+      "volume_cm3": 34.36,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_tris": 0,
+      "closed_2manifold": true,
+      "fits_printer_bed": true
+    }
+  ]
+}

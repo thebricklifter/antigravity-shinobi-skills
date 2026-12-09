@@ -1,0 +1,31 @@
+{
+  "stock_sheet_mm": [
+    101.6,
+    152.4
+  ],
+  "cut_pane_mm": [
+    43.5,
+    90.0
+  ],
+  "concrete_aperture_mm": [
+    31.0,
+    78.0
+  ],
+  "edge_obscuration_margins_mm": {
+    "left_right_each_mm": 6.25,
+    "top_bottom_each_mm": 6.0,
+    "all_4_edges_hidden_gte_5mm": true
+  },
+  "sheet_yield": {
+    "grid_cols_x_rows": [
+      2,
+      1
+    ],
+    "panes_per_sheet": 2,
+    "waste_offcut_w_mm": 14.6,
+    "waste_offcut_h_mm": 62.4,
+    "fragile_narrow_sliver_risk": false,
+    "total_panes_needed": 3,
+    "minimum_sheets_needed": 2
+  }
+}

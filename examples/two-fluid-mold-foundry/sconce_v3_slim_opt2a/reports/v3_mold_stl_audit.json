@@ -1,0 +1,191 @@
+{
+  "stl_dir": "/tmp/v3_audit/molds",
+  "printer_bed_sorted_mm": [
+    210.0,
+    210.0,
+    250.0
+  ],
+  "total_files": 11,
+  "all_closed_2manifold": true,
+  "all_fit_printer_bed": true,
+  "failing_manifold_files": [],
+  "failing_bed_files": [],
+  "files": [
+    {
+      "file": "01_Gen1A_Positive_Master.stl",
+      "bytes": 97453184,
+      "triangles": 1949062,
+      "sorted_dims_mm": [
+        107.99,
+        170.43,
+        215.02
+      ],
+      "volume_cm3": 2979.72,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_tris": 0,
+      "closed_2manifold": true,
+      "fits_printer_bed": true
+    },
+    {
+      "file": "02_Gen1A_Outer_Mother_Baseplate.stl",
+      "bytes": 62970784,
+      "triangles": 1259414,
+      "sorted_dims_mm": [
+        12.92,
+        206.02,
+        215.01
+      ],
+      "volume_cm3": 375.31,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_tris": 0,
+      "closed_2manifold": true,
+      "fits_printer_bed": true
+    },
+    {
+      "file": "03_Gen1A_Outer_Mother_Left_Wing.stl",
+      "bytes": 65383384,
+      "triangles": 1307666,
+      "sorted_dims_mm": [
+        107.65,
+        118.09,
+        206.02
+      ],
+      "volume_cm3": 499.79,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_tris": 0,
+      "closed_2manifold": true,
+      "fits_printer_bed": true
+    },
+    {
+      "file": "04_Gen1A_Outer_Mother_Right_Wing.stl",
+      "bytes": 65456484,
+      "triangles": 1309128,
+      "sorted_dims_mm": [
+        107.53,
+        118.14,
+        206.02
+      ],
+      "volume_cm3": 499.82,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_tris": 0,
+      "closed_2manifold": true,
+      "fits_printer_bed": true
+    },
+    {
+      "file": "05B_Dual_Pin_Ejector_Press_Tool.stl",
+      "bytes": 21351184,
+      "triangles": 427022,
+      "sorted_dims_mm": [
+        31.16,
+        58.02,
+        156.03
+      ],
+      "volume_cm3": 100.05,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_tris": 0,
+      "closed_2manifold": true,
+      "fits_printer_bed": true
+    },
+    {
+      "file": "05_Gen1A_Stepped_Ejector_Plugs_x2.stl",
+      "bytes": 6815784,
+      "triangles": 136314,
+      "sorted_dims_mm": [
+        9.22,
+        40.4,
+        130.4
+      ],
+      "volume_cm3": 17.47,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_tris": 0,
+      "closed_2manifold": true,
+      "fits_printer_bed": true
+    },
+    {
+      "file": "06_Gen1B_Inner_Core_Bridge.stl",
+      "bytes": 56798184,
+      "triangles": 1135962,
+      "sorted_dims_mm": [
+        81.09,
+        118.47,
+        215.01
+      ],
+      "volume_cm3": 1320.71,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_tris": 0,
+      "closed_2manifold": true,
+      "fits_printer_bed": true
+    },
+    {
+      "file": "07_Gen1B_Core_Boot_Baseplate.stl",
+      "bytes": 57616284,
+      "triangles": 1152324,
+      "sorted_dims_mm": [
+        12.23,
+        191.02,
+        215.01
+      ],
+      "volume_cm3": 355.78,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_tris": 0,
+      "closed_2manifold": true,
+      "fits_printer_bed": true
+    },
+    {
+      "file": "08_Gen1B_Core_Boot_Left_Wing.stl",
+      "bytes": 55436684,
+      "triangles": 1108732,
+      "sorted_dims_mm": [
+        94.04,
+        107.63,
+        191.03
+      ],
+      "volume_cm3": 771.85,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_tris": 0,
+      "closed_2manifold": true,
+      "fits_printer_bed": true
+    },
+    {
+      "file": "09_Gen1B_Core_Boot_Right_Wing.stl",
+      "bytes": 55336684,
+      "triangles": 1106732,
+      "sorted_dims_mm": [
+        94.04,
+        107.63,
+        191.03
+      ],
+      "volume_cm3": 771.81,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_tris": 0,
+      "closed_2manifold": true,
+      "fits_printer_bed": true
+    },
+    {
+      "file": "10_Gen2_20deg_Concrete_Pour_Tilt_Wedge.stl",
+      "bytes": 49328984,
+      "triangles": 986578,
+      "sorted_dims_mm": [
+        36.68,
+        114.65,
+        208.03
+      ],
+      "volume_cm3": 272.89,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_tris": 0,
+      "closed_2manifold": true,
+      "fits_printer_bed": true
+    }
+  ]
+}
