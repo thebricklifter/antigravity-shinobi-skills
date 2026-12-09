@@ -1,11 +1,17 @@
-# 🍥 Shinobi Arsenal: Antigravity Skills & Two-Fluid Mold Foundry (`V11D`)
+# 🍥 Shinobi Arsenal: Antigravity Skills, Two-Fluid Mold Foundry (`V11D`) & Neo-Masonry Stereotomy (`V7`)
 
-A complete, end-to-end tactical suite of **19 custom agent skills (Jutsus)** for Google Antigravity—spanning Socratic discovery, Kakashi-style mentorship, multi-agent Shadow Clone swarms, autonomous Rasengan debugging, visual QA, security lockdown, Jiraiya release chronicles, and the **complete `V11D` Two-Fluid Silicone & Concrete Mold Foundry Methodology + Portable CAD Reference Codebase**.
+A complete, end-to-end tactical suite of **19 custom agent skills (Jutsus)** for Google Antigravity—spanning Socratic discovery, Kakashi-style mentorship, multi-agent Shadow Clone swarms, autonomous Rasengan debugging, visual QA, security lockdown, Jiraiya release chronicles, plus **two flagship computational CAD & cast-stone fabrication suites**: **Two-Fluid Mold Foundry (`V11D`)** and **Mold-Native Pure-Masonry & Non-Coplanar 3D Stereotomy (`V7`)**.
 
 ---
 
-## 🏺 Featured Engineering Suite: Two-Fluid Mold Foundry (`V11D`)
+## 🏺 Featured Engineering Suites
 
+### 1. Mold-Native Pure-Masonry & Non-Coplanar 3D Stereotomy (`V7` — Latest)
+- 🏛️ **[Master Stereotomy Protocol (`docs/NEO_MASONRY_STEREOTOMY_PROTOCOL.md`)](docs/NEO_MASONRY_STEREOTOMY_PROTOCOL.md):** Complete Master-Mason cast-stone protocol covering **3-Regime Pure-Masonry Mechanics** (`Regime 1A/1B`: `0` pins via `100%` solid un-cored `14°` `6-Lobe Hexalith ("Torx")` stone bosses & `21 mm` gravity-wedged glenoid tenons; `Regime 2`: single slender `Ø1/4"` = `6.35 mm` rod strictly for tension-limited concrete), `8°` gumdrop / `12°` open U-trough demold physics, **Anatomical Glenoid-Root Limb Isolation** (`0` chest strip, `SO(3)` OBB Prusa MK4 fit), **3-Ladder Non-Coplanar Multi-Altitude Ashlar Chunking**, and mesh-agnostic `stereotomy-audit` + `kinematic-audit` CLI verification.
+- 🧱 **[Portable Neo-Masonry CAD & WebGL2 3D Studios (`examples/neo-masonry-stereotomy/`)](examples/neo-masonry-stereotomy/README.md):** Sanitized Python SDF/Stereotomy generators (`5`-Flow Architectural Cast-Stone System, `19`-Block `3`-Foot Prusa MK4 Godzilla Monument with `0` loose pins, Curved Gothic Bar Tracery, and `12`-Assembly York Minster *L'Art du Trait* Library), `5` zero-CDN interactive WebGL2 3D studios, `2×`-SSAA binary `.STL` macro proofs, and `13` verified JSON audit ledgers.
+- 📜 **[`v11.5.0` (`V7` Neo-Masonry) Release Notes (`docs/RELEASE_NOTES_NEO_MASONRY_V7.md`)](docs/RELEASE_NOTES_NEO_MASONRY_V7.md)**
+
+### 2. Two-Fluid Silicone & Concrete Mold Foundry (`V11D`)
 - 📘 **[Master Methodology (`docs/TWO_FLUID_MOLD_DESIGN_METHODOLOGY.md`)](docs/TWO_FLUID_MOLD_DESIGN_METHODOLOGY.md):** Complete end-to-end guide covering Two-Fluid (`PLA → Shore 25A–30A Platinum Silicone → Matte-Black GFRC Concrete`) mold architecture, true Euclidean parallel-offset structural vaults, 3-piece orthogonal strip-away mother molds, `100%` Single-Kit `M6` hardware consolidation, `V11C` Spectral Null-Space QEM smooth meshing, zero-support Prusa MK3/MK4 slicing, `V11D` cross-version `bundle-audit` quarantine, partial-print cantilever bench-fit diagnostics, and zero-CDN WebGL2 assembly studios.
 - 🧰 **[Portable Reference Codebase & Studios (`examples/two-fluid-mold-foundry/`)](examples/two-fluid-mold-foundry/README.md):** Sanitized, self-contained Python SDF CAD generators (`Option 2A V3 Slim` `186 × 78 × 168 mm` + preserved `V2` `212 × 98 × 168 mm`), 6-page cel-inked IKEA/LEGO manual builders, interactive WebGL2 fit & comparison widgets, true-scale `.STL` cross-section proofs, and verified JSON audit ledgers.
 - 📜 **[`v11.4.0` (`V11D`) Release Notes (`docs/RELEASE_NOTES_MOLD_FOUNDRY_V11_4.md`)](docs/RELEASE_NOTES_MOLD_FOUNDRY_V11_4.md)**
