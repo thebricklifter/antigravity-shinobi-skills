@@ -1,0 +1,647 @@
+{
+  "spec_json": "./examples/neo-masonry-stereotomy/cad/hexalith_v6_kinematic_manifest.json",
+  "total_assemblies": 5,
+  "all_assemblies_passed": true,
+  "assemblies": [
+    {
+      "assembly_name": "01_running_bond_course",
+      "grid_shape": [
+        253,
+        73,
+        124
+      ],
+      "pitch_mm": 1.4,
+      "poses": 16,
+      "sweep_mm": 64.0,
+      "passed": true,
+      "parts": [
+        {
+          "step": 1,
+          "part": "01_lower_west_solid_torx_ashlar",
+          "escape_vec": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "cast_in_place": false,
+          "max_swept_core_collision_voxels": 0,
+          "seated_raw_overlap_voxels": 0,
+          "mold_undercut_voxels": 0,
+          "mold_pulls": [
+            {
+              "cheek": "top_torx_bed_cap_plus_z",
+              "axis": 2,
+              "dir": 1,
+              "undercut_voxels": 0,
+              "passed": true
+            },
+            {
+              "cheek": "bottom_tray_minus_z",
+              "axis": 2,
+              "dir": -1,
+              "undercut_voxels": 0,
+              "passed": true
+            }
+          ],
+          "passed": true
+        },
+        {
+          "step": 2,
+          "part": "02_lower_east_solid_float_ashlar",
+          "escape_vec": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "cast_in_place": false,
+          "max_swept_core_collision_voxels": 0,
+          "seated_raw_overlap_voxels": 0,
+          "mold_undercut_voxels": 0,
+          "mold_pulls": [
+            {
+              "cheek": "top_float_bed_cap_plus_z",
+              "axis": 2,
+              "dir": 1,
+              "undercut_voxels": 0,
+              "passed": true
+            },
+            {
+              "cheek": "bottom_tray_minus_z",
+              "axis": 2,
+              "dir": -1,
+              "undercut_voxels": 0,
+              "passed": true
+            }
+          ],
+          "passed": true
+        },
+        {
+          "step": 3,
+          "part": "03_upper_bridge_solid_torx_ashlar",
+          "escape_vec": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "cast_in_place": false,
+          "max_swept_core_collision_voxels": 0,
+          "seated_raw_overlap_voxels": 0,
+          "mold_undercut_voxels": 0,
+          "mold_pulls": [
+            {
+              "cheek": "bottom_torx_socket_tray_minus_z",
+              "axis": 2,
+              "dir": -1,
+              "undercut_voxels": 0,
+              "passed": true
+            },
+            {
+              "cheek": "top_cap_plus_z",
+              "axis": 2,
+              "dir": 1,
+              "undercut_voxels": 0,
+              "passed": true
+            }
+          ],
+          "passed": true
+        }
+      ]
+    },
+    {
+      "assembly_name": "02_lateral_corbel_beam",
+      "grid_shape": [
+        157,
+        76,
+        127
+      ],
+      "pitch_mm": 1.4,
+      "poses": 16,
+      "sweep_mm": 64.0,
+      "passed": true,
+      "parts": [
+        {
+          "step": 1,
+          "part": "01_pier_corbel_solid_torx_drum",
+          "escape_vec": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "cast_in_place": false,
+          "max_swept_core_collision_voxels": 0,
+          "seated_raw_overlap_voxels": 0,
+          "mold_undercut_voxels": 0,
+          "mold_pulls": [
+            {
+              "cheek": "top_corbel_and_torx_cap_plus_z",
+              "axis": 2,
+              "dir": 1,
+              "undercut_voxels": 0,
+              "passed": true
+            },
+            {
+              "cheek": "bottom_corbel_belly_cup_minus_z",
+              "axis": 2,
+              "dir": -1,
+              "undercut_voxels": 0,
+              "passed": true
+            }
+          ],
+          "passed": true
+        },
+        {
+          "step": 2,
+          "part": "02_t_tenon_lateral_beam",
+          "escape_vec": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "cast_in_place": false,
+          "max_swept_core_collision_voxels": 0,
+          "seated_raw_overlap_voxels": 0,
+          "mold_undercut_voxels": 0,
+          "mold_pulls": [
+            {
+              "cheek": "top_keyway_cap_plus_z",
+              "axis": 2,
+              "dir": 1,
+              "undercut_voxels": 0,
+              "passed": true
+            },
+            {
+              "cheek": "bottom_beam_and_tenon_tray_minus_z",
+              "axis": 2,
+              "dir": -1,
+              "undercut_voxels": 0,
+              "passed": true
+            }
+          ],
+          "passed": true
+        },
+        {
+          "step": 3,
+          "part": "03_transverse_14_keeper_bar",
+          "escape_vec": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "cast_in_place": false,
+          "max_swept_core_collision_voxels": 0,
+          "seated_raw_overlap_voxels": 0,
+          "mold_undercut_voxels": 0,
+          "mold_pulls": [],
+          "passed": true
+        },
+        {
+          "step": 4,
+          "part": "04_upper_hooded_solid_torx_capital",
+          "escape_vec": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "cast_in_place": false,
+          "max_swept_core_collision_voxels": 0,
+          "seated_raw_overlap_voxels": 0,
+          "mold_undercut_voxels": 0,
+          "mold_pulls": [
+            {
+              "cheek": "bottom_torx_socket_tray_minus_z",
+              "axis": 2,
+              "dir": -1,
+              "undercut_voxels": 0,
+              "passed": true
+            },
+            {
+              "cheek": "top_weathered_cap_plus_z",
+              "axis": 2,
+              "dir": 1,
+              "undercut_voxels": 0,
+              "passed": true
+            }
+          ],
+          "passed": true
+        }
+      ]
+    },
+    {
+      "assembly_name": "03_cantilever_gargoyle_collar",
+      "grid_shape": [
+        78,
+        137,
+        134
+      ],
+      "pitch_mm": 1.4,
+      "poses": 16,
+      "sweep_mm": 64.0,
+      "passed": true,
+      "parts": [
+        {
+          "step": 1,
+          "part": "01_lower_solid_torx_column",
+          "escape_vec": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "cast_in_place": false,
+          "max_swept_core_collision_voxels": 0,
+          "seated_raw_overlap_voxels": 0,
+          "mold_undercut_voxels": 0,
+          "mold_pulls": [
+            {
+              "cheek": "top_torx_bed_cap_plus_z",
+              "axis": 2,
+              "dir": 1,
+              "undercut_voxels": 0,
+              "passed": true
+            },
+            {
+              "cheek": "rear_spine_cheek_minus_y",
+              "axis": 1,
+              "dir": -1,
+              "undercut_voxels": 0,
+              "passed": true
+            }
+          ],
+          "passed": true
+        },
+        {
+          "step": 2,
+          "part": "02_gargoyle_torx_collar_arm",
+          "escape_vec": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "cast_in_place": false,
+          "max_swept_core_collision_voxels": 0,
+          "seated_raw_overlap_voxels": 0,
+          "mold_undercut_voxels": 0,
+          "mold_pulls": [
+            {
+              "cheek": "top_trough_and_boss_cap_plus_z",
+              "axis": 2,
+              "dir": 1,
+              "undercut_voxels": 0,
+              "passed": true
+            },
+            {
+              "cheek": "bottom_torx_socket_tray_minus_z",
+              "axis": 2,
+              "dir": -1,
+              "undercut_voxels": 0,
+              "passed": true
+            },
+            {
+              "cheek": "rear_spine_cheek_minus_y",
+              "axis": 1,
+              "dir": -1,
+              "undercut_voxels": 0,
+              "passed": true
+            }
+          ],
+          "passed": true
+        },
+        {
+          "step": 3,
+          "part": "03_arm_14_tension_tie",
+          "escape_vec": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "cast_in_place": false,
+          "max_swept_core_collision_voxels": 0,
+          "seated_raw_overlap_voxels": 0,
+          "mold_undercut_voxels": 0,
+          "mold_pulls": [],
+          "passed": true
+        },
+        {
+          "step": 4,
+          "part": "04_upper_hooded_torx_column",
+          "escape_vec": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "cast_in_place": false,
+          "max_swept_core_collision_voxels": 0,
+          "seated_raw_overlap_voxels": 0,
+          "mold_undercut_voxels": 0,
+          "mold_pulls": [
+            {
+              "cheek": "bottom_socket_tray_minus_z",
+              "axis": 2,
+              "dir": -1,
+              "undercut_voxels": 0,
+              "passed": true
+            },
+            {
+              "cheek": "top_weathered_cap_plus_z",
+              "axis": 2,
+              "dir": 1,
+              "undercut_voxels": 0,
+              "passed": true
+            },
+            {
+              "cheek": "rear_spine_cheek_minus_y",
+              "axis": 1,
+              "dir": -1,
+              "undercut_voxels": 0,
+              "passed": true
+            }
+          ],
+          "passed": true
+        },
+        {
+          "step": 5,
+          "part": "05_rear_14_spine_tie",
+          "escape_vec": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "cast_in_place": false,
+          "max_swept_core_collision_voxels": 0,
+          "seated_raw_overlap_voxels": 0,
+          "mold_undercut_voxels": 0,
+          "mold_pulls": [],
+          "passed": true
+        }
+      ]
+    },
+    {
+      "assembly_name": "04_angled_buttress_birdsmouth",
+      "grid_shape": [
+        122,
+        66,
+        147
+      ],
+      "pitch_mm": 1.4,
+      "poses": 16,
+      "sweep_mm": 64.0,
+      "passed": true,
+      "parts": [
+        {
+          "step": 1,
+          "part": "01_pilaster_solid_torx_pier",
+          "escape_vec": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "cast_in_place": false,
+          "max_swept_core_collision_voxels": 0,
+          "seated_raw_overlap_voxels": 0,
+          "mold_undercut_voxels": 0,
+          "mold_pulls": [
+            {
+              "cheek": "rear_seam_cheek_minus_y",
+              "axis": 1,
+              "dir": -1,
+              "undercut_voxels": 0,
+              "passed": true
+            }
+          ],
+          "passed": true
+        },
+        {
+          "step": 2,
+          "part": "02_angled_solid_torx_strut_45",
+          "escape_vec": [
+            0.70710678,
+            0.0,
+            0.70710678
+          ],
+          "cast_in_place": false,
+          "max_swept_core_collision_voxels": 0,
+          "seated_raw_overlap_voxels": 0,
+          "mold_undercut_voxels": 0,
+          "mold_pulls": [
+            {
+              "cheek": "rear_screed_cheek_minus_y",
+              "axis": 1,
+              "dir": -1,
+              "undercut_voxels": 0,
+              "passed": true
+            },
+            {
+              "cheek": "front_mould_tray_plus_y",
+              "axis": 1,
+              "dir": 1,
+              "undercut_voxels": 0,
+              "passed": true
+            }
+          ],
+          "passed": true
+        },
+        {
+          "step": 3,
+          "part": "03_rear_14_seam_crampon",
+          "escape_vec": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "cast_in_place": false,
+          "max_swept_core_collision_voxels": 0,
+          "seated_raw_overlap_voxels": 0,
+          "mold_undercut_voxels": 0,
+          "mold_pulls": [],
+          "passed": true
+        }
+      ]
+    },
+    {
+      "assembly_name": "05_curved_tracery_mold_native",
+      "grid_shape": [
+        121,
+        41,
+        147
+      ],
+      "pitch_mm": 1.4,
+      "poses": 16,
+      "sweep_mm": 64.0,
+      "passed": true,
+      "parts": [
+        {
+          "step": 1,
+          "part": "01_y_springer_v_joggle",
+          "escape_vec": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "cast_in_place": false,
+          "max_swept_core_collision_voxels": 0,
+          "seated_raw_overlap_voxels": 0,
+          "mold_undercut_voxels": 0,
+          "mold_pulls": [
+            {
+              "cheek": "moulded_front_face_plus_y",
+              "axis": 1,
+              "dir": 1,
+              "undercut_voxels": 0,
+              "passed": true
+            }
+          ],
+          "passed": true
+        },
+        {
+          "step": 2,
+          "part": "02_pin_14_left_springer",
+          "escape_vec": [
+            -0.7929890555914411,
+            0.0,
+            0.6092358801910753
+          ],
+          "cast_in_place": false,
+          "max_swept_core_collision_voxels": 0,
+          "seated_raw_overlap_voxels": 0,
+          "mold_undercut_voxels": 0,
+          "mold_pulls": [],
+          "passed": true
+        },
+        {
+          "step": 3,
+          "part": "03_pin_14_right_springer",
+          "escape_vec": [
+            0.7929890555914411,
+            0.0,
+            0.6092358801910753
+          ],
+          "cast_in_place": false,
+          "max_swept_core_collision_voxels": 0,
+          "seated_raw_overlap_voxels": 0,
+          "mold_undercut_voxels": 0,
+          "mold_pulls": [],
+          "passed": true
+        },
+        {
+          "step": 4,
+          "part": "04_left_curved_arch",
+          "escape_vec": [
+            -0.7929890555914411,
+            0.0,
+            0.6092358801910753
+          ],
+          "cast_in_place": false,
+          "max_swept_core_collision_voxels": 0,
+          "seated_raw_overlap_voxels": 0,
+          "mold_undercut_voxels": 0,
+          "mold_pulls": [
+            {
+              "cheek": "moulded_front_face_plus_y",
+              "axis": 1,
+              "dir": 1,
+              "undercut_voxels": 0,
+              "passed": true
+            },
+            {
+              "cheek": "rear_crown_lock_minus_y",
+              "axis": 1,
+              "dir": -1,
+              "undercut_voxels": 0,
+              "passed": true
+            }
+          ],
+          "passed": true
+        },
+        {
+          "step": 5,
+          "part": "05_right_curved_arch",
+          "escape_vec": [
+            0.7929890555914411,
+            0.0,
+            0.6092358801910753
+          ],
+          "cast_in_place": false,
+          "max_swept_core_collision_voxels": 0,
+          "seated_raw_overlap_voxels": 0,
+          "mold_undercut_voxels": 0,
+          "mold_pulls": [
+            {
+              "cheek": "moulded_front_face_plus_y",
+              "axis": 1,
+              "dir": 1,
+              "undercut_voxels": 0,
+              "passed": true
+            },
+            {
+              "cheek": "rear_crown_lock_minus_y",
+              "axis": 1,
+              "dir": -1,
+              "undercut_voxels": 0,
+              "passed": true
+            }
+          ],
+          "passed": true
+        },
+        {
+          "step": 6,
+          "part": "06_crown_v_keystone",
+          "escape_vec": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "cast_in_place": false,
+          "max_swept_core_collision_voxels": 0,
+          "seated_raw_overlap_voxels": 0,
+          "mold_undercut_voxels": 0,
+          "mold_pulls": [
+            {
+              "cheek": "moulded_front_face_plus_y",
+              "axis": 1,
+              "dir": 1,
+              "undercut_voxels": 0,
+              "passed": true
+            },
+            {
+              "cheek": "rear_crown_lock_minus_y",
+              "axis": 1,
+              "dir": -1,
+              "undercut_voxels": 0,
+              "passed": true
+            }
+          ],
+          "passed": true
+        },
+        {
+          "step": 7,
+          "part": "07_rear_14_crown_lock_left",
+          "escape_vec": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "cast_in_place": false,
+          "max_swept_core_collision_voxels": 0,
+          "seated_raw_overlap_voxels": 0,
+          "mold_undercut_voxels": 0,
+          "mold_pulls": [],
+          "passed": true
+        },
+        {
+          "step": 8,
+          "part": "08_rear_14_crown_lock_right",
+          "escape_vec": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "cast_in_place": false,
+          "max_swept_core_collision_voxels": 0,
+          "seated_raw_overlap_voxels": 0,
+          "mold_undercut_voxels": 0,
+          "mold_pulls": [],
+          "passed": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>5-Era Stone Joinery Master Index — Egypt · Greece · Rome · Medieval · Hexalith GFRC</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    html {
+      --background: #0d1117;
+      --foreground: #e6edf3;
+      --card: #151b24;
+      --border: #283241;
+      --card-border: #252f3f;
+      --muted-foreground: #9aa6b8;
+      --primary: #e0aa4b;
+      --primary-foreground: #0d1117;
+      color-scheme: dark;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-[1480px] mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- Header & Quick Filter Bar -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="space-y-1 min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-2 py-0.5 rounded text-xs font-mono border border-[var(--card-border)] text-[var(--primary)]">4,600-YEAR FIELD GUIDE</span>
+            <span class="text-xs text-[var(--muted-foreground)]">10 Structural Challenges × 5 Masonry Systems</span>
+          </div>
+          <h1 class="text-lg sm:text-xl font-semibold tracking-tight">
+            Comparative Stone Joinery Index: Egypt · Greece · Rome · Medieval Gothic · Hexalith GFRC
+          </h1>
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)] max-w-4xl">
+            Select any engineering challenge below to compare how ancient master masons solved it with chisels, bronze, lead, and gravity—and how our <strong class="text-[var(--foreground)]">Hexalith ("Torx-Stone")</strong> cast-concrete system upgrades strength, solo assembly, weatherproofing, and multi-angle modularity.
+          </p>
+        </div>
+
+        <!-- Search & Era Highlight Filter -->
+        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <a href="./index.html" class="px-3 py-1.5 rounded-lg border border-[var(--card-border)] text-xs font-medium text-[var(--primary)] hover:bg-[var(--background)]">← Back to 3D Studio</a>
+          <input id="searchInput" type="search" placeholder="Filter challenges, cramps, arches, rain..." class="bg-[var(--background)] text-[var(--foreground)] border border-[var(--card-border)] rounded-lg px-3 py-1.5 text-xs w-full sm:w-64 focus:outline-none focus:border-[var(--primary)]" />
+        </div>
+      </div>
+
+      <!-- 10 Challenge Quick-Select Pills -->
+      <div id="challengePills" class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap pt-1 pb-0.5 text-xs"></div>
+    </header>
+
+    <!-- SECTION 1: LIVE 5-COLUMN SIDE-BY-SIDE VISUAL BLUEPRINT COMPARATOR -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <div class="text-xs font-mono uppercase tracking-wider text-[var(--primary)]" id="activeChallengeTag">CHALLENGE 01 OF 10</div>
+          <h2 class="text-sm sm:text-base font-semibold" id="activeChallengeTitle">Vertical Bedding &amp; Point-Load Spall Prevention</h2>
+        </div>
+        <div class="flex items-center gap-2 text-xs">
+          <button id="btnPrevCh" type="button" class="px-2.5 py-1 rounded border border-[var(--card-border)] hover:bg-[var(--background)]">← Prev</button>
+          <button id="btnNextCh" type="button" class="px-2.5 py-1 rounded border border-[var(--card-border)] hover:bg-[var(--background)]">Next →</button>
+        </div>
+      </div>
+
+      <!-- Horizontally scrollable on narrow phones; full 5-column blueprint strip on desktop -->
+      <div class="w-full overflow-x-auto">
+        <canvas id="fiveEraCanvas" style="width:100%; min-width:860px; height:270px; display:block;"></canvas>
+      </div>
+
+      <!-- 5-Column Concise Mechanism Strip Under Canvas -->
+      <div id="fiveEraCaptionRow" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 border-t border-[var(--card-border)] divide-y sm:divide-y-0 sm:divide-x divide-[var(--card-border)] text-xs"></div>
+    </section>
+
+    <!-- SECTION 2: TRADITION DNA & QUANTITATIVE SCORECARD -->
+    <section class="space-y-2.5">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm sm:text-base font-semibold">System DNA &amp; Performance Ratings Across the 5 Traditions</h2>
+        <span class="text-xs text-[var(--muted-foreground)]">Scored 1–10 for dry-fit cast concrete adaptation</span>
+      </div>
+      <div id="eraDnaGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3"></div>
+    </section>
+
+    <!-- SECTION 3: FULL 10 × 5 MASTER COMPARISON INDEX TABLE -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm sm:text-base font-semibold">Complete Challenge-by-Challenge Master Matrix</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Click any row to load its 5-column architectural cross-section in the blueprint viewer above.</p>
+        </div>
+        <span id="rowCountBadge" class="text-xs font-mono text-[var(--muted-foreground)]">Showing 10 / 10 challenges</span>
+      </div>
+
+      <div class="w-full overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs min-w-[980px]">
+          <thead>
+            <tr class="border-b border-[var(--card-border)] text-[var(--muted-foreground)] uppercase tracking-wider">
+              <th class="py-2.5 px-3 w-[15%]">Challenge</th>
+              <th class="py-2.5 px-3 w-[16%]">1. Ancient Egypt</th>
+              <th class="py-2.5 px-3 w-[17%]">2. Classical Greece</th>
+              <th class="py-2.5 px-3 w-[17%]">3. Ancient Rome</th>
+              <th class="py-2.5 px-3 w-[17%]">4. Medieval Gothic</th>
+              <th class="py-2.5 px-3 w-[18%] text-[var(--primary)]">5. Hexalith (Ours)</th>
+            </tr>
+          </thead>
+          <tbody id="matrixBody" class="divide-y divide-[var(--card-border)]"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    (function () {
+      const ERAS = [
+        {
+          key: "egypt",
+          name: "1. Ancient Egypt",
+          dates: "2650–30 BCE",
+          exemplar: "Giza, Khafre Temple, Karnak",
+          philosophy: "Megalithic mass, puzzle-stepped seismic beds, monolithic L-corners & wood/bronze swallowtails.",
+          seam: "0.0–0.5 mm (gypsum butter)",
+          scores: { precision: 9, tension: 6, stressFree: 5, soloEase: 2, multiAngle: 3, moldReuse: 4 }
+        },
+        {
+          key: "greece",
+          name: "2. Classical Greece",
+          dates: "600–146 BCE",
+          exemplar: "Parthenon & Erechtheion",
+          philosophy: "Micron-ground mortarless Pentelic marble via anathyrosis rims, rotary polos pins & leaded H-clamps.",
+          seam: "< 0.02 mm dry hairline",
+          scores: { precision: 10, tension: 8, stressFree: 6, soloEase: 4, multiAngle: 4, moldReuse: 6 }
+        },
+        {
+          key: "rome",
+          name: "3. Ancient Rome",
+          dates: "200 BCE–400 CE",
+          exemplar: "Pont du Gard & Pantheon",
+          philosophy: "Dual revolution: dry wedge-arch ashlar + graded volcanic concrete shells & internal Lewis hoists.",
+          seam: "Dry ashlar OR monolithic concrete",
+          scores: { precision: 8, tension: 7, stressFree: 7, soloEase: 6, multiAngle: 5, moldReuse: 7 }
+        },
+        {
+          key: "medieval",
+          name: "4. Medieval Gothic",
+          dates: "1140–1520 CE",
+          exemplar: "York Minster, Notre-Dame, Wells",
+          philosophy: "Pointed compression skeletons, tas-de-charge springers, lead pads/cramps & 2/3-tail gargoyles.",
+          seam: "6–12 mm lime mortar cushion",
+          scores: { precision: 7, tension: 8, stressFree: 7, soloEase: 6, multiAngle: 7, moldReuse: 8 }
+        },
+        {
+          key: "hexalith",
+          name: "5. Hexalith (Ours)",
+          dates: "Modern GFRC System",
+          exemplar: "Shore 25A Silicone + w/c=0.32 GFRC",
+          philosophy: "C² Torx-lobes (Kt=1.15), ±8 mm blind funnel, +10 mm rain dam, knuckle hinges & hidden post-tensioning.",
+          seam: "0.4 mm shadow kiss (0 caulk)",
+          scores: { precision: 10, tension: 10, stressFree: 10, soloEase: 10, multiAngle: 10, moldReuse: 10 }
+        }
+      ];
+
+      const CHALLENGES = [
+        {
+          id: "bedding",
+          num: "01",
+          short: "01 · Bedding & Spalling",
+          title: "Vertical Bedding & Point-Load Spall Prevention",
+          whyHard: "Microscopic high spots concentrate 100% of dead weight onto brittle edges, flaking off stone arrises.",
+          egypt: "Full-bed flat dressing slid tight on paper-thin wet gypsum paste acting as a friction-reducing lubricant.",
+          greece: "True Anathyrosis: 30–50 mm mirror-polished perimeter rim around a 1.5 mm recessed point-chiselled center.",
+          rome: "Dry rubbed travertine beds on aqueducts, or thick pozzolanic lime-volcanic mortar beds absorbing irregularities.",
+          medieval: "Laid 'en lit' (quarry bed flat) on 8–12 mm lime mortar with malleable sheet-lead pads & oyster shells to prevent edge pinch.",
+          hexalith: "Silicone-molded 14 mm Anathyrosis perimeter land + 0.8 mm sunken center + 1.5 mm×45° shadow quirk + optional EPDM cord."
+        },
+        {
+          id: "shear",
+          num: "02",
+          short: "02 · Shear & Sliding",
+          title: "Horizontal Shear, Wind & Seismic Sliding Resistance",
+          whyHard: "Arch thrust, soil push, and earthquakes try to slide horizontal stone courses sideways off each other.",
+          egypt: "Polygonal 'Tetris' stepped coursing: bed planes step up/down mid-block so courses physically hook against sliding.",
+          greece: "Central cypress-wood socket ('empolion') + bronze/wood pivot pin ('polos'); drums spin-ground in place for lock.",
+          rome: "Massive 6-ton dry block friction on Pont du Gard + vertical iron/oak dowels on exposed upper cornice rings.",
+          medieval: "Raised horizontal 'tabled' beds + concealed internal slate/flint pebble joggles invisible from the exterior.",
+          hexalith: "C² 6-Lobe 'Torx-Boss' (12° pure-compression drive, Kt=1.15) paired with a 2-Lobe slot that floats ±1.2 mm for shrinkage."
+        },
+        {
+          id: "tension",
+          num: "03",
+          short: "03 · Tensile Pull-Apart",
+          title: "Horizontal Tensile Tie & Hoop Separation",
+          whyHard: "Stone has <10% as much tensile strength as compressive strength; sharp cramp notches split sockets open.",
+          egypt: "Large sycamore-wood, bronze, or granite double-dovetail ('swallowtail') cramps set into top bed mortises.",
+          greece: "Forged wrought-iron Double-T ('H') and Z-clamps encapsulated in poured molten lead across every block.",
+          rome: "Iron dovetail cramps on ashlar exteriors + continuous pozzolanic concrete core & brick bonding courses.",
+          medieval: "Wrought-iron U-shaped 'dog-cramps' & Notre-Dame continuous tie-chains flooded with ~330°C molten lead against 6× rust-jacking.",
+          hexalith: "C² Bi-Lobular 'Bone-Cam' drop key (zero sharp corners + 5° vertical wedge taper that mechanically cinches blocks tight!)."
+        },
+        {
+          id: "corners",
+          num: "04",
+          short: "04 · 90° Corners",
+          title: "90° Wall Corners & Polygonal Returns",
+          whyHard: "Butt or mitered seams right at an exterior corner are the very first joints to yawn open under settlement or frost.",
+          egypt: "Monolithic L-shaped corner blocks carved to wrap 90° around the corner—eliminating corner vertical seams!",
+          greece: "Alternating long orthostate headers & stretchers pinned across the corner with leaded Double-T clamps.",
+          rome: "Alternating 'long-and-short' travertine quoins interlocking with brick-faced opus caementicium walls.",
+          medieval: "Alternating dressed Tadcaster ashlar quoins with claw-chiseled rear tails bonding into the rubble wall core.",
+          hexalith: "Dedicated Monolithic L-Corner Mold + 360° 12/24-Lobe Collar-Yoke that clicks cleanly onto 30°/45°/60°/90°/120° bays."
+        },
+        {
+          id: "lintels",
+          num: "05",
+          short: "05 · Flat Spans & Lintels",
+          title: "Spanning Flat Doorways, Beams & Headers",
+          whyHard: "A flat stone beam sags in bottom-fiber tension and snaps at mid-span once openings exceed ~2–3 meters.",
+          egypt: "Thick monolithic Aswan granite beams (up to 50+ tons) kept short by closely spaced hypostyle columns.",
+          greece: "Multi-leaf parallel marble architraves (3 beams side-by-side) so a flaw in one stone wouldn't drop the roof.",
+          rome: "Wedge-cut joggled flat arches ('plate-bande') secretly unloaded by semicircular brick relieving arches built into the wall above!",
+          medieval: "Stepped-shoulder 'crossette' joggled lintels + pointed tympanum arches carrying wall weight around portals.",
+          hexalith: "3-Mold Crossette Flat-Arch Wedges OR hollow GFRC segments threaded onto a hidden horizontal 316SS post-tension rod!"
+        },
+        {
+          id: "vaults",
+          num: "06",
+          short: "06 · Arches, Vaults & Domes",
+          title: "Overhead Arches, Ribbed Vaults & Self-Supporting Domes",
+          whyHard: "Vaults push walls violently outward while wet courses try to fall inward before the keystone is placed.",
+          egypt: "Stepped horizontal corbelled galleries & leaning twin-monolith chevron gable slabs (Great Pyramid burial chamber).",
+          greece: "Avoided vaults above ground in temples; used precision wedge barrel vaults mainly in subterranean tombs.",
+          rome: "Semicircular arches + Pantheon's 43.3 m concrete dome using graded density (heavy travertine base → light pumice oculus!).",
+          medieval: "Pointed ribs with L-rebates ('feuillures'), 3-course horizontal tas-de-charge springers, York lierne webs & keystone bosses.",
+          hexalith: "Single-mold repeating Torx-rebated GFRC voussoirs + 4× cast 90° quatrefoil quadrants + Florence upright tooth-keys."
+        },
+        {
+          id: "lateral",
+          num: "07",
+          short: "07 · 90° Lateral Branches",
+          title: "Connecting Laterally Off Vertical Piers & Standing Columns",
+          whyHard: "Side arms pull out in tension at the top AND cannot slide in horizontally if two columns are already standing!",
+          egypt: "Deep through-wall stone corbels clamped by massive upper wall blocks.",
+          greece: "Projecting frieze/geison blocks counter-balanced across the full width of the marble architrave.",
+          rome: "Leftover projecting lifting bosses ('tenons de bardage') on aqueduct piers supporting lateral timber centering.",
+          medieval: "2/3-buried monolithic gargoyle counterweight tails clamped by parapet courses + rear leaded iron hold-down cramps.",
+          hexalith: "Top-Down C² Bulb-Tail Wedge Hanger (drops vertically between standing piers!) + 360° Collar-Yoke for heavy cantilevers."
+        },
+        {
+          id: "angles",
+          num: "08",
+          short: "08 · Multi-Angle Struts",
+          title: "Joining Diagonal Braces, Flyers & Arbitrary Angles (15°–135°)",
+          whyHard: "Flat beveled notches require a custom block for every angle and spall at the lip if the structure settles 0.5°.",
+          egypt: "Each battered (~75°) pylon or pyramid casing block individually scribed and bevel-dressed in place.",
+          greece: "Raking pediment cornice blocks custom-chiseled to exact temple roof pitch (~13°–15°).",
+          rome: "Brick-and-mortar skewbacks formed directly over custom timber falsework.",
+          medieval: "Full-scale 1:1 gypsum tracing floor (York's c.1360 Mason's Loft) generating custom zinc/oak templates per joint.",
+          hexalith: "Universal Cylindrical Knuckle-Cradle ('rotule' trunnion): ONE mold pair seats ANY 20°–70° elevation angle with 0 edge pinch!"
+        },
+        {
+          id: "weather",
+          num: "09",
+          short: "09 · Rain & Freeze-Thaw",
+          title: "Rainwater Shedding, Capillary Defense & Freeze-Thaw Immunity",
+          whyHard: "Water wicking into seams freezes and expands 9%, jacking stone blocks apart and rotting mortar.",
+          egypt: "Hyper-arid climate + slightly sloped temple roof slabs draining through carved lion waterspouts (Dendera/Edfu).",
+          greece: "Tight overhangs with undercut 'hawksbeak' drip moldings snapping rainwater clear of marble walls.",
+          rome: "Crushed-terracotta waterproof mortar ('opus signinum') + lead/tile roof drains.",
+          medieval: "Peaked 'saddle-joint' parapet copings + 4 mm soffit drip throats ('larmiers') + 5.9°-sloped gargoyle free-jet spouts.",
+          hexalith: "0.4 mm exterior knife-edge shadow seam backed by a +10 mm uphill internal capillary rain-dam (100% caulk-free!)."
+        },
+        {
+          id: "assembly",
+          num: "10",
+          short: "10 · Solo Build & Scale-Up",
+          title: "Hoisting, Alignment Ergonomics & Large-Structure Stabilization",
+          whyHard: "Solid stone blocks weigh 50–2,000 kg, pinch fingers during blind alignment, and need multi-ton buttress ballast.",
+          egypt: "Wooden sledges over wetted sand, earthen embankments, levering bosses & large human hauling crews.",
+          greece: "Block-and-tackle cranes, rope bosses, iron tongues & pry-bar notches ('chalinoi') nudging blocks tight.",
+          rome: "Internal 3-piece expanding iron 'Lewis' inside a tiny undercut dovetail slot + human-powered treadwheel cranes.",
+          medieval: "Great-wheel windlasses, mason banker marks, and multi-ton stone Pinnacles rotating thrust into the middle third.",
+          hexalith: "16 mm hollow GFRC (-60% lift weight), ±8 mm blind parabolic capture funnel, & 1 hidden 316SS rod = 2 tons virtual pinnacle!"
+        }
+      ];
+
+      let activeIdx = 0;
+      let query = "";
+
+      const canvas = document.getElementById("fiveEraCanvas");
+      const ctx = canvas.getContext("2d");
+
+      function getColors() {
+        const light = document.documentElement.classList.contains("light");
+        if (light) {
+          return {
+            bg: "#f8fafc",
+            colBg: "#ffffff",
+            hexBg: "rgba(180, 83, 9, 0.05)",
+            border: "rgba(15, 23, 42, 0.12)",
+            fg: "#0f172a",
+            muted: "#475569",
+            s1: "#e5dac4",
+            s2: "#d2bf9c",
+            dark: "#334155",
+            brick: "#c2410c",
+            iron: "#0284c7",
+            lead: "#64748b",
+            gold: "#b45309",
+            ok: "#15803d",
+            bad: "#dc2626",
+            line: "#1e293b"
+          };
+        }
+        return {
+          bg: "#0b0f16",
+          colBg: "#111722",
+          hexBg: "rgba(245, 158, 11, 0.06)",
+          border: "rgba(148, 163, 184, 0.16)",
+          fg: "#f1f5f9",
+          muted: "#94a3b8",
+          s1: "#dfd2ba",
+          s2: "#c4af8b",
+          dark: "#3b4d63",
+          brick: "#d97706",
+          iron: "#38bdf8",
+          lead: "#94a3b8",
+          gold: "#f59e0b",
+          ok: "#4ade80",
+          bad: "#f87171",
+          line: "#0f172a"
+        };
+      }
+
+      function poly(pts, fill, stroke, lw) {
+        ctx.beginPath();
+        ctx.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+        ctx.closePath();
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1.5; ctx.stroke(); }
+      }
+
+      function drawCellDiagram(chId, eraIdx, x0, y0, cw, ch, P) {
+        const cx = x0 + cw * 0.5;
+        const cy = y0 + ch * 0.54;
+
+        if (chId === "bedding") {
+          // Upper & lower course showing exact bed interface!
+          if (eraIdx === 0) {
+            // Egypt: flat 0.5 mm seam + thin gypsum slip line
+            poly([[cx-62, cy-46], [cx+62, cy-46], [cx+62, cy-1], [cx-62, cy-1]], P.s1, P.line);
+            poly([[cx-62, cy+1],  [cx+62, cy+1],  [cx+62, cy+46], [cx-62, cy+46]], P.s2, P.line);
+            ctx.strokeStyle = P.gold; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(cx-62, cy); ctx.lineTo(cx+62, cy); ctx.stroke();
+          } else if (eraIdx === 1) {
+            // Greece: Anathyrosis rim + recessed hollow center
+            poly([[cx-62, cy-46], [cx+62, cy-46], [cx+62, cy], [cx+42, cy], [cx+40, cy-5], [cx-40, cy-5], [cx-42, cy], [cx-62, cy]], P.s1, P.line);
+            poly([[cx-62, cy+46], [cx+62, cy+46], [cx+62, cy], [cx+42, cy], [cx+40, cy+5], [cx-40, cy+5], [cx-42, cy], [cx-62, cy]], P.s2, P.line);
+          } else if (eraIdx === 2) {
+            // Rome: Pozzolanic concrete core between brick/tufa facings
+            poly([[cx-62, cy-44], [cx+62, cy-44], [cx+62, cy+44], [cx-62, cy+44]], P.s2, P.line);
+            for (let r = -32; r <= 32; r += 16) {
+              poly([[cx-62, cy+r-5], [cx-34, cy+r-5], [cx-30, cy+r], [cx-34, cy+r+5], [cx-62, cy+r+5]], P.brick, P.line);
+              poly([[cx+62, cy+r-5], [cx+34, cy+r-5], [cx+30, cy+r], [cx+34, cy+r+5], [cx+62, cy+r+5]], P.brick, P.line);
+            }
+          } else if (eraIdx === 3) {
+            // Medieval: Thick 10mm mortar bed + twin sheet-lead stress pads!
+            poly([[cx-62, cy-48], [cx+62, cy-48], [cx+62, cy-5], [cx-62, cy-5]], P.s1, P.line);
+            poly([[cx-62, cy+5],  [cx+62, cy+5],  [cx+62, cy+48], [cx-62, cy+48]], P.s2, P.line);
+            ctx.fillStyle = P.lead;
+            ctx.fillRect(cx - 48, cy - 4, 28, 8);
+            ctx.fillRect(cx + 20, cy - 4, 28, 8);
+          } else {
+            // Hexalith: Shadow quirk + 14mm Anathyrosis land + EPDM cord + recessed pocket
+            poly([[cx-62, cy-46], [cx+62, cy-46], [cx+62, cy-4], [cx+57, cy], [cx+38, cy], [cx+35, cy-5], [cx-35, cy-5], [cx-38, cy], [cx-57, cy], [cx-62, cy-4]], P.s1, P.line);
+            poly([[cx-62, cy+46], [cx+62, cy+46], [cx+62, cy+4], [cx+57, cy], [cx+38, cy], [cx+35, cy+5], [cx-35, cy+5], [cx-38, cy], [cx-57, cy], [cx-62, cy+4]], P.s2, P.line);
+            ctx.fillStyle = P.iron;
+            ctx.beginPath(); ctx.arc(cx - 47, cy, 3, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(cx + 47, cy, 3, 0, Math.PI * 2); ctx.fill();
+          }
+
+        } else if (chId === "shear") {
+          if (eraIdx === 0) {
+            // Egypt Tetris step
+            poly([[cx-64, cy-42], [cx+64, cy-42], [cx+64, cy+8], [cx+4, cy+8], [cx+4, cy-8], [cx-64, cy-8]], P.s1, P.line);
+            poly([[cx-64, cy-6],  [cx+2, cy-6],   [cx+2, cy+10], [cx+64, cy+10], [cx+64, cy+44], [cx-64, cy+44]], P.s2, P.line);
+          } else if (eraIdx === 1) {
+            // Greece Empolion + Polos
+            poly([[cx-58, cy-44], [cx+58, cy-44], [cx+58, cy-1], [cx-58, cy-1]], P.s1, P.line);
+            poly([[cx-58, cy+1],  [cx+58, cy+1],  [cx+58, cy+44], [cx-58, cy+44]], P.s2, P.line);
+            poly([[cx-16, cy-18], [cx+16, cy-18], [cx+16, cy+18], [cx-16, cy+18]], P.brick, P.line);
+            poly([[cx-5, cy-14],  [cx+5, cy-14],  [cx+5, cy+14],  [cx-5, cy+14]], P.iron, P.line);
+          } else if (eraIdx === 2) {
+            // Rome heavy dry blocks + dowel
+            poly([[cx-62, cy-42], [cx+62, cy-42], [cx+62, cy], [cx-62, cy]], P.s1, P.line);
+            poly([[cx-62, cy],    [cx+62, cy],    [cx+62, cy+42], [cx-62, cy+42]], P.s2, P.line);
+            poly([[cx-6, cy-18],  [cx+6, cy-18],  [cx+6, cy+18],  [cx-6, cy+18]], P.dark, P.line);
+          } else if (eraIdx === 3) {
+            // Medieval Tabled + Slate Joggle
+            poly([[cx-62, cy-44], [cx+62, cy-44], [cx+62, cy], [cx+26, cy], [cx+26, cy-12], [cx-26, cy-12], [cx-26, cy], [cx-62, cy]], P.s1, P.line);
+            poly([[cx-62, cy+44], [cx+62, cy+44], [cx+62, cy+2], [cx+24, cy+2], [cx+24, cy-10], [cx-24, cy-10], [cx-24, cy+2], [cx-62, cy+2]], P.s2, P.line);
+            poly([[cx-8, cy-18], [cx+8, cy-18], [cx+8, cy-2], [cx-8, cy-2]], P.dark, P.line);
+          } else {
+            // Hexalith Plan: 6-Lobe Torx-Boss + 2-Lobe Float Slot!
+            poly([[cx-68, cy-38], [cx+68, cy-38], [cx+68, cy+38], [cx-68, cy+38]], P.s1, P.line);
+            const tp = [];
+            for (let i = 0; i < 60; i++) {
+              const a = (i / 60) * Math.PI * 2;
+              const r = 18 + 3.8 * Math.cos(6 * a);
+              tp.push([cx - 28 + r * Math.cos(a), cy + r * Math.sin(a)]);
+            }
+            poly(tp, P.gold, P.line);
+            ctx.fillStyle = P.iron;
+            ctx.beginPath(); ctx.roundRect(cx + 14, cy - 11, 34, 22, 11); ctx.fill(); ctx.stroke();
+          }
+
+        } else if (chId === "tension") {
+          // Top-view cramps across vertical joint!
+          poly([[cx-66, cy-36], [cx-2, cy-36], [cx-2, cy+36], [cx-66, cy+36]], P.s1, P.line);
+          poly([[cx+2, cy-36],  [cx+66, cy-36], [cx+66, cy+36], [cx+2, cy+36]], P.s2, P.line);
+          if (eraIdx === 0) {
+            poly([[cx-34, cy-16], [cx-7, cy-6], [cx+7, cy-6], [cx+34, cy-16], [cx+34, cy+16], [cx+7, cy+6], [cx-7, cy+6], [cx-34, cy+16]], P.brick, P.line);
+          } else if (eraIdx === 1) {
+            poly([[cx-36, cy-14], [cx+36, cy-14], [cx+36, cy+14], [cx-36, cy+14]], P.lead, P.line);
+            poly([[cx-30, cy-9], [cx-20, cy-9], [cx-20, cy-3], [cx+20, cy-3], [cx+20, cy-9], [cx+30, cy-9], [cx+30, cy+9], [cx+20, cy+9], [cx+20, cy+3], [cx-20, cy+3], [cx-20, cy+9], [cx-30, cy+9]], P.iron, P.line);
+          } else if (eraIdx === 2) {
+            poly([[cx-30, cy-13], [cx-5, cy-5], [cx+5, cy-5], [cx+30, cy-13], [cx+30, cy+13], [cx+5, cy+5], [cx-5, cy+5], [cx-30, cy+13]], P.dark, P.line);
+          } else if (eraIdx === 3) {
+            // Side-elevation of U-shaped Dog-Cramp in Molten Lead
+            poly([[cx-34, cy-10], [cx+34, cy-10], [cx+34, cy+12], [cx-34, cy+12]], P.lead, P.line);
+            poly([[cx-26, cy-6], [cx+26, cy-6], [cx+26, cy+18], [cx+18, cy+18], [cx+18, cy+2], [cx-18, cy+2], [cx-18, cy+18], [cx-26, cy+18]], P.iron, P.line);
+          } else {
+            // C2 Bone-Cam Lemniscate Key!
+            const bp = [];
+            for (let i = 0; i < 64; i++) {
+              const t = (i / 64) * Math.PI * 2;
+              const w = 0.42 + 0.58 * Math.pow(Math.cos(t), 2);
+              bp.push([cx + 38 * Math.cos(t), cy + 18 * Math.sin(t) * w]);
+            }
+            poly(bp, P.gold, P.line);
+          }
+
+        } else if (chId === "corners") {
+          if (eraIdx === 0) {
+            poly([[cx-52, cy-46], [cx+42, cy-46], [cx+42, cy-10], [cx-14, cy-10], [cx-14, cy+48], [cx-52, cy+48]], P.gold, P.line);
+          } else if (eraIdx === 4) {
+            poly([[cx-52, cy-46], [cx+42, cy-46], [cx+42, cy-10], [cx-14, cy-10], [cx-14, cy+48], [cx-52, cy+48]], P.s1, P.line);
+            ctx.fillStyle = P.gold;
+            ctx.beginPath(); ctx.arc(cx - 33, cy - 28, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.arc(cx + 22, cy - 28, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.arc(cx - 33, cy + 26, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          } else {
+            // Alternating Quoins / Orthostates
+            poly([[cx-52, cy-46], [cx+42, cy-46], [cx+42, cy-14], [cx-52, cy-14]], P.s1, P.line);
+            poly([[cx-52, cy-14], [cx-16, cy-14], [cx-16, cy+48], [cx-52, cy+48]], P.s2, P.line);
+            if (eraIdx === 1) {
+              ctx.fillStyle = P.iron; ctx.fillRect(cx - 42, cy - 22, 16, 16);
+            }
+          }
+
+        } else if (chId === "lintels") {
+          // Jambs
+          poly([[cx-64, cy-6], [cx-40, cy-6], [cx-40, cy+48], [cx-64, cy+48]], P.s2, P.line);
+          poly([[cx+40, cy-6], [cx+64, cy-6], [cx+64, cy+48], [cx+40, cy+48]], P.s2, P.line);
+          if (eraIdx <= 1) {
+            poly([[cx-66, cy-34], [cx+66, cy-34], [cx+66, cy-6], [cx-66, cy-6]], P.s1, P.line);
+          } else if (eraIdx === 2) {
+            poly([[cx-66, cy-22], [cx+66, cy-22], [cx+66, cy-6], [cx-66, cy-6]], P.s1, P.line);
+            ctx.strokeStyle = P.brick; ctx.lineWidth = 8;
+            ctx.beginPath(); ctx.arc(cx, cy - 18, 52, Math.PI, 0); ctx.stroke();
+          } else if (eraIdx === 3) {
+            // Crossette flat arch
+            poly([[cx-66, cy-34], [cx-22, cy-34], [cx-14, cy-6], [cx-66, cy-6]], P.s1, P.line);
+            poly([[cx+66, cy-34], [cx+22, cy-34], [cx+14, cy-6], [cx+66, cy-6]], P.s1, P.line);
+            poly([[cx-22, cy-40], [cx+22, cy-40], [cx+14, cy-6], [cx-14, cy-6]], P.gold, P.line);
+          } else {
+            // Post-tensioned segmented GFRC Torx beam!
+            [-44, 0, 44].forEach(function (dx, k) {
+              poly([[cx+dx-21, cy-34], [cx+dx+21, cy-34], [cx+dx+21, cy-6], [cx+dx-21, cy-6]], k===1 ? P.s2 : P.s1, P.line);
+            });
+            ctx.fillStyle = P.iron;
+            ctx.fillRect(cx - 68, cy - 23, 136, 6);
+          }
+
+        } else if (chId === "vaults") {
+          if (eraIdx === 0) {
+            // Corbelled step gallery
+            for (let s = 0; s < 4; s++) {
+              poly([[cx-64+s*12, cy+38-s*18], [cx-28+s*12, cy+38-s*18], [cx-28+s*12, cy+22-s*18], [cx-64+s*12, cy+22-s*18]], P.s1, P.line);
+              poly([[cx+64-s*12, cy+38-s*18], [cx+28-s*12, cy+38-s*18], [cx+28-s*12, cy+22-s*18], [cx+64-s*12, cy+22-s*18]], P.s2, P.line);
+            }
+          } else if (eraIdx === 1) {
+            // Post & lintel pediment
+            poly([[cx-66, cy+10], [cx+66, cy+10], [cx, cy-36]], P.s1, P.line);
+            poly([[cx-56, cy+10], [cx-40, cy+10], [cx-40, cy+48], [cx-56, cy+48]], P.s2, P.line);
+            poly([[cx+40, cy+10], [cx+56, cy+10], [cx+56, cy+48], [cx+40, cy+48]], P.s2, P.line);
+          } else if (eraIdx === 2) {
+            // Pantheon dome with central oculus!
+            ctx.strokeStyle = P.brick; ctx.lineWidth = 14;
+            ctx.beginPath(); ctx.arc(cx, cy + 36, 58, Math.PI * 1.05, Math.PI * 1.40); ctx.stroke();
+            ctx.beginPath(); ctx.arc(cx, cy + 36, 58, Math.PI * 1.60, Math.PI * 1.95); ctx.stroke();
+          } else if (eraIdx === 3) {
+            // Pointed Gothic rib + keystone boss
+            ctx.strokeStyle = P.s1; ctx.lineWidth = 11;
+            ctx.beginPath(); ctx.moveTo(cx - 52, cy + 42); ctx.quadraticCurveTo(cx - 42, cy - 18, cx, cy - 42); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(cx + 52, cy + 42); ctx.quadraticCurveTo(cx + 42, cy - 18, cx, cy - 42); ctx.stroke();
+            ctx.fillStyle = P.gold; ctx.beginPath(); ctx.arc(cx, cy - 42, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          } else {
+            // Modular single-mold GFRC voussoirs + post-tension duct
+            ctx.strokeStyle = P.gold; ctx.lineWidth = 13;
+            ctx.beginPath(); ctx.moveTo(cx - 52, cy + 42); ctx.quadraticCurveTo(cx - 42, cy - 18, cx, cy - 42); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(cx + 52, cy + 42); ctx.quadraticCurveTo(cx + 42, cy - 18, cx, cy - 42); ctx.stroke();
+            ctx.strokeStyle = P.iron; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.moveTo(cx - 52, cy + 42); ctx.quadraticCurveTo(cx - 42, cy - 18, cx, cy - 42); ctx.quadraticCurveTo(cx + 42, cy - 18, cx + 52, cy + 42); ctx.stroke();
+          }
+
+        } else if (chId === "lateral") {
+          // Vertical pier + lateral arm!
+          poly([[cx-54, cy-48], [cx-18, cy-48], [cx-18, cy+48], [cx-54, cy+48]], P.s2, P.line);
+          if (eraIdx <= 2) {
+            poly([[cx-50, cy-14], [cx+52, cy-14], [cx+52, cy+10], [cx-18, cy+22], [cx-50, cy+10]], P.s1, P.line);
+          } else if (eraIdx === 3) {
+            // 2/3 buried Gargoyle tail + rear iron hold-down!
+            poly([[cx-52, cy-12], [cx+58, cy-12], [cx+50, cy+8], [cx-52, cy+8]], P.s1, P.line);
+            ctx.fillStyle = P.iron; ctx.fillRect(cx - 48, cy - 20, 8, 34);
+          } else {
+            // C2 Bulb-Tail Drop Hanger + Collar!
+            poly([[cx-56, cy-18], [cx+58, cy-14], [cx+58, cy+12], [cx-56, cy+18]], P.gold, P.line);
+            ctx.fillStyle = P.iron; ctx.fillRect(cx - 39, cy - 50, 6, 100);
+          }
+
+        } else if (chId === "angles") {
+          poly([[cx-52, cy-48], [cx-20, cy-48], [cx-20, cy+48], [cx-52, cy+48]], P.s2, P.line);
+          if (eraIdx < 4) {
+            // Fixed custom-cut flat skewback notch
+            poly([[cx-20, cy+12], [cx+52, cy-36], [cx+60, cy-20], [cx-20, cy+34]], P.s1, P.line);
+          } else {
+            // Cylindrical Knuckle-Cradle + Clevis Pin!
+            ctx.fillStyle = P.gold;
+            ctx.beginPath(); ctx.arc(cx - 14, cy + 8, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            poly([[cx-14, cy-6], [cx+56, cy-38], [cx+62, cy-20], [cx-8, cy+20]], P.s1, P.line);
+            ctx.fillStyle = P.iron;
+            ctx.beginPath(); ctx.arc(cx - 14, cy + 8, 5, 0, Math.PI * 2); ctx.fill();
+          }
+
+        } else if (chId === "weather") {
+          if (eraIdx < 3) {
+            // Overhang drip cornice
+            poly([[cx-56, cy-28], [cx+58, cy-20], [cx+58, cy+2], [cx+46, cy-4], [cx-56, cy-4]], P.s1, P.line);
+            poly([[cx-56, cy-4], [cx+24, cy-4], [cx+24, cy+46], [cx-56, cy+46]], P.s2, P.line);
+          } else if (eraIdx === 3) {
+            // Saddle coping + twin larmier drip throats!
+            poly([[cx-58, cy+4], [cx, cy-34], [cx+58, cy+4], [cx+58, cy+18], [cx+44, cy+10], [cx+36, cy+18], [cx-36, cy+18], [cx-44, cy+10], [cx-58, cy+18]], P.s1, P.line);
+          } else {
+            // +10mm Uphill Internal Capillary Rain Dam!
+            poly([[cx-52, cy-44], [cx+52, cy-44], [cx+52, cy+8], [cx-18, cy+8], [cx-22, cy-6], [cx-52, cy-6]], P.s1, P.line);
+            poly([[cx-52, cy-4], [cx-24, cy-4], [cx-20, cy+10], [cx+52, cy+10], [cx+52, cy+46], [cx-52, cy+46]], P.s2, P.line);
+            ctx.fillStyle = P.iron;
+            ctx.beginPath(); ctx.arc(cx - 58, cy - 5, 4, 0, Math.PI * 2); ctx.fill();
+          }
+
+        } else {
+          // 10: Hoisting / Solo Assembly / Post-Tension Scale-Up
+          if (eraIdx === 0) {
+            // Ramp + Sledge
+            poly([[cx-64, cy+38], [cx+60, cy-10], [cx+60, cy+38]], P.s2, P.line);
+            poly([[cx-22, cy-8], [cx+18, cy-24], [cx+24, cy-4], [cx-16, cy+12]], P.gold, P.line);
+          } else if (eraIdx === 1) {
+            // Lifting bosses on stone sides
+            poly([[cx-42, cy-32], [cx+42, cy-32], [cx+42, cy+32], [cx-42, cy+32]], P.s1, P.line);
+            poly([[cx-54, cy-8], [cx-42, cy-8], [cx-42, cy+8], [cx-54, cy+8]], P.gold, P.line);
+            poly([[cx+42, cy-8], [cx+54, cy-8], [cx+54, cy+8], [cx+42, cy+8]], P.gold, P.line);
+          } else if (eraIdx === 2) {
+            // Internal 3-piece Roman Lewis!
+            poly([[cx-48, cy-12], [cx+48, cy-12], [cx+48, cy+44], [cx-48, cy+44]], P.s1, P.line);
+            poly([[cx-14, cy+18], [cx-6, cy-24], [cx+6, cy-24], [cx+14, cy+18]], P.iron, P.line);
+          } else if (eraIdx === 3) {
+            // Heavy Pinnacle Ballast on Buttress
+            poly([[cx-28, cy], [cx+28, cy], [cx+28, cy+48], [cx-28, cy+48]], P.s2, P.line);
+            poly([[cx-20, cy], [cx+20, cy], [cx, cy-48]], P.gold, P.line);
+          } else {
+            // Hollow 16mm GFRC Shell + Parabolic Funnel + Central 316SS Virtual Pinnacle Tendon!
+            poly([[cx-48, cy-32], [cx+48, cy-32], [cx+48, cy+38], [cx-48, cy+38]], P.s1, P.line);
+            poly([[cx-30, cy-18], [cx+30, cy-18], [cx+30, cy+24], [cx-30, cy+24]], P.colBg, P.line);
+            ctx.fillStyle = P.iron;
+            ctx.fillRect(cx - 4, cy - 48, 8, 92);
+            poly([[cx-16, cy-44], [cx+16, cy-44], [cx+16, cy-33], [cx-16, cy-33]], P.gold, P.line);
+          }
+        }
+      }
+
+      function renderTopBlueprint() {
+        const ch = CHALLENGES[activeIdx];
+        document.getElementById("activeChallengeTag").textContent =
+          "CHALLENGE " + ch.num + " OF 10  ·  " + ch.whyHard;
+        document.getElementById("activeChallengeTitle").textContent = ch.title;
+
+        const rect = canvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const W = Math.max(860, Math.round(rect.width || 1200));
+        const H = 270;
+        if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+          canvas.width = Math.round(W * dpr);
+          canvas.height = Math.round(H * dpr);
+        }
+        if (ctx && ctx.fillRect) {
+          if (ctx.setTransform) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+          const P = getColors();
+          ctx.fillStyle = P.bg;
+          ctx.fillRect(0, 0, W, H);
+
+          const colW = W / 5;
+          ERAS.forEach(function (era, idx) {
+            const x0 = idx * colW;
+            ctx.fillStyle = idx === 4 ? P.hexBg : P.colBg;
+            ctx.fillRect(x0, 0, colW, H);
+            if (idx > 0) {
+              ctx.strokeStyle = P.border;
+              ctx.lineWidth = 1;
+              ctx.beginPath(); ctx.moveTo(x0, 0); ctx.lineTo(x0, H); ctx.stroke();
+            }
+
+            ctx.fillStyle = idx === 4 ? P.gold : P.fg;
+            ctx.font = "600 13px -apple-system, BlinkMacSystemFont, sans-serif";
+            ctx.fillText(era.name, x0 + 14, 24);
+            ctx.fillStyle = P.muted;
+            ctx.font = "12px ui-monospace, SFMono-Regular, monospace";
+            ctx.fillText(era.dates, x0 + 14, 41);
+
+            drawCellDiagram(ch.id, idx, x0, 44, colW, H - 54, P);
+          });
+        }
+
+        // Populate 5-column caption strip directly beneath the blueprint
+        const capRow = document.getElementById("fiveEraCaptionRow");
+        const texts = [ch.egypt, ch.greece, ch.rome, ch.medieval, ch.hexalith];
+        let capHtml = "";
+        ERAS.forEach(function (era, idx) {
+          const highlight = idx === 4 ? "text-[var(--primary)] font-semibold" : "text-[var(--muted-foreground)] font-medium";
+          capHtml +=
+            '<div class="p-3 space-y-1">' +
+              '<div class="' + highlight + '">' + era.name + '</div>' +
+              '<p class="text-[var(--foreground)] leading-relaxed">' + texts[idx] + '</p>' +
+            '</div>';
+        });
+        capRow.innerHTML = capHtml;
+      }
+
+      function renderPills() {
+        const container = document.getElementById("challengePills");
+        let html = "";
+        CHALLENGES.forEach(function (ch, idx) {
+          const active = idx === activeIdx;
+          const cls = active
+            ? "px-3 py-1.5 rounded-lg font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] shrink-0"
+            : "px-3 py-1.5 rounded-lg border border-[var(--card-border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] shrink-0";
+          html += '<button type="button" id="chPill-' + idx + '" class="' + cls + '">' + ch.short + '</button>';
+        });
+        container.innerHTML = html;
+        CHALLENGES.forEach(function (_, idx) {
+          const b = document.getElementById("chPill-" + idx);
+          if (b) b.addEventListener("click", function () {
+            activeIdx = idx;
+            renderPills();
+            renderTopBlueprint();
+            renderMatrix();
+          });
+        });
+      }
+
+      function renderEraDna() {
+        const grid = document.getElementById("eraDnaGrid");
+        const metricLabels = [
+          ["precision", "Dry-Fit Precision"],
+          ["stressFree", "Zero Stress Risers"],
+          ["soloEase", "Solo Build Speed"],
+          ["multiAngle", "Angle Modularity"]
+        ];
+        let html = "";
+        ERAS.forEach(function (era, idx) {
+          const borderCls = idx === 4 ? "border-[var(--primary)]" : "border-[var(--border)]";
+          html +=
+            '<div class="bg-[var(--card)] border ' + borderCls + ' rounded-xl p-3.5 space-y-2.5 text-xs flex flex-col justify-between">' +
+              '<div class="space-y-1">' +
+                '<div class="flex items-center justify-between gap-2">' +
+                  '<span class="font-semibold text-sm">' + era.name + '</span>' +
+                  '<span class="font-mono text-[var(--muted-foreground)]">' + era.dates + '</span>' +
+                '</div>' +
+                '<div class="text-[var(--primary)] font-mono">' + era.seam + '</div>' +
+                '<p class="text-[var(--muted-foreground)] leading-snug pt-0.5">' + era.philosophy + '</p>' +
+              '</div>' +
+              '<div class="space-y-1.5 pt-2 border-t border-[var(--card-border)]">';
+          metricLabels.forEach(function (m) {
+            const val = era.scores[m[0]] || 5;
+            const pct = val * 10;
+            html +=
+              '<div>' +
+                '<div class="flex justify-between text-xs mb-0.5">' +
+                  '<span class="text-[var(--muted-foreground)]">' + m[1] + '</span>' +
+                  '<span class="font-mono">' + val + '/10</span>' +
+                '</div>' +
+                '<div class="w-full h-1.5 rounded-full bg-[var(--background)] overflow-hidden">' +
+                  '<div class="h-full rounded-full bg-[var(--primary)]" style="width:' + pct + '%"></div>' +
+                '</div>' +
+              '</div>';
+          });
+          html += '</div></div>';
+        });
+        grid.innerHTML = html;
+      }
+
+      function renderMatrix() {
+        const tbody = document.getElementById("matrixBody");
+        const q = query.trim().toLowerCase();
+        let html = "";
+        let shown = 0;
+        const matchedIndices = [];
+
+        CHALLENGES.forEach(function (ch, idx) {
+          const blob = (ch.title + " " + ch.whyHard + " " + ch.egypt + " " + ch.greece + " " + ch.rome + " " + ch.medieval + " " + ch.hexalith).toLowerCase();
+          if (q && blob.indexOf(q) === -1) return;
+          shown++;
+          matchedIndices.push(idx);
+          const isSel = idx === activeIdx;
+          const rowBg = isSel ? "bg-[var(--background)]" : "hover:bg-[var(--background)]";
+          html +=
+            '<tr id="matRow-' + idx + '" class="cursor-pointer transition ' + rowBg + '">' +
+              '<td class="py-3 px-3 align-top font-semibold">' +
+                '<div class="text-[var(--primary)] font-mono">' + ch.num + '</div>' +
+                '<div>' + ch.title + '</div>' +
+              '</td>' +
+              '<td class="py-3 px-3 align-top text-[var(--muted-foreground)] leading-relaxed">' + ch.egypt + '</td>' +
+              '<td class="py-3 px-3 align-top text-[var(--muted-foreground)] leading-relaxed">' + ch.greece + '</td>' +
+              '<td class="py-3 px-3 align-top text-[var(--muted-foreground)] leading-relaxed">' + ch.rome + '</td>' +
+              '<td class="py-3 px-3 align-top text-[var(--muted-foreground)] leading-relaxed">' + ch.medieval + '</td>' +
+              '<td class="py-3 px-3 align-top font-medium leading-relaxed">' + ch.hexalith + '</td>' +
+            '</tr>';
+        });
+
+        tbody.innerHTML = html;
+        document.getElementById("rowCountBadge").textContent = "Showing " + shown + " / " + CHALLENGES.length + " challenges";
+
+        matchedIndices.forEach(function (idx) {
+          const tr = document.getElementById("matRow-" + idx);
+          if (tr) tr.addEventListener("click", function () {
+            activeIdx = idx;
+            renderPills();
+            renderTopBlueprint();
+            renderMatrix();
+          });
+        });
+      }
+
+      document.getElementById("btnPrevCh").addEventListener("click", function () {
+        activeIdx = (activeIdx + CHALLENGES.length - 1) % CHALLENGES.length;
+        renderPills(); renderTopBlueprint(); renderMatrix();
+      });
+      document.getElementById("btnNextCh").addEventListener("click", function () {
+        activeIdx = (activeIdx + 1) % CHALLENGES.length;
+        renderPills(); renderTopBlueprint(); renderMatrix();
+      });
+      document.getElementById("searchInput").addEventListener("input", function (e) {
+        query = e.target.value || "";
+        renderMatrix();
+      });
+
+      function renderAll() {
+        renderPills();
+        renderTopBlueprint();
+        renderEraDna();
+        renderMatrix();
+      }
+
+      window.addEventListener("resize", renderTopBlueprint);
+      window.addEventListener("themechange", renderAll);
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

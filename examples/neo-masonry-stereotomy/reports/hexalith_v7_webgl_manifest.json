@@ -1,0 +1,282 @@
+{
+  "flows": [
+    {
+      "id": "01_running_bond_course",
+      "parts": [
+        {
+          "name": "01_lower_west_solid_torx_ashlar",
+          "is_anchor": true,
+          "escape_vec": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "is_molded_concrete_cavity": true,
+          "draft_deg": 14.0
+        },
+        {
+          "name": "02_lower_east_solid_float_ashlar",
+          "is_anchor": false,
+          "escape_vec": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "is_molded_concrete_cavity": true,
+          "draft_deg": 14.0
+        },
+        {
+          "name": "03_upper_bridge_solid_torx_ashlar",
+          "is_anchor": false,
+          "escape_vec": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "is_molded_concrete_cavity": true,
+          "draft_deg": 14.0
+        }
+      ]
+    },
+    {
+      "id": "02_lateral_corbel_beam",
+      "parts": [
+        {
+          "name": "01_pier_corbel_solid_torx_drum",
+          "is_anchor": true,
+          "escape_vec": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "is_molded_concrete_cavity": true,
+          "draft_deg": 14.0
+        },
+        {
+          "name": "02_t_tenon_lateral_beam",
+          "is_anchor": false,
+          "escape_vec": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "is_molded_concrete_cavity": true,
+          "draft_deg": 14.0
+        },
+        {
+          "name": "03_transverse_14_keeper_bar",
+          "is_anchor": false,
+          "escape_vec": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "is_molded_concrete_cavity": false,
+          "draft_deg": 0.0
+        },
+        {
+          "name": "04_upper_hooded_solid_torx_capital",
+          "is_anchor": false,
+          "escape_vec": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "is_molded_concrete_cavity": true,
+          "draft_deg": 14.0
+        }
+      ]
+    },
+    {
+      "id": "03_cantilever_gargoyle_collar",
+      "parts": [
+        {
+          "name": "01_lower_solid_torx_column",
+          "is_anchor": true,
+          "escape_vec": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "is_molded_concrete_cavity": true,
+          "draft_deg": 14.0
+        },
+        {
+          "name": "02_gargoyle_torx_collar_arm",
+          "is_anchor": false,
+          "escape_vec": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "is_molded_concrete_cavity": true,
+          "draft_deg": 14.0
+        },
+        {
+          "name": "03_arm_14_tension_tie",
+          "is_anchor": false,
+          "escape_vec": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "is_molded_concrete_cavity": false,
+          "draft_deg": 0.0
+        },
+        {
+          "name": "04_upper_hooded_torx_column",
+          "is_anchor": false,
+          "escape_vec": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "is_molded_concrete_cavity": true,
+          "draft_deg": 14.0
+        },
+        {
+          "name": "05_rear_14_spine_tie",
+          "is_anchor": false,
+          "escape_vec": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "is_molded_concrete_cavity": false,
+          "draft_deg": 0.0
+        }
+      ]
+    },
+    {
+      "id": "04_angled_buttress_birdsmouth",
+      "parts": [
+        {
+          "name": "01_pilaster_solid_torx_pier",
+          "is_anchor": true,
+          "escape_vec": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "is_molded_concrete_cavity": true,
+          "draft_deg": 14.0
+        },
+        {
+          "name": "02_angled_solid_torx_strut_45",
+          "is_anchor": false,
+          "escape_vec": [
+            0.70710678,
+            0.0,
+            0.70710678
+          ],
+          "is_molded_concrete_cavity": true,
+          "draft_deg": 14.0
+        },
+        {
+          "name": "03_rear_14_seam_crampon",
+          "is_anchor": false,
+          "escape_vec": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "is_molded_concrete_cavity": false,
+          "draft_deg": 0.0
+        }
+      ]
+    },
+    {
+      "id": "05_curved_tracery_mold_native",
+      "parts": [
+        {
+          "name": "01_y_springer_v_joggle",
+          "is_anchor": true,
+          "escape_vec": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "is_molded_concrete_cavity": true,
+          "draft_deg": 14.0
+        },
+        {
+          "name": "02_pin_14_left_springer",
+          "is_anchor": false,
+          "escape_vec": [
+            -0.7929890555914411,
+            0.0,
+            0.6092358801910753
+          ],
+          "is_molded_concrete_cavity": false,
+          "draft_deg": 0.0
+        },
+        {
+          "name": "03_pin_14_right_springer",
+          "is_anchor": false,
+          "escape_vec": [
+            0.7929890555914411,
+            0.0,
+            0.6092358801910753
+          ],
+          "is_molded_concrete_cavity": false,
+          "draft_deg": 0.0
+        },
+        {
+          "name": "04_left_curved_arch",
+          "is_anchor": false,
+          "escape_vec": [
+            -0.7929890555914411,
+            0.0,
+            0.6092358801910753
+          ],
+          "is_molded_concrete_cavity": true,
+          "draft_deg": 14.0
+        },
+        {
+          "name": "05_right_curved_arch",
+          "is_anchor": false,
+          "escape_vec": [
+            0.7929890555914411,
+            0.0,
+            0.6092358801910753
+          ],
+          "is_molded_concrete_cavity": true,
+          "draft_deg": 14.0
+        },
+        {
+          "name": "06_crown_v_keystone",
+          "is_anchor": false,
+          "escape_vec": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "is_molded_concrete_cavity": true,
+          "draft_deg": 14.0
+        },
+        {
+          "name": "07_rear_14_crown_lock_left",
+          "is_anchor": false,
+          "escape_vec": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "is_molded_concrete_cavity": false,
+          "draft_deg": 0.0
+        },
+        {
+          "name": "08_rear_14_crown_lock_right",
+          "is_anchor": false,
+          "escape_vec": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "is_molded_concrete_cavity": false,
+          "draft_deg": 0.0
+        }
+      ]
+    }
+  ]
+}

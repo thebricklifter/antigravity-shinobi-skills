@@ -1,0 +1,320 @@
+{
+  "blocks_dir": "./examples/neo-masonry-stereotomy/models_stl/16_godzilla_3ft_mk4_blocks",
+  "pitch_mm": 3.5,
+  "stone_block_count": 19,
+  "auxiliary_pin_count": 1,
+  "max_allowed_pins": 1,
+  "pin_economy_passed": true,
+  "volume_conservation_ratio": 0.9754,
+  "volume_conservation_passed": true,
+  "discovered_seam_count": 38,
+  "thin_wafer_violations": [],
+  "fragile_or_prong_seam_violations": [],
+  "passed": true,
+  "seams": [
+    {
+      "block_a": "01_Fnd_Left_Foot_Ankle.stl",
+      "block_b": "06_L168_Left_Thigh_Hip.stl",
+      "seam_voxels": 3122,
+      "max_inscribed_diam_mm": 105.47,
+      "severed_thin_prongs": [],
+      "passed": true
+    },
+    {
+      "block_a": "02_Fnd_Right_Foot_Ankle.stl",
+      "block_b": "03_Fnd_Pelvis_Sacrum_Core.stl",
+      "seam_voxels": 286,
+      "max_inscribed_diam_mm": 59.4,
+      "severed_thin_prongs": [],
+      "passed": true
+    },
+    {
+      "block_a": "02_Fnd_Right_Foot_Ankle.stl",
+      "block_b": "07_R194_Right_Thigh_Hip.stl",
+      "seam_voxels": 3763,
+      "max_inscribed_diam_mm": 106.16,
+      "severed_thin_prongs": [],
+      "passed": true
+    },
+    {
+      "block_a": "03_Fnd_Pelvis_Sacrum_Core.stl",
+      "block_b": "04_Fnd_Tail_Mid_Drum.stl",
+      "seam_voxels": 7908,
+      "max_inscribed_diam_mm": 141.57,
+      "severed_thin_prongs": [],
+      "passed": true
+    },
+    {
+      "block_a": "03_Fnd_Pelvis_Sacrum_Core.stl",
+      "block_b": "06_L168_Left_Thigh_Hip.stl",
+      "seam_voxels": 1901,
+      "max_inscribed_diam_mm": 161.76,
+      "severed_thin_prongs": [],
+      "passed": true
+    },
+    {
+      "block_a": "03_Fnd_Pelvis_Sacrum_Core.stl",
+      "block_b": "07_R194_Right_Thigh_Hip.stl",
+      "seam_voxels": 1150,
+      "max_inscribed_diam_mm": 154.16,
+      "severed_thin_prongs": [],
+      "passed": true
+    },
+    {
+      "block_a": "03_Fnd_Pelvis_Sacrum_Core.stl",
+      "block_b": "08_D228_Lower_Spine_Dorsals.stl",
+      "seam_voxels": 5311,
+      "max_inscribed_diam_mm": 175.42,
+      "severed_thin_prongs": [],
+      "passed": true
+    },
+    {
+      "block_a": "04_Fnd_Tail_Mid_Drum.stl",
+      "block_b": "05_Fnd_Tail_Touchdown_Base.stl",
+      "seam_voxels": 2348,
+      "max_inscribed_diam_mm": 77.0,
+      "severed_thin_prongs": [],
+      "passed": true
+    },
+    {
+      "block_a": "05_Fnd_Tail_Touchdown_Base.stl",
+      "block_b": "19_App_Tail_Upturned_Tip.stl",
+      "seam_voxels": 1216,
+      "max_inscribed_diam_mm": 63.0,
+      "severed_thin_prongs": [],
+      "passed": true
+    },
+    {
+      "block_a": "06_L168_Left_Thigh_Hip.stl",
+      "block_b": "07_R194_Right_Thigh_Hip.stl",
+      "seam_voxels": 9312,
+      "max_inscribed_diam_mm": 245.8,
+      "severed_thin_prongs": [],
+      "passed": true
+    },
+    {
+      "block_a": "06_L168_Left_Thigh_Hip.stl",
+      "block_b": "08_D228_Lower_Spine_Dorsals.stl",
+      "seam_voxels": 3217,
+      "max_inscribed_diam_mm": 178.47,
+      "severed_thin_prongs": [],
+      "passed": true
+    },
+    {
+      "block_a": "06_L168_Left_Thigh_Hip.stl",
+      "block_b": "09_L338_Left_Abdomen_Flank.stl",
+      "seam_voxels": 9328,
+      "max_inscribed_diam_mm": 250.24,
+      "severed_thin_prongs": [],
+      "passed": true
+    },
+    {
+      "block_a": "07_R194_Right_Thigh_Hip.stl",
+      "block_b": "08_D228_Lower_Spine_Dorsals.stl",
+      "seam_voxels": 3065,
+      "max_inscribed_diam_mm": 165.8,
+      "severed_thin_prongs": [],
+      "passed": true
+    },
+    {
+      "block_a": "07_R194_Right_Thigh_Hip.stl",
+      "block_b": "09_L338_Left_Abdomen_Flank.stl",
+      "seam_voxels": 2951,
+      "max_inscribed_diam_mm": 254.8,
+      "severed_thin_prongs": [],
+      "passed": true
+    },
+    {
+      "block_a": "07_R194_Right_Thigh_Hip.stl",
+      "block_b": "10_R368_Right_Abdomen_Flank.stl",
+      "seam_voxels": 6780,
+      "max_inscribed_diam_mm": 226.18,
+      "severed_thin_prongs": [],
+      "passed": true
+    },
+    {
+      "block_a": "08_D228_Lower_Spine_Dorsals.stl",
+      "block_b": "09_L338_Left_Abdomen_Flank.stl",
+      "seam_voxels": 2753,
+      "max_inscribed_diam_mm": 143.12,
+      "severed_thin_prongs": [],
+      "passed": true
+    },
+    {
+      "block_a": "08_D228_Lower_Spine_Dorsals.stl",
+      "block_b": "10_R368_Right_Abdomen_Flank.stl",
+      "seam_voxels": 1146,
+      "max_inscribed_diam_mm": 77.63,
+      "severed_thin_prongs": [],
+      "passed": true
+    },
+    {
+      "block_a": "08_D228_Lower_Spine_Dorsals.stl",
+      "block_b": "11_D435_Mid_Spine_Dorsals.stl",
+      "seam_voxels": 1665,
+      "max_inscribed_diam_mm": 88.82,
+      "severed_thin_prongs": [],
+      "passed": true
+    },
+    {
+      "block_a": "09_L338_Left_Abdomen_Flank.stl",
+      "block_b": "10_R368_Right_Abdomen_Flank.stl",
+      "seam_voxels": 10270,
+      "max_inscribed_diam_mm": 228.98,
+      "severed_thin_prongs": [],
+      "passed": true
+    },
+    {
+      "block_a": "09_L338_Left_Abdomen_Flank.stl",
+      "block_b": "11_D435_Mid_Spine_Dorsals.stl",
+      "seam_voxels": 1974,
+      "max_inscribed_diam_mm": 105.93,
+      "severed_thin_prongs": [],
+      "passed": true
+    },
+    {
+      "block_a": "09_L338_Left_Abdomen_Flank.stl",
+      "block_b": "12_L496_Left_Shoulder_Socket.stl",
+      "seam_voxels": 6365,
+      "max_inscribed_diam_mm": 204.32,
+      "severed_thin_prongs": [],
+      "passed": true
+    },
+    {
+      "block_a": "10_R368_Right_Abdomen_Flank.stl",
+      "block_b": "11_D435_Mid_Spine_Dorsals.stl",
+      "seam_voxels": 1708,
+      "max_inscribed_diam_mm": 93.13,
+      "severed_thin_prongs": [],
+      "passed": true
+    },
+    {
+      "block_a": "10_R368_Right_Abdomen_Flank.stl",
+      "block_b": "12_L496_Left_Shoulder_Socket.stl",
+      "seam_voxels": 2996,
+      "max_inscribed_diam_mm": 210.0,
+      "severed_thin_prongs": [],
+      "passed": true
+    },
+    {
+      "block_a": "10_R368_Right_Abdomen_Flank.stl",
+      "block_b": "13_D527_Main_Dorsal_Fin_Core.stl",
+      "seam_voxels": 417,
+      "max_inscribed_diam_mm": 101.92,
+      "severed_thin_prongs": [],
+      "passed": true
+    },
+    {
+      "block_a": "10_R368_Right_Abdomen_Flank.stl",
+      "block_b": "14_R534_Right_Shoulder_Socket.stl",
+      "seam_voxels": 4165,
+      "max_inscribed_diam_mm": 204.56,
+      "severed_thin_prongs": [],
+      "passed": true
+    },
+    {
+      "block_a": "11_D435_Mid_Spine_Dorsals.stl",
+      "block_b": "12_L496_Left_Shoulder_Socket.stl",
+      "seam_voxels": 485,
+      "max_inscribed_diam_mm": 112.44,
+      "severed_thin_prongs": [],
+      "passed": true
+    },
+    {
+      "block_a": "11_D435_Mid_Spine_Dorsals.stl",
+      "block_b": "13_D527_Main_Dorsal_Fin_Core.stl",
+      "seam_voxels": 2180,
+      "max_inscribed_diam_mm": 108.89,
+      "severed_thin_prongs": [],
+      "passed": true
+    },
+    {
+      "block_a": "12_L496_Left_Shoulder_Socket.stl",
+      "block_b": "13_D527_Main_Dorsal_Fin_Core.stl",
+      "seam_voxels": 3533,
+      "max_inscribed_diam_mm": 114.81,
+      "severed_thin_prongs": [],
+      "passed": true
+    },
+    {
+      "block_a": "12_L496_Left_Shoulder_Socket.stl",
+      "block_b": "14_R534_Right_Shoulder_Socket.stl",
+      "seam_voxels": 9186,
+      "max_inscribed_diam_mm": 217.11,
+      "severed_thin_prongs": [],
+      "passed": true
+    },
+    {
+      "block_a": "12_L496_Left_Shoulder_Socket.stl",
+      "block_b": "15_D660_Nape_Crown_Dorsals.stl",
+      "seam_voxels": 926,
+      "max_inscribed_diam_mm": 112.65,
+      "severed_thin_prongs": [],
+      "passed": true
+    },
+    {
+      "block_a": "12_L496_Left_Shoulder_Socket.stl",
+      "block_b": "16_H708_Roaring_Head_FullJaws.stl",
+      "seam_voxels": 1420,
+      "max_inscribed_diam_mm": 129.45,
+      "severed_thin_prongs": [],
+      "passed": true
+    },
+    {
+      "block_a": "12_L496_Left_Shoulder_Socket.stl",
+      "block_b": "17_App_Complete_Left_Arm.stl",
+      "seam_voxels": 2561,
+      "max_inscribed_diam_mm": 79.81,
+      "severed_thin_prongs": [],
+      "passed": true
+    },
+    {
+      "block_a": "13_D527_Main_Dorsal_Fin_Core.stl",
+      "block_b": "14_R534_Right_Shoulder_Socket.stl",
+      "seam_voxels": 314,
+      "max_inscribed_diam_mm": 87.15,
+      "severed_thin_prongs": [],
+      "passed": true
+    },
+    {
+      "block_a": "13_D527_Main_Dorsal_Fin_Core.stl",
+      "block_b": "15_D660_Nape_Crown_Dorsals.stl",
+      "seam_voxels": 1289,
+      "max_inscribed_diam_mm": 87.15,
+      "severed_thin_prongs": [],
+      "passed": true
+    },
+    {
+      "block_a": "14_R534_Right_Shoulder_Socket.stl",
+      "block_b": "15_D660_Nape_Crown_Dorsals.stl",
+      "seam_voxels": 1051,
+      "max_inscribed_diam_mm": 114.81,
+      "severed_thin_prongs": [],
+      "passed": true
+    },
+    {
+      "block_a": "14_R534_Right_Shoulder_Socket.stl",
+      "block_b": "16_H708_Roaring_Head_FullJaws.stl",
+      "seam_voxels": 1526,
+      "max_inscribed_diam_mm": 129.45,
+      "severed_thin_prongs": [],
+      "passed": true
+    },
+    {
+      "block_a": "14_R534_Right_Shoulder_Socket.stl",
+      "block_b": "18_App_Complete_Right_Arm.stl",
+      "seam_voxels": 1857,
+      "max_inscribed_diam_mm": 64.54,
+      "severed_thin_prongs": [],
+      "passed": true
+    },
+    {
+      "block_a": "15_D660_Nape_Crown_Dorsals.stl",
+      "block_b": "16_H708_Roaring_Head_FullJaws.stl",
+      "seam_voxels": 3277,
+      "max_inscribed_diam_mm": 118.17,
+      "severed_thin_prongs": [],
+      "passed": true
+    }
+  ]
+}

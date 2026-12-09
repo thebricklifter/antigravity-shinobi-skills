@@ -1,0 +1,898 @@
+{
+  "audit_type": "Complementary Zero-Gap Twin-Cut Stereotomy Kinematic Fit Audit",
+  "grid_pitch_mm": 0.8,
+  "twin_cut_clearance_per_side_mm": 0.35,
+  "nominal_mortar_joint_gap_mm": 0.7,
+  "total_assemblies": 12,
+  "total_parts": 47,
+  "total_pairs_checked": 72,
+  "total_overlapping_voxels_t0": 0,
+  "total_overlapping_voxels_t1": 0,
+  "all_zero_interpenetration": true,
+  "elapsed_seconds": 16.89,
+  "assemblies": [
+    {
+      "assembly_id": "01_ashlar_bed_lead_shim",
+      "title": "Dressed Tadcaster Ashlar, Claw-Chiseled Tail, Rubble Core & Lead Stress Pads",
+      "num_parts": 4,
+      "grid_shape_t0": [
+        177,
+        147,
+        126
+      ],
+      "total_voxels_evaluated_t0": 3278394,
+      "overlapping_voxels_t0": 0,
+      "overlapping_voxels_t1": 0,
+      "zero_overlap_passed": true,
+      "parts": [
+        {
+          "part_id": "01_lower_ashlar_course",
+          "interior_voxels_t0": 778865,
+          "approx_volume_cm3": 398.78
+        },
+        {
+          "part_id": "02_twin_lead_stress_pads",
+          "interior_voxels_t0": 33928,
+          "approx_volume_cm3": 17.37
+        },
+        {
+          "part_id": "03_upper_ashlar_course",
+          "interior_voxels_t0": 802382,
+          "approx_volume_cm3": 410.82
+        },
+        {
+          "part_id": "04_rubble_core_backing",
+          "interior_voxels_t0": 1210577,
+          "approx_volume_cm3": 619.82
+        }
+      ],
+      "pairwise_checks": [
+        {
+          "part_a": "01_lower_ashlar_course",
+          "part_b": "02_twin_lead_stress_pads",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "01_lower_ashlar_course",
+          "part_b": "03_upper_ashlar_course",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "01_lower_ashlar_course",
+          "part_b": "04_rubble_core_backing",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "02_twin_lead_stress_pads",
+          "part_b": "03_upper_ashlar_course",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "02_twin_lead_stress_pads",
+          "part_b": "04_rubble_core_backing",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "03_upper_ashlar_course",
+          "part_b": "04_rubble_core_backing",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        }
+      ]
+    },
+    {
+      "assembly_id": "02_tabled_secret_joggle",
+      "title": "Stepped Tabled Bed & Concealed Internal Slate-Pebble Joggle Shear Joint",
+      "num_parts": 3,
+      "grid_shape_t0": [
+        171,
+        126,
+        126
+      ],
+      "total_voxels_evaluated_t0": 2714796,
+      "overlapping_voxels_t0": 0,
+      "overlapping_voxels_t1": 0,
+      "zero_overlap_passed": true,
+      "parts": [
+        {
+          "part_id": "01_lower_tabled_stone",
+          "interior_voxels_t0": 1189790,
+          "approx_volume_cm3": 609.17
+        },
+        {
+          "part_id": "02_slate_pebble_joggle",
+          "interior_voxels_t0": 40958,
+          "approx_volume_cm3": 20.97
+        },
+        {
+          "part_id": "03_upper_tabled_stone",
+          "interior_voxels_t0": 1103308,
+          "approx_volume_cm3": 564.89
+        }
+      ],
+      "pairwise_checks": [
+        {
+          "part_a": "01_lower_tabled_stone",
+          "part_b": "02_slate_pebble_joggle",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "01_lower_tabled_stone",
+          "part_b": "03_upper_tabled_stone",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "02_slate_pebble_joggle",
+          "part_b": "03_upper_tabled_stone",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        }
+      ]
+    },
+    {
+      "assembly_id": "03_double_dovetail_key",
+      "title": "Double-Dovetail ('Crampon' / Butterfly) Stone Tension Key Joint",
+      "num_parts": 3,
+      "grid_shape_t0": [
+        201,
+        126,
+        96
+      ],
+      "total_voxels_evaluated_t0": 2431296,
+      "overlapping_voxels_t0": 0,
+      "overlapping_voxels_t1": 0,
+      "zero_overlap_passed": true,
+      "parts": [
+        {
+          "part_id": "01_left_ashlar_block",
+          "interior_voxels_t0": 1004424,
+          "approx_volume_cm3": 514.27
+        },
+        {
+          "part_id": "02_right_ashlar_block",
+          "interior_voxels_t0": 973402,
+          "approx_volume_cm3": 498.38
+        },
+        {
+          "part_id": "03_double_dovetail_key",
+          "interior_voxels_t0": 112994,
+          "approx_volume_cm3": 57.85
+        }
+      ],
+      "pairwise_checks": [
+        {
+          "part_a": "01_left_ashlar_block",
+          "part_b": "02_right_ashlar_block",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "01_left_ashlar_block",
+          "part_b": "03_double_dovetail_key",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "02_right_ashlar_block",
+          "part_b": "03_double_dovetail_key",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        }
+      ]
+    },
+    {
+      "assembly_id": "04_iron_cramp_molten_lead",
+      "title": "Forged Wrought-Iron U-Cramp ('Dog-Cramp') Encapsulated in Molten-Lead Channel",
+      "num_parts": 4,
+      "grid_shape_t0": [
+        206,
+        121,
+        101
+      ],
+      "total_voxels_evaluated_t0": 2517526,
+      "overlapping_voxels_t0": 0,
+      "overlapping_voxels_t1": 0,
+      "zero_overlap_passed": true,
+      "parts": [
+        {
+          "part_id": "01_left_mortised_ashlar",
+          "interior_voxels_t0": 979731,
+          "approx_volume_cm3": 501.62
+        },
+        {
+          "part_id": "02_right_mortised_ashlar",
+          "interior_voxels_t0": 979731,
+          "approx_volume_cm3": 501.62
+        },
+        {
+          "part_id": "03_molten_lead_encapsulation",
+          "interior_voxels_t0": 108790,
+          "approx_volume_cm3": 55.7
+        },
+        {
+          "part_id": "04_wrought_iron_dog_cramp",
+          "interior_voxels_t0": 37650,
+          "approx_volume_cm3": 19.28
+        }
+      ],
+      "pairwise_checks": [
+        {
+          "part_a": "01_left_mortised_ashlar",
+          "part_b": "02_right_mortised_ashlar",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "01_left_mortised_ashlar",
+          "part_b": "03_molten_lead_encapsulation",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "01_left_mortised_ashlar",
+          "part_b": "04_wrought_iron_dog_cramp",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "02_right_mortised_ashlar",
+          "part_b": "03_molten_lead_encapsulation",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "02_right_mortised_ashlar",
+          "part_b": "04_wrought_iron_dog_cramp",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "03_molten_lead_encapsulation",
+          "part_b": "04_wrought_iron_dog_cramp",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        }
+      ]
+    },
+    {
+      "assembly_id": "05_vertical_dowel_lead_flue",
+      "title": "Vertical Square Bronze Dowel & Secret Angled Molten-Lead Pour Flue ('Coulis')",
+      "num_parts": 4,
+      "grid_shape_t0": [
+        138,
+        138,
+        161
+      ],
+      "total_voxels_evaluated_t0": 3066084,
+      "overlapping_voxels_t0": 0,
+      "overlapping_voxels_t1": 0,
+      "zero_overlap_passed": true,
+      "parts": [
+        {
+          "part_id": "01_lower_pier_drum",
+          "interior_voxels_t0": 1050884,
+          "approx_volume_cm3": 538.05
+        },
+        {
+          "part_id": "02_square_bronze_dowel",
+          "interior_voxels_t0": 23952,
+          "approx_volume_cm3": 12.26
+        },
+        {
+          "part_id": "03_molten_lead_flue_casting",
+          "interior_voxels_t0": 68130,
+          "approx_volume_cm3": 34.88
+        },
+        {
+          "part_id": "04_upper_pier_drum",
+          "interior_voxels_t0": 1112305,
+          "approx_volume_cm3": 569.5
+        }
+      ],
+      "pairwise_checks": [
+        {
+          "part_a": "01_lower_pier_drum",
+          "part_b": "02_square_bronze_dowel",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "01_lower_pier_drum",
+          "part_b": "03_molten_lead_flue_casting",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "01_lower_pier_drum",
+          "part_b": "04_upper_pier_drum",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "02_square_bronze_dowel",
+          "part_b": "03_molten_lead_flue_casting",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "02_square_bronze_dowel",
+          "part_b": "04_upper_pier_drum",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "03_molten_lead_flue_casting",
+          "part_b": "04_upper_pier_drum",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        }
+      ]
+    },
+    {
+      "assembly_id": "06_saddle_coping_drip_throat",
+      "title": "Weathered Saddle-Joint Parapet Coping with Undercut Soffit Drip Throats ('Larmiers')",
+      "num_parts": 3,
+      "grid_shape_t0": [
+        216,
+        140,
+        126
+      ],
+      "total_voxels_evaluated_t0": 3810240,
+      "overlapping_voxels_t0": 0,
+      "overlapping_voxels_t1": 0,
+      "zero_overlap_passed": true,
+      "parts": [
+        {
+          "part_id": "01_parapet_ashlar_wall",
+          "interior_voxels_t0": 1045476,
+          "approx_volume_cm3": 535.28
+        },
+        {
+          "part_id": "02_left_rebated_coping",
+          "interior_voxels_t0": 478322,
+          "approx_volume_cm3": 244.9
+        },
+        {
+          "part_id": "03_right_saddle_coping",
+          "interior_voxels_t0": 490954,
+          "approx_volume_cm3": 251.37
+        }
+      ],
+      "pairwise_checks": [
+        {
+          "part_a": "01_parapet_ashlar_wall",
+          "part_b": "02_left_rebated_coping",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "01_parapet_ashlar_wall",
+          "part_b": "03_right_saddle_coping",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "02_left_rebated_coping",
+          "part_b": "03_right_saddle_coping",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        }
+      ]
+    },
+    {
+      "assembly_id": "07_tas_de_charge_springer",
+      "title": "Clustered 4-Shaft Gothic Pier Capital & 3-Course Horizontal Tas-de-Charge Springer",
+      "num_parts": 4,
+      "grid_shape_t0": [
+        151,
+        146,
+        186
+      ],
+      "total_voxels_evaluated_t0": 4100556,
+      "overlapping_voxels_t0": 0,
+      "overlapping_voxels_t1": 0,
+      "zero_overlap_passed": true,
+      "parts": [
+        {
+          "part_id": "01_clustered_pier_capital",
+          "interior_voxels_t0": 650320,
+          "approx_volume_cm3": 332.96
+        },
+        {
+          "part_id": "02_tas_course_1_plinth",
+          "interior_voxels_t0": 384707,
+          "approx_volume_cm3": 196.97
+        },
+        {
+          "part_id": "03_tas_course_2_corbel",
+          "interior_voxels_t0": 414636,
+          "approx_volume_cm3": 212.29
+        },
+        {
+          "part_id": "04_tas_course_3_skewback",
+          "interior_voxels_t0": 469621,
+          "approx_volume_cm3": 240.45
+        }
+      ],
+      "pairwise_checks": [
+        {
+          "part_a": "01_clustered_pier_capital",
+          "part_b": "02_tas_course_1_plinth",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "01_clustered_pier_capital",
+          "part_b": "03_tas_course_2_corbel",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "01_clustered_pier_capital",
+          "part_b": "04_tas_course_3_skewback",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "02_tas_course_1_plinth",
+          "part_b": "03_tas_course_2_corbel",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "02_tas_course_1_plinth",
+          "part_b": "04_tas_course_3_skewback",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "03_tas_course_2_corbel",
+          "part_b": "04_tas_course_3_skewback",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        }
+      ]
+    },
+    {
+      "assembly_id": "08_rib_vault_boss_severies",
+      "title": "4 Rebated Pointed-Arch Rib Voussoirs, 4 Curved Severies & York-Rose Keystone Boss",
+      "num_parts": 4,
+      "grid_shape_t0": [
+        171,
+        171,
+        122
+      ],
+      "total_voxels_evaluated_t0": 3567402,
+      "overlapping_voxels_t0": 0,
+      "overlapping_voxels_t1": 0,
+      "zero_overlap_passed": true,
+      "parts": [
+        {
+          "part_id": "01_rebated_ribs_ne_sw",
+          "interior_voxels_t0": 126294,
+          "approx_volume_cm3": 64.66
+        },
+        {
+          "part_id": "02_rebated_ribs_nw_se",
+          "interior_voxels_t0": 126294,
+          "approx_volume_cm3": 64.66
+        },
+        {
+          "part_id": "03_york_rose_keystone_boss",
+          "interior_voxels_t0": 76675,
+          "approx_volume_cm3": 39.26
+        },
+        {
+          "part_id": "04_curved_severy_webs",
+          "interior_voxels_t0": 163032,
+          "approx_volume_cm3": 83.47
+        }
+      ],
+      "pairwise_checks": [
+        {
+          "part_a": "01_rebated_ribs_ne_sw",
+          "part_b": "02_rebated_ribs_nw_se",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "01_rebated_ribs_ne_sw",
+          "part_b": "03_york_rose_keystone_boss",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "01_rebated_ribs_ne_sw",
+          "part_b": "04_curved_severy_webs",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "02_rebated_ribs_nw_se",
+          "part_b": "03_york_rose_keystone_boss",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "02_rebated_ribs_nw_se",
+          "part_b": "04_curved_severy_webs",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "03_york_rose_keystone_boss",
+          "part_b": "04_curved_severy_webs",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        }
+      ]
+    },
+    {
+      "assembly_id": "09_bar_tracery_saddle_glazing",
+      "title": "Gothic Molded Mullions, Heart of Yorkshire Bar Tracery, Copper Dowels & Saddle Bar",
+      "num_parts": 4,
+      "grid_shape_t0": [
+        171,
+        63,
+        223
+      ],
+      "total_voxels_evaluated_t0": 2402379,
+      "overlapping_voxels_t0": 0,
+      "overlapping_voxels_t1": 0,
+      "zero_overlap_passed": true,
+      "parts": [
+        {
+          "part_id": "01_sill_and_mullion_jambs",
+          "interior_voxels_t0": 491625,
+          "approx_volume_cm3": 251.71
+        },
+        {
+          "part_id": "02_copper_joint_dowels",
+          "interior_voxels_t0": 11270,
+          "approx_volume_cm3": 5.77
+        },
+        {
+          "part_id": "03_iron_wind_saddle_bar",
+          "interior_voxels_t0": 7020,
+          "approx_volume_cm3": 3.59
+        },
+        {
+          "part_id": "04_heart_of_yorkshire_tracery_head",
+          "interior_voxels_t0": 306428,
+          "approx_volume_cm3": 156.89
+        }
+      ],
+      "pairwise_checks": [
+        {
+          "part_a": "01_sill_and_mullion_jambs",
+          "part_b": "02_copper_joint_dowels",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "01_sill_and_mullion_jambs",
+          "part_b": "03_iron_wind_saddle_bar",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "01_sill_and_mullion_jambs",
+          "part_b": "04_heart_of_yorkshire_tracery_head",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "02_copper_joint_dowels",
+          "part_b": "03_iron_wind_saddle_bar",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "02_copper_joint_dowels",
+          "part_b": "04_heart_of_yorkshire_tracery_head",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "03_iron_wind_saddle_bar",
+          "part_b": "04_heart_of_yorkshire_tracery_head",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        }
+      ]
+    },
+    {
+      "assembly_id": "10_flying_buttress_pinnacle",
+      "title": "Clerestory Wall Pier, Stepped Buttress, Inclined Flyer Arch & Crocketed Pinnacle",
+      "num_parts": 4,
+      "grid_shape_t0": [
+        200,
+        93,
+        231
+      ],
+      "total_voxels_evaluated_t0": 4296600,
+      "overlapping_voxels_t0": 0,
+      "overlapping_voxels_t1": 0,
+      "zero_overlap_passed": true,
+      "parts": [
+        {
+          "part_id": "01_clerestory_wall_pier",
+          "interior_voxels_t0": 596109,
+          "approx_volume_cm3": 305.21
+        },
+        {
+          "part_id": "02_stepped_exterior_buttress",
+          "interior_voxels_t0": 509913,
+          "approx_volume_cm3": 261.08
+        },
+        {
+          "part_id": "03_inclined_flyer_arch",
+          "interior_voxels_t0": 66969,
+          "approx_volume_cm3": 34.29
+        },
+        {
+          "part_id": "04_crocketed_pinnacle_spire",
+          "interior_voxels_t0": 51334,
+          "approx_volume_cm3": 26.28
+        }
+      ],
+      "pairwise_checks": [
+        {
+          "part_a": "01_clerestory_wall_pier",
+          "part_b": "02_stepped_exterior_buttress",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "01_clerestory_wall_pier",
+          "part_b": "03_inclined_flyer_arch",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "01_clerestory_wall_pier",
+          "part_b": "04_crocketed_pinnacle_spire",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "02_stepped_exterior_buttress",
+          "part_b": "03_inclined_flyer_arch",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "02_stepped_exterior_buttress",
+          "part_b": "04_crocketed_pinnacle_spire",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "03_inclined_flyer_arch",
+          "part_b": "04_crocketed_pinnacle_spire",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        }
+      ]
+    },
+    {
+      "assembly_id": "11_gargoyle_parapet_hydraulics",
+      "title": "Counter-Weighted Winged Wyvern Gargoyle, Cornice Gutter, Iron Cramp & Clamping Parapet",
+      "num_parts": 4,
+      "grid_shape_t0": [
+        166,
+        238,
+        163
+      ],
+      "total_voxels_evaluated_t0": 6439804,
+      "overlapping_voxels_t0": 0,
+      "overlapping_voxels_t1": 0,
+      "zero_overlap_passed": true,
+      "parts": [
+        {
+          "part_id": "01_molded_cornice_gutter",
+          "interior_voxels_t0": 1532626,
+          "approx_volume_cm3": 784.7
+        },
+        {
+          "part_id": "02_counterweighted_wyvern_gargoyle",
+          "interior_voxels_t0": 407758,
+          "approx_volume_cm3": 208.77
+        },
+        {
+          "part_id": "03_rear_iron_holddown_cramp",
+          "interior_voxels_t0": 12046,
+          "approx_volume_cm3": 6.17
+        },
+        {
+          "part_id": "04_clamping_parapet_coping",
+          "interior_voxels_t0": 535860,
+          "approx_volume_cm3": 274.36
+        }
+      ],
+      "pairwise_checks": [
+        {
+          "part_a": "01_molded_cornice_gutter",
+          "part_b": "02_counterweighted_wyvern_gargoyle",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "01_molded_cornice_gutter",
+          "part_b": "03_rear_iron_holddown_cramp",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "01_molded_cornice_gutter",
+          "part_b": "04_clamping_parapet_coping",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "02_counterweighted_wyvern_gargoyle",
+          "part_b": "03_rear_iron_holddown_cramp",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "02_counterweighted_wyvern_gargoyle",
+          "part_b": "04_clamping_parapet_coping",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "03_rear_iron_holddown_cramp",
+          "part_b": "04_clamping_parapet_coping",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        }
+      ]
+    },
+    {
+      "assembly_id": "12_york_minster_bay_synthesis",
+      "title": "Complete York Minster Gothic Structural Bay Synthesis (6 Interlocking Modules)",
+      "num_parts": 6,
+      "grid_shape_t0": [
+        185,
+        117,
+        246
+      ],
+      "total_voxels_evaluated_t0": 5324670,
+      "overlapping_voxels_t0": 0,
+      "overlapping_voxels_t1": 0,
+      "zero_overlap_passed": true,
+      "parts": [
+        {
+          "part_id": "01_compound_nave_pier",
+          "interior_voxels_t0": 119774,
+          "approx_volume_cm3": 61.32
+        },
+        {
+          "part_id": "02_tas_de_charge_springer",
+          "interior_voxels_t0": 58264,
+          "approx_volume_cm3": 29.83
+        },
+        {
+          "part_id": "03_bar_tracery_clerestory",
+          "interior_voxels_t0": 97608,
+          "approx_volume_cm3": 49.98
+        },
+        {
+          "part_id": "04_ribbed_vault_and_boss",
+          "interior_voxels_t0": 85737,
+          "approx_volume_cm3": 43.9
+        },
+        {
+          "part_id": "05_buttress_flyer_pinnacle",
+          "interior_voxels_t0": 218053,
+          "approx_volume_cm3": 111.64
+        },
+        {
+          "part_id": "06_cornice_gutter_gargoyle",
+          "interior_voxels_t0": 58716,
+          "approx_volume_cm3": 30.06
+        }
+      ],
+      "pairwise_checks": [
+        {
+          "part_a": "01_compound_nave_pier",
+          "part_b": "02_tas_de_charge_springer",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "01_compound_nave_pier",
+          "part_b": "03_bar_tracery_clerestory",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "01_compound_nave_pier",
+          "part_b": "04_ribbed_vault_and_boss",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "01_compound_nave_pier",
+          "part_b": "05_buttress_flyer_pinnacle",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "01_compound_nave_pier",
+          "part_b": "06_cornice_gutter_gargoyle",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "02_tas_de_charge_springer",
+          "part_b": "03_bar_tracery_clerestory",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "02_tas_de_charge_springer",
+          "part_b": "04_ribbed_vault_and_boss",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "02_tas_de_charge_springer",
+          "part_b": "05_buttress_flyer_pinnacle",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "02_tas_de_charge_springer",
+          "part_b": "06_cornice_gutter_gargoyle",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "03_bar_tracery_clerestory",
+          "part_b": "04_ribbed_vault_and_boss",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "03_bar_tracery_clerestory",
+          "part_b": "05_buttress_flyer_pinnacle",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "03_bar_tracery_clerestory",
+          "part_b": "06_cornice_gutter_gargoyle",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "04_ribbed_vault_and_boss",
+          "part_b": "05_buttress_flyer_pinnacle",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "04_ribbed_vault_and_boss",
+          "part_b": "06_cornice_gutter_gargoyle",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        },
+        {
+          "part_a": "05_buttress_flyer_pinnacle",
+          "part_b": "06_cornice_gutter_gargoyle",
+          "overlapping_voxels_t0": 0,
+          "overlapping_voxels_t1_padded": 0
+        }
+      ]
+    }
+  ]
+}

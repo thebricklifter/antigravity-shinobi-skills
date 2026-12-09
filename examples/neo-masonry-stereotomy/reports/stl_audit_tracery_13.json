@@ -1,0 +1,231 @@
+{
+  "stl_dir": "./examples/neo-masonry-stereotomy/models_stl/13_procedural_tracery_verified",
+  "printer_bed_sorted_mm": [
+    210.0,
+    210.0,
+    250.0
+  ],
+  "total_files": 8,
+  "all_closed_2manifold": true,
+  "all_fit_printer_bed": true,
+  "failing_manifold_files": [],
+  "failing_bed_files": [],
+  "files": [
+    {
+      "file": "01_base_mullion_shaft.stl",
+      "bytes": 2751384,
+      "triangles": 55026,
+      "sorted_dims_mm": [
+        27.67,
+        38.02,
+        42.0
+      ],
+      "aabb_sorted_dims_mm": [
+        27.67,
+        38.02,
+        42.0
+      ],
+      "obb_sorted_dims_mm": [
+        27.67,
+        38.02,
+        42.0
+      ],
+      "volume_cm3": 40.33,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_tris": 0,
+      "closed_2manifold": true,
+      "fits_printer_bed_aabb": true,
+      "fits_printer_bed": true
+    },
+    {
+      "file": "02_stem_push_pin.stl",
+      "bytes": 734884,
+      "triangles": 14696,
+      "sorted_dims_mm": [
+        4.13,
+        6.36,
+        38.27
+      ],
+      "aabb_sorted_dims_mm": [
+        4.13,
+        6.36,
+        38.27
+      ],
+      "obb_sorted_dims_mm": [
+        4.13,
+        6.36,
+        38.27
+      ],
+      "volume_cm3": 0.74,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_tris": 0,
+      "closed_2manifold": true,
+      "fits_printer_bed_aabb": true,
+      "fits_printer_bed": true
+    },
+    {
+      "file": "03_y_fork_stooling_node.stl",
+      "bytes": 9611684,
+      "triangles": 192232,
+      "sorted_dims_mm": [
+        42.1,
+        65.8,
+        111.62
+      ],
+      "aabb_sorted_dims_mm": [
+        42.1,
+        65.8,
+        111.62
+      ],
+      "obb_sorted_dims_mm": [
+        42.1,
+        65.8,
+        111.62
+      ],
+      "volume_cm3": 159.93,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_tris": 0,
+      "closed_2manifold": true,
+      "fits_printer_bed_aabb": true,
+      "fits_printer_bed": true
+    },
+    {
+      "file": "04_fork_branch_pins.stl",
+      "bytes": 1858984,
+      "triangles": 37178,
+      "sorted_dims_mm": [
+        6.36,
+        29.02,
+        114.17
+      ],
+      "aabb_sorted_dims_mm": [
+        6.36,
+        29.02,
+        114.17
+      ],
+      "obb_sorted_dims_mm": [
+        6.36,
+        29.02,
+        114.17
+      ],
+      "volume_cm3": 2.29,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_tris": 0,
+      "closed_2manifold": true,
+      "fits_printer_bed_aabb": true,
+      "fits_printer_bed": true
+    },
+    {
+      "file": "05_left_curved_ogee_bar.stl",
+      "bytes": 7316384,
+      "triangles": 146326,
+      "sorted_dims_mm": [
+        42.06,
+        50.94,
+        99.45
+      ],
+      "aabb_sorted_dims_mm": [
+        42.06,
+        50.94,
+        99.45
+      ],
+      "obb_sorted_dims_mm": [
+        42.06,
+        50.94,
+        99.45
+      ],
+      "volume_cm3": 116.79,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_tris": 0,
+      "closed_2manifold": true,
+      "fits_printer_bed_aabb": true,
+      "fits_printer_bed": true
+    },
+    {
+      "file": "06_right_curved_ogee_bar.stl",
+      "bytes": 7331384,
+      "triangles": 146626,
+      "sorted_dims_mm": [
+        42.09,
+        50.95,
+        99.45
+      ],
+      "aabb_sorted_dims_mm": [
+        42.09,
+        50.95,
+        99.45
+      ],
+      "obb_sorted_dims_mm": [
+        42.09,
+        50.95,
+        99.45
+      ],
+      "volume_cm3": 116.79,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_tris": 0,
+      "closed_2manifold": true,
+      "fits_printer_bed_aabb": true,
+      "fits_printer_bed": true
+    },
+    {
+      "file": "07_crown_keystone_apex.stl",
+      "bytes": 7763184,
+      "triangles": 155262,
+      "sorted_dims_mm": [
+        42.06,
+        58.06,
+        92.55
+      ],
+      "aabb_sorted_dims_mm": [
+        42.06,
+        58.06,
+        92.55
+      ],
+      "obb_sorted_dims_mm": [
+        42.06,
+        58.06,
+        92.55
+      ],
+      "volume_cm3": 128.35,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_tris": 0,
+      "closed_2manifold": true,
+      "fits_printer_bed_aabb": true,
+      "fits_printer_bed": true
+    },
+    {
+      "file": "08_rear_seam_locking_pins.stl",
+      "bytes": 1336884,
+      "triangles": 26736,
+      "sorted_dims_mm": [
+        6.36,
+        26.78,
+        78.76
+      ],
+      "aabb_sorted_dims_mm": [
+        6.36,
+        26.78,
+        78.76
+      ],
+      "obb_sorted_dims_mm": [
+        6.36,
+        26.78,
+        78.76
+      ],
+      "volume_cm3": 1.59,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_tris": 0,
+      "closed_2manifold": true,
+      "fits_printer_bed_aabb": true,
+      "fits_printer_bed": true
+    }
+  ]
+}

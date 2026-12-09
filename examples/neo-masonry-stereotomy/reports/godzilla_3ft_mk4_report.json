@@ -1,0 +1,799 @@
+{
+  "test_case": "3-Foot (914.4 mm) Godzilla Prusa MK4 \u2014 V7 Non-Coplanar Multi-Altitude + Glenoid Torx Mortise-and-Tenon Monument",
+  "elapsed_sec": 105.85,
+  "statue_stats": {
+    "source_triangles": 475940,
+    "scale_factor_to_3ft": 7.269522,
+    "overall_xyz_mm": [
+      1133.6,
+      536.9,
+      914.4
+    ],
+    "volume_liters": 47.37,
+    "solid_gfrc_mass_kg": 106.1,
+    "solid_gfrc_mass_lbs": 233.9,
+    "center_of_mass_mm": [
+      -170.8,
+      46.3,
+      365.5
+    ],
+    "tripod_ground_support_verified": true
+  },
+  "prusa_mk4_bed_sorted_mm": [
+    210.0,
+    220.0,
+    250.0
+  ],
+  "block_count": 19,
+  "solid_uncored_hexalith_torx_and_float_boss_count": 23,
+  "loose_joint_pin_count": 0,
+  "cast_in_place_slender_14_jaw_rebar_count": 1,
+  "hardware_total_cost_usd": 0.06,
+  "min_sculpted_skin_cover_mm": 9.31,
+  "zero_degree_bores_count": 0,
+  "procedural_optimizers": {
+    "sub_chin_saddle_optimizer": {
+      "optimal_z_mm": 719.5,
+      "n_2d_islands": 1,
+      "thin_prong_violations": 0,
+      "min_island_inscribed_diam_mm": 118.64,
+      "max_core_inscribed_diam_mm": 118.64,
+      "safe_convex_cut": true
+    },
+    "dorsal_valley_1_optimizer": {
+      "optimal_z_mm": 432.0,
+      "n_2d_islands": 1,
+      "thin_prong_violations": 0,
+      "min_island_inscribed_diam_mm": 104.28,
+      "max_core_inscribed_diam_mm": 104.28,
+      "safe_convex_cut": true
+    },
+    "dorsal_valley_2_optimizer": {
+      "optimal_z_mm": 527.0,
+      "n_2d_islands": 1,
+      "thin_prong_violations": 0,
+      "min_island_inscribed_diam_mm": 111.69,
+      "max_core_inscribed_diam_mm": 111.69,
+      "safe_convex_cut": true
+    },
+    "dorsal_valley_3_optimizer": {
+      "optimal_z_mm": 672.0,
+      "n_2d_islands": 1,
+      "thin_prong_violations": 0,
+      "min_island_inscribed_diam_mm": 67.27,
+      "max_core_inscribed_diam_mm": 67.27,
+      "safe_convex_cut": true
+    },
+    "left_arm_glenoid_optimizer": {
+      "plane_origin_mm": [
+        -325.2,
+        170.0,
+        555.96
+      ],
+      "limb_outward_normal": [
+        -0.6502,
+        0.7502,
+        0.12
+      ],
+      "root_max_inscribed_diam_mm": 73.82,
+      "slab_voxels": 3456,
+      "section_efficiency_score": 34.295
+    },
+    "right_arm_glenoid_optimizer": {
+      "plane_origin_mm": [
+        -326.26,
+        -120.29,
+        627.8
+      ],
+      "limb_outward_normal": [
+        -0.1798,
+        -0.8989,
+        0.3995
+      ],
+      "root_max_inscribed_diam_mm": 71.76,
+      "slab_voxels": 2247,
+      "section_efficiency_score": 51.685
+    }
+  },
+  "sculptural_methodology_audit": {
+    "passed": true,
+    "thin_block_violations": [],
+    "fragile_seam_violations": [],
+    "seams": [
+      {
+        "seam_id": "Left_Ventral_Z168_344_496",
+        "max_inscribed_diam_mm": 248.24,
+        "passed": true
+      },
+      {
+        "seam_id": "Right_Ventral_Z194_368_534",
+        "max_inscribed_diam_mm": 222.15,
+        "passed": true
+      },
+      {
+        "seam_id": "Dorsal_Spine_Valleys_Z224_398_518_658",
+        "max_inscribed_diam_mm": 176.07,
+        "passed": true
+      },
+      {
+        "seam_id": "Head_SubMandibular_Z708_Saddle",
+        "max_inscribed_diam_mm": 130.1,
+        "passed": true
+      },
+      {
+        "seam_id": "Complete_Left_Arm_Glenoid_Crease",
+        "max_inscribed_diam_mm": 73.48,
+        "passed": true
+      },
+      {
+        "seam_id": "Complete_Right_Arm_Glenoid_Crease",
+        "max_inscribed_diam_mm": 69.82,
+        "passed": true
+      },
+      {
+        "seam_id": "Tail_Upturned_Root_Socket",
+        "max_inscribed_diam_mm": 59.58,
+        "passed": true
+      }
+    ]
+  },
+  "cli_stl_obb_audit_passed": true,
+  "cli_head_mold_kit_audit_passed": true,
+  "cli_kinematic_16pose_audit_passed": true,
+  "cli_stereotomy_audit_passed": true,
+  "blocks": [
+    {
+      "id": "01_Fnd_Left_Foot_Ankle",
+      "course": 1,
+      "altitude_ladder": "Left_Ventral_Z0_168",
+      "sorted_dims_mm": [
+        166.4,
+        175.4,
+        200.6
+      ],
+      "aabb_sorted_dims_mm": [
+        142.5,
+        175.4,
+        202.5
+      ],
+      "obb_sorted_dims_mm": [
+        166.4,
+        175.4,
+        200.6
+      ],
+      "fits_prusa_mk4_250x220x210": true,
+      "volume_cm3": 2116.6,
+      "gfrc_mass_kg": 4.74,
+      "loose_pins_entering": 0
+    },
+    {
+      "id": "02_Fnd_Right_Foot_Ankle",
+      "course": 1,
+      "altitude_ladder": "Right_Ventral_Z0_194",
+      "sorted_dims_mm": [
+        185.8,
+        196.4,
+        229.5
+      ],
+      "aabb_sorted_dims_mm": [
+        196.4,
+        207.7,
+        212.6
+      ],
+      "obb_sorted_dims_mm": [
+        185.8,
+        196.4,
+        229.5
+      ],
+      "fits_prusa_mk4_250x220x210": true,
+      "volume_cm3": 2654.3,
+      "gfrc_mass_kg": 5.95,
+      "loose_pins_entering": 0
+    },
+    {
+      "id": "03_Fnd_Pelvis_Sacrum_Core",
+      "course": 1,
+      "altitude_ladder": "Dorsal_Spine_Z0_224",
+      "sorted_dims_mm": [
+        180.8,
+        187.5,
+        214.6
+      ],
+      "aabb_sorted_dims_mm": [
+        187.5,
+        195.7,
+        200.1
+      ],
+      "obb_sorted_dims_mm": [
+        180.8,
+        187.5,
+        214.6
+      ],
+      "fits_prusa_mk4_250x220x210": true,
+      "volume_cm3": 3773.5,
+      "gfrc_mass_kg": 8.45,
+      "loose_pins_entering": 0
+    },
+    {
+      "id": "04_Fnd_Tail_Mid_Drum",
+      "course": 1,
+      "altitude_ladder": "Tail_Ground_X24_192",
+      "sorted_dims_mm": [
+        165.0,
+        166.4,
+        230.4
+      ],
+      "aabb_sorted_dims_mm": [
+        165.0,
+        166.4,
+        230.4
+      ],
+      "obb_sorted_dims_mm": [
+        165.0,
+        166.4,
+        230.4
+      ],
+      "fits_prusa_mk4_250x220x210": true,
+      "volume_cm3": 2706.1,
+      "gfrc_mass_kg": 6.06,
+      "loose_pins_entering": 0
+    },
+    {
+      "id": "05_Fnd_Tail_Touchdown_Base",
+      "course": 1,
+      "altitude_ladder": "Tail_Ground_X192_344",
+      "sorted_dims_mm": [
+        112.5,
+        120.0,
+        171.7
+      ],
+      "aabb_sorted_dims_mm": [
+        112.5,
+        120.0,
+        171.7
+      ],
+      "obb_sorted_dims_mm": [
+        112.5,
+        120.0,
+        171.7
+      ],
+      "fits_prusa_mk4_250x220x210": true,
+      "volume_cm3": 911.5,
+      "gfrc_mass_kg": 2.04,
+      "loose_pins_entering": 0
+    },
+    {
+      "id": "06_L168_Left_Thigh_Hip",
+      "course": 2,
+      "altitude_ladder": "Left_Ventral_Z168_344",
+      "sorted_dims_mm": [
+        174.2,
+        183.1,
+        244.8
+      ],
+      "aabb_sorted_dims_mm": [
+        174.2,
+        183.1,
+        244.8
+      ],
+      "obb_sorted_dims_mm": [
+        174.2,
+        183.1,
+        244.8
+      ],
+      "fits_prusa_mk4_250x220x210": true,
+      "volume_cm3": 4825.6,
+      "gfrc_mass_kg": 10.81,
+      "loose_pins_entering": 0
+    },
+    {
+      "id": "07_R194_Right_Thigh_Hip",
+      "course": 2,
+      "altitude_ladder": "Right_Ventral_Z194_368",
+      "sorted_dims_mm": [
+        186.6,
+        208.8,
+        236.8
+      ],
+      "aabb_sorted_dims_mm": [
+        179.2,
+        186.6,
+        244.0
+      ],
+      "obb_sorted_dims_mm": [
+        186.6,
+        208.8,
+        236.8
+      ],
+      "fits_prusa_mk4_250x220x210": true,
+      "volume_cm3": 4904.0,
+      "gfrc_mass_kg": 10.98,
+      "loose_pins_entering": 0
+    },
+    {
+      "id": "08_D228_Lower_Spine_Dorsals",
+      "course": 2,
+      "altitude_ladder": "Dorsal_Spine_Z228_435",
+      "sorted_dims_mm": [
+        197.5,
+        204.2,
+        233.7
+      ],
+      "aabb_sorted_dims_mm": [
+        197.5,
+        207.1,
+        228.6
+      ],
+      "obb_sorted_dims_mm": [
+        197.5,
+        204.2,
+        233.7
+      ],
+      "fits_prusa_mk4_250x220x210": true,
+      "volume_cm3": 2625.1,
+      "gfrc_mass_kg": 5.88,
+      "loose_pins_entering": 0
+    },
+    {
+      "id": "09_L338_Left_Abdomen_Flank",
+      "course": 3,
+      "altitude_ladder": "Left_Ventral_Z338_496",
+      "sorted_dims_mm": [
+        167.6,
+        171.6,
+        247.2
+      ],
+      "aabb_sorted_dims_mm": [
+        164.2,
+        167.6,
+        247.3
+      ],
+      "obb_sorted_dims_mm": [
+        167.6,
+        171.6,
+        247.2
+      ],
+      "fits_prusa_mk4_250x220x210": true,
+      "volume_cm3": 4145.2,
+      "gfrc_mass_kg": 9.29,
+      "loose_pins_entering": 0
+    },
+    {
+      "id": "10_R368_Right_Abdomen_Flank",
+      "course": 3,
+      "altitude_ladder": "Right_Ventral_Z368_534",
+      "sorted_dims_mm": [
+        177.6,
+        197.9,
+        222.4
+      ],
+      "aabb_sorted_dims_mm": [
+        144.2,
+        177.6,
+        244.0
+      ],
+      "obb_sorted_dims_mm": [
+        177.6,
+        197.9,
+        222.4
+      ],
+      "fits_prusa_mk4_250x220x210": true,
+      "volume_cm3": 3040.8,
+      "gfrc_mass_kg": 6.81,
+      "loose_pins_entering": 0
+    },
+    {
+      "id": "11_D435_Mid_Spine_Dorsals",
+      "course": 3,
+      "altitude_ladder": "Dorsal_Spine_Z435_527",
+      "sorted_dims_mm": [
+        162.1,
+        168.8,
+        189.1
+      ],
+      "aabb_sorted_dims_mm": [
+        93.5,
+        162.1,
+        232.5
+      ],
+      "obb_sorted_dims_mm": [
+        162.1,
+        168.8,
+        189.1
+      ],
+      "fits_prusa_mk4_250x220x210": true,
+      "volume_cm3": 650.5,
+      "gfrc_mass_kg": 1.46,
+      "loose_pins_entering": 0
+    },
+    {
+      "id": "12_L496_Left_Shoulder_Socket",
+      "course": 4,
+      "altitude_ladder": "Left_Ventral_Z496_708",
+      "sorted_dims_mm": [
+        169.6,
+        213.3,
+        234.6
+      ],
+      "aabb_sorted_dims_mm": [
+        169.6,
+        219.6,
+        222.0
+      ],
+      "obb_sorted_dims_mm": [
+        169.6,
+        213.3,
+        234.6
+      ],
+      "fits_prusa_mk4_250x220x210": true,
+      "volume_cm3": 3782.6,
+      "gfrc_mass_kg": 8.47,
+      "loose_pins_entering": 0
+    },
+    {
+      "id": "13_D527_Main_Dorsal_Fin_Core",
+      "course": 4,
+      "altitude_ladder": "Dorsal_Spine_Z527_660",
+      "sorted_dims_mm": [
+        188.8,
+        198.7,
+        224.6
+      ],
+      "aabb_sorted_dims_mm": [
+        143.5,
+        188.8,
+        258.0
+      ],
+      "obb_sorted_dims_mm": [
+        188.8,
+        198.7,
+        224.6
+      ],
+      "fits_prusa_mk4_250x220x210": true,
+      "volume_cm3": 1121.2,
+      "gfrc_mass_kg": 2.51,
+      "loose_pins_entering": 0
+    },
+    {
+      "id": "14_R534_Right_Shoulder_Socket",
+      "course": 4,
+      "altitude_ladder": "Right_Ventral_Z534_708",
+      "sorted_dims_mm": [
+        179.1,
+        187.0,
+        194.0
+      ],
+      "aabb_sorted_dims_mm": [
+        179.1,
+        187.0,
+        194.0
+      ],
+      "obb_sorted_dims_mm": [
+        179.1,
+        187.0,
+        194.0
+      ],
+      "fits_prusa_mk4_250x220x210": true,
+      "volume_cm3": 2887.7,
+      "gfrc_mass_kg": 6.47,
+      "loose_pins_entering": 0
+    },
+    {
+      "id": "15_D660_Nape_Crown_Dorsals",
+      "course": 5,
+      "altitude_ladder": "Dorsal_Spine_Z660_845",
+      "sorted_dims_mm": [
+        177.0,
+        177.9,
+        208.7
+      ],
+      "aabb_sorted_dims_mm": [
+        139.5,
+        177.9,
+        213.6
+      ],
+      "obb_sorted_dims_mm": [
+        177.0,
+        177.9,
+        208.7
+      ],
+      "fits_prusa_mk4_250x220x210": true,
+      "volume_cm3": 784.6,
+      "gfrc_mass_kg": 1.76,
+      "loose_pins_entering": 0
+    },
+    {
+      "id": "16_H708_Roaring_Head_FullJaws",
+      "course": 5,
+      "altitude_ladder": "Head_Capstone_Z708_914",
+      "sorted_dims_mm": [
+        145.8,
+        212.4,
+        240.0
+      ],
+      "aabb_sorted_dims_mm": [
+        140.0,
+        212.4,
+        242.0
+      ],
+      "obb_sorted_dims_mm": [
+        145.8,
+        212.4,
+        240.0
+      ],
+      "fits_prusa_mk4_250x220x210": true,
+      "volume_cm3": 2904.4,
+      "gfrc_mass_kg": 6.51,
+      "loose_pins_entering": 0
+    },
+    {
+      "id": "17_App_Complete_Left_Arm",
+      "course": 6,
+      "altitude_ladder": "Glenoid_Root_Left_Arm",
+      "sorted_dims_mm": [
+        190.2,
+        200.9,
+        225.2
+      ],
+      "aabb_sorted_dims_mm": [
+        133.6,
+        164.4,
+        282.2
+      ],
+      "obb_sorted_dims_mm": [
+        190.2,
+        200.9,
+        225.2
+      ],
+      "fits_prusa_mk4_250x220x210": true,
+      "volume_cm3": 921.4,
+      "gfrc_mass_kg": 2.06,
+      "loose_pins_entering": 0
+    },
+    {
+      "id": "18_App_Complete_Right_Arm",
+      "course": 6,
+      "altitude_ladder": "Glenoid_Root_Right_Arm",
+      "sorted_dims_mm": [
+        163.8,
+        176.9,
+        199.4
+      ],
+      "aabb_sorted_dims_mm": [
+        157.0,
+        192.4,
+        199.9
+      ],
+      "obb_sorted_dims_mm": [
+        163.8,
+        176.9,
+        199.4
+      ],
+      "fits_prusa_mk4_250x220x210": true,
+      "volume_cm3": 770.4,
+      "gfrc_mass_kg": 1.73,
+      "loose_pins_entering": 0
+    },
+    {
+      "id": "19_App_Tail_Upturned_Tip",
+      "course": 6,
+      "altitude_ladder": "Tail_Root_Tenon",
+      "sorted_dims_mm": [
+        166.7,
+        185.2,
+        207.0
+      ],
+      "aabb_sorted_dims_mm": [
+        72.5,
+        166.7,
+        245.4
+      ],
+      "obb_sorted_dims_mm": [
+        166.7,
+        185.2,
+        207.0
+      ],
+      "fits_prusa_mk4_250x220x210": true,
+      "volume_cm3": 679.5,
+      "gfrc_mass_kg": 1.52,
+      "loose_pins_entering": 0
+    }
+  ],
+  "joints": [
+    {
+      "parent_block": "03_Fnd_Pelvis_Sacrum_Core",
+      "child_block": "04_Fnd_Tail_Mid_Drum",
+      "joint_type": "solid_6lobe_hexalith_torx_42mm",
+      "regime": "REGIME_2_SLENDER_1_4_TENSION_TIE",
+      "sculpted_skin_cover_mm": 49.13,
+      "hardware": "NONE (0 Pins \u2014 100% Solid Un-Cored Carved Masonry Boss!)"
+    },
+    {
+      "parent_block": "03_Fnd_Pelvis_Sacrum_Core",
+      "child_block": "04_Fnd_Tail_Mid_Drum",
+      "joint_type": "solid_2lobe_cycloidal_float_boss",
+      "regime": "REGIME_2_SLENDER_1_4_TENSION_TIE",
+      "sculpted_skin_cover_mm": 16.48,
+      "hardware": "NONE (0 Pins \u2014 100% Solid Un-Cored Carved Masonry Boss!)"
+    },
+    {
+      "parent_block": "04_Fnd_Tail_Mid_Drum",
+      "child_block": "05_Fnd_Tail_Touchdown_Base",
+      "joint_type": "solid_6lobe_hexalith_torx_42mm",
+      "regime": "REGIME_2_SLENDER_1_4_TENSION_TIE",
+      "sculpted_skin_cover_mm": 19.65,
+      "hardware": "NONE (0 Pins \u2014 100% Solid Un-Cored Carved Masonry Boss!)"
+    },
+    {
+      "parent_block": "01_Fnd_Left_Foot_Ankle",
+      "child_block": "06_L168_Left_Thigh_Hip",
+      "joint_type": "solid_6lobe_hexalith_torx_42mm",
+      "regime": "REGIME_1A_PURE_CARVED_COURSE_MASONRY",
+      "sculpted_skin_cover_mm": 25.24,
+      "hardware": "NONE (0 Pins \u2014 100% Solid Un-Cored Carved Masonry Boss!)"
+    },
+    {
+      "parent_block": "02_Fnd_Right_Foot_Ankle",
+      "child_block": "07_R194_Right_Thigh_Hip",
+      "joint_type": "solid_6lobe_hexalith_torx_42mm",
+      "regime": "REGIME_1A_PURE_CARVED_COURSE_MASONRY",
+      "sculpted_skin_cover_mm": 30.24,
+      "hardware": "NONE (0 Pins \u2014 100% Solid Un-Cored Carved Masonry Boss!)"
+    },
+    {
+      "parent_block": "03_Fnd_Pelvis_Sacrum_Core",
+      "child_block": "08_D228_Lower_Spine_Dorsals",
+      "joint_type": "solid_6lobe_hexalith_torx_42mm",
+      "regime": "REGIME_1A_PURE_CARVED_COURSE_MASONRY",
+      "sculpted_skin_cover_mm": 61.34,
+      "hardware": "NONE (0 Pins \u2014 100% Solid Un-Cored Carved Masonry Boss!)"
+    },
+    {
+      "parent_block": "03_Fnd_Pelvis_Sacrum_Core",
+      "child_block": "08_D228_Lower_Spine_Dorsals",
+      "joint_type": "solid_2lobe_cycloidal_float_boss",
+      "regime": "REGIME_1A_PURE_CARVED_COURSE_MASONRY",
+      "sculpted_skin_cover_mm": 19.63,
+      "hardware": "NONE (0 Pins \u2014 100% Solid Un-Cored Carved Masonry Boss!)"
+    },
+    {
+      "parent_block": "06_L168_Left_Thigh_Hip",
+      "child_block": "09_L338_Left_Abdomen_Flank",
+      "joint_type": "solid_6lobe_hexalith_minitorx_32mm",
+      "regime": "REGIME_1A_PURE_CARVED_COURSE_MASONRY",
+      "sculpted_skin_cover_mm": 97.31,
+      "hardware": "NONE (0 Pins \u2014 100% Solid Un-Cored Carved Masonry Boss!)"
+    },
+    {
+      "parent_block": "06_L168_Left_Thigh_Hip",
+      "child_block": "09_L338_Left_Abdomen_Flank",
+      "joint_type": "solid_2lobe_cycloidal_float_boss",
+      "regime": "REGIME_1A_PURE_CARVED_COURSE_MASONRY",
+      "sculpted_skin_cover_mm": 76.46,
+      "hardware": "NONE (0 Pins \u2014 100% Solid Un-Cored Carved Masonry Boss!)"
+    },
+    {
+      "parent_block": "07_R194_Right_Thigh_Hip",
+      "child_block": "10_R368_Right_Abdomen_Flank",
+      "joint_type": "solid_6lobe_hexalith_minitorx_32mm",
+      "regime": "REGIME_1A_PURE_CARVED_COURSE_MASONRY",
+      "sculpted_skin_cover_mm": 71.35,
+      "hardware": "NONE (0 Pins \u2014 100% Solid Un-Cored Carved Masonry Boss!)"
+    },
+    {
+      "parent_block": "07_R194_Right_Thigh_Hip",
+      "child_block": "10_R368_Right_Abdomen_Flank",
+      "joint_type": "solid_2lobe_cycloidal_float_boss",
+      "regime": "REGIME_1A_PURE_CARVED_COURSE_MASONRY",
+      "sculpted_skin_cover_mm": 49.98,
+      "hardware": "NONE (0 Pins \u2014 100% Solid Un-Cored Carved Masonry Boss!)"
+    },
+    {
+      "parent_block": "08_D228_Lower_Spine_Dorsals",
+      "child_block": "11_D435_Mid_Spine_Dorsals",
+      "joint_type": "solid_6lobe_hexalith_minitorx_32mm",
+      "regime": "REGIME_1A_PURE_CARVED_COURSE_MASONRY",
+      "sculpted_skin_cover_mm": 9.31,
+      "hardware": "NONE (0 Pins \u2014 100% Solid Un-Cored Carved Masonry Boss!)"
+    },
+    {
+      "parent_block": "09_L338_Left_Abdomen_Flank",
+      "child_block": "12_L496_Left_Shoulder_Socket",
+      "joint_type": "solid_6lobe_hexalith_minitorx_32mm",
+      "regime": "REGIME_1A_PURE_CARVED_COURSE_MASONRY",
+      "sculpted_skin_cover_mm": 71.24,
+      "hardware": "NONE (0 Pins \u2014 100% Solid Un-Cored Carved Masonry Boss!)"
+    },
+    {
+      "parent_block": "09_L338_Left_Abdomen_Flank",
+      "child_block": "12_L496_Left_Shoulder_Socket",
+      "joint_type": "solid_2lobe_cycloidal_float_boss",
+      "regime": "REGIME_1A_PURE_CARVED_COURSE_MASONRY",
+      "sculpted_skin_cover_mm": 49.84,
+      "hardware": "NONE (0 Pins \u2014 100% Solid Un-Cored Carved Masonry Boss!)"
+    },
+    {
+      "parent_block": "11_D435_Mid_Spine_Dorsals",
+      "child_block": "13_D527_Main_Dorsal_Fin_Core",
+      "joint_type": "solid_6lobe_hexalith_minitorx_32mm",
+      "regime": "REGIME_1A_PURE_CARVED_COURSE_MASONRY",
+      "sculpted_skin_cover_mm": 14.36,
+      "hardware": "NONE (0 Pins \u2014 100% Solid Un-Cored Carved Masonry Boss!)"
+    },
+    {
+      "parent_block": "10_R368_Right_Abdomen_Flank",
+      "child_block": "14_R534_Right_Shoulder_Socket",
+      "joint_type": "solid_6lobe_hexalith_minitorx_32mm",
+      "regime": "REGIME_1A_PURE_CARVED_COURSE_MASONRY",
+      "sculpted_skin_cover_mm": 56.73,
+      "hardware": "NONE (0 Pins \u2014 100% Solid Un-Cored Carved Masonry Boss!)"
+    },
+    {
+      "parent_block": "10_R368_Right_Abdomen_Flank",
+      "child_block": "14_R534_Right_Shoulder_Socket",
+      "joint_type": "solid_2lobe_cycloidal_float_boss",
+      "regime": "REGIME_1A_PURE_CARVED_COURSE_MASONRY",
+      "sculpted_skin_cover_mm": 18.47,
+      "hardware": "NONE (0 Pins \u2014 100% Solid Un-Cored Carved Masonry Boss!)"
+    },
+    {
+      "parent_block": "13_D527_Main_Dorsal_Fin_Core",
+      "child_block": "15_D660_Nape_Crown_Dorsals",
+      "joint_type": "solid_6lobe_hexalith_microtorx_26mm",
+      "regime": "REGIME_1A_PURE_CARVED_COURSE_MASONRY",
+      "sculpted_skin_cover_mm": 10.42,
+      "hardware": "NONE (0 Pins \u2014 100% Solid Un-Cored Carved Masonry Boss!)"
+    },
+    {
+      "parent_block": "12_L496_Left_Shoulder_Socket",
+      "child_block": "16_H708_Roaring_Head_FullJaws",
+      "joint_type": "solid_6lobe_hexalith_minitorx_32mm",
+      "regime": "REGIME_1A_PURE_CARVED_COURSE_MASONRY",
+      "sculpted_skin_cover_mm": 23.38,
+      "hardware": "NONE (0 Pins \u2014 100% Solid Un-Cored Carved Masonry Boss!)"
+    },
+    {
+      "parent_block": "14_R534_Right_Shoulder_Socket",
+      "child_block": "16_H708_Roaring_Head_FullJaws",
+      "joint_type": "solid_6lobe_hexalith_minitorx_32mm",
+      "regime": "REGIME_1A_PURE_CARVED_COURSE_MASONRY",
+      "sculpted_skin_cover_mm": 25.31,
+      "hardware": "NONE (0 Pins \u2014 100% Solid Un-Cored Carved Masonry Boss!)"
+    },
+    {
+      "parent_block": "12_L496_Left_Shoulder_Socket",
+      "child_block": "17_App_Complete_Left_Arm",
+      "joint_type": "21mm_deep_solid_6lobe_glenoid_torx_mortise_and_tenon (\u00d838.0mm)",
+      "regime": "REGIME_1B_DEEP_GRAVITY_TORX_MORTISE",
+      "tenon_flexural_safety_factor": 61.2,
+      "sculpted_skin_cover_mm": 13.49,
+      "hardware": "NONE (0 Pins \u2014 100% Solid Un-Cored AR-GFRC Glenoid Mortise & Tenon!)"
+    },
+    {
+      "parent_block": "14_R534_Right_Shoulder_Socket",
+      "child_block": "18_App_Complete_Right_Arm",
+      "joint_type": "21mm_deep_solid_6lobe_glenoid_torx_mortise_and_tenon (\u00d838.0mm)",
+      "regime": "REGIME_1B_DEEP_GRAVITY_TORX_MORTISE",
+      "tenon_flexural_safety_factor": 61.2,
+      "sculpted_skin_cover_mm": 11.66,
+      "hardware": "NONE (0 Pins \u2014 100% Solid Un-Cored AR-GFRC Glenoid Mortise & Tenon!)"
+    },
+    {
+      "parent_block": "05_Fnd_Tail_Touchdown_Base",
+      "child_block": "19_App_Tail_Upturned_Tip",
+      "joint_type": "21mm_deep_solid_6lobe_glenoid_torx_mortise_and_tenon (\u00d833.0mm)",
+      "regime": "REGIME_1B_DEEP_GRAVITY_TORX_MORTISE",
+      "tenon_flexural_safety_factor": 40.0,
+      "sculpted_skin_cover_mm": 9.44,
+      "hardware": "NONE (0 Pins \u2014 100% Solid Un-Cored AR-GFRC Glenoid Mortise & Tenon!)"
+    },
+    {
+      "parent_block": "16_H708_Roaring_Head_FullJaws (126mm Throat Core)",
+      "child_block": "16_H708_Roaring_Head_FullJaws (14-22mm Lower Jaw Mandible)",
+      "joint_type": "monolithic_skull_jaw_plus_internal_slender_14_rebar",
+      "regime": "REGIME_2_SLENDER_1_4_TENSION_TIE",
+      "sculpted_skin_cover_mm": 4.73,
+      "hardware": "Cast-in-Place Slender \u00d81/4\" (6.35 mm) Pultruded Fiberglass Jaw Spine ($0.06 \u2014 >8.6x Snap Safety Factor!)"
+    }
+  ]
+}

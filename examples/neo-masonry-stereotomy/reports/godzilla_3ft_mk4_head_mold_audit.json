@@ -1,0 +1,96 @@
+{
+  "stl_dir": "./examples/neo-masonry-stereotomy/models_stl/16_godzilla_3ft_mk4_blocks/mk4_roaring_head_mold_kit",
+  "printer_bed_sorted_mm": [
+    210.0,
+    220.0,
+    250.0
+  ],
+  "total_files": 3,
+  "all_closed_2manifold": true,
+  "all_fit_printer_bed": true,
+  "failing_manifold_files": [],
+  "failing_bed_files": [],
+  "files": [
+    {
+      "file": "01_Head_Baseplate_Solid_Torx.stl",
+      "bytes": 3297384,
+      "triangles": 65946,
+      "sorted_dims_mm": [
+        153.06,
+        172.23,
+        199.05
+      ],
+      "aabb_sorted_dims_mm": [
+        28.57,
+        153.06,
+        251.96
+      ],
+      "obb_sorted_dims_mm": [
+        153.06,
+        172.23,
+        199.05
+      ],
+      "volume_cm3": 718.84,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_tris": 0,
+      "closed_2manifold": true,
+      "fits_printer_bed_aabb": false,
+      "fits_printer_bed": true
+    },
+    {
+      "file": "02_Head_Left_Mold_Shell.stl",
+      "bytes": 7868684,
+      "triangles": 157372,
+      "sorted_dims_mm": [
+        208.81,
+        218.07,
+        247.93
+      ],
+      "aabb_sorted_dims_mm": [
+        76.23,
+        218.07,
+        251.96
+      ],
+      "obb_sorted_dims_mm": [
+        208.81,
+        218.07,
+        247.93
+      ],
+      "volume_cm3": 2834.06,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_tris": 0,
+      "closed_2manifold": true,
+      "fits_printer_bed_aabb": false,
+      "fits_printer_bed": true
+    },
+    {
+      "file": "03_Head_Right_Mold_Shell.stl",
+      "bytes": 7686784,
+      "triangles": 153734,
+      "sorted_dims_mm": [
+        208.81,
+        218.07,
+        247.93
+      ],
+      "aabb_sorted_dims_mm": [
+        76.23,
+        218.07,
+        251.96
+      ],
+      "obb_sorted_dims_mm": [
+        208.81,
+        218.07,
+        247.93
+      ],
+      "volume_cm3": 2625.04,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_tris": 0,
+      "closed_2manifold": true,
+      "fits_printer_bed_aabb": false,
+      "fits_printer_bed": true
+    }
+  ]
+}

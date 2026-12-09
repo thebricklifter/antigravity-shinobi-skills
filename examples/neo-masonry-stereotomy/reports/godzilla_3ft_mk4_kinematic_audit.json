@@ -1,0 +1,321 @@
+{
+  "spec_json": "./examples/neo-masonry-stereotomy/cad/godzilla_3ft_mk4_kinematic_manifest.json",
+  "total_assemblies": 1,
+  "all_assemblies_passed": true,
+  "assemblies": [
+    {
+      "assembly_name": "godzilla_3ft_v7_pure_masonry_glenoid_monument",
+      "grid_shape": [
+        384,
+        185,
+        311
+      ],
+      "pitch_mm": 3.0,
+      "poses": 16,
+      "sweep_mm": 64.0,
+      "passed": true,
+      "parts": [
+        {
+          "step": 1,
+          "part": "01_Fnd_Left_Foot_Ankle",
+          "escape_vec": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "cast_in_place": false,
+          "max_swept_core_collision_voxels": 0,
+          "seated_raw_overlap_voxels": 0,
+          "mold_undercut_voxels": 0,
+          "mold_pulls": [],
+          "passed": true
+        },
+        {
+          "step": 2,
+          "part": "02_Fnd_Right_Foot_Ankle",
+          "escape_vec": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "cast_in_place": false,
+          "max_swept_core_collision_voxels": 0,
+          "seated_raw_overlap_voxels": 0,
+          "mold_undercut_voxels": 0,
+          "mold_pulls": [],
+          "passed": true
+        },
+        {
+          "step": 3,
+          "part": "03_Fnd_Pelvis_Sacrum_Core",
+          "escape_vec": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "cast_in_place": false,
+          "max_swept_core_collision_voxels": 0,
+          "seated_raw_overlap_voxels": 0,
+          "mold_undercut_voxels": 0,
+          "mold_pulls": [],
+          "passed": true
+        },
+        {
+          "step": 4,
+          "part": "04_Fnd_Tail_Mid_Drum",
+          "escape_vec": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "cast_in_place": false,
+          "max_swept_core_collision_voxels": 0,
+          "seated_raw_overlap_voxels": 0,
+          "mold_undercut_voxels": 0,
+          "mold_pulls": [],
+          "passed": true
+        },
+        {
+          "step": 5,
+          "part": "05_Fnd_Tail_Touchdown_Base",
+          "escape_vec": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "cast_in_place": false,
+          "max_swept_core_collision_voxels": 0,
+          "seated_raw_overlap_voxels": 0,
+          "mold_undercut_voxels": 0,
+          "mold_pulls": [],
+          "passed": true
+        },
+        {
+          "step": 6,
+          "part": "06_L168_Left_Thigh_Hip",
+          "escape_vec": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "cast_in_place": false,
+          "max_swept_core_collision_voxels": 0,
+          "seated_raw_overlap_voxels": 0,
+          "mold_undercut_voxels": 0,
+          "mold_pulls": [],
+          "passed": true
+        },
+        {
+          "step": 7,
+          "part": "07_R194_Right_Thigh_Hip",
+          "escape_vec": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "cast_in_place": false,
+          "max_swept_core_collision_voxels": 0,
+          "seated_raw_overlap_voxels": 0,
+          "mold_undercut_voxels": 0,
+          "mold_pulls": [],
+          "passed": true
+        },
+        {
+          "step": 8,
+          "part": "08_D228_Lower_Spine_Dorsals",
+          "escape_vec": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "cast_in_place": false,
+          "max_swept_core_collision_voxels": 0,
+          "seated_raw_overlap_voxels": 0,
+          "mold_undercut_voxels": 0,
+          "mold_pulls": [],
+          "passed": true
+        },
+        {
+          "step": 9,
+          "part": "09_L338_Left_Abdomen_Flank",
+          "escape_vec": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "cast_in_place": false,
+          "max_swept_core_collision_voxels": 0,
+          "seated_raw_overlap_voxels": 0,
+          "mold_undercut_voxels": 0,
+          "mold_pulls": [],
+          "passed": true
+        },
+        {
+          "step": 10,
+          "part": "10_R368_Right_Abdomen_Flank",
+          "escape_vec": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "cast_in_place": false,
+          "max_swept_core_collision_voxels": 0,
+          "seated_raw_overlap_voxels": 0,
+          "mold_undercut_voxels": 0,
+          "mold_pulls": [],
+          "passed": true
+        },
+        {
+          "step": 11,
+          "part": "11_D435_Mid_Spine_Dorsals",
+          "escape_vec": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "cast_in_place": false,
+          "max_swept_core_collision_voxels": 0,
+          "seated_raw_overlap_voxels": 0,
+          "mold_undercut_voxels": 0,
+          "mold_pulls": [],
+          "passed": true
+        },
+        {
+          "step": 12,
+          "part": "12_L496_Left_Shoulder_Socket",
+          "escape_vec": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "cast_in_place": false,
+          "max_swept_core_collision_voxels": 0,
+          "seated_raw_overlap_voxels": 0,
+          "mold_undercut_voxels": 0,
+          "mold_pulls": [],
+          "passed": true
+        },
+        {
+          "step": 13,
+          "part": "13_D527_Main_Dorsal_Fin_Core",
+          "escape_vec": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "cast_in_place": false,
+          "max_swept_core_collision_voxels": 0,
+          "seated_raw_overlap_voxels": 0,
+          "mold_undercut_voxels": 0,
+          "mold_pulls": [],
+          "passed": true
+        },
+        {
+          "step": 14,
+          "part": "14_R534_Right_Shoulder_Socket",
+          "escape_vec": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "cast_in_place": false,
+          "max_swept_core_collision_voxels": 0,
+          "seated_raw_overlap_voxels": 0,
+          "mold_undercut_voxels": 0,
+          "mold_pulls": [],
+          "passed": true
+        },
+        {
+          "step": 15,
+          "part": "15_D660_Nape_Crown_Dorsals",
+          "escape_vec": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "cast_in_place": false,
+          "max_swept_core_collision_voxels": 0,
+          "seated_raw_overlap_voxels": 0,
+          "mold_undercut_voxels": 0,
+          "mold_pulls": [],
+          "passed": true
+        },
+        {
+          "step": 16,
+          "part": "16_H708_Roaring_Head_FullJaws",
+          "escape_vec": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "cast_in_place": false,
+          "max_swept_core_collision_voxels": 0,
+          "seated_raw_overlap_voxels": 0,
+          "mold_undercut_voxels": 0,
+          "mold_pulls": [],
+          "passed": true
+        },
+        {
+          "step": 17,
+          "part": "pin_jaw_internal_14_rebar",
+          "escape_vec": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "cast_in_place": true,
+          "max_swept_core_collision_voxels": 0,
+          "seated_raw_overlap_voxels": 0,
+          "mold_undercut_voxels": 0,
+          "mold_pulls": [],
+          "passed": true
+        },
+        {
+          "step": 18,
+          "part": "17_App_Complete_Left_Arm",
+          "escape_vec": [
+            -0.650195087793898,
+            0.7502251013006516,
+            0.12003601620810424
+          ],
+          "cast_in_place": false,
+          "max_swept_core_collision_voxels": 0,
+          "seated_raw_overlap_voxels": 0,
+          "mold_undercut_voxels": 0,
+          "mold_pulls": [],
+          "passed": true
+        },
+        {
+          "step": 19,
+          "part": "18_App_Complete_Right_Arm",
+          "escape_vec": [
+            -0.17978438802402943,
+            -0.8989219401201473,
+            0.399520862275621
+          ],
+          "cast_in_place": false,
+          "max_swept_core_collision_voxels": 0,
+          "seated_raw_overlap_voxels": 0,
+          "mold_undercut_voxels": 0,
+          "mold_pulls": [],
+          "passed": true
+        },
+        {
+          "step": 20,
+          "part": "19_App_Tail_Upturned_Tip",
+          "escape_vec": [
+            0.96,
+            0.0,
+            0.28
+          ],
+          "cast_in_place": false,
+          "max_swept_core_collision_voxels": 0,
+          "seated_raw_overlap_voxels": 0,
+          "mold_undercut_voxels": 0,
+          "mold_pulls": [],
+          "passed": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,180 @@
+{
+  "title": "Medieval Cathedral Stereotomy & York Minster Stone Joinery Taxonomy",
+  "featured_cathedral": {
+    "name": "York Minster (Cathedral and Metropolitical Church of Saint Peter in York)",
+    "construction_span": "c. 1220 – 1472 (Gothic rebuilding over Norman & Roman basilica foundations)",
+    "primary_stones": [
+      "Tadcaster Magnesian Limestone (Permian Cadeby Formation — Jackdaw Crag, Thieves Lane & Highmoor quarries, 12 miles SW of York)",
+      "Huddleston Magnesian Limestone (fine-grained ivory-buff dolomitic freestone used extensively in the 14th–15th c. Quire, East End & Central Tower)",
+      "Purbeck 'Marble' (fossiliferous freshwater limestone used for polished Early English detached shafts in the Transepts, laid en délit)"
+    ],
+    "signature_innovations": [
+      {
+        "element": "The Mason's Loft & Gypsum Tracing Floor (c. 1360)",
+        "location": "Upper chamber above the Chapter House vestibule (North Transept)",
+        "significance": "One of only two surviving medieval plaster-of-Paris tracing floors in England (alongside Wells). Master masons scribed 1:1 full-scale arch curves, rib profiles, and tracery intersections with iron dividers, cutting zinc/lead and oak templates ('moulds') for banker masons."
+      },
+      {
+        "element": "Octagonal Chapter House (c. 1260–1296)",
+        "location": "Northeast of North Transept",
+        "significance": "Spans ~17.7 m without a central stone column—unique among major English polygonal chapter houses—by suspending a lightweight timber-ribbed vault from a giant engineered oak pyramidal truss frame anchored onto 8 massive exterior stone buttresses."
+      },
+      {
+        "element": "Great West Window — 'The Heart of Yorkshire' (1338–1339, Master Ivo de Raghton)",
+        "location": "West Front",
+        "significance": "Pinnacle of English Curvilinear ('Flowing') Decorated bar tracery: double-curved ogee stone bars doweled with copper/bronze pins and braced against wind pressure by iron saddle bars."
+      },
+      {
+        "element": "Great East Window (1405–1408, Master Mason William Colchester & Glazier John Thornton)",
+        "location": "Lady Chapel East Wall",
+        "significance": "World's largest single expanse of medieval stained glass (~311 m²), engineered as a two-plane Perpendicular stone screen (outer glazed mullion plane + inner walkway gallery plane linked by stone bridges) acting as a cellular wind-truss."
+      }
+    ]
+  },
+  "categories": [
+    {
+      "id": "cat_1_compression_shear",
+      "numeral": "I",
+      "name": "Compression Bed & Shear-Lock Coursing Joints",
+      "role": "Transfers dead loads straight down perpendicular to natural sedimentary quarry beds ('en lit') while mechanically blocking horizontal shear slippage.",
+      "assemblies": [
+        {
+          "id": "01_ashlar_bed_lead_shim",
+          "name": "Dressed Ashlar Course, Rubble Core & Sheet-Lead Stress Pads",
+          "york_example": "Nave & Central Tower Piers (1291–1472)",
+          "mechanics": "Three-leaf composite wall: finely dressed Tadcaster ashlar outer/inner skins with claw-chiseled trapezoidal tails ('headers' / bonders) keying into a lime-mortar rubble core. Thin malleable sheet-lead pads (or oyster shells in thick beds) prevent point-load spalling at dressed arrises.",
+          "setting_vector": "Vertical gravity drop (-Z) onto lime mortar + sheet-lead shims",
+          "failure_mode_prevented": "Face delamination of ashlar skin from rubble core & edge spalling under uneven mortar settlement"
+        },
+        {
+          "id": "02_tabled_secret_joggle",
+          "name": "Tabled Bed & Concealed Pebble-Joggle Shear Joint",
+          "york_example": "Tower Buttress Set-Offs & Flat Arch Lintels",
+          "mechanics": "A raised rectangular 'table' cut into the horizontal bed engages a matching recessed socket above, paired with an internal hidden slate/flint pebble or lime-grouted joggle pocket completely invisible from the exterior face.",
+          "setting_vector": "Vertical drop (-Z) seating slate joggle key into dual blind pockets",
+          "failure_mode_prevented": "Horizontal sliding shear along mortar beds under lateral wind or arch thrust"
+        },
+        {
+          "id": "03_double_dovetail_key",
+          "name": "Double-Dovetail ('Crampon') Stone Tension Key",
+          "york_example": "Chapter House Plinth Course & Spire Ring Tie-Stones",
+          "mechanics": "Pure stone-on-stone mechanical tension tie: a flared double-trapezoidal hard-stone key drops vertically into complementary dovetail mortises spanning the vertical perpend between adjacent blocks.",
+          "setting_vector": "Vertical drop (-Z) of tapered trapezoidal stone key",
+          "failure_mode_prevented": "Hoop tension & joint opening where iron was avoided due to moisture exposure"
+        }
+      ]
+    },
+    {
+      "id": "cat_2_hidden_metal",
+      "numeral": "II",
+      "name": "Hidden Ferrous/Non-Ferrous & Molten-Lead Tensile Joinery ('Pierre Armée')",
+      "role": "Introduces localized tensile capacity and pin alignment across stone joints while encapsulating iron in oxygen-tight malleable molten lead.",
+      "assemblies": [
+        {
+          "id": "04_iron_cramp_molten_lead",
+          "name": "Forged Wrought-Iron Dog-Cramp in Poured Molten Lead",
+          "york_example": "High Clerestory Parapet Cornices & Central Lantern Ring",
+          "mechanics": "A U-bent forged wrought-iron staple ('dog-cramp') hooks down into undercut mortises across a perpend joint. Molten lead (~330°C) is poured around the dry-warmed stone channel, hermetically sealing iron against water/oxygen and acting as a ductile cushion.",
+          "setting_vector": "Vertical drop (-Z) into top mortise channel followed by molten lead encapsulation",
+          "failure_mode_prevented": "Tensile joint separation AND expansive iron 'rust-jacking' (up to 6x volume expansion if unsealed)"
+        },
+        {
+          "id": "05_vertical_dowel_lead_flue",
+          "name": "Vertical Bronze/Iron Dowel & Secret Lead-Grout Pour Flue ('Coulis')",
+          "york_example": "Exterior Pinnacles, Finials & Tall Mullion Shafts",
+          "mechanics": "How do you pour molten lead into a completely hidden hole between two stacked stones? Medieval masons drilled a central blind dowel socket in both stones AND cut a tiny angled V-channel ('coulis' flue) from the side bed into the upper socket, pouring molten lead in *after* stacking!",
+          "setting_vector": "Lower drum → central pin → upper drum (-Z) → side-injected molten lead plug (+X)",
+          "failure_mode_prevented": "Wind-induced overturning and lateral shear of slender pinnacles and shafts"
+        }
+      ]
+    },
+    {
+      "id": "cat_3_weather_shedding",
+      "numeral": "III",
+      "name": "Weather-Shedding & Hydro-Defensive Roofline Joinery",
+      "role": "Deflects rainwater and freeze-thaw ice wedging away from vulnerable vertical mortar perpends and ashlar wall faces.",
+      "assemblies": [
+        {
+          "id": "06_saddle_coping_drip_throat",
+          "name": "Weathered Saddle-Joint Coping with Undercut Drip Throats ('Larmiers')",
+          "york_example": "Gable Raking Copings & Embattled Parapet Caps",
+          "mechanics": "Instead of a flat vertical mortar joint on top of an exposed wall (which drinks rainwater), the mating ends of coping stones are carved into a raised peaked ridge ('saddle') overlapped by a counter-hood, paired with undercut soffit drip grooves ('throats') that break capillary surface tension.",
+          "setting_vector": "Vertical/axial overlap seating saddle hood over peaked perpend ridge",
+          "failure_mode_prevented": "Freeze-thaw ice jacking inside coping perpends and limewash staining down ashlar walls"
+        }
+      ]
+    },
+    {
+      "id": "cat_4_vault_stereotomy",
+      "numeral": "IV",
+      "name": "Vaulting & Pointed-Arch Stereotomy ('L'Art du Trait')",
+      "role": "Converts spanning overhead ceilings into pure 3D compressive skeletal ribs locked by gravity keystones and cantilevered horizontal springers.",
+      "assemblies": [
+        {
+          "id": "07_tas_de_charge_springer",
+          "name": "Clustered Pier Capital & Horizontal Tas-de-Charge Springer",
+          "york_example": "Quire & Lady Chapel Vault Springers (1361–1405)",
+          "mechanics": "The lower 3–5 courses of a Gothic vault do NOT have radial arch beds! Instead, transverse, diagonal, and tierceron ribs are carved together out of horizontal corbelled blocks ('tas-de-charge') tailed deep into the wall—shortening the free span needing timber centering by ~35%.",
+          "setting_vector": "Sequential horizontal course stacking (+Z) before radial rib springing",
+          "failure_mode_prevented": "Buckling at the congested rib springing zone and excessive timber falsework span"
+        },
+        {
+          "id": "08_rib_vault_boss_severies",
+          "name": "Rebated Pointed Vault Ribs, Web Severies & Cruciform Keystone Boss",
+          "york_example": "Quire, Nave & Chapter House Carved Roof Bosses",
+          "mechanics": "Molded rib voussoirs feature L-shaped extrados 'rebates' along their upper flanks to seat thin curved limestone 'severies' (webs). At the apex, a heavy tapered cruciform Keystone Boss wedges 4–8 converging ribs simultaneously under pure compression.",
+          "setting_vector": "Converging radial ribs → tapered central Boss drop (-Z) → severy infill panels",
+          "failure_mode_prevented": "Out-of-plane rib twisting and loss of arch compression upon striking wooden centering"
+        }
+      ]
+    },
+    {
+      "id": "cat_5_fenestration_buttressing",
+      "numeral": "V",
+      "name": "Fenestration Skeletal Joinery & Lateral Thrust Buttressing",
+      "role": "Replaces solid load-bearing walls with slender wind-braced stone-and-glass screens while channeling overhead vault thrust safely to earth.",
+      "assemblies": [
+        {
+          "id": "09_bar_tracery_saddle_glazing",
+          "name": "Gothic Bar-Tracery Mullion, Glazing Grooves & Iron Saddle Bar",
+          "york_example": "Great West Window ('Heart of Yorkshire', 1338) & Great East Window (1405)",
+          "mechanics": "Slender molded mullions and branching cusped tracery bars are pinned at every joint with non-rusting copper/bronze dowels, grooved ('12–15 mm' glazing rebates) to receive leaded stained glass, and tied horizontally to forged iron 'saddle bars' socketed into the jambs.",
+          "setting_vector": "Sill → doweled mullions → iron saddle bar → stained glass → branching tracery head",
+          "failure_mode_prevented": "Inward wind-gust buckling of tall slender stone mullions and leaded glass panels"
+        },
+        {
+          "id": "10_flying_buttress_pinnacle",
+          "name": "Stepped Pier Buttress, Inclined Flyer Arch & Pre-Stressing Pinnacle",
+          "york_example": "Nave & Quire Exterior Clerestory Bays",
+          "mechanics": "Inclined flyer voussoirs carry lateral vault thrust across the aisle roof into a massive exterior pier buttress. Crucially, the heavy dowelled stone Pinnacle on top is NOT mere ornament: its vertical dead weight vector rotates the resultant thrust steeper downward inside the buttress's 'middle-third' compression kernel!",
+          "setting_vector": "Pier buttress → flyer arch voussoirs → vertical dowelled pinnacle spire load (-Z)",
+          "failure_mode_prevented": "Outward overturning / shear hinging of exterior buttress piers under clerestory vault thrust"
+        }
+      ]
+    },
+    {
+      "id": "cat_6_gargoyle_synthesis",
+      "numeral": "VI",
+      "name": "Cantilevered Hydraulic Sculpture (Gargoyles) & Full Cathedral Bay Synthesis",
+      "role": "Integrates cantilevered hydraulic waterspouts with parapet counter-weights and unites all 6 joinery families into one self-locking Gothic organism.",
+      "assemblies": [
+        {
+          "id": "11_gargoyle_parapet_hydraulics",
+          "name": "Counter-Weighted Carved Gargoyle, Rebated Cornice & Parapet Gutter",
+          "york_example": "York Minster Quire, Nave & Chapter House Parapet Waterspouts",
+          "mechanics": "A Gothic gargoyle ('gargouille' = throat) is a Class-1 stone lever carved from a single long block (~1.5–2.2 m): ~2/3 of its length is a dressed rectangular tail-stone buried inside the wall, clamped from above by heavy parapet coping courses and pinned at the rear by a leaded iron hold-down cramp. Roof water enters from a lead-lined cornice gutter into a sloped dorsal trough / bored mouth spout, shooting runoff clear of all lower mortar beds.",
+          "setting_vector": "Cornice housing → slide/seat monolithic gargoyle → iron tail cramp → clamping parapet courses (-Z)",
+          "failure_mode_prevented": "Cantilever tipping/pull-out torque AND rainwater saturation/freeze-thaw collapse of lower ashlar joints"
+        },
+        {
+          "id": "12_york_minster_bay_synthesis",
+          "name": "Master Synthesis: Complete York Minster Gothic Structural Bay",
+          "york_example": "Integrated York Minster High Gothic / Perpendicular Bay",
+          "mechanics": "Shows how every element locks into one continuous load & water-shedding loop: Vault Boss wedges Ribs → Ribs merge into horizontal Tas-de-Charge → Vertical load drops down Compound Pier on Sheet-Lead Pads while Lateral Thrust jumps across Flying Buttress → Pinnacle pre-stresses Buttress → Bar Tracery fills the non-load-bearing wall bay → Parapet Gutter feeds the Counter-Weighted Gargoyle.",
+          "setting_vector": "Bottom-up structural erection & radial self-locking compression sequence",
+          "failure_mode_prevented": "Global structural instability, lateral wall spread, wind buckling, and hydraulic erosion"
+        }
+      ]
+    }
+  ]
+}

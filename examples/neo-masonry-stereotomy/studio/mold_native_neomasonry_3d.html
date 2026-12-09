@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+  <div class="py-1.5 space-y-1.5 min-w-0">
+    <!-- Single Compact Control Row (<= 38px) -->
+    <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 pb-1.5 border-b border-[var(--card-border)] text-xs">
+      <select id="flowSelect" class="bg-[var(--card)] text-[var(--foreground)] border border-[var(--card-border)] rounded px-2 py-1 text-xs font-medium min-w-0 max-w-[252px]">
+        <option value="f1_course">1 · Wall Course: Solid Torx (0 Pins!)</option>
+        <option value="f2_beam">2 · 90° Corbel: Solid Torx + 1/4&quot; Bar</option>
+        <option value="f3_gargoyle">3 · Gargoyle: Solid Torx + 2× 1/4&quot; Ties</option>
+        <option value="f4_strut">4 · 45° Buttress: Solid Torx + Crampon</option>
+        <option value="f5_tracery">5 · 44mm Tracery: V-Joggles + 1/4&quot; Pins</option>
+      </select>
+
+      <button id="btnPhase" type="button" class="px-2.5 py-1 rounded border border-[var(--primary)] bg-[var(--card)] text-[var(--foreground)] font-semibold shrink-0" title="Switch between Stone Assembly and Silicone Mold Demold Peel">
+        🧱 Stone Join
+      </button>
+
+      <label class="flex items-center gap-1.5 text-[var(--muted-foreground)] flex-1 min-w-[115px] max-w-[185px]">
+        <button id="btnPlay" type="button" class="px-2 py-0.5 rounded border border-[var(--card-border)] bg-[var(--card)] text-[var(--foreground)] font-medium shrink-0">⏸</button>
+        <input id="timeSlider" type="range" min="0" max="1000" value="0" class="accent-[var(--primary)] w-full cursor-pointer" />
+        <span id="timeReadout" class="font-mono tabular-nums text-[var(--foreground)] w-9 text-right">0%</span>
+      </label>
+
+      <div class="flex items-center gap-1">
+        <button id="btnView" type="button" class="px-2 py-1 rounded border border-[var(--card-border)] bg-[var(--card)] text-[var(--foreground)] font-medium">
+          👁 X-Ray
+        </button>
+        <button id="btnOrbit" type="button" class="px-2 py-1 rounded border border-[var(--card-border)] bg-[var(--card)] text-[var(--muted-foreground)]" title="Toggle Auto-Orbit">
+          ⟳
+        </button>
+      </div>
+    </div>
+
+    <!-- Real-Time 60fps WebGL2 3D Viewport (354px -> total ~402px <= 430px) -->
+    <div class="relative w-full overflow-hidden rounded-lg">
+      <canvas id="glMoldCanvas" style="width:100%; height:354px; display:block;"></canvas>
+
+      <!-- Top-Left Legend Pill -->
+      <div class="pointer-events-none absolute top-2 left-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 bg-[var(--card)]/88 border border-[var(--card-border)] rounded-md px-2.5 py-1 text-xs backdrop-blur-sm">
+        <span class="inline-flex items-center gap-1 text-[var(--foreground)]"><i class="w-2 h-2 rounded-sm inline-block" style="background:#dfd1b6"></i>Solid Un-Cored 6-Lobe Torx</span>
+        <span class="inline-flex items-center gap-1 text-[var(--foreground)]"><i class="w-2 h-2 rounded-full inline-block" style="background:#f5b02c"></i>Slender Ø1/4&quot; Tension Tie ($0.06)</span>
+        <span class="inline-flex items-center gap-1 text-[var(--foreground)]"><i class="w-2 h-2 rounded-full inline-block" style="background:#2fd0f6"></i>Shore 25A Silicone Peel</span>
+      </div>
+
+      <!-- Bottom Narrator Pill -->
+      <div class="pointer-events-none absolute bottom-2.5 left-2.5 right-2.5 flex flex-wrap items-center justify-between gap-2 bg-[var(--card)]/90 border border-[var(--card-border)] rounded-lg px-3 py-1.5 text-xs backdrop-blur-sm">
+        <div class="min-w-0 flex-1">
+          <span id="beatBadge" class="font-mono font-semibold text-[var(--primary)] mr-1.5">BEAT 1/3</span>
+          <span id="beatText" class="text-[var(--foreground)] font-medium">8° stubby gumdrop sockets + 25° sloped rain-baffle — zero 0° straight cylindrical bores!</span>
+        </div>
+        <span class="text-[var(--muted-foreground)] font-mono hidden sm:inline shrink-0">Click 🧪 Mold Peel!</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const R_PIN = 3.65;
+      const GAP = 0.45;
+      const TAN8 = Math.tan(8.0 * Math.PI / 180.0);
+      const COS8 = Math.cos(8.0 * Math.PI / 180.0);
+      const TAN10 = Math.tan(10.0 * Math.PI / 180.0);
+      const TAN12 = Math.tan(12.0 * Math.PI / 180.0);
+      const COS12 = Math.cos(12.0 * Math.PI / 180.0);
+      const TAN14 = Math.tan(14.0 * Math.PI / 180.0);
+      const COS14 = Math.cos(14.0 * Math.PI / 180.0);
+      const TORX_CLR = 0.95;
+
+      function sHexalithTorx(X, Y, Z, ox, oy, oz, nx, ny, nz, height, rBase, amp, clr) {
+        clr = clr || 0.0;
+        let hx = Math.abs(nx) < 0.82 ? 1.0 : 0.0, hy = Math.abs(nx) < 0.82 ? 0.0 : 1.0, hz = 0.0;
+        const dt = hx*nx + hy*ny + hz*nz;
+        let ux = hx - dt*nx, uy = hy - dt*ny, uz = hz - dt*nz;
+        const ul = Math.hypot(ux, uy, uz) || 1.0; ux/=ul; uy/=ul; uz/=ul;
+        const vx = ny*uz - nz*uy, vy = nz*ux - nx*uz, vz = nx*uy - ny*ux;
+        const rx = X - ox, ry = Y - oy, rz = Z - oz;
+        const s = rx*nx + ry*ny + rz*nz, pu = rx*ux + ry*uy + rz*uz, pv = rx*vx + ry*vy + rz*vz;
+        const rPerp = Math.hypot(pu, pv), th = Math.atan2(pv, pu);
+        const hEff = height + (clr > 0 ? 1.35 * clr : 0.0);
+        const sPos = Math.max(0.0, Math.min(hEff, s));
+        const sTap = clr > 0 ? sPos : Math.min(s, hEff);
+        const domeT = Math.max(0.0, Math.min(1.0, (sPos - 0.55 * hEff) / (0.45 * hEff)));
+        const rMean = rBase + clr - sTap * TAN14 - 2.8 * domeT * domeT;
+        const ampS = amp * (1.0 - 0.65 * (sPos / hEff));
+        const rProf = Math.max(4.0, rMean + ampS * Math.cos(6.0 * th));
+        const dRad = (rPerp - rProf) * COS14, f = 1.8;
+        const dCap = Math.hypot(Math.max(dRad + f, 0), Math.max((s - hEff) + f, 0)) + Math.min(Math.max(dRad, s - hEff), 0) - f;
+        return Math.max((clr > 0 ? -1.4 : -1.0) - s, dCap);
+      }
+
+      function sFloatBossZ(X, Y, Z, cx, cy, zBase, halfLx, height, rBase, clr) {
+        clr = clr || 0.0;
+        const s = Z - zBase, hEff = height + (clr > 0 ? 1.35 * clr : 0.0);
+        const sPos = Math.max(0.0, Math.min(hEff, s)), sTap = clr > 0 ? sPos : Math.min(s, hEff);
+        const domeT = Math.max(0.0, Math.min(1.0, (sPos - 0.55 * hEff) / (0.45 * hEff)));
+        const rProf = Math.max(4.0, rBase + clr - sTap * TAN14 - 2.4 * domeT * domeT);
+        const qx = Math.max(0.0, Math.abs(X - cx) - halfLx);
+        const dRad = (Math.hypot(qx, Y - cy) - rProf) * COS14, f = 1.8;
+        const dCap = Math.hypot(Math.max(dRad + f, 0), Math.max((s - hEff) + f, 0)) + Math.min(Math.max(dRad, s - hEff), 0) - f;
+        return Math.max((clr > 0 ? -1.4 : -1.0) - s, dCap);
+      }
+
+      // -----------------------------------------------------------------------
+      // 1. Exact Mold-Native V5 SDF Primitives (CAD X=x, Y_depth=z, Z_up=y+zOff)
+      // -----------------------------------------------------------------------
+      function sPrismZ(X, Y, Z, x0, x1, y0, y1, z0, z1, rxy) {
+        rxy = rxy || 2.5;
+        const dx = Math.abs(X - 0.5*(x0+x1)) - (0.5*(x1-x0) - rxy);
+        const dy = Math.abs(Y - 0.5*(y0+y1)) - (0.5*(y1-y0) - rxy);
+        const dxy = Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) + Math.min(Math.max(dx, dy), 0) - rxy;
+        return Math.max(dxy, Math.max(z0 - Z, Z - z1));
+      }
+
+      function sChamfRod(X, Y, Z, ax, ay, az, bx, by, bz, rad) {
+        const abx = bx - ax, aby = by - ay, abz = bz - az;
+        const L = Math.hypot(abx, aby, abz) || 1e-8;
+        const ux = abx / L, uy = aby / L, uz = abz / L;
+        const rx = X - ax, ry = Y - ay, rz = Z - az;
+        const s = rx*ux + ry*uy + rz*uz;
+        const px = rx - s*ux, py = ry - s*uy, pz = rz - s*uz;
+        const dRad = Math.hypot(px, py, pz) - rad;
+        const dEnd = Math.max(-s, s - L);
+        return Math.max(Math.max(dRad, dEnd), (dRad + dEnd + 1.1) * 0.70710678);
+      }
+
+      function sGumdropSocket(X, Y, Z, ox, oy, oz, ux, uy, uz, depth, rMouth) {
+        const rx = X - ox, ry = Y - oy, rz = Z - oz;
+        const s = rx*ux + ry*uy + rz*uz;
+        const px = rx - s*ux, py = ry - s*uy, pz = rz - s*uz;
+        const rPerp = Math.hypot(px, py, pz);
+        const rAtS = Math.max(2.2, rMouth - Math.max(s, 0.0) * TAN8);
+        const dCone = (rPerp - rAtS) * COS8;
+        const f = 2.6;
+        const a1 = Math.max(dCone + f, 0.0), a2 = Math.max((s - depth) + f, 0.0);
+        const dTip = Math.hypot(a1, a2) + Math.min(Math.max(dCone, s - depth), 0.0) - f;
+        return Math.max(-1.2 - s, dTip);
+      }
+
+      function sOvalGumdropZ(X, Y, Z, cx, cy, halfLx, zMouth, dirZ, depth, rMouth) {
+        const s = (Z - zMouth) * dirZ;
+        const rAtS = Math.max(2.2, rMouth - Math.max(s, 0.0) * TAN8);
+        const qx = Math.max(0.0, Math.abs(X - cx) - halfLx);
+        const dCone = (Math.hypot(qx, Y - cy) - rAtS) * COS8;
+        const f = 2.6;
+        const dTip = Math.hypot(Math.max(dCone + f, 0), Math.max((s - depth) + f, 0)) + Math.min(Math.max(dCone, s - depth), 0) - f;
+        return Math.max(-1.2 - s, dTip);
+      }
+
+      function sOpenUTrough(X, Y, Z, ax, ay, az, bx, by, bz, ox, oy, oz, depth, hwFloor) {
+        const abx = bx - ax, aby = by - ay, abz = bz - az;
+        const L = Math.hypot(abx, aby, abz) || 1e-8;
+        const tx = abx / L, ty = aby / L, tz = abz / L;
+        let wx = ty*oz - tz*oy, wy = tz*ox - tx*oz, wz = tx*oy - ty*ox;
+        const wl = Math.hypot(wx, wy, wz) || 1e-8;
+        wx /= wl; wy /= wl; wz /= wl;
+        const rx = X - ax, ry = Y - ay, rz = Z - az;
+        const uAl = rx*tx + ry*ty + rz*tz;
+        const uOp = rx*ox + ry*oy + rz*oz;
+        const uLt = Math.abs(rx*wx + ry*wy + rz*wz);
+        const hF = Math.max(0.0, Math.min(depth + 4.0, uOp + depth));
+        const hw = hwFloor + TAN12 * hF;
+        const dSide = (uLt - hw) * COS12, dFloor = -depth - uOp, f = 2.2;
+        const dProf = Math.hypot(Math.max(dSide + f, 0), Math.max(dFloor + f, 0)) + Math.min(Math.max(dSide, dFloor), 0) - f;
+        return Math.max(Math.max(dProf, uOp - 1.5), Math.max(-uAl, uAl - L));
+      }
+
+      // Lazy 2D curve field for Flow 5 (44 x 48 mm Curved Tracery)
+      let TRACERY = null;
+      function evalCurve(branch, t) {
+        if (branch === "stem") return [0.0, 52.0 * t];
+        const sgn = branch === "left" ? -1.0 : 1.0;
+        return [sgn * 58.0 * Math.sin(Math.PI * Math.pow(Math.max(0.0, t), 0.88)), 52.0 + 132.0 * t];
+      }
+      function curveFrame(branch, t0) {
+        const e = 0.002, p0 = evalCurve(branch, Math.max(0, t0 - e)), pm = evalCurve(branch, t0), p1 = evalCurve(branch, Math.min(1, t0 + e));
+        const tx = p1[0] - p0[0], tz = p1[1] - p0[1], tl = Math.hypot(tx, tz) || 1.0;
+        return { p: pm, t: [tx / tl, tz / tl] };
+      }
+      function getTraceryField() {
+        if (TRACERY) return TRACERY;
+        const step = 0.55, xMin = -90.0, zMin = -6.0, nx = 328, nz = 380;
+        const ptsS = [], ptsL = [], ptsR = [];
+        for (let i = 0; i <= 32; i++) ptsS.push(evalCurve("stem", i / 32));
+        for (let i = 0; i <= 88; i++) { ptsL.push(evalCurve("left", i / 88)); ptsR.push(evalCurve("right", i / 88)); }
+        function minDist(x, z, pts) {
+          let best = 1e12;
+          for (let i = 0; i < pts.length - 1; i++) {
+            const ax = pts[i][0], az = pts[i][1], bx = pts[i+1][0], bz = pts[i+1][1];
+            const abx = bx - ax, abz = bz - az, ab2 = abx*abx + abz*abz || 1e-8;
+            let u = ((x - ax)*abx + (z - az)*abz) / ab2;
+            if (u < 0) u = 0; else if (u > 1) u = 1;
+            const dx = x - (ax + u*abx), dz = z - (az + u*abz), d2 = dx*dx + dz*dz;
+            if (d2 < best) best = d2;
+          }
+          return Math.sqrt(best);
+        }
+        const dXZ = new Float32Array(nx * nz);
+        for (let i = 0; i < nx; i++) {
+          const x = xMin + i * step;
+          for (let j = 0; j < nz; j++) {
+            const z = zMin + j * step, ds = minDist(x, z, ptsS), dl = minDist(x, z, ptsL), dr = minDist(x, z, ptsR);
+            const da = dl < dr ? dl : dr, hf = Math.max(0, 7.0 - Math.abs(ds - da)) / 7.0;
+            dXZ[i * nz + j] = (ds < da ? ds : da) - hf * hf * 7.0 * 0.25;
+          }
+        }
+        TRACERY = { xMin, zMin, inv: 1.0 / step, nx, nz, dXZ };
+        return TRACERY;
+      }
+      function traceryEnv44(X, Y, Z) {
+        const F = getTraceryField();
+        let u = (X - F.xMin) * F.inv, v = (Z - F.zMin) * F.inv;
+        if (u < 0) u = 0; else if (u > F.nx - 1.001) u = F.nx - 1.001;
+        if (v < 0) v = 0; else if (v > F.nz - 1.001) v = F.nz - 1.001;
+        const i = u | 0, j = v | 0, fu = u - i, fv = v - j, nz = F.nz, T = F.dXZ, i00 = i * nz + j;
+        const dxz = ((1 - fu)*(1 - fv)*T[i00] + fu*(1 - fv)*T[i00 + nz] + (1 - fu)*fv*T[i00 + 1] + fu*fv*T[i00 + nz + 1]) - 22.0;
+        const dy = Math.abs(Y) - 24.0;
+        const chFront = (dxz + (Y - 24.0) + 6.0) * 0.70710678;
+        return Math.max(Math.max(dxz, dy), Math.max(chFront, Math.max(-Z, Z - 196.0)));
+      }
+
+      // -----------------------------------------------------------------------
+      // 2. 256-Case Manifold Marching Cubes + 2-Pass Analytical Newton Snap
+      // -----------------------------------------------------------------------
+      const CORNERS = [[0,0,0],[1,0,0],[1,1,0],[0,1,0],[0,0,1],[1,0,1],[1,1,1],[0,1,1]];
+      const EDGES = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+      const FACES_CCW = [[0,3,2,1],[4,5,6,7],[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5]];
+
+      function buildTables() {
+        const el = {};
+        for (let i = 0; i < 12; i++) { el[EDGES[i][0]*8+EDGES[i][1]] = i; el[EDGES[i][1]*8+EDGES[i][0]] = i; }
+        const triT = new Int8Array(256 * 48); triT.fill(-1);
+        const triC = new Uint8Array(256), cw = new Float32Array(256 * 2 * 12);
+        for (let m = 0; m < 256; m++) {
+          const nxt = new Int8Array(12); nxt.fill(-1);
+          for (let fi = 0; fi < 6; fi++) {
+            const f = FACES_CCW[fi];
+            const b0 = (m>>f[0])&1, b1 = (m>>f[1])&1, b2 = (m>>f[2])&1, b3 = (m>>f[3])&1, s = b0 + b1 + b2 + b3;
+            if (s === 0 || s === 4) continue;
+            const bits = [b0, b1, b2, b3], fe = [el[f[0]*8+f[1]], el[f[1]*8+f[2]], el[f[2]*8+f[3]], el[f[3]*8+f[0]]];
+            if ((b0===1 && b1===0 && b2===1 && b3===0) || (b0===0 && b1===1 && b2===0 && b3===1)) {
+              for (let k = 0; k < 4; k++) if (bits[k] === 1) nxt[fe[(k+3)%4]] = fe[k];
+            } else {
+              let en = -1, ex = -1;
+              for (let k = 0; k < 4; k++) { const u0 = bits[k], u1 = bits[(k+1)%4]; if (u0 === 0 && u1 === 1) en = fe[k]; else if (u0 === 1 && u1 === 0) ex = fe[k]; }
+              if (en >= 0 && ex >= 0) nxt[en] = ex;
+            }
+          }
+          const vis = new Uint8Array(12), tris = []; let ci = 0;
+          for (let es = 0; es < 12; es++) {
+            if (nxt[es] < 0 || vis[es]) continue;
+            const cyc = []; let cur = es;
+            while (cur >= 0 && !vis[cur]) { vis[cur] = 1; cyc.push(cur); cur = nxt[cur]; }
+            if (cyc.length === 3) tris.push(cyc[0], cyc[1], cyc[2]);
+            else if (cyc.length >= 4 && ci < 2) {
+              const vc = 12 + ci;
+              for (let k = 0; k < cyc.length; k++) { cw[(m * 2 + ci) * 12 + cyc[k]] = 1.0 / cyc.length; tris.push(cyc[k], cyc[(k + 1) % cyc.length], vc); }
+              ci++;
+            }
+          }
+          triC[m] = (tris.length / 3) | 0;
+          for (let i = 0; i < tris.length && i < 48; i++) triT[m * 48 + i] = tris[i];
+        }
+        return { triT, triC, cw };
+      }
+      const MC = buildTables();
+
+      function extractMeshCAD(gl, fnCAD, bCAD, zOff, pitch) {
+        const bWGL = [[bCAD[0][0], bCAD[0][1]], [bCAD[2][0] - zOff, bCAD[2][1] - zOff], [bCAD[1][0], bCAD[1][1]]];
+        const fnWGL = function (x, y, z) { return fnCAD(x, z, y + zOff); };
+        const x0 = bWGL[0][0] - pitch, x1 = bWGL[0][1] + pitch, y0 = bWGL[1][0] - pitch, y1 = bWGL[1][1] + pitch, z0 = bWGL[2][0] - pitch, z1 = bWGL[2][1] + pitch;
+        const nx = Math.max(3, Math.ceil((x1 - x0) / pitch) + 1), ny = Math.max(3, Math.ceil((y1 - y0) / pitch) + 1), nz = Math.max(3, Math.ceil((z1 - z0) / pitch) + 1);
+        const grid = new Float32Array(nx * ny * nz);
+        let p = 0;
+        for (let i = 0; i < nx; i++) {
+          const px = x0 + i * pitch;
+          for (let j = 0; j < ny; j++) {
+            const py = y0 + j * pitch;
+            for (let k = 0; k < nz; k++) { let v = fnWGL(px, py, z0 + k * pitch); if (Math.abs(v) < 1e-5) v = 1e-5; grid[p++] = v; }
+          }
+        }
+        const vertMap = new Map(), pos = [], idx = [], sY = nz * 5, sX = ny * sY;
+        const ePos = new Float32Array(14 * 3), eVid = new Int32Array(14), cVal = new Float32Array(8), cPos = new Float32Array(24);
+        for (let i = 0; i < nx - 1; i++) {
+          for (let j = 0; j < ny - 1; j++) {
+            for (let k = 0; k < nz - 1; k++) {
+              let mask = 0;
+              for (let c = 0; c < 8; c++) {
+                const ii = i + CORNERS[c][0], jj = j + CORNERS[c][1], kk = k + CORNERS[c][2], val = grid[(ii * ny + jj) * nz + kk];
+                cVal[c] = val; cPos[c*3] = x0 + ii * pitch; cPos[c*3+1] = y0 + jj * pitch; cPos[c*3+2] = z0 + kk * pitch;
+                if (val < 0.0) mask |= (1 << c);
+              }
+              const nt = MC.triC[mask]; if (nt === 0) continue;
+              for (let e = 0; e < 12; e++) {
+                const u = EDGES[e][0], v = EDGES[e][1], s0 = cVal[u], s1 = cVal[v];
+                if (((s0 < 0) === (s1 < 0))) continue;
+                const t = Math.max(0.03, Math.min(0.97, s0 / (s0 - s1)));
+                ePos[e*3] = cPos[u*3] + t*(cPos[v*3] - cPos[u*3]); ePos[e*3+1] = cPos[u*3+1] + t*(cPos[v*3+1] - cPos[u*3+1]); ePos[e*3+2] = cPos[u*3+2] + t*(cPos[v*3+2] - cPos[u*3+2]);
+                const cu = CORNERS[u], cv = CORNERS[v], ax = cu[0] !== cv[0] ? 0 : (cu[1] !== cv[1] ? 1 : 2);
+                const key = (i + Math.min(cu[0], cv[0])) * sX + (j + Math.min(cu[1], cv[1])) * sY + (k + Math.min(cu[2], cv[2])) * 5 + ax;
+                let vid = vertMap.get(key);
+                if (vid === undefined) { vid = (pos.length / 3) | 0; vertMap.set(key, vid); pos.push(ePos[e*3], ePos[e*3+1], ePos[e*3+2]); }
+                eVid[e] = vid;
+              }
+              for (let cs = 0; cs < 2; cs++) {
+                const wOff = (mask * 2 + cs) * 12; let wSum = 0;
+                for (let e = 0; e < 12; e++) wSum += MC.cw[wOff + e];
+                if (wSum > 0) {
+                  let cx = 0, cy = 0, cz = 0;
+                  for (let e = 0; e < 12; e++) { const w = MC.cw[wOff + e]; if (w > 0) { cx += w*ePos[e*3]; cy += w*ePos[e*3+1]; cz += w*ePos[e*3+2]; } }
+                  const key = i * sX + j * sY + k * 5 + 3 + cs;
+                  let vid = vertMap.get(key);
+                  if (vid === undefined) { vid = (pos.length / 3) | 0; vertMap.set(key, vid); pos.push(cx, cy, cz); }
+                  eVid[12 + cs] = vid;
+                }
+              }
+              const tBase = mask * 48;
+              for (let t = 0; t < nt; t++) idx.push(eVid[MC.triT[tBase + t*3]], eVid[MC.triT[tBase + t*3 + 2]], eVid[MC.triT[tBase + t*3 + 1]]);
+            }
+          }
+        }
+        const nv = (pos.length / 3) | 0, posArr = new Float32Array(pos), nrmArr = new Float32Array(nv * 3), eh = 0.22, inv2h = 0.5 / eh;
+        for (let m = 0; m < nv; m++) {
+          let px = posArr[m*3], py = posArr[m*3+1], pz = posArr[m*3+2];
+          for (let it = 0; it < 2; it++) {
+            const f0 = fnWGL(px, py, pz); if (Math.abs(f0) < 0.01) break;
+            const gx = (fnWGL(px+eh,py,pz) - fnWGL(px-eh,py,pz)) * inv2h, gy = (fnWGL(px,py+eh,pz) - fnWGL(px,py-eh,pz)) * inv2h, gz = (fnWGL(px,py,pz+eh) - fnWGL(px,py,pz-eh)) * inv2h;
+            const g2 = gx*gx + gy*gy + gz*gz;
+            if (g2 > 0.08) { const st = Math.max(-0.45 * pitch, Math.min(0.45 * pitch, -0.78 * f0 / g2)); px += st*gx; py += st*gy; pz += st*gz; }
+          }
+          posArr[m*3] = px; posArr[m*3+1] = py; posArr[m*3+2] = pz;
+          const gx = fnWGL(px+eh,py,pz) - fnWGL(px-eh,py,pz), gy = fnWGL(px,py+eh,pz) - fnWGL(px,py-eh,pz), gz = fnWGL(px,py,pz+eh) - fnWGL(px,py,pz-eh), gln = Math.hypot(gx, gy, gz) || 1.0;
+          nrmArr[m*3] = gx/gln; nrmArr[m*3+1] = gy/gln; nrmArr[m*3+2] = gz/gln;
+        }
+        const vboPos = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vboPos); gl.bufferData(gl.ARRAY_BUFFER, posArr, gl.STATIC_DRAW);
+        const vboNrm = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vboNrm); gl.bufferData(gl.ARRAY_BUFFER, nrmArr, gl.STATIC_DRAW);
+        const ibo = gl.createBuffer(); const idxArr = new Uint32Array(idx); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idxArr, gl.STATIC_DRAW);
+        return { vboPos, vboNrm, ibo, count: idxArr.length };
+      }
+
+      function smoothStep(e0, e1, x) { const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); }
+      function mat4Ident() { const m = new Float32Array(16); m[0]=m[5]=m[10]=m[15]=1; return m; }
+      function mat4Trans(tx, ty, tz) { const m = mat4Ident(); m[12]=tx; m[13]=ty; m[14]=tz; return m; }
+      function mat4Mul(a, b) {
+        const o = new Float32Array(16);
+        for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c*4+r] = a[0*4+r]*b[c*4+0] + a[1*4+r]*b[c*4+1] + a[2*4+r]*b[c*4+2] + a[3*4+r]*b[c*4+3];
+        return o;
+      }
+      function mat4Persp(fovY, asp, zn, zf) {
+        const f = 1.0 / Math.tan(fovY * 0.5), nf = 1.0 / (zn - zf), m = new Float32Array(16);
+        m[0] = f / asp; m[5] = f; m[10] = (zf + zn) * nf; m[11] = -1.0; m[14] = 2.0 * zf * zn * nf; return m;
+      }
+      function mat4LookAt(ex, ey, ez, tx, ty, tz) {
+        let fx = tx - ex, fy = ty - ey, fz = tz - ez, fl = Math.hypot(fx, fy, fz) || 1.0; fx/=fl; fy/=fl; fz/=fl;
+        let sx = fy*0 - fz*1, sy = fz*0 - fx*0, sz = fx*1 - fy*0, sl = Math.hypot(sx, sy, sz) || 1.0; sx/=sl; sy/=sl; sz/=sl;
+        const ux = sy*fz - sz*fy, uy = sz*fx - sx*fz, uz = sx*fy - sy*fx, m = new Float32Array(16);
+        m[0]=sx; m[4]=sy; m[8]=sz; m[1]=ux; m[5]=uy; m[9]=uz; m[2]=-fx; m[6]=-fy; m[10]=-fz; m[15]=1;
+        m[12]=-(sx*ex+sy*ey+sz*ez); m[13]=-(ux*ex+uy*ey+uz*ez); m[14]=(fx*ex+fy*ey+fz*ez); return m;
+      }
+
+      // -----------------------------------------------------------------------
+      // 3. All 5 Mold-Native V5 Flows (BOTH Stone Assembly & Silicone Mold Peel!)
+      //    Note WebGL mapping: WGL_X = CAD_X, WGL_Y = CAD_Z - zOff, WGL_Z = CAD_Y
+      // -----------------------------------------------------------------------
+      const TAN25 = Math.tan(25.0 * Math.PI / 180.0);
+      const FLOWS = {
+        f1_course: {
+          cam: { yaw: 0.44, pitch: 0.28, dist: 322, target: [0, 4, 0] }, clipZ: 8.0, dur: 9.5,
+          build(gl) {
+            function bedZ(X, Y) {
+              return Math.max(Math.max(0.0, Math.min(5.5, (-16.0 - Y) * TAN25)), Math.max(0.0, Math.min(10.0, (Math.abs(X) - 92.0) * 0.7265)));
+            }
+            function lowW(X, Y, Z) {
+              const base = Math.max(sPrismZ(X, Y, Z, -170, -GAP, -46, 46, -78, 24, 2.0), Z - bedZ(X, Y));
+              const tb1 = sHexalithTorx(X, Y, Z, -46, 8, 0, 0, 0, 1, 12.5, 21.5, 3.0, 0);
+              const tb2 = sHexalithTorx(X, Y, Z, -138, 8, 10, 0, 0, 1, 12.0, 18.5, 2.6, 0);
+              return Math.min(base, Math.min(tb1, tb2));
+            }
+            function lowE(X, Y, Z) {
+              const base = Math.max(sPrismZ(X, Y, Z, GAP, 170, -46, 46, -78, 24, 2.0), Z - bedZ(X, Y));
+              const fb1 = sFloatBossZ(X, Y, Z, 46, 8, 0, 1.0, 12.5, 19.5, 0);
+              const tb2 = sHexalithTorx(X, Y, Z, 138, 8, 10, 0, 0, 1, 12.0, 18.5, 2.6, 0);
+              return Math.min(base, Math.min(fb1, tb2));
+            }
+            function upBlock(X, Y, Z) {
+              const zBot = Math.max(0.0, Math.min(5.5, (-15.0 - Y) * TAN25)) + GAP;
+              const body = Math.max(sPrismZ(X, Y, Z, -90.8, 90.8, -46, 46, -4, 82, 2.0), zBot - Z);
+              const ts = sHexalithTorx(X, Y, Z, -46, 8, GAP, 0, 0, 1, 12.5, 21.5, 3.0, TORX_CLR);
+              const fs = sFloatBossZ(X, Y, Z, 46, 8, GAP, 2.8, 12.5, 19.5, TORX_CLR);
+              return Math.max(body, -Math.min(ts, fs));
+            }
+            function silCapLowW(X, Y, Z) {
+              return Math.max(sPrismZ(X, Y, Z, -176, 5, -53, 53, -17, 27, 3.0), -lowW(X, Y, Z), (-16.5) - Z);
+            }
+            function silTrayLowW(X, Y, Z) {
+              return Math.max(sPrismZ(X, Y, Z, -176, 5, -53, 53, -86, -17, 3.0), -lowW(X, Y, Z));
+            }
+            return {
+              lowW: extractMeshCAD(gl, lowW, [[-172, 1], [-48, 48], [-80, 25]], 0, 2.2),
+              lowE: extractMeshCAD(gl, lowE, [[-1, 172], [-48, 48], [-80, 25]], 0, 2.2),
+              upB:  extractMeshCAD(gl, upBlock, [[-92, 92], [-48, 48], [-1, 84]], 0, 2.2),
+              silCap: extractMeshCAD(gl, silCapLowW, [[-178, 7], [-55, 55], [-18, 29]], 0, 2.3),
+              silTray: extractMeshCAD(gl, silTrayLowW, [[-178, 7], [-55, 55], [-88, -15]], 0, 2.5)
+            };
+          },
+          eval(t, p, moldMode, cA, cB, cK, cGold, cGrn, cSil) {
+            if (moldMode) {
+              const peelTop = smoothStep(0.12, 0.58, t), peelBot = smoothStep(0.52, 0.90, t);
+              return {
+                badge: peelTop < 0.9 ? "DEMOLD 1/2 · SOLID TORX PEEL" : "DEMOLD 2/2 · 0 UNDERCUTS",
+                msg: "100% solid un-cored 14° 6-Lobe Hexalith Torx boss peels from Shore 25A silicone with ZERO fragile core fingers!",
+                draw: [
+                  { mesh: p.lowW, color: cB, model: mat4Trans(65, 0, 0), isStone: 1 },
+                  { mesh: p.silCap, color: cSil, model: mat4Trans(65, peelTop * 52.0, 0), isStone: 0 },
+                  { mesh: p.silTray, color: cSil, model: mat4Trans(65, -peelBot * 42.0, 0), isStone: 0 }
+                ]
+              };
+            }
+            const pE = 1.0 - smoothStep(0.04, 0.36, t), pU = 1.0 - smoothStep(0.42, 0.88, t);
+            const draw = [
+              { mesh: p.lowW, color: cB, model: mat4Ident(), isStone: 1 },
+              { mesh: p.lowE, color: cB, model: mat4Trans(pE * 36.0, 0, 0), isStone: 1 }
+            ];
+            let badge = "BEAT 1/2 · 0 PINS!", msg = "Pure Solid Masonry (Regime 1A): Solid un-cored 6-Lobe Torx boss (>13.8 kN shear, +26% stronger root) + 2-Lobe Float boss!";
+            if (t >= 0.40) { draw.push({ mesh: p.upB, color: cA, model: mat4Trans(0, pU * 58.0, 0), isStone: 1 }); badge = "BEAT 2/2 · PURE STONE LOCK"; msg = "Upper course drops straight onto solid 6-Lobe Torx + +10mm Crémaillère step — ZERO metal pins needed!"; }
+            return { badge, msg, draw };
+          }
+        },
+
+        f2_beam: {
+          cam: { yaw: -0.52, pitch: 0.28, dist: 282, target: [42, 2, 0] }, clipZ: 0.0, dur: 9.5,
+          build(gl) {
+            function pier(X, Y, Z) {
+              const sh = sPrismZ(X, Y, Z, -48, 48, -48, 48, -82, 12, 3.0);
+              const cb = Math.max(sPrismZ(X, Y, Z, 42, 88, -46, 46, -73, 12, 2.5), ((X - 48) - (Z + 73)) * 0.7071);
+              const tb = sHexalithTorx(X, Y, Z, -10, 0, 12, 0, 0, 1, 12.5, 22.0, 3.1, 0);
+              const body = Math.min(Math.min(sh, cb), tb);
+              const dz = Math.max(0, Z + 32), hws = 21.0 + dz * TAN10, hwh = 27.0 + dz * TAN10;
+              const uS = Math.max(Math.max(52 - X, X - 92), Math.max((Math.abs(Y) - hws)*0.985, Math.max(-32 - Z, Z - 15)));
+              const uH = Math.max(Math.max((34 - dz*0.09) - X, X - (58 + dz*0.09)), Math.max((Math.abs(Y) - hwh)*0.985, Math.max(-32 - Z, Z - 15)));
+              const tr = sOpenUTrough(X, Y, Z, 63, -30, 12, 63, 30, 12, 0, 0, 1, 12.0, 4.3);
+              return Math.max(body, -Math.min(Math.min(uS, uH), tr));
+            }
+            function beam(X, Y, Z) {
+              const th = sPrismZ(X, Y, Z, 35, 57, -26.0, 26.0, -31.1, 12, 2.5);
+              const ts = sPrismZ(X, Y, Z, 53, 92, -20.2, 20.2, -31.1, 12, 2.0);
+              const bm = Math.min(Math.min(th, ts), sPrismZ(X, Y, Z, 88.8, 160, -40, 40, -31.1, 12, 2.0));
+              return Math.max(bm, -sOpenUTrough(X, Y, Z, 63, -31, 12, 63, 31, 12, 0, 0, 1, 12.0, 4.3));
+            }
+            function cap(X, Y, Z) {
+              const sh = sPrismZ(X, Y, Z, -48, 48, -48, 48, 12.9, 84, 3.0);
+              const hd = Math.max(sPrismZ(X, Y, Z, 44, 82, -45, 45, 12.9, 55, 2.5), (Z - 55) + (X - 48) * TAN25);
+              const ts = sHexalithTorx(X, Y, Z, -10, 0, 12.9, 0, 0, 1, 12.5, 22.0, 3.1, TORX_CLR);
+              return Math.max(Math.min(sh, hd), -ts);
+            }
+            function silCorbelCap(X, Y, Z) { return Math.max(sPrismZ(X, Y, Z, -54, 94, -54, 54, -32.2, 28, 3.0), -pier(X, Y, Z)); }
+            return {
+              pier: extractMeshCAD(gl, pier, [[-50, 90], [-50, 50], [-84, 27]], 0, 2.2),
+              beam: extractMeshCAD(gl, beam, [[33, 162], [-42, 42], [-33, 14]], 0, 2.2),
+              keep: extractMeshCAD(gl, function (X, Y, Z) { return sChamfRod(X, Y, Z, 63, -27, 4.4, 63, 27, 4.4, R_PIN); }, [[56, 70], [-30, 30], [-2, 11]], 0, 1.15),
+              cap:  extractMeshCAD(gl, cap, [[-50, 84], [-50, 50], [11, 86]], 0, 2.3),
+              silCap: extractMeshCAD(gl, silCorbelCap, [[-56, 96], [-56, 56], [-34, 30]], 0, 2.4)
+            };
+          },
+          eval(t, p, moldMode, cA, cB, cK, cGold, cGrn, cSil) {
+            if (moldMode) {
+              const lift = smoothStep(0.10, 0.82, t);
+              return {
+                badge: "MOLD PEEL · SOLID TORX + CORBEL",
+                msg: "T-head stone corbel pocket, 12° keyway & solid 14° central 6-Lobe Torx boss ALL lift out in 1 top silicone cap!",
+                draw: [{ mesh: p.pier, color: cB, model: mat4Ident(), isStone: 1 }, { mesh: p.silCap, color: cSil, model: mat4Trans(0, lift * 58.0, 0), isStone: 0 }]
+              };
+            }
+            const pB = 1.0 - smoothStep(0.04, 0.32, t), pK = 1.0 - smoothStep(0.35, 0.60, t), pC = 1.0 - smoothStep(0.64, 0.92, t);
+            const draw = [{ mesh: p.pier, color: cB, model: mat4Ident(), isStone: 1 }, { mesh: p.beam, color: cA, model: mat4Trans(0, pB * 52.0, 0), isStone: 1 }];
+            let badge = "BEAT 1/3", msg = "T-Tenon Lateral Beam drops into carved T-head stone corbel (0 column pins needed!)...";
+            if (t >= 0.34) { draw.push({ mesh: p.keep, color: cGold, model: mat4Trans(0, pK * 42.0, 0), isStone: 0 }); badge = "BEAT 2/3 · 1× Ø1/4\" BAR"; msg = "Single slender Ø1/4\" (6.35 mm) double-shear keeper bar drops into 12° open-top U-keyway for uplift lock!"; }
+            if (t >= 0.63) { draw.push({ mesh: p.cap, color: cK, model: mat4Trans(0, pC * 58.0, 0), isStone: 1 }); badge = "BEAT 3/3 · SOLID TORX LOCK"; msg = "Upper Hooded Capital seats onto the 100% solid 6-Lobe Torx column boss — 60° anti-twist with 0 column pins!"; }
+            return { badge, msg, draw };
+          }
+        },
+
+        f3_gargoyle: {
+          cam: { yaw: 2.38, pitch: 0.24, dist: 296, target: [0, 4, 24] }, clipZ: 999.0, dur: 10.5,
+          build(gl) {
+            function low(X, Y, Z) {
+              const b = sPrismZ(X, Y, Z, -48, 48, -48, 48, -86, -28, 8.0);
+              const tb = sHexalithTorx(X, Y, Z, 0, 8, -28, 0, 0, 1, 12.0, 22.0, 3.1, 0);
+              const sp = sOpenUTrough(X, Y, Z, 0, -48, -78, 0, -48, -26, 0, -1, 0, 13.5, 4.3);
+              return Math.max(Math.min(b, tb), -sp);
+            }
+            function colArm(X, Y, Z) {
+              const col = sPrismZ(X, Y, Z, -50, 50, -48, 50, -27.1, 28, 8.0);
+              const ab = sPrismZ(X, Y, Z, -24, 24, 42, 134, -24, 28, 2.5);
+              const bel = (-24 + Math.max(0, Math.min(90, Y - 48)) * (26 / 86)) - Z;
+              const raw = Math.min(col, Math.max(ab, Math.max(bel, Y > 70 ? (Z - 20) : (Z - 28))));
+              const ubL = sHexalithTorx(X, Y, Z, -25, -8, 28, 0, 0, 1, 9.5, 12.5, 1.6, 0);
+              const ubR = sFloatBossZ(X, Y, Z, 25, -8, 28, 0.8, 9.5, 11.5, 0);
+              const body = Math.min(raw, Math.min(ubL, ubR));
+              const ts = sHexalithTorx(X, Y, Z, 0, 8, -27.1, 0, 0, 1, 12.0, 22.0, 3.1, TORX_CLR);
+              const atr = sOpenUTrough(X, Y, Z, 0, -24, 28, 0, 62, 28, 0, 0, 1, 12.0, 4.3);
+              const sp = sOpenUTrough(X, Y, Z, 0, -48, -29, 0, -48, 29.5, 0, -1, 0, 13.5, 4.3);
+              const run = sOpenUTrough(X, Y, Z, 0, 72, 20, 0, 136, 20, 0, 0, 1, 7.5, 5.5);
+              return Math.max(body, -Math.min(ts, Math.min(atr, Math.min(sp, run))));
+            }
+            function up(X, Y, Z) {
+              const col = sPrismZ(X, Y, Z, -48, 48, -48, 48, 28.9, 90, 8.0);
+              const hd = Math.max(sPrismZ(X, Y, Z, -28, 28, 44, 70, 28.9, 56.5, 2.5), (Z - 56.5) + (Y - 48) * 0.445);
+              const usL = sHexalithTorx(X, Y, Z, -25, -8, 28.9, 0, 0, 1, 9.5, 12.5, 1.6, TORX_CLR);
+              const usR = sFloatBossZ(X, Y, Z, 25, -8, 28.9, 2.2, 9.5, 11.5, TORX_CLR);
+              const sp = sOpenUTrough(X, Y, Z, 0, -48, 27, 0, -48, 80, 0, -1, 0, 13.5, 4.3);
+              return Math.max(Math.min(col, hd), -Math.min(Math.min(usL, usR), sp));
+            }
+            function silTop(X, Y, Z) { return Math.max(sPrismZ(X, Y, Z, -55, 55, -28, 138, 11.4, 41, 3.0), -colArm(X, Y, Z)); }
+            function silRear(X, Y, Z) { return Math.max(sPrismZ(X, Y, Z, -55, 55, -56, -28, -29, 39, 3.0), -colArm(X, Y, Z)); }
+            return {
+              low: extractMeshCAD(gl, low, [[-50, 50], [-50, 50], [-88, -14]], 0, 2.3),
+              arm: extractMeshCAD(gl, colArm, [[-52, 52], [-50, 136], [-29, 39]], 0, 2.3),
+              hTie: extractMeshCAD(gl, function (X, Y, Z) { return sChamfRod(X, Y, Z, 0, -21, 21.8, 0, 59, 21.8, R_PIN); }, [[-7, 7], [-24, 62], [15, 28]], 0, 1.2),
+              up:  extractMeshCAD(gl, up, [[-50, 50], [-50, 72], [27, 92]], 0, 2.5),
+              spn: extractMeshCAD(gl, function (X, Y, Z) { return sChamfRod(X, Y, Z, 0, -40.2, -74, 0, -40.2, 76, R_PIN); }, [[-7, 7], [-46, -33], [-77, 79]], 0, 1.3),
+              silTop: extractMeshCAD(gl, silTop, [[-57, 57], [-30, 140], [10, 42]], 0, 2.5),
+              silRear: extractMeshCAD(gl, silRear, [[-57, 57], [-58, -26], [-31, 41]], 0, 2.5)
+            };
+          },
+          eval(t, p, moldMode, cA, cB, cK, cGold, cGrn, cSil) {
+            if (moldMode) {
+              const p1 = smoothStep(0.08, 0.54, t), p2 = smoothStep(0.46, 0.88, t);
+              return {
+                badge: "MOLD PEEL · SOLID TORX + TIES",
+                msg: "Top cap peels +Z off upper solid Torx bosses & 12° tension trough; rear cheek peels -Y off spine chase!",
+                draw: [{ mesh: p.arm, color: cA, model: mat4Ident(), isStone: 1 }, { mesh: p.silTop, color: cSil, model: mat4Trans(0, p1 * 50.0, 0), isStone: 0 }, { mesh: p.silRear, color: cSil, model: mat4Trans(0, 0, -p2 * 48.0), isStone: 0 }]
+              };
+            }
+            const s1 = 1 - smoothStep(0.02, 0.24, t), s2 = 1 - smoothStep(0.26, 0.48, t), s3 = 1 - smoothStep(0.50, 0.72, t), s4 = 1 - smoothStep(0.74, 0.94, t);
+            const draw = [{ mesh: p.low, color: cB, model: mat4Ident(), isStone: 1 }, { mesh: p.arm, color: cA, model: mat4Trans(0, s1*50, 0), isStone: 1 }];
+            let badge = "BEAT 1/4 · SOLID TORX", msg = "Gargoyle collar seats directly onto the 100% solid 6-Lobe Torx column boss (0 coaxial lower pin)!";
+            if (t >= 0.25) { draw.push({ mesh: p.hTie, color: cGold, model: mat4Trans(0, s2*36, 0), isStone: 0 }); badge = "BEAT 2/4 · ARM TIE"; msg = "Slender Ø1/4\" (6.35 mm) 316SS tension tie drops into 12° open-top trough to resist cantilevered overturning!"; }
+            if (t >= 0.49) { draw.push({ mesh: p.up, color: cK, model: mat4Trans(0, s3*52, 0), isStone: 1 }); badge = "BEAT 3/4 · UPPER TORX"; msg = "Upper Hooded Column locks onto twin solid upper masonry bosses (0 upper pins!) & seals the arm tie!"; }
+            if (t >= 0.73) { draw.push({ mesh: p.spn, color: cGold, model: mat4Trans(0, 0, -s4*48), isStone: 0 }); badge = "BEAT 4/4 · LOCKED"; msg = "Slender Ø1/4\" rear spine rod clicks into the 12° open-rear (-Y) chase for uplift continuity!"; }
+            return { badge, msg, draw };
+          }
+        },
+
+        f4_strut: {
+          cam: { yaw: 2.52, pitch: 0.20, dist: 274, target: [24, 6, 0] }, clipZ: 999.0, dur: 9.0,
+          build(gl) {
+            const s45 = 0.70710678;
+            function pier(X, Y, Z) {
+              const b = sPrismZ(X, Y, Z, -46, 46, -32, 50, -88, 88, 3.0);
+              const rx = X - 14, rz = Z - 6, uAl = rx*s45 + rz*s45, uPe = -rx*s45 + rz*s45;
+              const yHi = 24.8 + Math.max(0, uAl) * TAN10, peD = 24.8 + Math.max(0, uAl) * 0.0875;
+              const seat = Math.max(Math.max(-uAl, uAl - 65), Math.max(Math.abs(uPe) - peD, Math.max(-36 - Y, Y - yHi)));
+              const carved = Math.max(b, -seat);
+              const tb45 = sHexalithTorx(X, Y, Z, 14, 2, 6, s45, 0, s45, 11.0, 15.0, 2.2, 0);
+              const ru = sOpenUTrough(X, Y, Z, 2, -32, -6, 36, -32, 28, 0, -1, 0, 12.0, 4.3);
+              return Math.max(Math.min(carved, tb45), -ru);
+            }
+            function strut(X, Y, Z) {
+              const rx = X - 14, rz = Z - 6, uAl = rx*s45 + rz*s45, uPe = -rx*s45 + rz*s45;
+              const b = Math.max(Math.max(0.8 - uAl, uAl - 122), Math.max(Math.abs(uPe) - 24, Math.max(-32 - Y, Y - 24)));
+              const ts45 = sHexalithTorx(X, Y, Z, 14 + 0.8*s45, 2, 6 + 0.8*s45, s45, 0, s45, 11.0, 15.0, 2.2, TORX_CLR);
+              const ru = sOpenUTrough(X, Y, Z, 10, -32, 2, 42, -32, 34, 0, -1, 0, 12.0, 4.3);
+              return Math.max(b, -Math.min(ts45, ru));
+            }
+            function silRear(X, Y, Z) { return Math.max(sPrismZ(X, Y, Z, -4, 92, -40, -16, -12, 86, 2.5), -strut(X, Y, Z)); }
+            return {
+              pier: extractMeshCAD(gl, pier, [[-48, 48], [-34, 52], [-90, 90]], 0, 2.2),
+              strt: extractMeshCAD(gl, strut, [[-3, 108], [-34, 26], [-11, 100]], 0, 2.2),
+              rBar: extractMeshCAD(gl, function (X, Y, Z) { return sChamfRod(X, Y, Z, 6, -25.8, -2, 38, -25.8, 30, R_PIN); }, [[1, 43], [-32, -19], [-7, 35]], 0, 1.2),
+              silRear: extractMeshCAD(gl, silRear, [[-6, 94], [-42, -14], [-14, 88]], 0, 2.4)
+            };
+          },
+          eval(t, p, moldMode, cA, cB, cK, cGold, cGrn, cSil) {
+            const s45 = 0.70710678;
+            if (moldMode) {
+              const peel = smoothStep(0.12, 0.84, t);
+              return {
+                badge: "MOLD PEEL · SOLID 45° TORX",
+                msg: "Solid 45° 6-Lobe Torx socket & 12° rear seam pocket peel monotonically with 0 undercuts!",
+                draw: [{ mesh: p.strt, color: cA, model: mat4Ident(), isStone: 1 }, { mesh: p.silRear, color: cSil, model: mat4Trans(0, 0, -peel * 44.0), isStone: 0 }]
+              };
+            }
+            const p2 = 1 - smoothStep(0.06, 0.56, t), p3 = 1 - smoothStep(0.62, 0.92, t);
+            const draw = [{ mesh: p.pier, color: cB, model: mat4Ident(), isStone: 1 }, { mesh: p.strt, color: cA, model: mat4Trans(s45*p2*54, s45*p2*54, 0), isStone: 1 }];
+            let badge = "BEAT 1/2 · SOLID 45° TORX", msg = "45° Buttress Strut glides directly onto the 100% solid 45° 6-Lobe Hexalith Torx boss (0 coaxial pin)!";
+            if (t >= 0.60) { draw.push({ mesh: p.rBar, color: cGold, model: mat4Trans(0, 0, -p3*38), isStone: 0 }); badge = "BEAT 2/2 · LOCKED"; msg = "Slender Ø1/4\" crampon presses into flush 12° open-rear (-Y) U-trough — 100% hidden from front face!"; }
+            return { badge, msg, draw };
+          }
+        },
+
+        f5_tracery: {
+          cam: { yaw: 2.75, pitch: 0.16, dist: 286, target: [0, 6, 0] }, clipZ: 999.0, dur: 10.5,
+          build(gl) {
+            const zOff = 96.0;
+            const cL = curveFrame("left", 0.14), cR = curveFrame("right", 0.14);
+            const ulx = cL.t[0], ulz = cL.t[1], cxl = cL.p[0], czl = cL.p[1], nlx = -ulz, nlz = ulx;
+            const urx = cR.t[0], urz = cR.t[1], cxr = cR.p[0], czr = cR.p[1], nrx = -urz, nrz = urx;
+            const nwx = Math.cos(16*Math.PI/180), nwz = Math.sin(16*Math.PI/180);
+            function pl1L(X, Z) { const lat = Math.abs((X - cxl)*nlx + (Z - czl)*nlz); return (X - cxl)*ulx + (Z - czl)*ulz - Math.max(0, Math.min(4.5, (11 - lat)*0.48)); }
+            function pl1R(X, Z) { const lat = Math.abs((X - cxr)*nrx + (Z - czr)*nrz); return (X - cxr)*urx + (Z - czr)*urz - Math.max(0, Math.min(4.5, (11 - lat)*0.48)); }
+            function plCL(X, Z) { return (X + 18)*(-nwx) + (Z - 166)*(-nwz); }
+            function plCR(X, Z) { return (X - 18)*nwx + (Z - 166)*(-nwz); }
+
+            function spr(X, Y, Z) {
+              const b = Math.max(traceryEnv44(X, Y, Z), Math.max(X <= 0 ? pl1L(X, Z) : pl1R(X, Z), Z - 96));
+              return Math.max(b, -Math.min(sGumdropSocket(X, Y, Z, cxl + 4.5*ulx, 2, czl + 4.5*ulz, -ulx, 0, -ulz, 14.5, 5.9), sGumdropSocket(X, Y, Z, cxr + 4.5*urx, 2, czr + 4.5*urz, -urx, 0, -urz, 14.5, 5.9)));
+            }
+            function arL(X, Y, Z) {
+              const b = Math.max(traceryEnv44(X, Y, Z), Math.max(Math.max(1.1 - pl1L(X, Z), X + 1), GAP - plCL(X, Z)));
+              return Math.max(b, -Math.min(sGumdropSocket(X, Y, Z, cxl + 5.6*ulx, 2, czl + 5.6*ulz, ulx, 0, ulz, 14.5, 6.0), sOpenUTrough(X, Y, Z, -31, -24, 154, -11, -24, 172, 0, -1, 0, 12.0, 4.3)));
+            }
+            function arR(X, Y, Z) {
+              const b = Math.max(traceryEnv44(X, Y, Z), Math.max(Math.max(1.1 - pl1R(X, Z), -1 - X), GAP - plCR(X, Z)));
+              return Math.max(b, -Math.min(sGumdropSocket(X, Y, Z, cxr + 5.6*urx, 2, czr + 5.6*urz, urx, 0, urz, 14.5, 6.0), sOpenUTrough(X, Y, Z, 31, -24, 154, 11, -24, 172, 0, -1, 0, 12.0, 4.3)));
+            }
+            function key(X, Y, Z) {
+              const b = Math.max(traceryEnv44(X, Y, Z), Math.max(plCL(X, Z), Math.max(plCR(X, Z), 146 - Z)));
+              return Math.max(b, -Math.min(sOpenUTrough(X, Y, Z, -31, -24, 154, -11, -24, 172, 0, -1, 0, 12.0, 4.3), sOpenUTrough(X, Y, Z, 31, -24, 154, 11, -24, 172, 0, -1, 0, 12.0, 4.3)));
+            }
+            function silMouldBed(X, Y, Z) { return Math.max(sPrismZ(X, Y, Z, -44, 44, 14, 30, 144, 198, 2.5), -key(X, Y, Z)); }
+            function silRearCrown(X, Y, Z) { return Math.max(sPrismZ(X, Y, Z, -44, 44, -30, -9, 144, 198, 2.5), -key(X, Y, Z)); }
+
+            return {
+              ulx, ulz, urx, urz,
+              spr: extractMeshCAD(gl, spr, [[-48, 48], [-26, 26], [-2, 95]], zOff, 2.1),
+              pSL: extractMeshCAD(gl, function (X, Y, Z) { return sChamfRod(X, Y, Z, cxl - 7.5*ulx, 2, czl - 7.5*ulz, cxl + 14.5*ulx, 2, czl + 14.5*ulz, R_PIN); }, [[-44, -8], [-5, 9], [52, 92]], zOff, 1.2),
+              pSR: extractMeshCAD(gl, function (X, Y, Z) { return sChamfRod(X, Y, Z, cxr - 7.5*urx, 2, czr - 7.5*urz, cxr + 14.5*urx, 2, czr + 14.5*urz, R_PIN); }, [[8, 44], [-5, 9], [52, 92]], zOff, 1.2),
+              arL: extractMeshCAD(gl, arL, [[-84, 1], [-26, 26], [58, 184]], zOff, 2.1),
+              arR: extractMeshCAD(gl, arR, [[-1, 84], [-26, 26], [58, 184]], zOff, 2.1),
+              key: extractMeshCAD(gl, key, [[-40, 40], [-26, 26], [146, 196]], zOff, 2.1),
+              lks: extractMeshCAD(gl, function (X, Y, Z) { return Math.min(sChamfRod(X, Y, Z, -27, -17.8, 157.6, -14.5, -17.8, 168.9, R_PIN), sChamfRod(X, Y, Z, 27, -17.8, 157.6, 14.5, -17.8, 168.9, R_PIN)); }, [[-34, 34], [-24, -11], [151, 175]], zOff, 1.2),
+              silFront: extractMeshCAD(gl, silMouldBed, [[-46, 46], [12, 32], [142, 200]], zOff, 2.2),
+              silRear:  extractMeshCAD(gl, silRearCrown, [[-46, 46], [-32, -8], [142, 200]], zOff, 2.2)
+            };
+          },
+          eval(t, p, moldMode, cA, cB, cK, cGold, cGrn, cSil) {
+            if (moldMode) {
+              const pf = smoothStep(0.10, 0.55, t), pr = smoothStep(0.45, 0.88, t);
+              return {
+                badge: "MOLD PEEL · FACE-DOWN TRACERY",
+                msg: "Cast +Y moulded-face-down for bubble-free 45° cusps; rear (-Y) screed boss forms 12° crown U-locks with 0 bores!",
+                draw: [{ mesh: p.key, color: cK, model: mat4Trans(0, -54, 0), isStone: 1 }, { mesh: p.silFront, color: cSil, model: mat4Trans(0, -54, pf * 44.0), isStone: 0 }, { mesh: p.silRear, color: cSil, model: mat4Trans(0, -54, -pr * 44.0), isStone: 0 }]
+              };
+            }
+            const s1 = 1 - smoothStep(0.02, 0.20, t), s2 = 1 - smoothStep(0.22, 0.48, t), s3 = 1 - smoothStep(0.52, 0.74, t), s4 = 1 - smoothStep(0.76, 0.94, t);
+            const draw = [{ mesh: p.spr, color: cB, model: mat4Ident(), isStone: 1 }, { mesh: p.pSL, color: cGrn, model: mat4Trans(p.ulx*s1*30, p.ulz*s1*30, 0), isStone: 0 }, { mesh: p.pSR, color: cGrn, model: mat4Trans(p.urx*s1*30, p.urz*s1*30, 0), isStone: 0 }];
+            let badge = "STEP 1/4 · REGIME 2", msg = "Tension-Limited 44mm York Minster Mullion: +4.5mm Gothic V-Joggles + slender Ø1/4\" (6.35mm) pins (+2.2mm extra cover)!";
+            if (t >= 0.21) { draw.push({ mesh: p.arL, color: cA, model: mat4Trans(p.ulx*s2*42, p.ulz*s2*42, 0), isStone: 1 }); draw.push({ mesh: p.arR, color: cA, model: mat4Trans(p.urx*s2*42, p.urz*s2*42, 0), isStone: 1 }); badge = "STEP 2/4"; msg = "Curved Ogee Arch branches interlock onto the carved V-joggle saddles + slender Ø1/4\" pins (0 swept collision)!"; }
+            if (t >= 0.51) { draw.push({ mesh: p.key, color: cK, model: mat4Trans(0, s3*44, 0), isStone: 1 }); badge = "STEP 3/4"; msg = "32° Self-Releasing V-Wedge Crown Keystone drops straight down from above (0 jam)!"; }
+            if (t >= 0.75) { draw.push({ mesh: p.lks, color: cGold, model: mat4Trans(0, 0, -s4*36), isStone: 0 }); badge = "STEP 4/4 · LOCKED"; msg = "Two slender Ø1/4\" pins press into 12° open-rear (-Y) crown U-troughs — 100% hidden from front glazing face!"; }
+            return { badge, msg, draw };
+          }
+        }
+      };
+
+      // -----------------------------------------------------------------------
+      // 4. WebGL2 Program & Interactive Render Loop
+      // -----------------------------------------------------------------------
+      const canvas = document.getElementById("glMoldCanvas");
+      const gl = canvas.getContext("webgl2", { antialias: true, alpha: true }) || canvas.getContext("webgl", { antialias: true, alpha: true });
+      if (!gl) return;
+      gl.getExtension("OES_element_index_uint");
+
+      const isWGL2 = (typeof WebGL2RenderingContext !== "undefined") && (gl instanceof WebGL2RenderingContext);
+      const vsSrc = isWGL2
+        ? `#version 300 es
+           layout(location = 0) in vec3 a_pos;
+           layout(location = 1) in vec3 a_nrm;
+           uniform mat4 u_mvp;
+           uniform mat4 u_model;
+           out vec3 v_worldPos;
+           out vec3 v_localPos;
+           out vec3 v_worldNrm;
+           void main() { vec4 wp = u_model * vec4(a_pos, 1.0); v_worldPos = wp.xyz; v_localPos = a_pos; v_worldNrm = mat3(u_model) * a_nrm; gl_Position = u_mvp * wp; }`
+        : `attribute vec3 a_pos; attribute vec3 a_nrm; uniform mat4 u_mvp; uniform mat4 u_model; varying vec3 v_worldPos; varying vec3 v_localPos; varying vec3 v_worldNrm;
+           void main() { vec4 wp = u_model * vec4(a_pos, 1.0); v_worldPos = wp.xyz; v_localPos = a_pos; v_worldNrm = mat3(u_model) * a_nrm; gl_Position = u_mvp * wp; }`;
+
+      const fsSrc = isWGL2
+        ? `#version 300 es
+           precision highp float;
+           in vec3 v_worldPos; in vec3 v_localPos; in vec3 v_worldNrm;
+           uniform vec4 u_color; uniform float u_clipOn; uniform float u_clipZ;
+           out vec4 outColor;
+           void main() {
+             if (u_clipOn > 0.5 && v_worldPos.z > u_clipZ) discard;
+             vec3 N = normalize(v_worldNrm);
+             vec3 base = u_color.rgb * (0.97 + 0.03 * sin(v_localPos.x * 0.42) * sin(v_localPos.y * 0.42) * sin(v_localPos.z * 0.42));
+             if (!gl_FrontFacing) {
+               N = -N;
+               if (u_clipOn > 0.5) {
+                 float stripe = step(0.0, sin((v_worldPos.x + v_worldPos.y) * 1.05));
+                 base = mix(base * 0.65, vec3(0.95, 0.74, 0.30), 0.36 * stripe);
+               }
+             }
+             vec3 L1 = normalize(vec3(0.52, 0.74, 0.55));
+             vec3 L2 = normalize(vec3(-0.62, 0.32, -0.58));
+             float d1 = max(dot(N, L1), 0.0), d2 = max(dot(N, L2), 0.0);
+             float spec = pow(max(dot(N, normalize(L1 + vec3(0.0, 0.15, 1.0))), 0.0), 26.0) * 0.18;
+             outColor = vec4(base * (0.36 + 0.56 * d1 + 0.22 * d2) + vec3(spec), u_color.a);
+           }`
+        : `precision highp float; varying vec3 v_worldPos; varying vec3 v_worldNrm; uniform vec4 u_color; uniform float u_clipOn; uniform float u_clipZ;
+           void main() { if (u_clipOn > 0.5 && v_worldPos.z > u_clipZ) discard; vec3 N = normalize(v_worldNrm); if (!gl_FrontFacing) N = -N; gl_FragColor = vec4(u_color.rgb * (0.38 + 0.62 * max(dot(N, normalize(vec3(0.52, 0.74, 0.55))), 0.0)), u_color.a); }`;
+
+      function mkShader(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }
+      const prog = gl.createProgram();
+      gl.attachShader(prog, mkShader(gl.VERTEX_SHADER, vsSrc));
+      gl.attachShader(prog, mkShader(gl.FRAGMENT_SHADER, fsSrc));
+      if (gl.bindAttribLocation) { gl.bindAttribLocation(prog, 0, "a_pos"); gl.bindAttribLocation(prog, 1, "a_nrm"); }
+      gl.linkProgram(prog);
+
+      const locMvp = gl.getUniformLocation(prog, "u_mvp"), locMod = gl.getUniformLocation(prog, "u_model"), locCol = gl.getUniformLocation(prog, "u_color"), locClipOn = gl.getUniformLocation(prog, "u_clipOn"), locClipZ = gl.getUniformLocation(prog, "u_clipZ");
+
+      const cache = {};
+      let activeKey = "f1_course", animT = 0.0, playing = true, moldMode = false, viewMode = 0, autoOrbit = true;
+      let camYaw = FLOWS.f1_course.cam.yaw, camPitch = FLOWS.f1_course.cam.pitch, camDist = FLOWS.f1_course.cam.dist;
+      function getParts(k) { if (!cache[k]) cache[k] = FLOWS[k].build(gl); return cache[k]; }
+
+      let dragging = false, lx = 0, ly = 0;
+      canvas.addEventListener("pointerdown", function (e) { dragging = true; lx = e.clientX; ly = e.clientY; if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId); });
+      canvas.addEventListener("pointermove", function (e) { if (!dragging) return; camYaw -= (e.clientX - lx) * 0.008; camPitch = Math.max(-0.65, Math.min(1.05, camPitch + (e.clientY - ly) * 0.008)); lx = e.clientX; ly = e.clientY; });
+      canvas.addEventListener("pointerup", function () { dragging = false; });
+      canvas.addEventListener("wheel", function (e) { if (e.preventDefault) e.preventDefault(); camDist = Math.max(140, Math.min(480, camDist * (e.deltaY > 0 ? 1.07 : 0.93))); }, { passive: false });
+
+      const flowSelect = document.getElementById("flowSelect"), btnPhase = document.getElementById("btnPhase"), btnPlay = document.getElementById("btnPlay"), timeSlider = document.getElementById("timeSlider"), timeReadout = document.getElementById("timeReadout"), btnView = document.getElementById("btnView"), btnOrbit = document.getElementById("btnOrbit"), beatBadge = document.getElementById("beatBadge"), beatText = document.getElementById("beatText");
+
+      function selectFlow(k) { activeKey = k; animT = 0.0; playing = true; btnPlay.textContent = "⏸"; const c = FLOWS[k].cam; camYaw = c.yaw; camPitch = c.pitch; camDist = c.dist; getParts(k); }
+      flowSelect.addEventListener("change", function () { selectFlow(flowSelect.value); });
+      btnPhase.addEventListener("click", function () { moldMode = !moldMode; animT = 0.0; playing = true; btnPlay.textContent = "⏸"; btnPhase.textContent = moldMode ? "🧪 Mold Peel" : "🧱 Stone Join"; });
+      btnPlay.addEventListener("click", function () { playing = !playing; btnPlay.textContent = playing ? "⏸" : "▶"; });
+      timeSlider.addEventListener("input", function () { playing = false; btnPlay.textContent = "▶"; animT = (Number(timeSlider.value) || 0) / 1000.0; });
+      btnView.addEventListener("click", function () { viewMode = (viewMode + 1) % 3; btnView.textContent = viewMode === 0 ? "👁 X-Ray" : (viewMode === 1 ? "✂ Cut" : "🧱 Solid"); });
+      btnOrbit.addEventListener("click", function () { autoOrbit = !autoOrbit; });
+
+      function renderFrame() {
+        const rect = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+        const W = Math.max(300, Math.round((rect.width || 840) * dpr)), H = Math.round(354 * dpr);
+        if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+        gl.viewport(0, 0, W, H);
+        gl.clearColor(0.052, 0.075, 0.11, 1.0);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+        const fl = FLOWS[activeKey], a = (!moldMode && viewMode === 0) ? 0.46 : 1.0;
+        const st = fl.eval(animT, getParts(activeKey), moldMode, [0.87, 0.81, 0.70, a], [0.80, 0.73, 0.61, a], [0.91, 0.82, 0.64, a], [0.96, 0.69, 0.17, 1.0], [0.20, 0.83, 0.60, 1.0], [0.18, 0.80, 0.96, 0.64]);
+        beatBadge.textContent = st.badge; beatText.textContent = st.msg;
+        timeReadout.textContent = Math.round(animT * 100) + "%"; timeSlider.value = String(Math.round(animT * 1000));
+
+        const tg = fl.cam.target;
+        const ex = tg[0] + camDist * Math.cos(camPitch) * Math.sin(camYaw), ey = tg[1] + camDist * Math.sin(camPitch), ez = tg[2] + camDist * Math.cos(camPitch) * Math.cos(camYaw);
+        const vp = mat4Mul(mat4Persp(0.66, W / H, 15.0, 1200.0), mat4LookAt(ex, ey, ez, tg[0], tg[1], tg[2]));
+
+        gl.useProgram(prog); gl.uniform1f(locClipZ, fl.clipZ); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
+        function drawOne(item) {
+          const m = item.mesh;
+          gl.uniform1f(locClipOn, (viewMode === 1 && item.isStone) ? 1.0 : 0.0);
+          gl.uniformMatrix4fv(locMod, false, item.model); gl.uniformMatrix4fv(locMvp, false, mat4Mul(vp, item.model)); gl.uniform4fv(locCol, item.color);
+          gl.bindBuffer(gl.ARRAY_BUFFER, m.vboPos); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+          gl.bindBuffer(gl.ARRAY_BUFFER, m.vboNrm); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.ibo); gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_INT, 0);
+        }
+        gl.depthMask(true); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE);
+        for (let i = 0; i < st.draw.length; i++) if (st.draw[i].color[3] >= 0.99) drawOne(st.draw[i]);
+        gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK);
+        for (let i = 0; i < st.draw.length; i++) if (st.draw[i].color[3] < 0.99) drawOne(st.draw[i]);
+        gl.depthMask(true); gl.disable(gl.CULL_FACE);
+      }
+
+      selectFlow("f1_course"); renderFrame();
+      let lastNow = (typeof performance !== "undefined" && performance.now) ? performance.now() : 0;
+      function loop(now) {
+        const dt = Math.min(0.05, Math.max(0.0, ((now || 0) - lastNow) * 0.001)); lastNow = now || 0;
+        if (playing) { animT += dt / FLOWS[activeKey].dur; if (animT >= 1.0) animT -= 1.0; }
+        if (autoOrbit && !dragging) camYaw += dt * 0.20;
+        renderFrame(); requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop); window.addEventListener("resize", renderFrame);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,235 @@
+{
+  "engine": "Hexalith Procedural Curve & Loop Joinery Engine v3 (With 3D Wall-Cover, Y-Strata Separation & Swept-Insertion Verifiers)",
+  "elapsed_seconds": 13.23,
+  "hardware_catalog": {
+    "regime_1_pure_masonry": {
+      "part_width_range_mm": [
+        56.0,
+        500.0
+      ],
+      "pin_spec": "NONE \u2014 100% Solid Un-Cored 14-deg Carved 6-Lobe Hexalith ('Torx') Stone Boss / Deep Glenoid Tenon",
+      "pin_radius_mm": 0.0,
+      "min_concrete_cover_mm": 10.0
+    },
+    "thin_tracery_push_pin": {
+      "part_width_range_mm": [
+        34.0,
+        60.0
+      ],
+      "pin_spec": "Universal Slender 1/4\" x 1-1/4\" (6.35 x 31.8 mm) 316SS or Pultruded Fiberglass Rod ($0.06)",
+      "sleeve_spec": "11/32\"\u20133/8\" OD x 1/4\" ID (9.0 x 6.35 mm) Clear Shore 65A Vinyl Cushion Tubing",
+      "pin_radius_mm": 3.18,
+      "sleeve_outer_radius_mm": 4.5,
+      "y_plane_mm": -6.0,
+      "min_concrete_cover_mm": 8.0
+    },
+    "rear_blind_seam_pin": {
+      "pin_spec": "Universal Slender 1/4\" x 7/8\" (6.35 x 21.0 mm) 316SS Rod (Rear -Y Tension Lock)",
+      "pin_radius_mm": 3.18,
+      "y_span_mm": [
+        -20.5,
+        0.5
+      ],
+      "front_face_solid_cover_mm": 20.5
+    },
+    "curved_arch_cable": {
+      "pin_spec": "Optional 3/16\" (4.76 mm) 7x19 316SS Post-Tensioning Cable (Long-Span Arches Only)",
+      "sleeve_spec": "9/32\" OD x 3/16\"+ ID (7.20 mm OD) Continuous Curved Poly/PEX Micro-Duct",
+      "cable_radius_mm": 2.38,
+      "duct_outer_radius_mm": 3.6,
+      "y_plane_mm": 6.0,
+      "min_concrete_cover_mm": 8.5
+    }
+  },
+  "cable_vs_pin_clear_web_mm": 3.9,
+  "wall_cover_audit": {
+    "joint_stem_z28": {
+      "naive_34mm_min_wall_cover_mm": -6.0,
+      "naive_34mm_clips_wall": true,
+      "clamped_safe_half_len_mm": 20.0,
+      "verified_min_wall_cover_mm": 8.0
+    },
+    "joint_fork_left_t22": {
+      "naive_34mm_min_wall_cover_mm": 6.09,
+      "naive_34mm_clips_wall": true,
+      "clamped_safe_half_len_mm": 30.17,
+      "verified_min_wall_cover_mm": 8.0,
+      "selected_pin_half_len_mm": 15.9,
+      "selected_pin_wall_cover_mm": 10.5
+    },
+    "joint_fork_right_t22": {
+      "naive_34mm_min_wall_cover_mm": 6.09,
+      "naive_34mm_clips_wall": true,
+      "clamped_safe_half_len_mm": 30.17,
+      "verified_min_wall_cover_mm": 8.0
+    },
+    "joint_crown_left_t76": {
+      "naive_34mm_min_wall_cover_mm": 9.5,
+      "naive_34mm_clips_wall": false,
+      "clamped_safe_half_len_mm": 34.0,
+      "verified_min_wall_cover_mm": 9.5
+    }
+  },
+  "kinematic_insertion_audit": {
+    "grid_pitch_mm": 1.4,
+    "broken_naive_crown_normal_pins": {
+      "non_parallel_pin_angle_deg": 88.89,
+      "max_collision_voxels_during_drop": 320,
+      "assemblable": false,
+      "verdict": "KINEMATICALLY IMPOSSIBLE (Crown normal pins diverge by 88.89\u00b0; collides across 320 voxels during drop!)"
+    },
+    "hardened_procedural_8_step_audit": {
+      "all_steps_collision_free": true,
+      "total_swept_collisions_across_128_poses": 0,
+      "steps": [
+        {
+          "step": 1,
+          "id": "01_base_mullion_shaft",
+          "role": "Foundation Stone (k=0)",
+          "escape_vector": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "max_swept_trajectory_collision_voxels": 0,
+          "seated_overlap_voxels": 0,
+          "kinematic_slide_valid": true
+        },
+        {
+          "step": 2,
+          "id": "02_stem_push_pin",
+          "role": "Pre-Seated Axial Pin (Y=-6mm Plane)",
+          "escape_vector": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "max_swept_trajectory_collision_voxels": 0,
+          "seated_overlap_voxels": 0,
+          "kinematic_slide_valid": true
+        },
+        {
+          "step": 3,
+          "id": "03_y_fork_stooling_node",
+          "role": "Open Branch (k=1 \u00b7 Cuts 1.2xW Past Fork)",
+          "escape_vector": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "max_swept_trajectory_collision_voxels": 0,
+          "seated_overlap_voxels": 0,
+          "kinematic_slide_valid": true
+        },
+        {
+          "step": 4,
+          "id": "04_fork_branch_pins",
+          "role": "Clamped 1-1/4\" Pins (Cover 10.5mm >= 8.0mm)",
+          "escape_vector": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "max_swept_trajectory_collision_voxels": 0,
+          "seated_overlap_voxels": 0,
+          "kinematic_slide_valid": true
+        },
+        {
+          "step": 5,
+          "id": "05_left_curved_ogee_bar",
+          "role": "Open Branch (k=1 \u00b7 Slides Along Fork Tangent)",
+          "escape_vector": [
+            -0.702,
+            0.0,
+            0.713
+          ],
+          "max_swept_trajectory_collision_voxels": 0,
+          "seated_overlap_voxels": 0,
+          "kinematic_slide_valid": true
+        },
+        {
+          "step": 6,
+          "id": "06_right_curved_ogee_bar",
+          "role": "Open Branch (k=1 \u00b7 Slides Along Fork Tangent)",
+          "escape_vector": [
+            0.702,
+            0.0,
+            0.713
+          ],
+          "max_swept_trajectory_collision_voxels": 0,
+          "seated_overlap_voxels": 0,
+          "kinematic_slide_valid": true
+        },
+        {
+          "step": 7,
+          "id": "07_crown_keystone_apex",
+          "role": "Loop Closer (k=2 \u00b7 Drops Straight Down -Z)",
+          "escape_vector": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "max_swept_trajectory_collision_voxels": 0,
+          "seated_overlap_voxels": 0,
+          "kinematic_slide_valid": true
+        },
+        {
+          "step": 8,
+          "id": "08_rear_seam_locking_pins",
+          "role": "Post-Inserted From Back (-Y -> +Y) After Seating",
+          "escape_vector": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "max_swept_trajectory_collision_voxels": 0,
+          "seated_overlap_voxels": 0,
+          "kinematic_slide_valid": true
+        }
+      ]
+    }
+  },
+  "exported_stls": [
+    {
+      "id": "01_base_mullion_shaft",
+      "stl_path": "./examples/neo-masonry-stereotomy/models_stl/13_procedural_tracery_verified/01_base_mullion_shaft.stl",
+      "triangles": 55026
+    },
+    {
+      "id": "02_stem_push_pin",
+      "stl_path": "./examples/neo-masonry-stereotomy/models_stl/13_procedural_tracery_verified/02_stem_push_pin.stl",
+      "triangles": 14696
+    },
+    {
+      "id": "03_y_fork_stooling_node",
+      "stl_path": "./examples/neo-masonry-stereotomy/models_stl/13_procedural_tracery_verified/03_y_fork_stooling_node.stl",
+      "triangles": 192232
+    },
+    {
+      "id": "04_fork_branch_pins",
+      "stl_path": "./examples/neo-masonry-stereotomy/models_stl/13_procedural_tracery_verified/04_fork_branch_pins.stl",
+      "triangles": 37178
+    },
+    {
+      "id": "05_left_curved_ogee_bar",
+      "stl_path": "./examples/neo-masonry-stereotomy/models_stl/13_procedural_tracery_verified/05_left_curved_ogee_bar.stl",
+      "triangles": 146326
+    },
+    {
+      "id": "06_right_curved_ogee_bar",
+      "stl_path": "./examples/neo-masonry-stereotomy/models_stl/13_procedural_tracery_verified/06_right_curved_ogee_bar.stl",
+      "triangles": 146626
+    },
+    {
+      "id": "07_crown_keystone_apex",
+      "stl_path": "./examples/neo-masonry-stereotomy/models_stl/13_procedural_tracery_verified/07_crown_keystone_apex.stl",
+      "triangles": 155262
+    },
+    {
+      "id": "08_rear_seam_locking_pins",
+      "stl_path": "./examples/neo-masonry-stereotomy/models_stl/13_procedural_tracery_verified/08_rear_seam_locking_pins.stl",
+      "triangles": 26736
+    }
+  ],
+  "proof_plate": "./examples/neo-masonry-stereotomy/renders/plate_08_procedural_kinematic_proof.png"
+}

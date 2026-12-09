@@ -1,0 +1,38 @@
+{
+  "manifest_json": "./examples/neo-masonry-stereotomy/cad/hexalith_v6_webgl_manifest.json",
+  "total_flows": 5,
+  "passed": true,
+  "issues": [],
+  "flows": [
+    {
+      "flow": "01_running_bond_course",
+      "part_count": 3,
+      "issues": [],
+      "passed": true
+    },
+    {
+      "flow": "02_lateral_corbel_beam",
+      "part_count": 4,
+      "issues": [],
+      "passed": true
+    },
+    {
+      "flow": "03_cantilever_gargoyle_collar",
+      "part_count": 5,
+      "issues": [],
+      "passed": true
+    },
+    {
+      "flow": "04_angled_buttress_birdsmouth",
+      "part_count": 3,
+      "issues": [],
+      "passed": true
+    },
+    {
+      "flow": "05_curved_tracery_mold_native",
+      "part_count": 8,
+      "issues": [],
+      "passed": true
+    }
+  ]
+}
