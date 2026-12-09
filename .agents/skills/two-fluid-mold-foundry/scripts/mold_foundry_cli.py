@@ -1031,14 +1031,26 @@ def cmd_ergonomics_audit(args):
         draft_deg = float(pf.get("funnel_wall_draft_deg", 0.0))
         riser_area = float(pf.get("riser_area_mm2", 0.0))
         chimney_cnt = int(pf.get("chimney_count", 0))
+        fluid_type = str(pf.get("fluid_type", "concrete" if norm_st == "Gen-2" else "silicone")).strip().lower()
+        is_conc = ("conc" in fluid_type) or ("gfrc" in fluid_type) or ("mortar" in fluid_type)
+        exit_throat = pf.get("exit_throat_width_mm", None)
+
+        req_min_wd = 50.0 if (is_conc and pf.get("fluid_type") is not None) else 24.0
+        req_area = 5000.0 if (is_conc and pf.get("fluid_type") is not None) else 1200.0
 
         reasons = []
-        if len(dims) != 2 or min_wd < 24.0 - eps:
-            reasons.append(f"min(mouth_dims_mm)={min_wd:.2f} < 24.0 mm")
-        if area_wd < 1200.0 - eps:
-            reasons.append(f"mouth_area={area_wd:.1f} < 1200.0 mm^2")
+        if len(dims) != 2 or min_wd < req_min_wd - eps:
+            reasons.append(f"min(mouth_dims_mm)={min_wd:.2f} < {req_min_wd:.1f} mm ({fluid_type})")
+        if area_wd < req_area - eps:
+            reasons.append(f"mouth_area={area_wd:.1f} < {req_area:.1f} mm^2 ({fluid_type})")
         if draft_deg < 35.0 - eps:
             reasons.append(f"funnel_wall_draft_deg={draft_deg:.1f} < 35.0 deg")
+        if exit_throat is not None:
+            min_thr = 18.0 if is_conc else 12.0
+            if float(exit_throat) < min_thr - eps:
+                reasons.append(f"exit_throat_width_mm={float(exit_throat):.2f} < {min_thr:.1f} mm ({fluid_type})")
+        if pf.get("unpinched_insert_deck_stop") is False:
+            reasons.append("unpinched_insert_deck_stop == false (front skirt pinches throat!)")
         if (riser_area < 250.0 - eps) and (chimney_cnt < 3):
             reasons.append(f"ventilation insufficient (riser_area_mm2={riser_area:.1f} < 250.0 and chimney_count={chimney_cnt} < 3)")
 
@@ -1046,9 +1058,11 @@ def cmd_ergonomics_audit(args):
         row = {
             "stage": norm_st,
             "name": pf.get("name", str(raw_st)),
+            "fluid_type": fluid_type,
             "mouth_dims_mm": [round(w, 2), round(d, 2)],
             "min_mouth_dim_mm": round(min_wd, 2),
             "mouth_rect_area_mm2": round(area_wd, 1),
+            "exit_throat_width_mm": round(float(exit_throat), 2) if exit_throat is not None else None,
             "funnel_wall_draft_deg": round(draft_deg, 2),
             "riser_area_mm2": round(riser_area, 1),
             "chimney_count": chimney_cnt,

@@ -253,6 +253,11 @@ python3 .agents/skills/webgl-cad-turntable-studio/scripts/cad_studio_cli.py jsc-
 }
 ```
 
+### V12.1 Upgrade — Unpinched Insert-Deck Cascade Funnels & Wide-Aperture Chunky-Concrete Hoppers
+
+- **Unpinched Silicone Cascade Rule (`Pass-4` `06B` & `05_Batch2`):** Never drop a front funnel skirt down alongside a suspended Master/Core insert (which pinches the bottom exit slit and risks binding on FDM tolerances). Stop the front splash lip directly on top of the inner Master/Core flat deck (`exit_throat_width_mm >= 16–18.5 mm`) while sealing back and sides via a `6.5–8.0 mm`-deep internal waterfall apron, full-height cheek dams, and a `12 mm` chamfered outer back-hook (`±1.1–1.2 mm` slip clearance, `0` leaks under 3D `binary_propagation` flood-fill).
+- **Chunky-Concrete Wide-Aperture Hopper Rule (`fluid_type: "concrete"` in `ergonomics-audit`):** GFRC / coarse mortar with sand aggregate and `12–19 mm` chopped AR glass fibers bridges across narrow `< 15 mm` slots. Every `Gen-2` concrete stage MUST provide a dedicated scoop-friendly **Wide Concrete Hopper** (`min(mouth_dims_mm) >= 50 mm`, `mouth_area >= 5,000 mm²`, **`exit_throat_width_mm >= 18–25 mm`** [`21.15 mm -> 18.6 × 122 mm` full vault in `07_Batch2`], `50–60°` slick chute walls bridging over any flat rubber shelves and stopping `>= 10 mm` above the finished concrete screed line).
+
 ---
 
 ## 5. Future Horizon: 3D Anastomosing Gothic & Botanical Vine-Tracery Space-Frames (`Law 25`)
