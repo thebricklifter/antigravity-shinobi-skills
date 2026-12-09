@@ -293,40 +293,30 @@ def make_opt2a_v3_r2_sdf_factories():
         return _chamf_pair(box_in, d_v_in, 3.0)
 
     # ------------------------------------------------------------------
-    # PART `06B`: Snap-On Laminar Wall-Curtain Silicone Pour Funnel (`01–06`)
+    # PART `06B`: Watertight 360°-Closed-Wall `+Z` End-Trough Pour Funnel (`01–06`)
+    # Zero handle slots, zero side/back holes, continuous 75 x 2.3 mm nozzle tucked 4.5 mm inside cavity!
     # ------------------------------------------------------------------
     def snap_on_pour_funnel_06b(X, Y, Z):
-        xc, zc = -96.4, 13.5
-        t_y = np.clip((-16.6 - Y) / 30.4, 0.0, 1.0)
-        hx_out = 15.0 + t_y * 17.5   # 65.0 mm wide finger-grip top flange (`> 11 cm²` flat PEI bed contact!)
-        hz_out = 21.0 + t_y * 9.2
-        # Extend box to -54.0 before `r=4.5` rounding, then plane-cut cleanly at `Y = -47.0` -> 16+ cm² flat bed rim!
-        d_outer_bowl = np.maximum(
-            sdf_box(X, Y, Z, xc - hx_out, xc + hx_out, -54.0, -16.6, zc - hz_out, zc + hz_out, r=4.5),
-            -47.0 - Y,
-        )
-        # Hook outside `03`'s flat `-Z = -19.0` outer end wall (`Z in [-24.0, -19.7]`, completely clear of ±X rim handles!)
-        outer_hook_z = sdf_box(X, Y, Z, -105.5, -83.5, -24.0, -10.0, -24.2, -19.7, r=1.5)
-        bridge_to_hook = sdf_box(X, Y, Z, -105.5, -83.5, -24.0, -16.6, -24.2, -6.0, r=1.5)
-        spout_outer = sdf_box(X, Y, Z, -98.4, -94.4, -18.5, -13.2, 2.5, 33.5, r=1.4)
+        u_top = np.clip((Y - (-54.0)) / 23.0, 0.0, 1.0)
+        u_low = np.clip((Y - (-31.0)) / 14.6, 0.0, 1.0)
+        u_noz = np.clip((Y - (-18.5)) / 7.0, 0.0, 1.0)
 
-        hx_in = 1.25 + np.maximum(0.0, -16.6 - Y) * 0.70
-        hz_in = 13.0 + np.maximum(0.0, -16.6 - Y) * 0.52
-        d_throat_in = sdf_box(X, Y, Z, xc - hx_in, xc + hx_in, -50.0, -11.0, zc - hz_in, zc + hz_in, r=2.2)
+        hx_in = 45.0 - 3.5 * u_top - 4.0 * u_low
+        z_in_lo = 156.5 + 14.80 * u_top - 1.25 * u_noz
+        z_in_hi = 191.5 - 5.00 * u_top - 14.20 * u_low
 
-        # Monotonic `-Y`-safe glove fit: `03`'s rim handle (`X in [-107.5, -99.3], Y in [-31.0, -11.5], Z in [2..40]`)
-        # acts as a built-in alignment post that `06B` drops straight over with `0` clip and `0` `-Y` lift undercut!
-        clear_01 = sdf_union(
-            np.maximum(v3_fns["positive_master"](X, np.full_like(Y, -29.8), Z) - 0.85, -32.2 - Y),
-            v3_fns["positive_master"](X, Y, Z) - 0.70,
+        hx_out = hx_in + 6.0
+        upper_bowl_and_01_deck = sdf_box(X, Y, Z, -hx_out, +hx_out, -58.0, -30.95, 150.5, z_in_hi + 6.0, r=3.5)
+        mid_funnel_body = sdf_box(X, Y, Z, -hx_out, +hx_out, -34.0, -16.40, 168.65, np.maximum(z_in_hi + 6.0, 193.0), r=1.2)
+        outer_back_hook = sdf_box(X, Y, Z, -43.5, +43.5, -20.0, -9.0, 187.45, 193.0, r=1.2)
+        nozzle_outer = sdf_box(X, Y, Z, -41.0, +41.0, -18.5, -11.5, 168.65, 173.55, r=0.8)
+
+        outer_solid = np.maximum(
+            sdf_union(upper_bowl_and_01_deck, mid_funnel_body, outer_back_hook, nozzle_outer),
+            -54.0 - Y,
         )
-        clear_handle_03 = sdf_box(X, Y, Z, -116.0, -98.5, -31.8, +5.0, 1.2, 40.8, r=0.5)
-        clear_rim_03 = sdf_diff(
-            sdf_box(X, Y, Z, -116.0, +15.0, -16.7, +5.0, -19.7, 50.0),
-            sdf_box(X, Y, Z, -98.4, -94.3, -17.0, -12.0, 2.0, 35.0),
-        )
-        clear_saddle_zone = sdf_box(X, Y, Z, -130.0, +15.0, -33.0, +5.0, 43.2, 130.0, r=0.5)
-        return sdf_diff(sdf_union(d_outer_bowl, outer_hook_z, bridge_to_hook, spout_outer), d_throat_in, clear_01, clear_handle_03, clear_rim_03, clear_saddle_zone)
+        inner_passage = sdf_box(X, Y, Z, -hx_in, +hx_in, -56.0, -10.0, z_in_lo, z_in_hi, r=1.1)
+        return sdf_diff(outer_solid, inner_passage)
 
     # ------------------------------------------------------------------
     # UPGRADED `07_V3R2` (`k_rigid_r2`):
@@ -945,7 +935,7 @@ def make_opt2a_v3_r2_sdf_factories():
     }
 
     tight_bounds = {
-        "snap_on_pour_funnel_06b": ((-131, -61), (-50, -8), (-27, 47)),
+        "snap_on_pour_funnel_06b": ((-55, 55), (-56, -7), (148, 200)),
         "k_rigid_r2": ((-110, 110), (-33, 55), (18, 150)),
         "boot_base_r2": ((-115, 115), (57, 72), (-16, 184)),
         "boot_cup_left_r2": ((-110, 3), (-38, 63), (-14, 182)),
@@ -969,7 +959,7 @@ def main():
     fns, tight_bounds = make_opt2a_v3_r2_sdf_factories()
 
     print("Step 1/4: Verifying 100% Drop-In Compatibility w/ Printed `01–06`, Bead-and-Cove Clearances, Bolt Pass-Through & Swept Undercuts...")
-    X, Y, Z, _ = make_half_int_grid(((-132.0, 116.0), (-52.0, 148.0), (-27.0, 192.0)), pitch=1.0)
+    X, Y, Z, _ = make_half_int_grid(((-132.0, 116.0), (-58.0, 148.0), (-27.0, 202.0)), pitch=1.0)
     eval_keys = [
         "v3_positive_master", "v3_jacket_base", "v3_jacket_left", "v3_jacket_right", "v3_ejector_plugs", "v3_s_outer",
         "concrete_shell", "snap_on_pour_funnel_06b", "k_rigid_r2", "s_core_r2", "boot_base_r2", "boot_cup_left_r2",

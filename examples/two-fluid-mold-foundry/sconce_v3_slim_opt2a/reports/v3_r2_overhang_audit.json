@@ -12,19 +12,15 @@
     {
       "file": "06B_Print06B_V3_Gen1A_Snap_On_Silicone_Pour_Funnel.stl",
       "xyz_span_mm": [
-        64.92,
-        67.9,
-        37.03
+        102.01,
+        46.98,
+        45.02
       ],
       "z_min_mm": 0.0,
-      "bed_contact_cm2": 13.07,
-      "flat_ceiling_above_threshold_cm2": 2.86,
+      "bed_contact_cm2": 16.3,
+      "flat_ceiling_above_threshold_cm2": 0.0,
       "ceiling_z_levels_mm": [
-        23.0,
-        24.0,
-        27.0,
-        29.0,
-        30.0
+        20.0
       ],
       "zero_support_ready": true
     },

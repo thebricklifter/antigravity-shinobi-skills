@@ -13,24 +13,24 @@
   "files": [
     {
       "file": "06B_Print06B_V3_Gen1A_Snap_On_Silicone_Pour_Funnel.stl",
-      "bytes": 12783284,
-      "triangles": 255664,
+      "bytes": 21892784,
+      "triangles": 437854,
       "sorted_dims_mm": [
-        37.03,
-        64.92,
-        67.9
+        45.02,
+        46.98,
+        102.01
       ],
       "aabb_sorted_dims_mm": [
-        37.03,
-        64.92,
-        67.9
+        45.02,
+        46.98,
+        102.01
       ],
       "obb_sorted_dims_mm": [
-        37.03,
-        64.92,
-        67.9
+        45.02,
+        46.98,
+        102.01
       ],
-      "volume_cm3": 29.98,
+      "volume_cm3": 77.89,
       "boundary_edges": 0,
       "nonmanifold_edges": 0,
       "degenerate_tris": 0,
