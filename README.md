@@ -1,15 +1,23 @@
-# 🍥 Shinobi Arsenal: Naruto-Themed Antigravity Skills
+# 🍥 Shinobi Arsenal: Antigravity Skills & Two-Fluid Mold Foundry (`V11D`)
 
-A complete, end-to-end tactical suite of **16 custom agent skills (Jutsus)** for Google Antigravity, engineered to guide software projects from initial Socratic discovery and Kakashi-style domain mentorship through parallel execution, autonomous debugging, zero-collision local app summoning, visual polish, security hardening, and release chronicle packaging.
+A complete, end-to-end tactical suite of **19 custom agent skills (Jutsus)** for Google Antigravity—spanning Socratic discovery, Kakashi-style mentorship, multi-agent Shadow Clone swarms, autonomous Rasengan debugging, visual QA, security lockdown, Jiraiya release chronicles, and the **complete `V11D` Two-Fluid Silicone & Concrete Mold Foundry Methodology + Portable CAD Reference Codebase**.
 
 ---
 
-## 📜 The 16-Jutsu Arsenal
+## 🏺 Featured Engineering Suite: Two-Fluid Mold Foundry (`V11D`)
+
+- 📘 **[Master Methodology (`docs/TWO_FLUID_MOLD_DESIGN_METHODOLOGY.md`)](docs/TWO_FLUID_MOLD_DESIGN_METHODOLOGY.md):** Complete end-to-end guide covering Two-Fluid (`PLA → Shore 25A–30A Platinum Silicone → Matte-Black GFRC Concrete`) mold architecture, true Euclidean parallel-offset structural vaults, 3-piece orthogonal strip-away mother molds, `100%` Single-Kit `M6` hardware consolidation, `V11C` Spectral Null-Space QEM smooth meshing, zero-support Prusa MK3/MK4 slicing, `V11D` cross-version `bundle-audit` quarantine, partial-print cantilever bench-fit diagnostics, and zero-CDN WebGL2 assembly studios.
+- 🧰 **[Portable Reference Codebase & Studios (`examples/two-fluid-mold-foundry/`)](examples/two-fluid-mold-foundry/README.md):** Sanitized, self-contained Python SDF CAD generators (`Option 2A V3 Slim` `186 × 78 × 168 mm` + preserved `V2` `212 × 98 × 168 mm`), 6-page cel-inked IKEA/LEGO manual builders, interactive WebGL2 fit & comparison widgets, true-scale `.STL` cross-section proofs, and verified JSON audit ledgers.
+- 📜 **[`v11.4.0` (`V11D`) Release Notes (`docs/RELEASE_NOTES_MOLD_FOUNDRY_V11_4.md`)](docs/RELEASE_NOTES_MOLD_FOUNDRY_V11_4.md)**
+
+---
+
+## 📜 The 19-Jutsu Arsenal
 
 ### 🧭 Discovery, Planning, Reconnaissance & Mentorship
 | Skill | Invoke Command | Role & Purpose |
 | :--- | :--- | :--- |
-| **[`s-rank-mission`](.agents/skills/s-rank-mission/SKILL.md)** | `/s-rank-mission` | **Master End-to-End Orchestrator:** Kicks off a full project lifecycle starting with Genjutsu to lock in user outcomes, exposure scope (Local vs. Public Internet), and release destination (`Local Machine` vs. `Personal GitHub: thebricklifter` vs. `Work GitHub: haydenamaro-ai`), then dynamically sequences the entire Shinobi pipeline. |
+| **[`s-rank-mission`](.agents/skills/s-rank-mission/SKILL.md)** | `/s-rank-mission` | **Master End-to-End Orchestrator:** Kicks off a full project lifecycle starting with Genjutsu to lock in user outcomes, exposure scope (Local vs. Public Internet), and release destination (`Local Machine` vs. `Personal GitHub: thebricklifter`), then dynamically sequences the entire Shinobi pipeline. |
 | **[`genjutsu`](.agents/skills/genjutsu/SKILL.md)** | `/genjutsu` | **Concept-Root & End-State Sparring Partner:** Cuts past UI minutiae to excavate your true intention, load-bearing design trade-offs, and ideal 10/10 end state one razor-sharp question at a time. Released with `"Kai"`. |
 | **[`sharingan`](.agents/skills/sharingan/SKILL.md)** | `/sharingan` | **Technical Reconnaissance & Pattern Copy:** Researches how top engineering teams solve complex technical hurdles, synthesizes a composite strategy blueprint, and includes an educational plain-English breakdown. |
 | **[`kakashi-sensei`](.agents/skills/kakashi-sensei/SKILL.md)** | `/kakashi-sensei` | **The Copy Ninja Mentor & Domain Educator:** Teaches the user about whatever problem area, algorithm, or system architecture we are currently working on—speaking in Kakashi Hatake's laid-back, perceptive voice while peeling back "underneath the underneath" with mental models and a Bell Test. |
@@ -35,16 +43,15 @@ A complete, end-to-end tactical suite of **16 custom agent skills (Jutsus)** for
 | Skill | Invoke Command | Role & Purpose |
 | :--- | :--- | :--- |
 | **[`sand-coffin`](.agents/skills/sand-coffin/SKILL.md)** | `/sand-coffin` | **Internet-Facing Security Hardening:** Enforces zero-trust input sanitization, IDOR ownership checks, response pruning, rate limiting, and defensive HTTP headers prior to public deployment. |
-| **[`jiraiya`](.agents/skills/jiraiya/SKILL.md)** | `/jiraiya` | **The Master Author & GitHub Ship:** Sanitizes the workspace, verifies the target GitHub identity (`Personal: thebricklifter` vs. `Work: haydenamaro-ai`), crafts conventional commits, and writes a human-readable Grand Release Chronicle. |
+| **[`jiraiya`](.agents/skills/jiraiya/SKILL.md)** | `/jiraiya` | **The Master Author & GitHub Ship:** Sanitizes the workspace, verifies the target GitHub identity (`thebricklifter`), crafts conventional commits, and writes a human-readable Grand Release Chronicle. |
 | **[`ninja-scroll`](.agents/skills/ninja-scroll/SKILL.md)** | `/ninja-scroll` | **Interactive Jutsu Directory:** Scans workspace and global skill directories and presents a categorized tactical command card and pipeline map. |
 
-
-### 🏺 Hardware, 3D Printing, Two-Fluid Foundry, Exterior Lighting & WebGL2 CAD Studios
+### 🏺 Hardware, 3D Printing, Two-Fluid Foundry (`V11D`), Exterior Lighting & WebGL2 CAD Studios
 | Skill | Invoke Command | Role & Purpose |
 | :--- | :--- | :--- |
-| **[`two-fluid-mold-foundry`](.agents/skills/two-fluid-mold-foundry/SKILL.md)** | `/two-fluid-mold-foundry` | **V10 Smooth Silicone + GFRC Mold Foundry:** Newton+QEM sub-micron smooth STL meshing (`0.00 µm` bore RMS), 3-piece strip-away PLA mother boxes, Prusa MK3 anti-warp kerfing, `slicer-overhang-audit`, 6-DOF conical + external `M6` clamping, `Ø5.5 mm` air chimneys, and dual-pin benchtop ejector press kinematics. |
-| **[`architectural-solar-lighting`](.agents/skills/architectural-solar-lighting/SKILL.md)** | `/architectural-solar-lighting` | **5-Layer Exterior Water Shedding & Indirect Solar Optics:** Weatherproof outdoor cast sconces (`22°` sloped sills, `360°` capillary drip kerfs, internal drainage gutters, breathable rear weeps, `XFasten` cord bay, `Miracle 511`), parabolic Matte-White integrating reflectors with top-baffled COB LEDs, zero-waste `2.00"` half-sheet stained-glass sizing, and winter `solar-budget` CLI. |
-| **[`webgl-cad-turntable-studio`](.agents/skills/webgl-cad-turntable-studio/SKILL.md)** | `/webgl-cad-turntable-studio` | **Zero-CDN WebGL2 360° Indexing Turntables & `.STL` Macro Proofs:** CSP-safe inline `<=430px` 3D exploded assemblies (`M6` bolts + `45°` cones), cross-section fluid/ejector press sliders, printer build-plate grids, headless macOS `jsc-verify`, and `2×`-SSAA binary `.stl` macro smoothness renders. |
+| **[`two-fluid-mold-foundry`](.agents/skills/two-fluid-mold-foundry/SKILL.md)** | `/two-fluid-mold-foundry` | **V11D Zero-Fold Silicone + GFRC Mold Foundry (21 Laws):** Spectral Null-Space QEM meshing (`0` folded flaps, `<10 µm` bore RMS), parallel-offset vaults, 3-piece strip-away PLA mother boxes, Single-Kit `M6` hardware, `slicer-overhang-audit`, `kinematic-audit`, `stereotomy-audit`, and `bundle-audit` SHA-256 cross-version quarantine. |
+| **[`architectural-solar-lighting`](.agents/skills/architectural-solar-lighting/SKILL.md)** | `/architectural-solar-lighting` | **5-Layer Exterior Water Shedding & Indirect Solar Optics:** Weatherproof outdoor cast sconces (`22°` sloped sills, `360°` capillary drip kerfs, internal drainage gutters, breathable rear weeps, `XFasten` cord bay, `Miracle 511`), parabolic Matte-White integrating reflectors with top-baffled COB LEDs, zero-sliver stained-glass sizing, and winter `solar-budget` CLI. |
+| **[`webgl-cad-turntable-studio`](.agents/skills/webgl-cad-turntable-studio/SKILL.md)** | `/webgl-cad-turntable-studio` | **Zero-CDN WebGL2 360° Fit/Indexing Turntables & `.STL` Macro Proofs:** CSP-safe inline `<=430px` 3D exploded & `Off-Bed → Flip → Click` studios (`M6` bolts + `45°` cones), cross-section fluid/ejector press sliders, headless macOS `jsc-verify`, `0 px`-error `project_ortho` 2D callouts, and `2×`-SSAA binary `.stl` macro renders. |
 
 ---
 
@@ -63,7 +70,7 @@ flowchart TD
     Gate1 -- "Yes" --> P7["Phase 7: Sand Coffin (Security Lockdown)"]
     Gate1 -- "No (Local Only)" --> Gate2{"GitHub Release?"}
     P7 --> Gate2
-    Gate2 -- "Yes (thebricklifter / haydenamaro-ai)" --> P8["Phase 8: Jiraiya (Release Chronicle & Ship)"]
+    Gate2 -- "Yes (thebricklifter)" --> P8["Phase 8: Jiraiya (Release Chronicle & Ship)"]
     Gate2 -- "No (Local Storage)" --> Done(["Mission Complete"])
     P8 --> Done
 ```
@@ -79,7 +86,7 @@ Place the `.agents/skills/` directory at the root of any Antigravity workspace:
 ```
 
 ### Global Machine-Level Discovery
-Sync all 16 skills to your global Antigravity configuration so they are available across every project on your machine:
+Sync all 19 skills to your global Antigravity configuration so they are available across every project on your machine:
 ```bash
 mkdir -p ~/.gemini/config/skills
 cp -R .agents/skills/* ~/.gemini/config/skills/
