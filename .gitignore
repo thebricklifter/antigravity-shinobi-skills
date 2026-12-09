@@ -25,7 +25,11 @@ build/
 *.db-wal
 *.sqlite*
 *.stl
+*.obj
+*.zip
 vault/private/
 output/
 slicer_ready_*/
 cad_and_molds/
+models_stl/
+models_obj/

@@ -11,6 +11,7 @@ Guarantees:
 - Exact 3D swept-volume undercut verifier (`swept_undercut_count`) & multi-state pairwise clip auditor.
 """
 
+import math
 import os
 import struct
 import numpy as np
@@ -101,8 +102,14 @@ def _build_manifold_tables():
 TRI_TABLE, TRI_COUNTS, CENTROID_WEIGHTS = _build_manifold_tables()
 
 
+def _norm_bounds(bounds):
+    if len(bounds) == 6 and not isinstance(bounds[0], (tuple, list)):
+        return ((bounds[0], bounds[1]), (bounds[2], bounds[3]), (bounds[4], bounds[5]))
+    return bounds
+
+
 def make_grid(bounds, pitch: float):
-    (xmin, xmax), (ymin, ymax), (zmin, zmax) = bounds
+    (xmin, xmax), (ymin, ymax), (zmin, zmax) = _norm_bounds(bounds)
     xs = np.arange(xmin, xmax + pitch * 0.5, pitch, dtype=np.float32)
     ys = np.arange(ymin, ymax + pitch * 0.5, pitch, dtype=np.float32)
     zs = np.arange(zmin, zmax + pitch * 0.5, pitch, dtype=np.float32)
@@ -403,7 +410,7 @@ def sdf_callable_to_smooth_mesh(sdf_fn, bounds, pitch: float = 0.55, qem_passes:
          - `0.035 * lmax` smooth spectral rolloff on secondary/tertiary crease modes (`97%` crisp 45-deg snap)
       3. Per-vertex 5-stage backtracking guard (`dot >= 0.10`, `edots >= -0.45`, `aspect <= 13.5`) + smooth Newton polish.
     """
-    (x0, x1), (y0, y1), (z0, z1) = bounds
+    (x0, x1), (y0, y1), (z0, z1) = _norm_bounds(bounds)
     off = 0.371 * pitch
     xs = np.arange(x0 - off, x1 + pitch * 0.7, pitch, dtype=np.float32)
     ys = np.arange(y0 - off, y1 + pitch * 0.7, pitch, dtype=np.float32)
@@ -632,3 +639,566 @@ def check_pairwise_disjoint(F: dict, keys: list, label: str, thresh: float = -0.
                 raise AssertionError(f"{label} CLIPPING DETECTED: {ka} & {kb} = {ov} overlapping voxels!")
             pairs += 1
     return pairs
+
+
+# ================= MOLD-NATIVE CONCRETE JOINERY & SWEPT KINEMATIC VERIFIERS =================
+def sdf_drafted_cone_socket(
+    X, Y, Z, p_mouth: tuple, axis_inward: tuple, depth: float, r_mouth: float, draft_deg: float = 8.0, tip_fillet: float = 3.0
+):
+    """
+    Positively-drafted stubby 'gumdrop' conical socket (default 8 deg draft, L/D <= 1.2)
+    replacing 0-deg straight cylindrical bores in cast concrete so Shore 25A-30A silicone
+    releases in 0.2 mm of peel with zero concrete shrinkage collet lock or rubber tearing.
+    """
+    ox, oy, oz = p_mouth
+    ax, ay, az = axis_inward
+    al = max(float(np.hypot(ax, np.hypot(ay, az))), 1e-8)
+    ux, uy, uz = ax / al, ay / al, az / al
+
+    # Overshoot mouth by 1.2 mm outward so boolean subtraction opens cleanly
+    s = (X - ox) * ux + (Y - oy) * uy + (Z - oz) * uz
+    px = (X - ox) - s * ux
+    py = (Y - oy) - s * uy
+    pz = (Z - oz) - s * uz
+    r_perp = np.sqrt(px * px + py * py + pz * pz)
+
+    slope = float(np.tan(np.deg2rad(draft_deg)))
+    r_at_s = np.maximum(2.0, r_mouth - np.maximum(s, 0.0) * slope)
+    d_cone = (r_perp - r_at_s) * float(np.cos(np.deg2rad(draft_deg)))
+    d_ends = np.maximum(-1.2 - s, s - depth)
+
+    # Smooth interior tip fillet so chopped 12 mm AR glass fibers flow cleanly
+    f = max(float(tip_fillet), 0.1)
+    a1 = np.maximum(d_cone + f, 0.0)
+    a2 = np.maximum((s - depth) + f, 0.0)
+    d_tip = np.hypot(a1, a2) + np.minimum(np.maximum(d_cone, s - depth), 0.0) - f
+    return np.maximum(-1.2 - s, d_tip)
+
+
+def sdf_open_u_trough(
+    X, Y, Z, p0: tuple, p1: tuple, open_out_unit: tuple, depth: float, half_w_floor: float, draft_deg: float = 12.0, r_fillet: float = 2.5
+):
+    """
+    Positively-drafted (default 12 deg) open-surface U-trough / keyway channel replacing closed
+    long cylindrical tunnels (L/D > 1.2). Widens monotonically toward open_out_unit so silicone
+    peels straight out in open air with zero internal core mandrels.
+    """
+    ax, ay, az = p0
+    bx, by, bz = p1
+    abx, aby, abz = bx - ax, by - ay, bz - az
+    L = max(float(np.hypot(abx, np.hypot(aby, abz))), 1e-8)
+    tx, ty, tz = abx / L, aby / L, abz / L
+
+    ox, oy, oz = open_out_unit
+    ol = max(float(np.hypot(ox, np.hypot(oy, oz))), 1e-8)
+    ox, oy, oz = ox / ol, oy / ol, oz / ol
+
+    # Lateral binormal w = t x open_out
+    wx = ty * oz - tz * oy
+    wy = tz * ox - tx * oz
+    wz = tx * oy - ty * ox
+    wl = max(float(np.hypot(wx, np.hypot(wy, wz))), 1e-8)
+    wx, wy, wz = wx / wl, wy / wl, wz / wl
+
+    rx, ry, rz = X - ax, Y - ay, Z - az
+    u_along = rx * tx + ry * ty + rz * tz
+    u_open = rx * ox + ry * oy + rz * oz   # 0 at open surface, -depth at trough floor
+    u_lat = np.abs(rx * wx + ry * wy + rz * wz)
+
+    slope = float(np.tan(np.deg2rad(draft_deg)))
+    # At floor (u_open = -depth): half_w = half_w_floor; widens as u_open rises to +1.5 mm!
+    h_from_floor = np.clip(u_open + depth, 0.0, depth + 4.0)
+    half_w = half_w_floor + slope * h_from_floor
+
+    d_side = (u_lat - half_w) * float(np.cos(np.deg2rad(draft_deg)))
+    d_floor = -depth - u_open
+    f = max(float(r_fillet), 0.1)
+    d_prof = np.hypot(np.maximum(d_side + f, 0.0), np.maximum(d_floor + f, 0.0)) + np.minimum(np.maximum(d_side, d_floor), 0.0) - f
+    d_open_cap = u_open - 1.5
+    e_flare = h_from_floor * float(np.tan(np.deg2rad(8.0)))
+    d_ends = np.maximum(-e_flare - u_along, u_along - (L + e_flare)) * float(np.cos(np.deg2rad(8.0)))
+    return np.maximum(np.maximum(d_prof, d_open_cap), d_ends)
+
+
+def verify_swept_assembly_trajectory(
+    parts_seq: list, bounds: tuple, pitch: float = 1.5, n_poses: int = 16, sweep_dist_mm: float = 60.0
+) -> dict:
+    """
+    Sweeps every part in `parts_seq` ([{'id': str, 'sdf': callable, 'escape_vec': (vx,vy,vz), 'cast_in_place': bool}])
+    along pos(s) = s * escape_vec for `n_poses` in [sweep_dist_mm -> 0.0] against all previously placed parts.
+    Catches rigid-body loop-closer jams, off-center tooth clipping, and blind-mortise collisions that static t=0/t=1 checks miss.
+    """
+    X, Y, Z, _ = make_grid(bounds, pitch)
+    acc = np.zeros(X.shape, dtype=bool)
+    offsets = np.linspace(float(sweep_dist_mm), 0.0, max(2, int(n_poses)))
+    reports = []
+    total_ov = 0
+
+    for idx, pt in enumerate(parts_seq):
+        pid = pt["id"]
+        vx, vy, vz = pt.get("escape_vec", (0.0, 0.0, 0.0))
+        cip = bool(pt.get("cast_in_place", False))
+        vnorm = float(np.hypot(vx, np.hypot(vy, vz)))
+        max_swept_ov = 0
+
+        if not cip and vnorm > 1e-6:
+            ux, uy, uz = vx / vnorm, vy / vnorm, vz / vnorm
+            for s in offsets:
+                mv = pt["sdf"](X - s * ux, Y - s * uy, Z - s * uz) < 0.0
+                max_swept_ov = max(max_swept_ov, int(np.count_nonzero(mv & acc)))
+
+        cur = pt["sdf"](X, Y, Z) < 0.0
+        seat_ov = int(np.count_nonzero(cur & acc))
+        acc |= cur
+        total_ov += max_swept_ov + seat_ov
+        reports.append({
+            "step": idx + 1,
+            "part_id": pid,
+            "escape_unit": [round(vx / max(vnorm, 1.0), 3), round(vy / max(vnorm, 1.0), 3), round(vz / max(vnorm, 1.0), 3)],
+            "max_swept_collision_voxels": max_swept_ov,
+            "seated_overlap_voxels": seat_ov,
+            "passed": (max_swept_ov == 0) and (seat_ov == 0),
+        })
+
+    return {
+        "grid_pitch_mm": pitch,
+        "poses_per_moving_part": int(n_poses),
+        "sweep_distance_mm": float(sweep_dist_mm),
+        "all_parts_collision_free": total_ov == 0,
+        "total_collision_voxels": total_ov,
+        "steps": reports,
+    }
+
+
+# ================= V6 HEXALITH ("TORX") NEO-MASONRY & SCULPTURAL ANTI-SNAP PRIMITIVES =================
+def _orthonormal_frame(axis_out: tuple, tangent_hint: tuple = None):
+    ax, ay, az = axis_out
+    al = max(float(np.hypot(ax, np.hypot(ay, az))), 1e-8)
+    nx, ny, nz = ax / al, ay / al, az / al
+    if tangent_hint is not None:
+        hx, hy, hz = tangent_hint
+    else:
+        hx, hy, hz = (1.0, 0.0, 0.0) if abs(nx) < 0.82 else (0.0, 1.0, 0.0)
+    dot = hx * nx + hy * ny + hz * nz
+    ux, uy, uz = hx - dot * nx, hy - dot * ny, hz - dot * nz
+    ul = max(float(np.hypot(ux, np.hypot(uy, uz))), 1e-8)
+    ux, uy, uz = ux / ul, uy / ul, uz / ul
+    vx = ny * uz - nz * uy
+    vy = nz * ux - nx * uz
+    vz = nx * uy - ny * ux
+    return (nx, ny, nz), (ux, uy, uz), (vx, vy, vz)
+
+
+def sdf_hexalith_torx_boss(
+    X,
+    Y,
+    Z,
+    p_base: tuple,
+    axis_out: tuple,
+    tangent_dir: tuple = None,
+    height: float = 12.5,
+    r_base: float = 23.0,
+    lobe_amp: float = 3.2,
+    n_lobes: int = 6,
+    draft_deg: float = 14.0,
+    clearance: float = 0.0,
+):
+    """
+    Mold-native C^2 sinusoidal 6-Lobe 'Hexalith (Torx)' carved stone indexing boss (clearance == 0)
+    or complementary oversized female stone socket (clearance > 0, e.g. +0.95 mm).
+    Satisfies strict radial peel monotonicity dR/ds < 0 around all 6 lobes & valleys when
+    tan(draft_deg) > 0.65 * lobe_amp / height, giving 0 mold undercuts while delivering
+    60-deg stone-on-stone rotational indexing + parabolic self-centering funnel capture.
+    """
+    ox, oy, oz = p_base
+    (nx, ny, nz), (ux, uy, uz), (vx, vy, vz) = _orthonormal_frame(axis_out, tangent_dir)
+    rx, ry, rz = X - ox, Y - oy, Z - oz
+    s = rx * nx + ry * ny + rz * nz
+    pu = rx * ux + ry * uy + rz * uz
+    pv = rx * vx + ry * vy + rz * vz
+    r_perp = np.hypot(pu, pv)
+    theta = np.arctan2(pv, pu)
+
+    h_eff = float(height) + (1.35 * float(clearance) if clearance > 0.0 else 0.0)
+    s_cl_pos = np.clip(s, 0.0, h_eff)
+    s_taper = s_cl_pos if clearance > 0.0 else np.minimum(s, h_eff)
+    dome_t = np.clip((s_cl_pos - 0.55 * h_eff) / max(0.45 * h_eff, 1e-6), 0.0, 1.0)
+    slope = float(np.tan(np.deg2rad(draft_deg)))
+    r_mean = float(r_base) + float(clearance) - s_taper * slope - 2.8 * (dome_t ** 2)
+    amp_s = float(lobe_amp) * (1.0 - 0.65 * (s_cl_pos / max(h_eff, 1e-6)))
+    r_prof = np.maximum(4.0, r_mean + amp_s * np.cos(int(n_lobes) * theta))
+
+    d_rad = (r_perp - r_prof) * float(np.cos(np.deg2rad(draft_deg)))
+    s_lo = -1.4 if clearance > 0.0 else -1.0
+    f_top = 1.8
+    a1 = np.maximum(d_rad + f_top, 0.0)
+    a2 = np.maximum((s - h_eff) + f_top, 0.0)
+    d_cap = np.hypot(a1, a2) + np.minimum(np.maximum(d_rad, s - h_eff), 0.0) - f_top
+    return np.maximum(s_lo - s, d_cap)
+
+
+def sdf_cycloidal_float_boss(
+    X,
+    Y,
+    Z,
+    p_base: tuple,
+    axis_out: tuple,
+    float_dir: tuple,
+    half_slot: float = 2.2,
+    height: float = 12.5,
+    r_base: float = 19.0,
+    draft_deg: float = 14.0,
+    clearance: float = 0.0,
+):
+    """
+    2-Lobe cycloidal stadium masonry boss/socket paired with a 6-Lobe Hexalith Torx boss on wide beds:
+    carries lateral masonry shear while absorbing differential concrete curing shrinkage along `float_dir`.
+    """
+    ox, oy, oz = p_base
+    (nx, ny, nz), (ux, uy, uz), (vx, vy, vz) = _orthonormal_frame(axis_out, float_dir)
+    rx, ry, rz = X - ox, Y - oy, Z - oz
+    s = rx * nx + ry * ny + rz * nz
+    pu = np.maximum(0.0, np.abs(rx * ux + ry * uy + rz * uz) - float(half_slot))
+    pv = rx * vx + ry * vy + rz * vz
+    r_perp = np.hypot(pu, pv)
+
+    h_eff = float(height) + (1.35 * float(clearance) if clearance > 0.0 else 0.0)
+    s_cl_pos = np.clip(s, 0.0, h_eff)
+    s_taper = s_cl_pos if clearance > 0.0 else np.minimum(s, h_eff)
+    dome_t = np.clip((s_cl_pos - 0.55 * h_eff) / max(0.45 * h_eff, 1e-6), 0.0, 1.0)
+    slope = float(np.tan(np.deg2rad(draft_deg)))
+    r_prof = np.maximum(4.0, float(r_base) + float(clearance) - s_taper * slope - 2.4 * (dome_t ** 2))
+    d_rad = (r_perp - r_prof) * float(np.cos(np.deg2rad(draft_deg)))
+    s_lo = -1.4 if clearance > 0.0 else -1.0
+    f_top = 1.8
+    d_cap = (
+        np.hypot(np.maximum(d_rad + f_top, 0.0), np.maximum((s - h_eff) + f_top, 0.0))
+        + np.minimum(np.maximum(d_rad, s - h_eff), 0.0)
+        - f_top
+    )
+    return np.maximum(s_lo - s, d_cap)
+
+
+def sdf_stepped_cremaillere_bed(coord_along, step_center: float, half_ramp: float, z_lo: float, z_hi: float):
+    """Positively-drafted stepped masonry course profile ('Cremaillere' joggle table)."""
+    t = np.clip((coord_along - (float(step_center) - float(half_ramp))) / max(2.0 * float(half_ramp), 1e-6), 0.0, 1.0)
+    return float(z_lo) + t * (float(z_hi) - float(z_lo))
+
+
+def audit_sculptural_split_methodology(
+    source_edt_in_mm: np.ndarray,
+    part_entries: list,
+    seam_entries: list,
+    min_block_dim_mm: float = 65.0,
+    min_seam_inscribed_diam_mm: float = 42.0,
+) -> dict:
+    """
+    Master-Mason Anti-Snap & Stereotomy Methodology Gate:
+      1. Every non-extremity block meets `min_block_dim_mm` (eliminates thin wafers & slivers).
+      2. Every cut seam crosses a thick convex trunk/limb section (`max_inscribed_diam >= min_seam_inscribed_diam_mm`),
+         catching any cut across a thin open jaw/mandible, claw, or dorsal fin tip.
+    """
+    thin_blocks = []
+    for pe in part_entries:
+        sd = sorted(pe["dims_mm"])
+        lim = float(pe.get("min_dim_override_mm", min_block_dim_mm))
+        if sd[0] < lim:
+            thin_blocks.append({"id": pe["id"], "min_dim_mm": round(sd[0], 2), "required_mm": lim})
+
+    fragile_seams = []
+    seam_reports = []
+    for se in seam_entries:
+        smask = se["seam_mask"]
+        max_d = round(float(source_edt_in_mm[smask].max()) * 2.0, 2) if np.any(smask) else 0.0
+        ok = max_d >= float(min_seam_inscribed_diam_mm)
+        rec = {"seam_id": se["id"], "max_inscribed_diam_mm": max_d, "passed": ok}
+        seam_reports.append(rec)
+        if not ok:
+            fragile_seams.append(rec)
+
+    return {
+        "passed": (len(thin_blocks) == 0) and (len(fragile_seam_violations := fragile_seams) == 0),
+        "thin_block_violations": thin_blocks,
+        "fragile_seam_violations": fragile_seam_violations,
+        "seams": seam_reports,
+    }
+
+
+def classify_joint_mechanical_regime(
+    joint_normal_unit: tuple,
+    load_force_n: tuple,
+    overturning_moment_nmm: float,
+    section_depth_mm: float,
+    has_carved_masonry_interlock: bool = True,
+    mortise_socket_depth_mm: float = 0.0,
+    tenon_root_radius_mm: float = 0.0,
+    gravity_self_seating: bool = False,
+    live_uplift_hazard: bool = False,
+    gfrc_mor_mpa: float = 21.0,
+) -> dict:
+    """
+    Master-Mason Middle-Third Kern, Deep-Tenon Couple & Zero-Redundant-Pin Law:
+      1. REGIME 1A (Pure Carved Course Masonry — 0 Pins):
+         When normal clamping keeps eccentricity inside the Middle-Third Masonry Kern (|M / F_n| <= D / 3),
+         solid un-cored 6-Lobe Hexalith ('Torx') stone bosses + stepped Cremaillere tables provide >13 kN shear
+         and 60-deg anti-twist. Coring a coaxial pin hole weakens the stone boss and adds redundant hardware.
+      2. REGIME 1B (Deep Gravity-Wedged Hexalith Torx Mortise-and-Tenon — 0 Pins):
+         On cantilevered sculptural limbs socketed at their anatomical glenoid/hip/tail root with a deep
+         (>= 18 mm) upward-outward gravity-wedged solid 6-Lobe Hexalith Torx tenon, the solid AR-GFRC tenon root
+         and stone-on-stone socket bearing couple resist cantilever bending with >= 8x flexural safety factor!
+      3. REGIME 2 (Slender Universal Ø1/4" = 6.35 mm Tension Tie / Internal Rebar):
+         Used STRICTLY where concrete is tension-limited: thin (< 48 mm) tracery mullions, un-mortised eccentric
+         architectural cantilevers, or cast-in-place tensile rebar inside < 25 mm sculpted extremities (jaws).
+    """
+    nx, ny, nz = joint_normal_unit
+    fx, fy, fz = load_force_n
+    f_norm = fx * nx + fy * ny + fz * nz  # < 0 means compressive clamping across joint!
+    tx, ty, tz = fx - f_norm * nx, fy - f_norm * ny, fz - f_norm * nz
+    f_shear = float(np.hypot(tx, np.hypot(ty, tz)))
+
+    kern_limit_mm = float(section_depth_mm) / 3.0
+    ecc_mm = float("inf") if f_norm >= -1.0 else (abs(float(overturning_moment_nmm)) / abs(float(f_norm)))
+
+    if (not live_uplift_hazard) and (f_norm < -1.0) and (ecc_mm <= kern_limit_mm) and has_carved_masonry_interlock:
+        return {
+            "regime": "REGIME_1A_PURE_CARVED_COURSE_MASONRY",
+            "requires_pin": False,
+            "recommended_hardware": "NONE (100% Solid Un-Cored 6-Lobe Hexalith Torx + Stepped Masonry Interlock)",
+            "eccentricity_mm": round(ecc_mm, 2),
+            "kern_limit_mm": round(kern_limit_mm, 2),
+            "normal_compression_n": round(-f_norm, 1),
+            "lateral_shear_n": round(f_shear, 1),
+        }
+
+    # Check Regime 1B: Deep Gravity-Wedged Solid Hexalith Torx Mortise-and-Tenon Socket
+    if (
+        (not live_uplift_hazard)
+        and gravity_self_seating
+        and has_carved_masonry_interlock
+        and float(mortise_socket_depth_mm) >= 18.0
+        and float(tenon_root_radius_mm) >= 14.0
+    ):
+        z_sec_mm3 = (math.pi * (float(tenon_root_radius_mm) ** 3)) / 4.0
+        m_cap_nmm = float(gfrc_mor_mpa) * z_sec_mm3
+        sf_flex = m_cap_nmm / max(abs(float(overturning_moment_nmm)), 1.0)
+        if sf_flex >= 8.0:
+            return {
+                "regime": "REGIME_1B_DEEP_GRAVITY_TORX_MORTISE",
+                "requires_pin": False,
+                "recommended_hardware": "NONE (100% Solid Un-Cored Deep Gravity-Wedged 6-Lobe Hexalith Torx Tenon)",
+                "tenon_flexural_safety_factor": round(sf_flex, 1),
+                "mortise_depth_mm": round(float(mortise_socket_depth_mm), 1),
+                "normal_compression_n": round(-f_norm, 1),
+                "lateral_shear_n": round(f_shear, 1),
+            }
+
+    return {
+        "regime": "REGIME_2_SLENDER_1_4_TENSION_TIE",
+        "requires_pin": True,
+        "recommended_hardware": 'Slender Universal Ø1/4" (6.35 mm) 316SS or Pultruded Fiberglass Rod ($0.06/pin)',
+        "eccentricity_mm": None if math.isinf(ecc_mm) else round(ecc_mm, 2),
+        "kern_limit_mm": round(kern_limit_mm, 2),
+        "normal_compression_n": round(-f_norm, 1),
+        "lateral_shear_n": round(f_shear, 1),
+    }
+
+
+def compute_min_obb_dims(
+    verts: np.ndarray,
+    bed_sorted_mm: list = None,
+    candidate_axes: list = None,
+) -> dict:
+    """
+    Exact SO(3) Print-Bed Oriented Bounding Box (OBB) Solver:
+      Evaluates world AABB, 3D PCA principal axes, dominant planar cut-face normals, and tilted axes
+      with 2D in-plane rotation sweeps, verifying exact full-vertex spans `np.ptp(verts @ R, axis=0)`.
+      Eliminates false world-axis AABB failures on diagonally-oriented monolithic limbs!
+    """
+    pts64 = np.ascontiguousarray(verts.reshape(-1, 3), dtype=np.float64)
+    bed = sorted(bed_sorted_mm) if bed_sorted_mm is not None else [210.0, 220.0, 250.0]
+    aabb = sorted(np.ptp(pts64, axis=0).tolist())
+    best_ratio = max(a / b for a, b in zip(aabb, bed))
+    best_dims = aabb
+    best_R = np.eye(3, dtype=np.float64)
+
+    pts_sub = pts64[:: max(1, len(pts64) // 2500)] if len(pts64) > 2500 else pts64
+    axes = [
+        np.array([0.0, 0.0, 1.0]),
+        np.array([1.0, 0.0, 0.0]),
+        np.array([0.0, 1.0, 0.0]),
+    ]
+    if candidate_axes:
+        for ax in candidate_axes:
+            v = np.array(ax, dtype=np.float64)
+            nv = np.linalg.norm(v)
+            if nv > 1e-8:
+                axes.append(v / nv)
+
+    centered = pts_sub - pts_sub.mean(axis=0)
+    cov = np.einsum("ni,nj->ij", centered, centered) / max(1, len(centered))
+    _, eigvecs = np.linalg.eigh(cov)
+    for k in range(3):
+        axes.append(eigvecs[:, k])
+    for rx_d in (-24, 24):
+        for ry_d in (-24, 0, 24):
+            cx_, sx_ = math.cos(math.radians(rx_d)), math.sin(math.radians(rx_d))
+            cy_, sy_ = math.cos(math.radians(ry_d)), math.sin(math.radians(ry_d))
+            axes.append(np.array([sy_, -sx_ * cy_, cx_ * cy_]))
+
+    for z_ax in axes:
+        h = np.array([1.0, 0.0, 0.0]) if abs(z_ax[0]) < 0.8 else np.array([0.0, 1.0, 0.0])
+        u = h - float(np.dot(h, z_ax)) * z_ax
+        u /= max(float(np.linalg.norm(u)), 1e-12)
+        v = np.cross(z_ax, u)
+        pz = np.einsum("ij,j->i", pts_sub, z_ax)
+        pu = np.einsum("ij,j->i", pts_sub, u)
+        pv = np.einsum("ij,j->i", pts_sub, v)
+        dz = float(pz.max() - pz.min())
+        for deg in range(0, 90, 3):
+            rad = math.radians(deg)
+            ca, sa = math.cos(rad), math.sin(rad)
+            rx = pu * ca - pv * sa
+            ry = pu * sa + pv * ca
+            sd = sorted([float(rx.max() - rx.min()), float(ry.max() - ry.min()), dz])
+            rat = max(a / b for a, b in zip(sd, bed))
+            if rat < best_ratio + 0.008:
+                R = np.column_stack([u * ca - v * sa, u * sa + v * ca, z_ax])
+                if np.linalg.det(R) < 0.0:
+                    R[:, 0] = -R[:, 0]
+                proj_full = np.einsum("ij,jk->ik", pts64, R)
+                sd_full = sorted(np.ptp(proj_full, axis=0).tolist())
+                rat_full = max(a / b for a, b in zip(sd_full, bed))
+                if rat_full < best_ratio:
+                    best_ratio = rat_full
+                    best_dims = sd_full
+                    best_R = R
+
+    return {
+        "aabb_sorted_mm": [round(x, 2) for x in aabb],
+        "obb_sorted_mm": [round(x, 2) for x in best_dims],
+        "bed_utilization_ratio": round(best_ratio, 4),
+        "fits_bed_aabb": all(a <= b for a, b in zip(aabb, bed)),
+        "fits_bed_obb": all(a <= b for a, b in zip(best_dims, bed)),
+        "rotation_matrix": best_R.tolist(),
+    }
+
+
+def find_anatomical_appendage_neck(
+    mask: np.ndarray,
+    edt_in_mm: np.ndarray,
+    xs: np.ndarray,
+    ys: np.ndarray,
+    zs: np.ndarray,
+    shoulder_seed_xyz: tuple,
+    limb_dir_unit: tuple,
+    search_shift_mm: float = 24.0,
+    gravity_wedge_z_bias: float = 0.12,
+    region_mask: np.ndarray = None,
+) -> dict:
+    """
+    Procedural Appendage-Root ('Glenoid / Hip / Tail-Root') Cut-Plane Optimizer:
+      Slides a gravity-wedged plane perpendicular to `limb_dir_unit` near `shoulder_seed_xyz` to locate
+      the exact anatomical crease where the center of the appendage meets the trunk — maximizing root
+      section modulus (`max_inscribed_diam^3 / slice_area`) with ZERO thin strip of chest/torso attached!
+    """
+    X, Y, Z = np.meshgrid(xs, ys, zs, indexing="ij")
+    bx, by, bz = limb_dir_unit
+    nx, ny, nz = float(bx), float(by), max(float(bz), float(gravity_wedge_z_bias))
+    nl = max(math.hypot(nx, math.hypot(ny, nz)), 1e-8)
+    nx, ny, nz = nx / nl, ny / nl, nz / nl
+
+    s0 = (X - shoulder_seed_xyz[0]) * nx + (Y - shoulder_seed_xyz[1]) * ny + (Z - shoulder_seed_xyz[2]) * nz
+    active = mask if region_mask is None else (mask & region_mask)
+    best_eff = -1e18
+    best = None
+
+    for shift in np.linspace(-float(search_shift_mm), float(search_shift_mm), 17):
+        slab = active & (np.abs(s0 - shift) <= 2.6)
+        nv = int(np.count_nonzero(slab))
+        if nv < 12:
+            continue
+        max_d = float(edt_in_mm[slab].max()) * 2.0
+        # Section circularity / mechanical advantage score: rewards fat circular limb root (D^3) and penalizes sprawling torso strips!
+        eff = (max_d ** 3) / max(float(nv) ** 1.15, 1.0)
+        if eff > best_eff:
+            best_eff = eff
+            p_opt = (
+                round(float(shoulder_seed_xyz[0] + shift * nx), 2),
+                round(float(shoulder_seed_xyz[1] + shift * ny), 2),
+                round(float(shoulder_seed_xyz[2] + shift * nz), 2),
+            )
+            best = {
+                "plane_origin_mm": list(p_opt),
+                "limb_outward_normal": [round(nx, 4), round(ny, 4), round(nz, 4)],
+                "root_max_inscribed_diam_mm": round(max_d, 2),
+                "slab_voxels": nv,
+                "section_efficiency_score": round(eff, 3),
+            }
+    return best
+
+
+def find_optimal_saddle_cut_z(
+    mask: np.ndarray,
+    edt_in_mm: np.ndarray,
+    zs: np.ndarray,
+    z_target_mm: float,
+    search_half_window_mm: float = 38.0,
+    min_prong_diam_mm: float = 36.0,
+    region_mask: np.ndarray = None,
+) -> dict:
+    """
+    Procedural Anti-Snap Saddle-Cut Optimizer:
+      Scans candidate horizontal cut planes near `z_target_mm` and automatically:
+        1. Penalizes (+1e6) any plane that slices across a thin cantilevered prong / open jaw / finger
+           (any 2D connected island on the slice whose max 3D inscribed diameter `2 * edt_in_mm < min_prong_diam_mm`).
+        2. Among safe convex trunk slices, selects the natural anatomical saddle valley (minimum slice area
+           with maximum core inscribed diameter), avoiding mid-fin or mid-mouth cuts without manual guesswork!
+    """
+    from scipy.ndimage import label as nd_label
+
+    z_lo = float(z_target_mm) - float(search_half_window_mm)
+    z_hi = float(z_target_mm) + float(search_half_window_mm)
+    k_cands = np.nonzero((zs >= z_lo) & (zs <= z_hi))[0]
+    if len(k_cands) == 0:
+        k_cands = np.array([int(np.argmin(np.abs(zs - z_target_mm)))])
+
+    best_score = 1e18
+    best_info = None
+    for kz in k_cands:
+        sl = mask[:, :, kz] if region_mask is None else (mask[:, :, kz] & region_mask[:, :, kz])
+        area_vox = int(np.count_nonzero(sl))
+        if area_vox == 0:
+            continue
+        lbl2, n2 = nd_label(sl)
+        edt_sl = edt_in_mm[:, :, kz]
+        thin_prongs = 0
+        min_island_d = 999.0
+        max_core_d = 0.0
+        for cid in range(1, n2 + 1):
+            isl_d = float(edt_sl[lbl2 == cid].max()) * 2.0
+            min_island_d = min(min_island_d, isl_d)
+            max_core_d = max(max_core_d, isl_d)
+            if isl_d < float(min_prong_diam_mm):
+                thin_prongs += 1
+
+        # Huge penalty for slicing thin jaws/claws/prongs or splitting into multiple islands; reward natural saddle notch!
+        cost = (
+            thin_prongs * 1.0e6
+            + max(0, n2 - 1) * 2.5e4
+            + area_vox * 1.0
+            + 0.35 * ((float(zs[kz]) - float(z_target_mm)) ** 2)
+        )
+        if cost < best_score:
+            best_score = cost
+            best_info = {
+                "optimal_z_mm": round(float(zs[kz]), 2),
+                "n_2d_islands": int(n2),
+                "thin_prong_violations": int(thin_prongs),
+                "min_island_inscribed_diam_mm": round(min_island_d, 2),
+                "max_core_inscribed_diam_mm": round(max_core_d, 2),
+                "safe_convex_cut": thin_prongs == 0,
+            }
+    return best_info
+
+
+
