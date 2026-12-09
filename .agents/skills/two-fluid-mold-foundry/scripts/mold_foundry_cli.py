@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Two-Fluid Silicone & Concrete Mold Foundry CLI (`mold_foundry_cli.py` — V11D Zero-Fold & Bundle-Quarantine Edition).
+Two-Fluid Silicone & Concrete Mold Foundry CLI (`mold_foundry_cli.py` — V12 Zero-Fold, Leak-Stop & Ergonomic Edition).
 
 Subcommands (all write structured JSON to `--output`):
   - `stl-audit`             : Audits binary STLs for closed 2-manifold topology & sorted 3-axis printer bed fit (e.g. Prusa MK3 250,210,210).
@@ -8,8 +8,10 @@ Subcommands (all write structured JSON to `--output`):
   - `buoyancy`              : Computes Archimedes float & dynamic concrete vibration uplift forces vs. M6 hold-down bolt preload.
   - `mix-recipe`            : Computes exact Shore 25A–30A platinum silicone (Part A + B) & low-w/c GFRC concrete + AR fiber + pigment weights.
   - `kinematic-audit`       : Audits multi-part `.stl` assemblies for 16-pose swept rigid-body insertion collisions & mold-strip demold undercuts.
+  - `stereotomy-audit`      : Mesh-agnostic Master-Mason anti-snap, wafer, volume-conservation & pin-economy stereotomy gatekeeper.
   - `bundle-audit`          : Verifies version tags in filenames & 80-byte STL headers, outputs cm pocket-ruler dims, and asserts 0 SHA-256 cross-version overlap.
-  - `scaffold`              : Scaffolds a new V11C Smooth Two-Fluid Mold & Mold-Native Concrete CAD project (`sdf_callable_to_smooth_mesh`).
+  - `ergonomics-audit`      : V12 4-gate ergonomic & leak-stop verifier: dedicated pour funnels/risers, baseplate corner anti-lift (+ STL 4-quadrant PEI contact), round bead-and-cove labyrinth seals, and one-handed captive M6 hex-nut garages.
+  - `scaffold`              : Scaffolds a new V12 Smooth Two-Fluid Mold & Mold-Native Concrete CAD project (`sdf_callable_to_smooth_mesh`).
 """
 
 import argparse
@@ -350,30 +352,32 @@ def cmd_scaffold(args):
 
     starter_code = f'''#!/usr/bin/env python3
 """
-Starter V11C Smooth Two-Fluid Silicone + Mold-Native Concrete Project (Target Bed Sorted Limit: {bed_sorted} mm).
+Starter V12 Smooth, Leak-Stop & Ergonomic Two-Fluid Silicone + Concrete Project (Target Bed Sorted Limit: {bed_sorted} mm).
 Enforces:
   1. 0 concrete voxels within 4.0 mm of 3D-printed plastic (`binary_dilation`)
   2. 0 overlapping voxels across all closed mold assembly states (`check_pairwise_disjoint`)
   3. 0 swept-volume mold extraction undercut voxels (`swept_undercut_count`)
   4. 0 16-pose swept real-world assembly collisions (`verify_swept_assembly_trajectory`)
-  5. Zero 0-deg cylindrical concrete bores: use >=8-deg gumdrop sockets (`sdf_drafted_cone_socket`, L/D<=1.2) & >=12-deg open U-troughs (`sdf_open_u_trough`)
-  6. Sub-micron Newton+QEM smooth chamfers & circular bores (`sdf_callable_to_smooth_mesh`)
-  7. Outer-wall-down zero-support wing orientations + Dual-Pin Ejector Press Stand.
+  5. Sub-micron Newton+QEM smooth chamfers & circular bores (`sdf_callable_to_smooth_mesh`)
+  6. Outer-wall-down zero-support wing orientations + Dual-Pin Ejector Press Stand
+  7. V12 Ergonomics: >=24 mm wide-mouth pour funnels (`>=1200 mm^2`), R>=18 mm + 0.60 mm mouse-ear baseplates,
+     round bead-and-cove labyrinth seams, and 10.45 mm one-handed captive M6 hex-nut garages.
 """
 import os
 import numpy as np
 from scipy.ndimage import binary_dilation
 from cad_engine import (
     sdf_box, sdf_cyl_x, sdf_cyl_y, sdf_cyl_z, sdf_bed_chamfered_plate_y, sdf_cone_pin_y,
-    sdf_drafted_cone_socket, sdf_open_u_trough,
+    sdf_mouse_ear_disc_y, sdf_captive_hex_nut_pocket,
+    sdf_quadratic_bezier_rib, sdf_smooth_vine_blend, detect_trapped_air_maxima_3d,
     sdf_diff, sdf_intersect, sdf_union, sdf_callable_to_smooth_mesh, write_binary_stl,
-    swept_undercut_count, check_pairwise_disjoint, verify_swept_assembly_trajectory,
+    swept_undercut_count, check_pairwise_disjoint,
 )
 
 BED_SORTED_MM = {bed_sorted}
 
 if __name__ == "__main__":
-    print("Ready to define V11C Smooth Two-Fluid & Mold-Native Concrete CSG solids with BED_SORTED_MM =", BED_SORTED_MM)
+    print("Ready to define V12 Smooth & Leak-Stop Two-Fluid Mold CSG solids with BED_SORTED_MM =", BED_SORTED_MM)
 '''
     starter_path = os.path.join(tdir, "build_project.py")
     with open(starter_path, "w", encoding="utf-8") as f:
@@ -387,7 +391,7 @@ if __name__ == "__main__":
     os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
     with open(args.output, "w", encoding="utf-8") as f:
         json.dump(payload, f, indent=2)
-    print(f"Success! Scaffolded V11C Smooth Two-Fluid Mold project at {tdir} (report: {args.output})")
+    print(f"Success! Scaffolded V12 Smooth Two-Fluid Mold project at {tdir} (report: {args.output})")
 
 
 def _load_stl_tris(path: str) -> np.ndarray:
@@ -536,7 +540,6 @@ def cmd_kinematic_audit(args):
                 acc_raw |= mask
                 acc_core |= core
 
-            # Optional per-cheek silicone/mold demold undercut checks on this concrete part
             cheek_rows = []
             undercut_total = 0
             if pt.get("mold_pulls"):
@@ -668,12 +671,9 @@ def cmd_stereotomy_audit(args):
         stone_masks.append((sf, m, sdims, vol))
         if not args.source_stl:
             src_mask |= m
-        # Natural narrow extremities (like a tail tip) have small volume AND naturally narrow source cross-section;
-        # check against `--min-block-mm` unless whole cross-section in source scan is naturally narrower!
         if sdims[0] < float(args.min_block_mm):
             src_sub = distance_transform_edt(src_mask, sampling=pitch)[m] if np.any(m) else np.array([0.0])
             nat_max_d = float(src_sub.max()) * 2.0 if src_sub.size > 0 else 0.0
-            # Only flag if the source anatomy was thick (>= min_block_mm + 15) yet we sliced a thin wafer out of it!
             if nat_max_d >= float(args.min_block_mm) + 12.0:
                 thin_violations.append({
                     "file": sf,
@@ -685,7 +685,6 @@ def cmd_stereotomy_audit(args):
         src_mask = binary_closing(src_mask, iterations=2)
     edt_src = distance_transform_edt(src_mask, sampling=pitch)
 
-    # Automatically discover all physical inter-block seams via 3D dilation overlap!
     dilated = [(sf, binary_dilation(m, iterations=2)) for sf, m, _, _ in stone_masks]
     discovered_seams = []
     fragile_seams = []
@@ -698,7 +697,6 @@ def cmd_stereotomy_audit(args):
             if nvox < 12:
                 continue
             max_d = round(float(edt_src[seam_vox].max()) * 2.0, 2)
-            # Check connected seam patches for severed thin prongs (e.g. a cut crossing both neck AND open lower jaw!)
             lbl_s, n_s = nd_label(seam_vox)
             severed_prongs = []
             for cid in range(1, n_s + 1):
@@ -752,7 +750,6 @@ def cmd_stereotomy_audit(args):
         f"Success! Stereotomy audit passed: {len(stone_files)} blocks, {len(discovered_seams)} seams verified "
         f"(0 wafers, 0 snap-prongs, vol_ratio={vol_ratio}, pins={len(pin_files)}). Report: {args.output}"
     )
-
 
 
 def cmd_bundle_audit(args):
@@ -849,8 +846,461 @@ def cmd_bundle_audit(args):
     )
 
 
+def _clip_poly_halfplane(poly: list, axis: int, bound: float, keep_ge: bool) -> list:
+    if not poly:
+        return []
+    out = []
+    n = len(poly)
+    for i in range(n):
+        a = poly[i]
+        b = poly[(i + 1) % n]
+        va, vb = a[axis], b[axis]
+        in_a = (va >= bound) if keep_ge else (va <= bound)
+        in_b = (vb >= bound) if keep_ge else (vb <= bound)
+        if in_a and in_b:
+            out.append(b)
+        elif in_a and (not in_b):
+            t = (bound - va) / (vb - va) if abs(vb - va) > 1e-12 else 0.0
+            out.append((a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])))
+        elif (not in_a) and in_b:
+            t = (bound - va) / (vb - va) if abs(vb - va) > 1e-12 else 0.0
+            out.append((a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])))
+            out.append(b)
+    return out
+
+
+def _compute_bed_quadrant_area_cm2(bed_tris_xy: np.ndarray, x_lo: float, x_hi: float, y_lo: float, y_hi: float) -> float:
+    """Exact 2D Sutherland-Hodgman clipped triangle area (`cm^2`) inside `[x_lo, x_hi] x [y_lo, y_hi]`."""
+    if bed_tris_xy.shape[0] == 0:
+        return 0.0
+    tx_min = bed_tris_xy[:, :, 0].min(axis=1)
+    tx_max = bed_tris_xy[:, :, 0].max(axis=1)
+    ty_min = bed_tris_xy[:, :, 1].min(axis=1)
+    ty_max = bed_tris_xy[:, :, 1].max(axis=1)
+
+    overlap = (tx_max > x_lo) & (tx_min < x_hi) & (ty_max > y_lo) & (ty_min < y_hi)
+    sub = bed_tris_xy[overlap]
+    if sub.shape[0] == 0:
+        return 0.0
+
+    full_in = (
+        (sub[:, :, 0].min(axis=1) >= x_lo)
+        & (sub[:, :, 0].max(axis=1) <= x_hi)
+        & (sub[:, :, 1].min(axis=1) >= y_lo)
+        & (sub[:, :, 1].max(axis=1) <= y_hi)
+    )
+    in_tris = sub[full_in]
+    area_mm2 = 0.0
+    if in_tris.shape[0] > 0:
+        dx1 = in_tris[:, 1, 0] - in_tris[:, 0, 0]
+        dy1 = in_tris[:, 1, 1] - in_tris[:, 0, 1]
+        dx2 = in_tris[:, 2, 0] - in_tris[:, 0, 0]
+        dy2 = in_tris[:, 2, 1] - in_tris[:, 0, 1]
+        area_mm2 += 0.5 * float(np.sum(np.abs(dx1 * dy2 - dx2 * dy1)))
+
+    for tri in sub[~full_in]:
+        poly = [(float(tri[0, 0]), float(tri[0, 1])), (float(tri[1, 0]), float(tri[1, 1])), (float(tri[2, 0]), float(tri[2, 1]))]
+        poly = _clip_poly_halfplane(poly, 0, x_lo, True)
+        poly = _clip_poly_halfplane(poly, 0, x_hi, False)
+        poly = _clip_poly_halfplane(poly, 1, y_lo, True)
+        poly = _clip_poly_halfplane(poly, 1, y_hi, False)
+        if len(poly) >= 3:
+            acc = 0.0
+            m = len(poly)
+            for k in range(m):
+                x0, y0 = poly[k]
+                x1, y1 = poly[(k + 1) % m]
+                acc += x0 * y1 - x1 * y0
+            area_mm2 += 0.5 * abs(acc)
+
+    return area_mm2 / 100.0
+
+
+def _audit_baseplate_stl_corners(stl_path: str) -> dict:
+    fsize = os.path.getsize(stl_path)
+    with open(stl_path, "rb") as f:
+        hdr = f.read(84)
+        if len(hdr) < 84:
+            raise ValueError(f"{stl_path}: truncated binary STL (<84 bytes)")
+        nt = struct.unpack("<I", hdr[80:84])[0]
+        if fsize != 84 + 50 * nt:
+            raise ValueError(f"{stl_path}: byte mismatch {fsize} != {84 + 50 * nt}")
+        dt = np.dtype([("n", "<f4", (3,)), ("v", "<f4", (3, 3)), ("attr", "<u2")])
+        arr = np.fromfile(f, dtype=dt, count=nt)
+
+    v = arr["v"].astype(np.float64)
+    vf = v.reshape(-1, 3)
+    xmin, ymin, zmin = vf.min(axis=0).tolist()
+    xmax, ymax, zmax = vf.max(axis=0).tolist()
+    span_x = xmax - xmin
+    span_y = ymax - ymin
+    x_mid = 0.5 * (xmin + xmax)
+    y_mid = 0.5 * (ymin + ymax)
+
+    v0, v1, v2 = v[:, 0], v[:, 1], v[:, 2]
+    cr = np.cross(v1 - v0, v2 - v0)
+    areas = 0.5 * np.linalg.norm(cr, axis=1)
+    nz = cr[:, 2] / np.maximum(2.0 * areas, 1e-12)
+    tri_z_max = np.maximum(v0[:, 2], np.maximum(v1[:, 2], v2[:, 2]))
+
+    first_layer_mask = (tri_z_max <= 0.12) & (nz < -0.85)
+    bed_tris_xy = v[first_layer_mask, :, :2]
+    total_bed_cm2 = float(np.sum(areas[first_layer_mask]) / 100.0)
+
+    qx_lo = x_mid - 0.25 * span_x
+    qx_hi = x_mid + 0.25 * span_x
+    qy_lo = y_mid - 0.25 * span_y
+    qy_hi = y_mid + 0.25 * span_y
+
+    quads = {
+        "neg_x_neg_y_cm2": round(_compute_bed_quadrant_area_cm2(bed_tris_xy, xmin - 1.0, qx_lo, ymin - 1.0, qy_lo), 3),
+        "pos_x_neg_y_cm2": round(_compute_bed_quadrant_area_cm2(bed_tris_xy, qx_hi, xmax + 1.0, ymin - 1.0, qy_lo), 3),
+        "neg_x_pos_y_cm2": round(_compute_bed_quadrant_area_cm2(bed_tris_xy, xmin - 1.0, qx_lo, qy_hi, ymax + 1.0), 3),
+        "pos_x_pos_y_cm2": round(_compute_bed_quadrant_area_cm2(bed_tris_xy, qx_hi, xmax + 1.0, qy_hi, ymax + 1.0), 3),
+    }
+    min_q = min(quads.values())
+    z0_ok = abs(zmin) <= 0.12
+    quads_ok = z0_ok and all(val >= 4.0 - 1e-6 for val in quads.values())
+
+    return {
+        "stl_inspected": True,
+        "resolved_stl_path": stl_path,
+        "z_min_mm": round(zmin, 4),
+        "xy_span_mm": [round(span_x, 2), round(span_y, 2)],
+        "total_first_layer_bed_cm2": round(total_bed_cm2, 2),
+        "corner_quadrant_bed_cm2": quads,
+        "min_corner_quadrant_cm2": round(min_q, 3),
+        "stl_corner_contact_passed": quads_ok,
+    }
+
+
+def _norm_pour_stage(raw_stage: str) -> str:
+    s = str(raw_stage).strip().lower().replace("_", "-")
+    if "1a" in s:
+        return "Gen-1A"
+    if "1b" in s:
+        return "Gen-1B"
+    if "gen-2" in s or "gen2" in s or s == "2":
+        return "Gen-2"
+    return str(raw_stage).strip()
+
+
+def cmd_ergonomics_audit(args):
+    """
+    V12 Deterministic 4-Gate Ergonomic, Anti-Lift & Leak-Stop Foundry Verifier:
+      a) Dedicated Pour-In Funnel Gate (`pour_funnels`):
+         Every pour stage (`Gen-1A`, `Gen-1B`, `Gen-2`) has `min(w, d) >= 24.0 mm`, `w * d >= 1200.0 mm^2`,
+         `funnel_wall_draft_deg >= 35.0`, and opposite air-vent/sight riser (`riser_area_mm2 >= 250.0` or `chimney_count >= 3`).
+      b) Baseplate Corner Anti-Lift Gate (`baseplates`):
+         `outer_corner_radius_mm >= 16.0`, `mouse_ear_diam_mm >= 20.0`, `0.40 <= mouse_ear_height_mm <= 0.85`,
+         `through_edge_kerfs == true`, `diagonal_corner_kerfs == true`, PLUS if `stl_path` exists on disk,
+         loads binary `.stl` triangles at `z_min == 0` (`z_max_tri <= 0.12 mm`) and verifies `>= 4.0 cm^2`
+         real first-layer PEI bed contact in all 4 outer corner quadrants!
+      c) Round Bead-and-Cove Labyrinth Seal Gate (`interlocking_seams`):
+         `bead_radius_mm >= 1.2`, `bead_height_mm >= 1.0`, `clamping_land_gap_mm <= 0.15`,
+         `0.20 <= (cove_radius_mm - bead_radius_mm) <= 0.45`, and `0.20 <= (cove_depth_mm - bead_height_mm) <= 0.50`.
+      d) Zero-Force One-Handed Captive `M6` Nut & Bolt Gate (`captive_nuts`):
+         `10.30 <= across_flats_mm <= 10.65` (`10.45-10.60 mm` / `10.55 mm` nominal finger drop, `< 11.10 mm` hex anti-spin),
+         `5.50 <= slot_thickness_mm <= 6.60`, `entry_funnel_chamfer_mm >= 1.5`, `finger_reach_depth_mm <= 14.0`,
+         `6.50 <= bolt_bore_diam_mm <= 6.90`, `bolt_lead_in_chamfer_mm >= 1.2`,
+         `closed_bottom_floor == true`, and `bolt_passthrough_headroom_mm >= 6.0`.
+    """
+    eps = 1e-6
+    spec_path = os.path.abspath(args.spec_json)
+    spec_dir = os.path.dirname(spec_path)
+    with open(spec_path, "r", encoding="utf-8") as f:
+        raw = json.load(f)
+
+    # ---- Gate A: Dedicated Pour-In Funnel Gate ----
+    pour_funnels = raw.get("pour_funnels", [])
+    req_stages = raw.get("required_pour_stages", ["Gen-1A", "Gen-1B", "Gen-2"])
+    seen_stages = set()
+    funnel_rows = []
+    funnel_failures = []
+
+    for idx, pf in enumerate(pour_funnels):
+        raw_st = pf.get("stage", pf.get("pour_stage", pf.get("id", pf.get("name", f"funnel_{idx+1}"))))
+        norm_st = _norm_pour_stage(raw_st)
+        seen_stages.add(norm_st)
+
+        dims = pf.get("mouth_dims_mm", [0.0, 0.0])
+        w = float(dims[0]) if len(dims) >= 1 else 0.0
+        d = float(dims[1]) if len(dims) >= 2 else 0.0
+        min_wd = min(w, d)
+        area_wd = w * d
+        draft_deg = float(pf.get("funnel_wall_draft_deg", 0.0))
+        riser_area = float(pf.get("riser_area_mm2", 0.0))
+        chimney_cnt = int(pf.get("chimney_count", 0))
+
+        reasons = []
+        if len(dims) != 2 or min_wd < 24.0 - eps:
+            reasons.append(f"min(mouth_dims_mm)={min_wd:.2f} < 24.0 mm")
+        if area_wd < 1200.0 - eps:
+            reasons.append(f"mouth_area={area_wd:.1f} < 1200.0 mm^2")
+        if draft_deg < 35.0 - eps:
+            reasons.append(f"funnel_wall_draft_deg={draft_deg:.1f} < 35.0 deg")
+        if (riser_area < 250.0 - eps) and (chimney_cnt < 3):
+            reasons.append(f"ventilation insufficient (riser_area_mm2={riser_area:.1f} < 250.0 and chimney_count={chimney_cnt} < 3)")
+
+        ok = len(reasons) == 0
+        row = {
+            "stage": norm_st,
+            "name": pf.get("name", str(raw_st)),
+            "mouth_dims_mm": [round(w, 2), round(d, 2)],
+            "min_mouth_dim_mm": round(min_wd, 2),
+            "mouth_rect_area_mm2": round(area_wd, 1),
+            "funnel_wall_draft_deg": round(draft_deg, 2),
+            "riser_area_mm2": round(riser_area, 1),
+            "chimney_count": chimney_cnt,
+            "passed": ok,
+            "violations": reasons,
+        }
+        funnel_rows.append(row)
+        if not ok:
+            funnel_failures.append(row)
+
+    missing_stages = [st for st in req_stages if _norm_pour_stage(st) not in seen_stages]
+    gate_a_passed = (len(pour_funnels) > 0) and (len(missing_stages) == 0) and (len(funnel_failures) == 0)
+
+    # ---- Gate B: Baseplate Corner Anti-Lift Gate ----
+    baseplates = raw.get("baseplates", [])
+    bp_rows = []
+    bp_failures = []
+
+    for idx, bp in enumerate(baseplates):
+        bp_name = bp.get("name", bp.get("id", os.path.basename(bp.get("stl_path", f"baseplate_{idx+1}"))))
+        r_corner = float(bp.get("outer_corner_radius_mm", 0.0))
+        me_diam = float(bp.get("mouse_ear_diam_mm", 0.0))
+        me_h = float(bp.get("mouse_ear_height_mm", 0.0))
+        thru_kerf = bp.get("through_edge_kerfs") is True
+        diag_kerf = bp.get("diagonal_corner_kerfs") is True
+
+        reasons = []
+        if r_corner < 16.0 - eps:
+            reasons.append(f"outer_corner_radius_mm={r_corner:.2f} < 16.0 mm")
+        if me_diam < 20.0 - eps:
+            reasons.append(f"mouse_ear_diam_mm={me_diam:.2f} < 20.0 mm")
+        if not (0.40 - eps <= me_h <= 0.85 + eps):
+            reasons.append(f"mouse_ear_height_mm={me_h:.3f} outside [0.40, 0.85] mm")
+        if not thru_kerf:
+            reasons.append("through_edge_kerfs != true")
+        if not diag_kerf:
+            reasons.append("diagonal_corner_kerfs != true")
+
+        raw_stl = bp.get("stl_path", bp.get("stl", ""))
+        stl_info = {"stl_inspected": False, "resolved_stl_path": None}
+        if raw_stl:
+            cand = raw_stl if os.path.isabs(raw_stl) else os.path.join(spec_dir, raw_stl)
+            if not os.path.isfile(cand) and os.path.isfile(os.path.abspath(raw_stl)):
+                cand = os.path.abspath(raw_stl)
+            if os.path.isfile(cand):
+                stl_info = _audit_baseplate_stl_corners(cand)
+                if abs(stl_info["z_min_mm"]) > 0.12:
+                    reasons.append(f"STL z_min_mm={stl_info['z_min_mm']} != 0.0 (exceeds 0.12 mm)")
+                for qk, qv in stl_info["corner_quadrant_bed_cm2"].items():
+                    if qv < 4.0 - eps:
+                        reasons.append(f"STL quadrant {qk}={qv:.2f} cm^2 < 4.0 cm^2")
+            else:
+                stl_info["resolved_stl_path"] = cand
+                if bool(args.require_stl):
+                    reasons.append(f"stl_path missing on disk: {cand}")
+        elif bool(args.require_stl):
+            reasons.append("stl_path omitted under --require-stl")
+
+        ok = len(reasons) == 0
+        row = {
+            "name": bp_name,
+            "outer_corner_radius_mm": round(r_corner, 2),
+            "mouse_ear_diam_mm": round(me_diam, 2),
+            "mouse_ear_height_mm": round(me_h, 3),
+            "through_edge_kerfs": thru_kerf,
+            "diagonal_corner_kerfs": diag_kerf,
+            **stl_info,
+            "passed": ok,
+            "violations": reasons,
+        }
+        bp_rows.append(row)
+        if not ok:
+            bp_failures.append(row)
+
+    gate_b_passed = (len(baseplates) > 0) and (len(bp_failures) == 0)
+
+    # ---- Gate C: Round Bead-and-Cove Labyrinth Seal Gate ----
+    seams = raw.get("interlocking_seams", [])
+    req_seams = raw.get("required_seams", ["wing_x0_seam", "base_to_wing_perimeter"])
+    seam_rows = []
+    seam_failures = []
+    seam_ids_lower = []
+
+    for idx, sm in enumerate(seams):
+        sname = str(sm.get("seam_id", sm.get("id", sm.get("name", sm.get("seam", f"seam_{idx+1}")))))
+        seam_ids_lower.append(sname.lower())
+        bead_r = float(sm.get("bead_radius_mm", 0.0))
+        bead_h = float(sm.get("bead_height_mm", 0.0))
+        cove_r = float(sm.get("cove_radius_mm", 0.0))
+        cove_d = float(sm.get("cove_depth_mm", 0.0))
+        land_gap = float(sm.get("clamping_land_gap_mm", 999.0))
+
+        rad_clr = round(cove_r - bead_r, 6)
+        dep_clr = round(cove_d - bead_h, 6)
+
+        reasons = []
+        if bead_r < 1.2 - eps:
+            reasons.append(f"bead_radius_mm={bead_r:.3f} < 1.2 mm")
+        if bead_h < 1.0 - eps:
+            reasons.append(f"bead_height_mm={bead_h:.3f} < 1.0 mm")
+        if land_gap < -eps or land_gap > 0.15 + eps:
+            reasons.append(f"clamping_land_gap_mm={land_gap:.3f} > 0.15 mm (or negative)")
+        if not (0.20 - eps <= rad_clr <= 0.45 + eps):
+            reasons.append(f"radial slip (cove_r - bead_r)={rad_clr:.3f} outside [0.20, 0.45] mm")
+        if not (0.20 - eps <= dep_clr <= 0.50 + eps):
+            reasons.append(f"headroom (cove_d - bead_h)={dep_clr:.3f} outside [0.20, 0.50] mm")
+
+        ok = len(reasons) == 0
+        row = {
+            "seam": sname,
+            "bead_radius_mm": round(bead_r, 3),
+            "bead_height_mm": round(bead_h, 3),
+            "cove_radius_mm": round(cove_r, 3),
+            "cove_depth_mm": round(cove_d, 3),
+            "clamping_land_gap_mm": round(land_gap, 3),
+            "radial_slip_clearance_mm": round(rad_clr, 3),
+            "depth_headroom_clearance_mm": round(dep_clr, 3),
+            "passed": ok,
+            "violations": reasons,
+        }
+        seam_rows.append(row)
+        if not ok:
+            seam_failures.append(row)
+
+    missing_seams = [rs for rs in req_seams if not any(rs.lower() in sid for sid in seam_ids_lower)]
+    gate_c_passed = (len(seams) > 0) and (len(missing_seams) == 0) and (len(seam_failures) == 0)
+
+    # ---- Gate D: Zero-Force One-Handed Captive M6 Nut & Bolt Gate ----
+    nuts = raw.get("captive_nuts", [])
+    req_nut_locs = raw.get("required_captive_nut_locations", ["saddle_x4", "base_flange_x4", "wing_seam_x4", "cartridge_lock_x1"])
+    nut_rows = []
+    nut_failures = []
+    nut_ids_lower = []
+
+    for idx, nt in enumerate(nuts):
+        nloc = str(nt.get("location", nt.get("id", nt.get("name", f"nut_{idx+1}"))))
+        nut_ids_lower.append(nloc.lower())
+        af = float(nt.get("across_flats_mm", 0.0))
+        sth = float(nt.get("slot_thickness_mm", 0.0))
+        echamf = float(nt.get("entry_funnel_chamfer_mm", 0.0))
+        freach = float(nt.get("finger_reach_depth_mm", 999.0))
+        bbore = float(nt.get("bolt_bore_diam_mm", 0.0))
+        bchamf = float(nt.get("bolt_lead_in_chamfer_mm", 0.0))
+        closed_floor = nt.get("closed_bottom_floor") is True
+        passthrough_mm = float(nt.get("bolt_passthrough_headroom_mm", 0.0))
+        sill_mm = nt.get("retention_sill_height_mm", None)
+        mouth_lift_mm = nt.get("overhead_mouth_lift_clearance_mm", None)
+
+        reasons = []
+        if not (10.30 - eps <= af <= 10.65 + eps):
+            reasons.append(f"across_flats_mm={af:.3f} outside [10.30, 10.65] mm")
+        if af >= 11.10 - eps:
+            reasons.append(f"across_flats_mm={af:.3f} >= 11.10 mm (loses M6 11.55 mm corner anti-spin)")
+        if not (5.50 - eps <= sth <= 6.60 + eps):
+            reasons.append(f"slot_thickness_mm={sth:.3f} outside [5.50, 6.60] mm")
+        if echamf < 1.5 - eps:
+            reasons.append(f"entry_funnel_chamfer_mm={echamf:.2f} < 1.5 mm")
+        if freach < -eps or freach > 14.0 + eps:
+            reasons.append(f"finger_reach_depth_mm={freach:.2f} > 14.0 mm")
+        if not (6.50 - eps <= bbore <= 6.90 + eps):
+            reasons.append(f"bolt_bore_diam_mm={bbore:.3f} outside [6.50, 6.90] mm")
+        if bchamf < 1.2 - eps:
+            reasons.append(f"bolt_lead_in_chamfer_mm={bchamf:.2f} < 1.2 mm")
+        if not closed_floor:
+            reasons.append("closed_bottom_floor != true (nut can fall through bore)")
+        if passthrough_mm < 6.0 - eps:
+            reasons.append(f"bolt_passthrough_headroom_mm={passthrough_mm:.2f} < 6.0 mm")
+        if sill_mm is not None and not (0.65 - eps <= float(sill_mm) <= 1.15 + eps):
+            reasons.append(f"retention_sill_height_mm={float(sill_mm):.2f} outside [0.65, 1.15] mm")
+
+        ok = len(reasons) == 0
+        row = {
+            "location": nloc,
+            "across_flats_mm": round(af, 3),
+            "slip_vs_10mm_nut_mm": round(af - 10.0, 3),
+            "anti_spin_corner_margin_mm": round(11.547 - af, 3),
+            "slot_thickness_mm": round(sth, 3),
+            "entry_funnel_chamfer_mm": round(echamf, 2),
+            "finger_reach_depth_mm": round(freach, 2),
+            "bolt_bore_diam_mm": round(bbore, 3),
+            "bolt_lead_in_chamfer_mm": round(bchamf, 2),
+            "closed_bottom_floor": closed_floor,
+            "bolt_passthrough_headroom_mm": round(passthrough_mm, 2),
+            "retention_sill_height_mm": round(float(sill_mm), 2) if sill_mm is not None else None,
+            "overhead_mouth_lift_clearance_mm": round(float(mouth_lift_mm), 2) if mouth_lift_mm is not None else None,
+            "passed": ok,
+            "violations": reasons,
+        }
+        nut_rows.append(row)
+        if not ok:
+            nut_failures.append(row)
+
+    def _nut_family_present(req_token: str) -> bool:
+        tok = req_token.lower()
+        stem = tok.rsplit("_x", 1)[0] if "_x" in tok else tok
+        return any((tok in nid) or (stem in nid) for nid in nut_ids_lower)
+
+    missing_nut_locs = [rl for rl in req_nut_locs if not _nut_family_present(rl)]
+    gate_d_passed = (len(nuts) > 0) and (len(missing_nut_locs) == 0) and (len(nut_failures) == 0)
+
+    all_passed = gate_a_passed and gate_b_passed and gate_c_passed and gate_d_passed
+    payload = {
+        "spec_json": spec_path,
+        "version": "V12",
+        "passed": all_passed,
+        "gates": {
+            "pour_funnels_gate": {
+                "passed": gate_a_passed,
+                "missing_stages": missing_stages,
+                "checked_count": len(funnel_rows),
+                "failing_count": len(funnel_failures),
+                "funnels": funnel_rows,
+            },
+            "baseplate_corner_anti_lift_gate": {
+                "passed": gate_b_passed,
+                "checked_count": len(bp_rows),
+                "failing_count": len(bp_failures),
+                "baseplates": bp_rows,
+            },
+            "bead_and_cove_labyrinth_seal_gate": {
+                "passed": gate_c_passed,
+                "missing_seams": missing_seams,
+                "checked_count": len(seam_rows),
+                "failing_count": len(seam_failures),
+                "seams": seam_rows,
+            },
+            "captive_m6_nut_and_bolt_gate": {
+                "passed": gate_d_passed,
+                "missing_locations": missing_nut_locs,
+                "checked_count": len(nut_rows),
+                "failing_count": len(nut_failures),
+                "captive_nuts": nut_rows,
+            },
+        },
+    }
+    os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
+    with open(args.output, "w", encoding="utf-8") as f:
+        json.dump(payload, f, indent=2)
+
+    if not all_passed:
+        failed_gates = [k for k, v in payload["gates"].items() if not v["passed"]]
+        print(f"ERGONOMICS AUDIT FAILED: failed_gates={failed_gates}. Inspect {args.output}", file=sys.stderr)
+        sys.exit(1)
+    print(
+        f"Success! All 4 V12 ergonomics & leak-stop gates passed "
+        f"(funnels={len(funnel_rows)}, baseplates={len(bp_rows)}, seams={len(seam_rows)}, captive_nuts={len(nut_rows)}). "
+        f"Report: {args.output}"
+    )
+
+
 def main():
-    p = argparse.ArgumentParser(description="Two-Fluid Silicone & Concrete Mold Foundry CLI (V11D)")
+    p = argparse.ArgumentParser(description="Two-Fluid Silicone & Concrete Mold Foundry CLI (V12)")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     p_aud = sub.add_parser("stl-audit", help="Audit binary STLs for 2-manifold topology & 3-axis printer bed fit")
@@ -888,7 +1338,7 @@ def main():
     p_mix.add_argument("--output", required=True)
     p_mix.set_defaults(func=cmd_mix_recipe)
 
-    p_scaf = sub.add_parser("scaffold", help="Scaffold a new V11C Smooth Two-Fluid Silicone + Mold-Native Concrete CAD project")
+    p_scaf = sub.add_parser("scaffold", help="Scaffold a new V12 Smooth Two-Fluid Silicone + Mold-Native Concrete CAD project")
     p_scaf.add_argument("--target-dir", required=True)
     p_scaf.add_argument("--bed-mm", required=True, help="e.g. 250,210,210 for Prusa MK3")
     p_scaf.add_argument("--output", required=True)
@@ -921,6 +1371,15 @@ def main():
     p_bun.add_argument("--allow-untagged-header", action="store_true", help="Allow binary STL header to omit version tag if filename has it")
     p_bun.add_argument("--output", required=True)
     p_bun.set_defaults(func=cmd_bundle_audit)
+
+    p_erg = sub.add_parser(
+        "ergonomics-audit",
+        help="Audit V12 dedicated pour funnels, baseplate corner anti-lift (+ STL bed contact), bead-and-cove seals & captive M6 hex garages",
+    )
+    p_erg.add_argument("--spec-json", required=True, help="Path to V12 ergonomics & leak-stop JSON manifest")
+    p_erg.add_argument("--require-stl", action="store_true", help="Require every baseplate stl_path to exist on disk")
+    p_erg.add_argument("--output", required=True)
+    p_erg.set_defaults(func=cmd_ergonomics_audit)
 
     args = p.parse_args()
     args.func(args)

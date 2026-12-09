@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Two-Fluid Mold Foundry — V11C Watertight 256-Case SDF + Zero-Fold Spectral QEM Mesher + Physics Verifier Library.
+Two-Fluid Mold Foundry — V11C/V12 Watertight 256-Case SDF + Zero-Fold Spectral QEM Mesher + Physics Verifier Library.
 Guarantees:
 - Closed 2-manifold STL output (`0` boundary half-edges, `0` non-manifold edges, `0` degenerate faces).
 - V11C Spectral Null-Space QEM + Single-Owner Ridge Selection + 5-Stage Backtracking Guard (`sdf_callable_to_smooth_mesh`):
@@ -11,7 +11,6 @@ Guarantees:
 - Exact 3D swept-volume undercut verifier (`swept_undercut_count`) & multi-state pairwise clip auditor.
 """
 
-import math
 import os
 import struct
 import numpy as np
@@ -102,14 +101,8 @@ def _build_manifold_tables():
 TRI_TABLE, TRI_COUNTS, CENTROID_WEIGHTS = _build_manifold_tables()
 
 
-def _norm_bounds(bounds):
-    if len(bounds) == 6 and not isinstance(bounds[0], (tuple, list)):
-        return ((bounds[0], bounds[1]), (bounds[2], bounds[3]), (bounds[4], bounds[5]))
-    return bounds
-
-
 def make_grid(bounds, pitch: float):
-    (xmin, xmax), (ymin, ymax), (zmin, zmax) = _norm_bounds(bounds)
+    (xmin, xmax), (ymin, ymax), (zmin, zmax) = bounds
     xs = np.arange(xmin, xmax + pitch * 0.5, pitch, dtype=np.float32)
     ys = np.arange(ymin, ymax + pitch * 0.5, pitch, dtype=np.float32)
     zs = np.arange(zmin, zmax + pitch * 0.5, pitch, dtype=np.float32)
@@ -410,7 +403,7 @@ def sdf_callable_to_smooth_mesh(sdf_fn, bounds, pitch: float = 0.55, qem_passes:
          - `0.035 * lmax` smooth spectral rolloff on secondary/tertiary crease modes (`97%` crisp 45-deg snap)
       3. Per-vertex 5-stage backtracking guard (`dot >= 0.10`, `edots >= -0.45`, `aspect <= 13.5`) + smooth Newton polish.
     """
-    (x0, x1), (y0, y1), (z0, z1) = _norm_bounds(bounds)
+    (x0, x1), (y0, y1), (z0, z1) = bounds
     off = 0.371 * pitch
     xs = np.arange(x0 - off, x1 + pitch * 0.7, pitch, dtype=np.float32)
     ys = np.arange(y0 - off, y1 + pitch * 0.7, pitch, dtype=np.float32)
@@ -596,6 +589,211 @@ def sdf_cone_pin_y(X, Y, Z, cx, cz, y_tip, y_base, r_tip=2.5, r_base=5.0):
     return np.maximum(np.hypot(X - cx, Z - cz) - (r_tip + t * (r_base - r_tip)), np.maximum(y_tip - Y, Y - y_base))
 
 
+def sdf_mouse_ear_disc_y(X, Y, Z, cx, cz, y_bed, radius=11.0, height=0.60, sign_into_part=-1.0):
+    """V12 Built-in 0.60 mm sacrificial corner mouse-ear pad flush with the PEI bed plane."""
+    y0 = min(y_bed, y_bed + sign_into_part * height)
+    y1 = max(y_bed, y_bed + sign_into_part * height)
+    d_r = np.hypot(X - cx, Z - cz) - radius
+    d_y = np.abs(Y - 0.5 * (y0 + y1)) - 0.5 * (y1 - y0)
+    return np.hypot(np.maximum(d_r, 0.0), np.maximum(d_y, 0.0)) + np.minimum(np.maximum(d_r, d_y), 0.0)
+
+
+def sdf_captive_hex_nut_pocket(U, V, W, cu, cv, w_lo, w_hi, across_flats=10.55):
+    """
+    V12 Zero-Force Gravity-Cradled Captive M6 Hex-Nut Pocket SDF in local (U, V, W) coordinates:
+      - `across_flats=10.55` (`10.45..10.60 mm` finger-drop slip vs 10.00 mm M6 nut; `< 11.55 mm` hex corners lock 100% one-handed!)
+      - Pair with a closed bottom floor around the bolt bore, a 0.80-0.95 mm gravity-cradle retention sill (+1.1-1.4 mm mouth clearance),
+        and `>= 6.0 mm` unobstructed bolt pass-through tunnel past the nut.
+    """
+    du = np.abs(U - cu)
+    dv = np.abs(V - cv)
+    half_af = 0.5 * across_flats
+    d_hex = np.maximum(du, 0.5 * du + 0.86602540378 * dv) - half_af
+    dw = np.abs(W - 0.5 * (w_lo + w_hi)) - 0.5 * (w_hi - w_lo)
+    return np.hypot(np.maximum(d_hex, 0.0), np.maximum(dw, 0.0)) + np.minimum(np.maximum(d_hex, dw), 0.0)
+
+
+def sdf_quadratic_bezier_rib(X, Y, Z, p0, p1, p2, r0, r1, n_seg: int = 8):
+    """
+    Law 25 Vectorized Smooth Curved Tapered 3D Arch / Botanical Vine Rib SDF:
+      Evaluates an `n_seg`-chord polyline coarse initializer on Quadratic Bezier B(t) = (1-t)^2 p0 + 2(1-t)t p1 + t^2 p2
+      followed by 2 damped Gauss-Newton refinements on t in [0, 1] for C^infinity smooth ribs with linear radius taper r0 -> r1.
+    """
+    ax0, ay0, az0 = float(p0[0]), float(p0[1]), float(p0[2])
+    ax1, ay1, az1 = float(p1[0]), float(p1[1]), float(p1[2])
+    ax2, ay2, az2 = float(p2[0]), float(p2[1]), float(p2[2])
+    r0_f, r1_f = float(r0), float(r1)
+
+    n_s = max(4, int(n_seg))
+    ts = np.linspace(0.0, 1.0, n_s + 1, dtype=np.float32)
+    omt = 1.0 - ts
+    bx = omt * omt * ax0 + 2.0 * omt * ts * ax1 + ts * ts * ax2
+    by = omt * omt * ay0 + 2.0 * omt * ts * ay1 + ts * ts * ay2
+    bz = omt * omt * az0 + 2.0 * omt * ts * az1 + ts * ts * az2
+
+    best_d2 = np.full(X.shape, 1e30, dtype=np.float32)
+    best_t = np.zeros(X.shape, dtype=np.float32)
+
+    for k in range(n_s):
+        sx, sy, sz = float(bx[k]), float(by[k]), float(bz[k])
+        vx, vy, vz = float(bx[k + 1] - sx), float(by[k + 1] - sy), float(bz[k + 1] - sz)
+        vv = max(vx * vx + vy * vy + vz * vz, 1e-12)
+        u = np.clip(((X - sx) * vx + (Y - sy) * vy + (Z - sz) * vz) / vv, 0.0, 1.0)
+        dx = X - (sx + u * vx)
+        dy = Y - (sy + u * vy)
+        dz = Z - (sz + u * vz)
+        d2 = dx * dx + dy * dy + dz * dz
+        better = d2 < best_d2
+        best_d2 = np.where(better, d2, best_d2)
+        best_t = np.where(better, (float(k) + u) / float(n_s), best_t)
+
+    # 2 vectorized Gauss-Newton steps onto the exact analytical quadratic Bezier curve
+    d10x, d10y, d10z = 2.0 * (ax1 - ax0), 2.0 * (ay1 - ay0), 2.0 * (az1 - az0)
+    d21x, d21y, d21z = 2.0 * (ax2 - ax1), 2.0 * (ay2 - ay1), 2.0 * (az2 - az1)
+    ddx, ddy, ddz = d21x - d10x, d21y - d10y, d21z - d10z
+
+    t = best_t
+    for _ in range(2):
+        om = 1.0 - t
+        cx = om * om * ax0 + 2.0 * om * t * ax1 + t * t * ax2
+        cy = om * om * ay0 + 2.0 * om * t * ay1 + t * t * ay2
+        cz = om * om * az0 + 2.0 * om * t * az1 + t * t * az2
+        tx = om * d10x + t * d21x
+        ty = om * d10y + t * d21y
+        tz = om * d10z + t * d21z
+        rx, ry, rz = cx - X, cy - Y, cz - Z
+        g = rx * tx + ry * ty + rz * tz
+        tt = tx * tx + ty * ty + tz * tz
+        gp = np.maximum(tt + rx * ddx + ry * ddy + rz * ddz, np.maximum(tt, 1e-10))
+        t = np.clip(t - g / gp, 0.0, 1.0)
+
+    for t_cand in (best_t, np.zeros_like(best_t), np.ones_like(best_t)):
+        omc = 1.0 - t_cand
+        cx_c = omc * omc * ax0 + 2.0 * omc * t_cand * ax1 + t_cand * t_cand * ax2
+        cy_c = omc * omc * ay0 + 2.0 * omc * t_cand * ay1 + t_cand * t_cand * ay2
+        cz_c = omc * omc * az0 + 2.0 * omc * t_cand * az1 + t_cand * t_cand * az2
+        d2_c = (X - cx_c) ** 2 + (Y - cy_c) ** 2 + (Z - cz_c) ** 2
+
+        om = 1.0 - t
+        cx = om * om * ax0 + 2.0 * om * t * ax1 + t * t * ax2
+        cy = om * om * ay0 + 2.0 * om * t * ay1 + t * t * ay2
+        cz = om * om * az0 + 2.0 * om * t * az1 + t * t * az2
+        d2_now = (X - cx) ** 2 + (Y - cy) ** 2 + (Z - cz) ** 2
+        t = np.where(d2_c < d2_now, t_cand, t)
+
+    om = 1.0 - t
+    cx = om * om * ax0 + 2.0 * om * t * ax1 + t * t * ax2
+    cy = om * om * ay0 + 2.0 * om * t * ay1 + t * t * ay2
+    cz = om * om * az0 + 2.0 * om * t * az1 + t * t * az2
+    dist = np.sqrt((X - cx) ** 2 + (Y - cy) ** 2 + (Z - cz) ** 2)
+    r_local = r0_f + (r1_f - r0_f) * t
+    return dist - r_local
+
+
+def sdf_smooth_vine_blend(d1, d2, k_fillet: float = 8.0):
+    """
+    Law 25 C^1 Polynomial Smooth-Minimum (`smin`) Organic Node Fillet (`k_fillet >= 0.6 * D_rib`):
+      Eliminates sharp re-entrant creases at 3D vine Y-bifurcations & anastomosing reconnections so
+      12 mm chopped AR glass fibers sweep smoothly through junctions without dry bridging or stress spikes.
+    """
+    k = float(k_fillet)
+    if k <= 1e-6:
+        return np.minimum(d1, d2)
+    h = np.maximum(k - np.abs(d1 - d2), 0.0) / k
+    return np.minimum(d1, d2) - 0.25 * k * h * h
+
+
+def detect_trapped_air_maxima_3d(solid_or_cavity_mask: np.ndarray, fill_axis: int = 2, fill_dir: int = 1) -> dict:
+    """
+    Law 25 Hydrostatic 3D Arch-Crown Air-Trap Detector:
+      Given a 3D boolean cavity mask (or float SDF array where `< 0` is fluid cavity) filled bottom-up along
+      `(fill_axis, fill_dir)`, identifies all cavity regions that lack a monotonic upward air-escape path to
+      the highest open vent slice — returning exact 3D crown maxima indices for automatic Ø4.5–6.0 mm air-bleed risers.
+    """
+    from scipy.ndimage import binary_dilation, binary_propagation, label as nd_label
+
+    arr = np.asarray(solid_or_cavity_mask)
+    cav0 = arr if arr.dtype == bool else (arr < 0.0)
+    if arr.ndim != 3 or not np.any(cav0):
+        return {
+            "trapped_pocket_count": 0,
+            "trapped_voxel_count": 0,
+            "trapped_mask": np.zeros_like(cav0, dtype=bool),
+            "crown_maxima_indices": [],
+            "pockets": [],
+        }
+
+    cav = np.moveaxis(cav0, int(fill_axis), 2)
+    if int(fill_dir) < 0:
+        cav = cav[:, :, ::-1]
+
+    nx, ny, nz = cav.shape
+    has_any = np.any(cav, axis=(0, 1))
+    k_top = int(np.nonzero(has_any)[0][-1])
+
+    vented = np.zeros_like(cav, dtype=bool)
+    vented[:, :, k_top] = cav[:, :, k_top]
+    struct_2d = np.ones((3, 3), dtype=bool)
+
+    # Propagate atmospheric air escape strictly downward slice-by-slice from k_top
+    for k in range(k_top - 1, -1, -1):
+        if not has_any[k]:
+            continue
+        up_reach = binary_dilation(vented[:, :, k + 1], structure=struct_2d)
+        seed_k = cav[:, :, k] & up_reach
+        if np.any(seed_k):
+            vented[:, :, k] = binary_propagation(seed_k, mask=cav[:, :, k], structure=struct_2d)
+
+    trapped_w = cav & (~vented)
+    lbl, n_comp = nd_label(trapped_w, structure=np.ones((3, 3, 3), dtype=int))
+    pockets = []
+
+    for cid in range(1, n_comp + 1):
+        comp = lbl == cid
+        nvox = int(np.count_nonzero(comp))
+        ks = np.nonzero(np.any(comp, axis=(0, 1)))[0]
+        k_crown = int(ks[-1])
+        ii, jj = np.nonzero(comp[:, :, k_crown])
+        i_med = int(np.round(np.mean(ii)))
+        j_med = int(np.round(np.mean(jj)))
+        # Snap to closest actual cavity voxel on k_crown if non-convex
+        if not comp[i_med, j_med, k_crown]:
+            d2 = (ii - i_med) ** 2 + (jj - j_med) ** 2
+            best = int(np.argmin(d2))
+            i_med, j_med = int(ii[best]), int(jj[best])
+
+        k_orig = (nz - 1 - k_crown) if int(fill_dir) < 0 else k_crown
+        coords_moved = [i_med, j_med, k_orig]
+        # Invert np.moveaxis(cav0, fill_axis, 2)
+        fa = int(fill_axis) % 3
+        if fa == 2:
+            crown_idx = [coords_moved[0], coords_moved[1], coords_moved[2]]
+        elif fa == 1:
+            crown_idx = [coords_moved[0], coords_moved[2], coords_moved[1]]
+        else:
+            crown_idx = [coords_moved[2], coords_moved[0], coords_moved[1]]
+
+        pockets.append({
+            "id": cid,
+            "voxel_count": nvox,
+            "crown_index": crown_idx,
+        })
+
+    if int(fill_dir) < 0:
+        trapped_unflipped = trapped_w[:, :, ::-1]
+    else:
+        trapped_unflipped = trapped_w
+    trapped_orig = np.moveaxis(trapped_unflipped, 2, int(fill_axis))
+
+    return {
+        "trapped_pocket_count": len(pockets),
+        "trapped_voxel_count": int(np.count_nonzero(trapped_orig)),
+        "trapped_mask": trapped_orig,
+        "crown_maxima_indices": [p["crown_index"] for p in pockets],
+        "pockets": pockets,
+    }
+
+
 def sdf_union(*sdfs):
     out = sdfs[0]
     for s in sdfs[1:]:
@@ -639,8 +837,6 @@ def check_pairwise_disjoint(F: dict, keys: list, label: str, thresh: float = -0.
                 raise AssertionError(f"{label} CLIPPING DETECTED: {ka} & {kb} = {ov} overlapping voxels!")
             pairs += 1
     return pairs
-
-
 # ================= MOLD-NATIVE CONCRETE JOINERY & SWEPT KINEMATIC VERIFIERS =================
 def sdf_drafted_cone_socket(
     X, Y, Z, p_mouth: tuple, axis_inward: tuple, depth: float, r_mouth: float, draft_deg: float = 8.0, tip_fillet: float = 3.0
@@ -1199,6 +1395,3 @@ def find_optimal_saddle_cut_z(
                 "safe_convex_cut": thin_prongs == 0,
             }
     return best_info
-
-
-
