@@ -54,6 +54,13 @@ python3 ~/.gemini/config/skills/architectural-solar-lighting/scripts/solar_light
   --cord-recess-depth-mm 9.0 \
   --breathable-masonry-sealer true \
   --output /tmp/water_audit.json
+
+# 4. Audit slide-in optical cassette insertion clearance, concrete rail demold draft & French-cleat lift kinematics
+python3 ~/.gemini/config/skills/architectural-solar-lighting/scripts/solar_lighting_cli.py cartridge-kinematics \
+  --rail-clearance-mm 0.9 --rail-draft-deg 10.0 \
+  --baffle-clearance-mm 2.5 --cleat-drop-mm 12.0 \
+  --cleat-headroom-mm 18.0 --cleat-draft-deg 8.0 \
+  --output /tmp/cartridge_kinematics.json
 ```
 
 ## Utility Scripts ([solar_lighting_cli.py](./scripts/solar_lighting_cli.py))
@@ -62,8 +69,9 @@ Every subcommand requires `--output <path.json>` and writes structured JSON veri
 - **`solar-budget`**: Calculates full vs. dimmed LED wattage, `14h` winter night energy consumption (`Wh`), daily winter solar harvest (`Wh` with `0.72` charge/weather derating), autonomous cloudy-night battery reserve days, and flags `12V DC` vs `120V AC` photocell compatibility.
 - **`glass-cut`**: Verifies symmetric `2.00 in` (`50.5 mm`) half-sheet scoring geometry (eliminating `< 15 mm` fragile glass slivers that crush under `8"` running pliers), checks all 4 concrete reveal overlap margins (`>= 5.0 mm` so raw glass edges never show), and computes total `6 × 4 in` sheets needed.
 - **`water-audit`**: Audits all 5 exterior water-management layers against architectural thresholds and outputs pass/fail diagnostics.
+- **`cartridge-kinematics`**: Verifies slide-in reflector/glass cassette insertion clearance (`0.6–2.2 mm`/side), molded concrete rail demold draft (`>= 8.0°`, zero `0°` channels), swept clearance past the COB baffle/cord bay (`>= 1.5 mm`), and French-cleat lift-and-drop engagement stroke.
 
-## The 6 Core Exterior Lighting, Water & Optical Laws
+## The 7 Core Exterior Lighting, Water, Optical & Kinematic Laws
 
 See [WATER_AND_OPTICS_LAWS.md](./references/WATER_AND_OPTICS_LAWS.md) for equations and CAD dimensions:
 
@@ -83,7 +91,9 @@ See [WATER_AND_OPTICS_LAWS.md](./references/WATER_AND_OPTICS_LAWS.md) for equati
 5. **Solderless Dry-Bay Solar Chain & `30%` PWM Night-Long Dimming:**
    - Running `165 mm` of high-density COB LED at `25%–35%` rotary PWM duty (`~0.35–0.45 W`) produces a rich architectural glow across a white integrating cavity while consuming only `~5–6 Wh` over a `14h` winter night—giving `3+` nights of cloudy-weather autonomy on a compact integrated solar/Li-ion panel.
 6. **Toolless Rear Slide-In Cartridge + Self-Centering `45°` Dovetail Wall Cleat:**
-   - Slide the entire wired reflector + glass cassette into molded concrete guide rails from the rear (`1` underside stainless `M5` retention screw) and hang on an `8°`-tapered `45°` French cleat so battery/LED servicing takes `30 seconds`.
+   - Slide the entire wired reflector + glass cassette into molded concrete guide rails from the rear (`1` underside stainless `M6`/`M5` retention screw) and hang on an `8°`-tapered `45°` French cleat so battery/LED servicing takes `30 seconds`.
+7. **Swept Cartridge & Mold-Native Rail Kinematics (`cartridge-kinematics` + `two-fluid-mold-foundry`):**
+   - Never mold `0°` parallel slots or straight cylindrical wire tunnels in the concrete shell: give all concrete cassette guide rails, wire troughs, and pin pockets `>= 8°–12°` positive peel draft (using open-rear/open-bottom U-troughs instead of closed bores), maintain `0.6–1.2 mm` per-side cassette sliding clearance across the full insertion stroke (`0` swept collision against the top COB baffle or glass clips), and verify `cleat_headroom >= cleat_drop + 3 mm`.
 
 ## Common Mistakes
 

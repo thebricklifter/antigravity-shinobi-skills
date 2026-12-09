@@ -1,18 +1,21 @@
 #!/usr/bin/env python3
 """
-Two-Fluid Silicone & Concrete Mold Foundry CLI (`mold_foundry_cli.py` — V10 Smooth Edition).
+Two-Fluid Silicone & Concrete Mold Foundry CLI (`mold_foundry_cli.py` — V11D Zero-Fold & Bundle-Quarantine Edition).
 
 Subcommands (all write structured JSON to `--output`):
   - `stl-audit`             : Audits binary STLs for closed 2-manifold topology & sorted 3-axis printer bed fit (e.g. Prusa MK3 250,210,210).
   - `slicer-overhang-audit` : Audits pre-oriented (`Z=0`) STLs for first-layer bed contact (`cm^2`) & mid-air horizontal ceilings/slits (`nz < -0.88` above `6.5 mm`) to guarantee `Supports: None`.
   - `buoyancy`              : Computes Archimedes float & dynamic concrete vibration uplift forces vs. M6 hold-down bolt preload.
   - `mix-recipe`            : Computes exact Shore 25A–30A platinum silicone (Part A + B) & low-w/c GFRC concrete + AR fiber + pigment weights.
-  - `scaffold`              : Scaffolds a new V10 Smooth Two-Fluid Mold & Anti-Warp PLA CAD project (`sdf_callable_to_smooth_mesh`).
+  - `kinematic-audit`       : Audits multi-part `.stl` assemblies for 16-pose swept rigid-body insertion collisions & mold-strip demold undercuts.
+  - `bundle-audit`          : Verifies version tags in filenames & 80-byte STL headers, outputs cm pocket-ruler dims, and asserts 0 SHA-256 cross-version overlap.
+  - `scaffold`              : Scaffolds a new V11C Smooth Two-Fluid Mold & Mold-Native Concrete CAD project (`sdf_callable_to_smooth_mesh`).
 """
 
 import argparse
 import glob
 import json
+import math
 import os
 import shutil
 import struct
@@ -28,6 +31,71 @@ def parse_bed_mm(bed_str: str):
     if len(parts) != 3:
         raise ValueError(f"--bed-mm must have 3 comma-separated numbers (e.g. 250,210,210), got: {bed_str}")
     return sorted(parts)
+
+
+def _compute_so3_obb_dims(v_flat: np.ndarray, sorted_bed_mm: list, tris: np.ndarray = None):
+    """
+    Exact SO(3) Print-Bed Oriented Bounding Box (OBB) check:
+      Tests world XYZ, 3D PCA principal axes, largest-area planar cut faces, and tilted axes + 2D bed sweeps.
+      Evaluates exact full-vertex bounding spans `np.ptp(pts64 @ R, axis=0)` so diagonally-oriented monolithic
+      limbs that fit on the build plate when rotated are measured in their true print orientation!
+    """
+    pts64 = np.ascontiguousarray(v_flat, dtype=np.float64)
+    aabb = sorted(np.ptp(pts64, axis=0).tolist())
+    if all(a <= b for a, b in zip(aabb, sorted_bed_mm)):
+        return aabb, aabb
+
+    best_dims = aabb
+    best_ratio = max(a / b for a, b in zip(aabb, sorted_bed_mm))
+    pts_sub = pts64[:: max(1, len(pts64) // 2500)] if len(pts64) > 2500 else pts64
+
+    axes = [np.array([0.0, 0.0, 1.0]), np.array([1.0, 0.0, 0.0]), np.array([0.0, 1.0, 0.0])]
+    centered = pts_sub - pts_sub.mean(axis=0)
+    cov = np.einsum("ni,nj->ij", centered, centered) / max(1, len(centered))
+    _, eigvecs = np.linalg.eigh(cov)
+    for k in range(3):
+        axes.append(eigvecs[:, k])
+
+    if tris is not None and len(tris) > 0:
+        t64 = np.ascontiguousarray(tris[:: max(1, len(tris) // 4000)], dtype=np.float64)
+        cr = np.cross(t64[:, 1] - t64[:, 0], t64[:, 2] - t64[:, 0])
+        ar = np.linalg.norm(cr, axis=1)
+        top_i = np.argsort(ar)[-6:]
+        for ti in top_i:
+            if ar[ti] > 1e-6:
+                axes.append(cr[ti] / ar[ti])
+
+    for rx_d in (-24, 24):
+        for ry_d in (-24, 0, 24):
+            cx_, sx_ = math.cos(math.radians(rx_d)), math.sin(math.radians(rx_d))
+            cy_, sy_ = math.cos(math.radians(ry_d)), math.sin(math.radians(ry_d))
+            axes.append(np.array([sy_, -sx_ * cy_, cx_ * cy_]))
+
+    for z_ax in axes:
+        h = np.array([1.0, 0.0, 0.0]) if abs(z_ax[0]) < 0.8 else np.array([0.0, 1.0, 0.0])
+        u = h - float(np.dot(h, z_ax)) * z_ax
+        u /= max(float(np.linalg.norm(u)), 1e-12)
+        v = np.cross(z_ax, u)
+        pz = np.einsum("ij,j->i", pts_sub, z_ax)
+        pu = np.einsum("ij,j->i", pts_sub, u)
+        pv = np.einsum("ij,j->i", pts_sub, v)
+        dz = float(pz.max() - pz.min())
+        for deg in range(0, 90, 3):
+            rad = math.radians(deg)
+            ca, sa = math.cos(rad), math.sin(rad)
+            rx = pu * ca - pv * sa
+            ry = pu * sa + pv * ca
+            sd = sorted([float(rx.max() - rx.min()), float(ry.max() - ry.min()), dz])
+            rat = max(a / b for a, b in zip(sd, sorted_bed_mm))
+            if rat < best_ratio + 0.008:
+                R = np.column_stack([u * ca - v * sa, u * sa + v * ca, z_ax])
+                proj_full = np.einsum("ij,jk->ik", pts64, R)
+                sd_full = sorted(np.ptp(proj_full, axis=0).tolist())
+                rat_full = max(a / b for a, b in zip(sd_full, sorted_bed_mm))
+                if rat_full < best_ratio:
+                    best_ratio = rat_full
+                    best_dims = sd_full
+    return aabb, best_dims
 
 
 def audit_single_stl(path: str, sorted_bed_mm: list) -> dict:
@@ -57,21 +125,24 @@ def audit_single_stl(path: str, sorted_bed_mm: list) -> dict:
     dup_directed = int(np.sum(counts_fwd != 1))
     boundary_he = int(np.sum(~np.isin(fwd_keys, rev_keys)))
 
-    v0, v1, v2 = verts[:, 0], verts[:, 1], verts[:, 2]
+    v0, v1, v2 = verts[:, 0].astype(np.float64), verts[:, 1].astype(np.float64), verts[:, 2].astype(np.float64)
     vol_cm3 = float(np.sum(np.einsum("ij,ij->i", v0, np.cross(v1, v2))) / 6000.0)
-    dims = sorted((v_flat.max(axis=0) - v_flat.min(axis=0)).tolist())
-    fits_bed = all(d <= b for d, b in zip(dims, sorted_bed_mm))
+    aabb_dims, obb_dims = _compute_so3_obb_dims(v_flat, sorted_bed_mm, verts)
+    fits_bed = all(d <= b for d, b in zip(obb_dims, sorted_bed_mm))
 
     return {
         "file": os.path.basename(path),
         "bytes": fsize,
         "triangles": int(n_tris),
-        "sorted_dims_mm": [round(d, 2) for d in dims],
+        "sorted_dims_mm": [round(d, 2) for d in obb_dims],
+        "aabb_sorted_dims_mm": [round(d, 2) for d in aabb_dims],
+        "obb_sorted_dims_mm": [round(d, 2) for d in obb_dims],
         "volume_cm3": round(vol_cm3, 2),
         "boundary_edges": boundary_he,
         "nonmanifold_edges": dup_directed,
         "degenerate_tris": deg,
         "closed_2manifold": (deg == 0 and dup_directed == 0 and boundary_he == 0 and vol_cm3 > 0.01),
+        "fits_printer_bed_aabb": all(d <= b for d, b in zip(aabb_dims, sorted_bed_mm)),
         "fits_printer_bed": fits_bed,
     }
 
@@ -279,27 +350,30 @@ def cmd_scaffold(args):
 
     starter_code = f'''#!/usr/bin/env python3
 """
-Starter V10 Smooth Two-Fluid Silicone + Concrete Mold Project (Target Bed Sorted Limit: {bed_sorted} mm).
+Starter V11C Smooth Two-Fluid Silicone + Mold-Native Concrete Project (Target Bed Sorted Limit: {bed_sorted} mm).
 Enforces:
   1. 0 concrete voxels within 4.0 mm of 3D-printed plastic (`binary_dilation`)
   2. 0 overlapping voxels across all closed mold assembly states (`check_pairwise_disjoint`)
-  3. 0 swept-volume extraction undercut voxels (`swept_undercut_count`)
-  4. Sub-micron Newton+QEM smooth chamfers & circular bores (`sdf_callable_to_smooth_mesh`)
-  5. Outer-wall-down zero-support wing orientations + Dual-Pin Ejector Press Stand.
+  3. 0 swept-volume mold extraction undercut voxels (`swept_undercut_count`)
+  4. 0 16-pose swept real-world assembly collisions (`verify_swept_assembly_trajectory`)
+  5. Zero 0-deg cylindrical concrete bores: use >=8-deg gumdrop sockets (`sdf_drafted_cone_socket`, L/D<=1.2) & >=12-deg open U-troughs (`sdf_open_u_trough`)
+  6. Sub-micron Newton+QEM smooth chamfers & circular bores (`sdf_callable_to_smooth_mesh`)
+  7. Outer-wall-down zero-support wing orientations + Dual-Pin Ejector Press Stand.
 """
 import os
 import numpy as np
 from scipy.ndimage import binary_dilation
 from cad_engine import (
     sdf_box, sdf_cyl_x, sdf_cyl_y, sdf_cyl_z, sdf_bed_chamfered_plate_y, sdf_cone_pin_y,
+    sdf_drafted_cone_socket, sdf_open_u_trough,
     sdf_diff, sdf_intersect, sdf_union, sdf_callable_to_smooth_mesh, write_binary_stl,
-    swept_undercut_count, check_pairwise_disjoint,
+    swept_undercut_count, check_pairwise_disjoint, verify_swept_assembly_trajectory,
 )
 
 BED_SORTED_MM = {bed_sorted}
 
 if __name__ == "__main__":
-    print("Ready to define V10 Smooth Two-Fluid CSG solids with BED_SORTED_MM =", BED_SORTED_MM)
+    print("Ready to define V11C Smooth Two-Fluid & Mold-Native Concrete CSG solids with BED_SORTED_MM =", BED_SORTED_MM)
 '''
     starter_path = os.path.join(tdir, "build_project.py")
     with open(starter_path, "w", encoding="utf-8") as f:
@@ -313,11 +387,470 @@ if __name__ == "__main__":
     os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
     with open(args.output, "w", encoding="utf-8") as f:
         json.dump(payload, f, indent=2)
-    print(f"Success! Scaffolded V10 Smooth Two-Fluid Mold project at {tdir} (report: {args.output})")
+    print(f"Success! Scaffolded V11C Smooth Two-Fluid Mold project at {tdir} (report: {args.output})")
+
+
+def _load_stl_tris(path: str) -> np.ndarray:
+    with open(path, "rb") as f:
+        f.read(80)
+        nt = struct.unpack("<I", f.read(4))[0]
+        dt = np.dtype([("n", "<f4", (3,)), ("v", "<f4", (3, 3)), ("attr", "<u2")])
+        arr = np.fromfile(f, dtype=dt, count=nt)
+    return arr["v"].astype(np.float64)
+
+
+def _voxelize_tris_z_parity(tris: np.ndarray, xs: np.ndarray, ys: np.ndarray, zs: np.ndarray) -> np.ndarray:
+    """Exact Jordan Z-ray parity voxelizer for closed 2-manifold triangle meshes."""
+    nx, ny, nz = len(xs), len(ys), len(zs)
+    mask = np.zeros((nx, ny, nz), dtype=bool)
+    xs_q = xs + 1.3719e-4
+    ys_q = ys + 2.9173e-4
+    zs_q = zs + 1.9311e-4
+
+    ax, ay, az = tris[:, 0, 0], tris[:, 0, 1], tris[:, 0, 2]
+    bx, by, bz = tris[:, 1, 0], tris[:, 1, 1], tris[:, 1, 2]
+    cx, cy, cz = tris[:, 2, 0], tris[:, 2, 1], tris[:, 2, 2]
+    denom = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy)
+
+    xmin = np.minimum(ax, np.minimum(bx, cx))
+    xmax = np.maximum(ax, np.maximum(bx, cx))
+    ymin = np.minimum(ay, np.minimum(by, cy))
+    ymax = np.maximum(ay, np.maximum(by, cy))
+
+    ix0 = np.searchsorted(xs_q, xmin, side="left")
+    ix1 = np.searchsorted(xs_q, xmax, side="right") - 1
+    iy0 = np.searchsorted(ys_q, ymin, side="left")
+    iy1 = np.searchsorted(ys_q, ymax, side="right") - 1
+
+    valid = np.nonzero((np.abs(denom) > 1e-8) & (ix0 <= ix1) & (iy0 <= iy1))[0]
+    for ti in valid:
+        xa, xb_i = int(ix0[ti]), int(ix1[ti])
+        ya, yb_i = int(iy0[ti]), int(iy1[ti])
+        sub_x = xs_q[xa : xb_i + 1][:, None]
+        sub_y = ys_q[ya : yb_i + 1][None, :]
+        inv_d = 1.0 / float(denom[ti])
+        w0 = ((by[ti] - cy[ti]) * (sub_x - cx[ti]) + (cx[ti] - bx[ti]) * (sub_y - cy[ti])) * inv_d
+        w1 = ((cy[ti] - ay[ti]) * (sub_x - cx[ti]) + (ax[ti] - cx[ti]) * (sub_y - cy[ti])) * inv_d
+        w2 = 1.0 - w0 - w1
+        hit = (w0 >= 0.0) & (w1 >= 0.0) & (w2 >= 0.0)
+        if np.any(hit):
+            zh = w0 * az[ti] + w1 * bz[ti] + w2 * cz[ti]
+            for lx, ly in zip(*np.nonzero(hit)):
+                mask[xa + lx, ya + ly, :] ^= zs_q >= zh[lx, ly]
+    return mask
+
+
+def _shift_mask_nonwrap(mask: np.ndarray, di: int, dj: int, dk: int) -> np.ndarray:
+    nx, ny, nz = mask.shape
+    if abs(di) >= nx or abs(dj) >= ny or abs(dk) >= nz:
+        return np.zeros_like(mask, dtype=bool)
+    out = np.zeros_like(mask, dtype=bool)
+    sx0, sx1 = max(0, -di), min(nx, nx - di)
+    dx0, dx1 = max(0, di), min(nx, nx + di)
+    sy0, sy1 = max(0, -dj), min(ny, ny - dj)
+    dy0, dy1 = max(0, dj), min(ny, ny + dj)
+    sz0, sz1 = max(0, -dk), min(nz, nz - dk)
+    dz0, dz1 = max(0, dk), min(nz, nz + dk)
+    out[dx0:dx1, dy0:dy1, dz0:dz1] = mask[sx0:sx1, sy0:sy1, sz0:sz1]
+    return out
+
+
+def _swept_undercut(mover: np.ndarray, obstacle: np.ndarray, axis: int, direction: int) -> int:
+    m = np.moveaxis(mover, axis, 0)
+    o = np.moveaxis(obstacle, axis, 0)
+    swept = np.zeros_like(m, dtype=bool)
+    if direction == +1:
+        swept[1:] = np.maximum.accumulate(m[:-1], axis=0)
+    else:
+        swept[:-1] = np.maximum.accumulate(m[1:][::-1], axis=0)[::-1]
+    return int(np.count_nonzero(swept & o))
+
+
+def cmd_kinematic_audit(args):
+    """
+    Audits one or more multi-part STL assemblies defined in `--spec-json` for:
+      1. 16-pose swept rigid-body assembly trajectories (`0` interpenetrating core voxels along `escape_vec`).
+      2. Seated disjointness (`0` raw voxel overlap at `s = 0`).
+      3. Per-cheek silicone/mold demold undercut monotonicity (`0` undercut voxels along each declared mold pull).
+    Supports either `{"assemblies": [...]}` or a single `{"assembly_name": "...", "parts": [...]}` JSON object.
+    """
+    from scipy.ndimage import binary_erosion
+
+    spec_path = os.path.abspath(args.spec_json)
+    spec_dir = os.path.dirname(spec_path)
+    raw = json.load(open(spec_path, "r", encoding="utf-8"))
+    assemblies = raw["assemblies"] if "assemblies" in raw else [raw]
+
+    pitch = float(args.pitch)
+    offsets = np.linspace(float(args.sweep_mm), 0.0, max(2, int(args.poses)))
+    asm_reports = []
+    any_fail = False
+
+    for asm in assemblies:
+        aname = asm.get("assembly_name", asm.get("id", "assembly"))
+        parts = asm["parts"]
+        loaded = []
+        mins = np.array([1e9, 1e9, 1e9], dtype=np.float64)
+        maxs = np.array([-1e9, -1e9, -1e9], dtype=np.float64)
+        for pt in parts:
+            sp = pt["stl"]
+            if not os.path.isabs(sp):
+                sp = os.path.join(spec_dir, sp)
+            tris = _load_stl_tris(sp)
+            vf = tris.reshape(-1, 3)
+            mins = np.minimum(mins, vf.min(axis=0))
+            maxs = np.maximum(maxs, vf.max(axis=0))
+            loaded.append((pt, sp, tris))
+
+        pad = 3.0 * pitch
+        xs = np.arange(mins[0] - pad, maxs[0] + pad + 0.5 * pitch, pitch)
+        ys = np.arange(mins[1] - pad, maxs[1] + pad + 0.5 * pitch, pitch)
+        zs = np.arange(mins[2] - pad, maxs[2] + pad + 0.5 * pitch, pitch)
+        X, Y, Z = np.meshgrid(xs, ys, zs, indexing="ij")
+
+        acc_raw = np.zeros(X.shape, dtype=bool)
+        acc_core = np.zeros(X.shape, dtype=bool)
+        part_rows = []
+        asm_ok = True
+
+        for idx, (pt, sp, tris) in enumerate(loaded):
+            pname = pt.get("name", os.path.basename(sp))
+            mask = _voxelize_tris_z_parity(tris, xs, ys, zs)
+            core = binary_erosion(mask, iterations=1)
+            vx, vy, vz = pt.get("escape_vec", [0.0, 0.0, 0.0])
+            cip = bool(pt.get("cast_in_place", False))
+            vnorm = float(np.hypot(vx, np.hypot(vy, vz)))
+
+            max_swept_core_ov = 0
+            if (not cip) and (vnorm > 1e-6) and (idx > 0):
+                ux, uy, uz = vx / vnorm, vy / vnorm, vz / vnorm
+                for s in offsets:
+                    di = int(round((s * ux) / pitch))
+                    dj = int(round((s * uy) / pitch))
+                    dk = int(round((s * uz) / pitch))
+                    mv_core = _shift_mask_nonwrap(core, di, dj, dk)
+                    max_swept_core_ov = max(max_swept_core_ov, int(np.count_nonzero(mv_core & acc_core)))
+
+            raw_seat_ov = 0 if cip else int(np.count_nonzero(mask & acc_raw))
+            if not cip:
+                acc_raw |= mask
+                acc_core |= core
+
+            # Optional per-cheek silicone/mold demold undercut checks on this concrete part
+            cheek_rows = []
+            undercut_total = 0
+            if pt.get("mold_pulls"):
+                vf = tris.reshape(-1, 3)
+                pmin, pmax = vf.min(axis=0) - pitch, vf.max(axis=0) + pitch
+                in_part_box = (X >= pmin[0]) & (X <= pmax[0]) & (Y >= pmin[1]) & (Y <= pmax[1]) & (Z >= pmin[2]) & (Z <= pmax[2])
+                for mp in pt["mold_pulls"]:
+                    ax_i = int(mp["axis"])
+                    dr_i = int(mp["dir"])
+                    reg = mp.get("region")
+                    if reg:
+                        rmask = (X >= reg[0]) & (X <= reg[1]) & (Y >= reg[2]) & (Y <= reg[3]) & (Z >= reg[4]) & (Z <= reg[5])
+                    else:
+                        rmask = in_part_box
+                    cheek_mask = rmask & (~mask)
+                    uc = _swept_undercut(cheek_mask, mask, ax_i, dr_i)
+                    undercut_total += uc
+                    cheek_rows.append({
+                        "cheek": mp.get("name", f"axis{ax_i}_dir{dr_i}"),
+                        "axis": ax_i,
+                        "dir": dr_i,
+                        "undercut_voxels": uc,
+                        "passed": uc == 0,
+                    })
+
+            pt_ok = (max_swept_core_ov == 0) and (raw_seat_ov == 0) and (undercut_total == 0)
+            if not pt_ok:
+                asm_ok = False
+                any_fail = True
+            part_rows.append({
+                "step": idx + 1,
+                "part": pname,
+                "escape_vec": [vx, vy, vz],
+                "cast_in_place": cip,
+                "max_swept_core_collision_voxels": max_swept_core_ov,
+                "seated_raw_overlap_voxels": raw_seat_ov,
+                "mold_undercut_voxels": undercut_total,
+                "mold_pulls": cheek_rows,
+                "passed": pt_ok,
+            })
+
+        asm_reports.append({
+            "assembly_name": aname,
+            "grid_shape": list(X.shape),
+            "pitch_mm": pitch,
+            "poses": int(args.poses),
+            "sweep_mm": float(args.sweep_mm),
+            "passed": asm_ok,
+            "parts": part_rows,
+        })
+
+    payload = {
+        "spec_json": spec_path,
+        "total_assemblies": len(asm_reports),
+        "all_assemblies_passed": not any_fail,
+        "assemblies": asm_reports,
+    }
+    os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
+    with open(args.output, "w", encoding="utf-8") as f:
+        json.dump(payload, f, indent=2)
+
+    if any_fail:
+        print(f"KINEMATIC AUDIT FAILED! Inspect {args.output}", file=sys.stderr)
+        sys.exit(1)
+    print(f"Success! All {len(asm_reports)} assembly(ies) passed 16-pose swept kinematics & mold-undercut checks. Report: {args.output}")
+
+
+def cmd_stereotomy_audit(args):
+    """
+    Mesh-agnostic Master-Mason Anti-Snap, Volume-Conservation & Pure-Masonry Stereotomy Gatekeeper:
+      Loads `--source-stl` (optional scaled master scan) and all stone/pin `.stl` files in `--blocks-dir`
+      and independently audits on a 3D Euclidean Distance Transform grid (zero caller-supplied seam hints!):
+        1. Zero Wafer / Sliver Blocks (`min_sorted_dim >= --min-block-mm`, except natural thin anatomy).
+        2. Automatic 3D Seam Discovery & Anti-Snap Check: locates every physical block-to-block interface
+           (`dilate(B_i) & dilate(B_j)`) and verifies `max_inscribed_diam >= --min-seam-diam-mm` AND zero
+           severed `< 34 mm` thin prongs (catches open-mouth jaw cuts, severed fingers, or fin-tip slices!).
+        3. Volume Conservation Check: verifies sum(block volumes) >= 88% of source volume (catches dropped islands!).
+        4. Pure-Masonry-First Hardware Check: flags redundant pin bloat (`pin_count <= --max-pins`).
+    """
+    from scipy.ndimage import binary_closing, binary_dilation, distance_transform_edt, label as nd_label
+
+    bdir = os.path.abspath(args.blocks_dir)
+    all_stls = sorted(f for f in os.listdir(bdir) if f.lower().endswith(".stl"))
+    stone_files = [f for f in all_stls if not f.lower().startswith("pin_")]
+    pin_files = [f for f in all_stls if f.lower().startswith("pin_")]
+
+    pitch = float(args.pitch)
+    loaded_stones = []
+    mins = np.array([1e9, 1e9, 1e9], dtype=np.float64)
+    maxs = np.array([-1e9, -1e9, -1e9], dtype=np.float64)
+    total_block_vol_mm3 = 0.0
+
+    for sf in stone_files:
+        sp = os.path.join(bdir, sf)
+        tris = _load_stl_tris(sp)
+        vf = tris.reshape(-1, 3)
+        mins = np.minimum(mins, vf.min(axis=0))
+        maxs = np.maximum(maxs, vf.max(axis=0))
+        v0, v1, v2 = tris[:, 0], tris[:, 1], tris[:, 2]
+        vol = abs(float(np.sum(np.einsum("ij,ij->i", v0, np.cross(v1, v2))) / 6.0))
+        total_block_vol_mm3 += vol
+        sdims = sorted((vf.max(axis=0) - vf.min(axis=0)).tolist())
+        loaded_stones.append((sf, tris, sdims, vol))
+
+    pad = 3.0 * pitch
+    xs = np.arange(mins[0] - pad, maxs[0] + pad + 0.5 * pitch, pitch)
+    ys = np.arange(mins[1] - pad, maxs[1] + pad + 0.5 * pitch, pitch)
+    zs = np.arange(mins[2] - pad, maxs[2] + pad + 0.5 * pitch, pitch)
+
+    if args.source_stl:
+        src_tris = _load_stl_tris(os.path.abspath(args.source_stl))
+        svf = src_tris.reshape(-1, 3)
+        if args.target_height_mm > 0.0:
+            z0_s, z1_s = float(svf[:, 2].min()), float(svf[:, 2].max())
+            sc = float(args.target_height_mm) / max(z1_s - z0_s, 1e-8)
+            src_tris[:, :, 2] -= z0_s
+            src_tris *= sc
+        v0s, v1s, v2s = src_tris[:, 0], src_tris[:, 1], src_tris[:, 2]
+        src_vol_mm3 = abs(float(np.sum(np.einsum("ij,ij->i", v0s, np.cross(v1s, v2s))) / 6.0))
+        src_mask = binary_closing(_voxelize_tris_z_parity(src_tris, xs, ys, zs), iterations=1)
+    else:
+        src_vol_mm3 = total_block_vol_mm3
+        src_mask = np.zeros((len(xs), len(ys), len(zs)), dtype=bool)
+
+    stone_masks = []
+    thin_violations = []
+    for sf, tris, sdims, vol in loaded_stones:
+        m = _voxelize_tris_z_parity(tris, xs, ys, zs)
+        stone_masks.append((sf, m, sdims, vol))
+        if not args.source_stl:
+            src_mask |= m
+        # Natural narrow extremities (like a tail tip) have small volume AND naturally narrow source cross-section;
+        # check against `--min-block-mm` unless whole cross-section in source scan is naturally narrower!
+        if sdims[0] < float(args.min_block_mm):
+            src_sub = distance_transform_edt(src_mask, sampling=pitch)[m] if np.any(m) else np.array([0.0])
+            nat_max_d = float(src_sub.max()) * 2.0 if src_sub.size > 0 else 0.0
+            # Only flag if the source anatomy was thick (>= min_block_mm + 15) yet we sliced a thin wafer out of it!
+            if nat_max_d >= float(args.min_block_mm) + 12.0:
+                thin_violations.append({
+                    "file": sf,
+                    "min_sorted_dim_mm": round(sdims[0], 2),
+                    "source_local_diam_mm": round(nat_max_d, 2),
+                })
+
+    if not args.source_stl:
+        src_mask = binary_closing(src_mask, iterations=2)
+    edt_src = distance_transform_edt(src_mask, sampling=pitch)
+
+    # Automatically discover all physical inter-block seams via 3D dilation overlap!
+    dilated = [(sf, binary_dilation(m, iterations=2)) for sf, m, _, _ in stone_masks]
+    discovered_seams = []
+    fragile_seams = []
+    for i in range(len(dilated)):
+        for j in range(i + 1, len(dilated)):
+            sfa, da = dilated[i]
+            sfb, db = dilated[j]
+            seam_vox = da & db & src_mask
+            nvox = int(np.count_nonzero(seam_vox))
+            if nvox < 12:
+                continue
+            max_d = round(float(edt_src[seam_vox].max()) * 2.0, 2)
+            # Check connected seam patches for severed thin prongs (e.g. a cut crossing both neck AND open lower jaw!)
+            lbl_s, n_s = nd_label(seam_vox)
+            severed_prongs = []
+            for cid in range(1, n_s + 1):
+                comp = lbl_s == cid
+                if int(np.count_nonzero(comp)) < 28:
+                    continue
+                comp_d = round(float(edt_src[comp].max()) * 2.0, 2)
+                if comp_d < float(args.min_prong_diam_mm):
+                    severed_prongs.append({"patch_voxels": int(np.count_nonzero(comp)), "inscribed_diam_mm": comp_d})
+            ok = (max_d >= float(args.min_seam_diam_mm)) and (len(severed_prongs) == 0)
+            rec = {
+                "block_a": sfa,
+                "block_b": sfb,
+                "seam_voxels": nvox,
+                "max_inscribed_diam_mm": max_d,
+                "severed_thin_prongs": severed_prongs,
+                "passed": ok,
+            }
+            discovered_seams.append(rec)
+            if not ok:
+                fragile_seams.append(rec)
+
+    vol_ratio = round(total_block_vol_mm3 / max(src_vol_mm3, 1e-6), 4)
+    vol_ok = vol_ratio >= 0.88
+    pin_ok = (args.max_pins < 0) or (len(pin_files) <= int(args.max_pins))
+    all_passed = (len(thin_violations) == 0) and (len(fragile_seams) == 0) and vol_ok and pin_ok
+
+    payload = {
+        "blocks_dir": bdir,
+        "pitch_mm": pitch,
+        "stone_block_count": len(stone_files),
+        "auxiliary_pin_count": len(pin_files),
+        "max_allowed_pins": int(args.max_pins),
+        "pin_economy_passed": pin_ok,
+        "volume_conservation_ratio": vol_ratio,
+        "volume_conservation_passed": vol_ok,
+        "discovered_seam_count": len(discovered_seams),
+        "thin_wafer_violations": thin_violations,
+        "fragile_or_prong_seam_violations": fragile_seams,
+        "passed": all_passed,
+        "seams": discovered_seams,
+    }
+    os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
+    with open(args.output, "w", encoding="utf-8") as f:
+        json.dump(payload, f, indent=2)
+
+    if not all_passed:
+        print(f"STEREOTOMY AUDIT FAILED! Inspect {args.output}", file=sys.stderr)
+        sys.exit(1)
+    print(
+        f"Success! Stereotomy audit passed: {len(stone_files)} blocks, {len(discovered_seams)} seams verified "
+        f"(0 wafers, 0 snap-prongs, vol_ratio={vol_ratio}, pins={len(pin_files)}). Report: {args.output}"
+    )
+
+
+
+def cmd_bundle_audit(args):
+    """
+    V11D Cross-Version Print-In-Order Bundle Quarantine & Pocket-Ruler Audit:
+      1. Verifies every `.stl` in `--bundle-dir` is a valid binary STL (`84 + 50 * n_tris` bytes).
+      2. Verifies `--version-tag` (e.g. `V3`) is present case-insensitively in BOTH the filename AND
+         the 80-byte binary STL header (unless `--allow-untagged-header` is passed).
+      3. Computes SHA-256 hash, `dims_mm`, and `pocket_ruler_cm` (`[round(d/10, 1)]`) for 2-second bench checks.
+      4. If `--forbid-dir` is supplied, hashes every `.stl` in `--forbid-dir` and asserts ZERO SHA-256 overlap
+         so an older revision (e.g. V2 `12.9 cm` Master) can never sneak into a V3 (`10.8 cm`) print queue!
+    """
+    import hashlib
+
+    bdir = os.path.abspath(args.bundle_dir)
+    stl_files = sorted(glob.glob(os.path.join(bdir, "*.stl")))
+    if not stl_files:
+        raise FileNotFoundError(f"No .stl files found in {bdir}")
+
+    forbid_hashes = {}
+    if args.forbid_dir:
+        fdir = os.path.abspath(args.forbid_dir)
+        if os.path.isdir(fdir):
+            for fp in sorted(glob.glob(os.path.join(fdir, "*.stl"))):
+                h = hashlib.sha256(open(fp, "rb").read()).hexdigest()
+                forbid_hashes[h] = os.path.basename(fp)
+
+    vtag = args.version_tag.strip().lower()
+    records = []
+    tag_violations = []
+    contaminated = []
+
+    for sp in stl_files:
+        fname = os.path.basename(sp)
+        raw_bytes = open(sp, "rb").read()
+        fsize = len(raw_bytes)
+        if fsize < 84:
+            raise ValueError(f"{fname}: truncated binary STL (<84 bytes)")
+        hdr_ascii = raw_bytes[:80].decode("ascii", errors="replace").rstrip("\x00 ").strip()
+        n_tris = struct.unpack("<I", raw_bytes[80:84])[0]
+        if fsize != 84 + 50 * n_tris:
+            raise ValueError(f"{fname}: byte size {fsize} != 84 + 50 * {n_tris}")
+
+        dt = np.dtype([("n", "<f4", (3,)), ("v", "<f4", (3, 3)), ("attr", "<u2")])
+        tri_data = np.frombuffer(raw_bytes[84:], dtype=dt)
+        v_flat = tri_data["v"].reshape(-1, 3)
+        spans_mm = [round(float(x), 2) for x in np.ptp(v_flat, axis=0).tolist()]
+        ruler_cm = [round(x / 10.0, 1) for x in spans_mm]
+        sha = hashlib.sha256(raw_bytes).hexdigest()
+
+        fn_has_tag = (vtag in fname.lower()) if vtag else True
+        hdr_has_tag = (vtag in hdr_ascii.lower()) if vtag else True
+        tag_ok = fn_has_tag and (hdr_has_tag or bool(args.allow_untagged_header))
+        if not tag_ok:
+            tag_violations.append({"file": fname, "header": hdr_ascii, "filename_has_tag": fn_has_tag, "header_has_tag": hdr_has_tag})
+
+        forbid_match = forbid_hashes.get(sha)
+        if forbid_match is not None:
+            contaminated.append({"file": fname, "sha256": sha, "matches_forbidden_file": forbid_match})
+
+        records.append({
+            "file": fname,
+            "header_ascii": hdr_ascii,
+            "triangles": int(n_tris),
+            "dims_mm": spans_mm,
+            "pocket_ruler_cm": ruler_cm,
+            "sha256": sha,
+            "filename_has_version_tag": fn_has_tag,
+            "header_has_version_tag": hdr_has_tag,
+            "cross_version_clean": forbid_match is None,
+        })
+
+    passed = (len(tag_violations) == 0) and (len(contaminated) == 0)
+    payload = {
+        "bundle_dir": bdir,
+        "version_tag": args.version_tag,
+        "forbid_dir": os.path.abspath(args.forbid_dir) if args.forbid_dir else None,
+        "file_count": len(records),
+        "tag_violations": tag_violations,
+        "cross_version_contaminations": contaminated,
+        "passed": passed,
+        "parts": records,
+    }
+    os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
+    with open(args.output, "w", encoding="utf-8") as f:
+        json.dump(payload, f, indent=2)
+
+    if not passed:
+        print(f"BUNDLE AUDIT FAILED! Inspect {args.output}", file=sys.stderr)
+        sys.exit(1)
+    print(
+        f"Success! Bundle audit passed: {len(records)} STLs verified with tag '{args.version_tag}' "
+        f"(0 cross-version contaminations). Report: {args.output}"
+    )
 
 
 def main():
-    p = argparse.ArgumentParser(description="Two-Fluid Silicone & Concrete Mold Foundry CLI (V10)")
+    p = argparse.ArgumentParser(description="Two-Fluid Silicone & Concrete Mold Foundry CLI (V11D)")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     p_aud = sub.add_parser("stl-audit", help="Audit binary STLs for 2-manifold topology & 3-axis printer bed fit")
@@ -355,11 +888,39 @@ def main():
     p_mix.add_argument("--output", required=True)
     p_mix.set_defaults(func=cmd_mix_recipe)
 
-    p_scaf = sub.add_parser("scaffold", help="Scaffold a new V10 Smooth Two-Fluid Silicone + Concrete Mold CAD project")
+    p_scaf = sub.add_parser("scaffold", help="Scaffold a new V11C Smooth Two-Fluid Silicone + Mold-Native Concrete CAD project")
     p_scaf.add_argument("--target-dir", required=True)
     p_scaf.add_argument("--bed-mm", required=True, help="e.g. 250,210,210 for Prusa MK3")
     p_scaf.add_argument("--output", required=True)
     p_scaf.set_defaults(func=cmd_scaffold)
+
+    p_kin = sub.add_parser("kinematic-audit", help="Audit multi-part STLs for 16-pose swept assembly collisions & mold-strip undercuts")
+    p_kin.add_argument("--spec-json", required=True, help="Path to JSON assembly & mold-pull manifest")
+    p_kin.add_argument("--pitch", type=float, default=1.5, help="Voxel pitch in mm (default 1.5)")
+    p_kin.add_argument("--sweep-mm", type=float, default=65.0, help="Swept approach distance in mm (default 65.0)")
+    p_kin.add_argument("--poses", type=int, default=16, help="Number of swept trajectory poses (default 16)")
+    p_kin.add_argument("--output", required=True)
+    p_kin.set_defaults(func=cmd_kinematic_audit)
+
+    p_ste = sub.add_parser("stereotomy-audit", help="Mesh-agnostic anti-snap, wafer, volume-conservation & pin-economy stereotomy gate")
+    p_ste.add_argument("--blocks-dir", required=True)
+    p_ste.add_argument("--source-stl", default="", help="Optional master 3D scan STL to check volume conservation & natural thinness")
+    p_ste.add_argument("--target-height-mm", type=float, default=0.0, help="Target Z height in mm if scaling --source-stl")
+    p_ste.add_argument("--pitch", type=float, default=3.5, help="Voxel pitch in mm (default 3.5)")
+    p_ste.add_argument("--min-block-mm", type=float, default=80.0, help="Minimum allowed wafer thickness on thick sections")
+    p_ste.add_argument("--min-seam-diam-mm", type=float, default=42.0, help="Minimum inscribed trunk diameter at every seam")
+    p_ste.add_argument("--min-prong-diam-mm", type=float, default=32.0, help="Minimum diameter of any cut sub-patch (catches jaw/claw splits!)")
+    p_ste.add_argument("--max-pins", type=int, default=-1, help="Optional cap on auxiliary pins to enforce Pure-Masonry-First rule")
+    p_ste.add_argument("--output", required=True)
+    p_ste.set_defaults(func=cmd_stereotomy_audit)
+
+    p_bun = sub.add_parser("bundle-audit", help="Audit print-in-order STL bundle for version tags, pocket-ruler cm dims & SHA-256 cross-version quarantine")
+    p_bun.add_argument("--bundle-dir", required=True, help="Directory of print-in-order .stl files")
+    p_bun.add_argument("--version-tag", required=True, help="Required version string in filenames & binary STL headers (e.g. V3)")
+    p_bun.add_argument("--forbid-dir", default="", help="Optional older version STL directory to assert 0 SHA-256 overlap")
+    p_bun.add_argument("--allow-untagged-header", action="store_true", help="Allow binary STL header to omit version tag if filename has it")
+    p_bun.add_argument("--output", required=True)
+    p_bun.set_defaults(func=cmd_bundle_audit)
 
     args = p.parse_args()
     args.func(args)

@@ -1,0 +1,31 @@
+# Secrets, credentials & private keys (NEVER commit)
+.env
+.env.*
+*credentials*.json
+*token*.json
+*.pem
+*.key
+
+# OS & editor metadata
+.DS_Store
+Thumbs.db
+
+# Python / JS / build caches & virtualenvs
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+node_modules/
+dist/
+build/
+
+# Runtime databases, scratch outputs & large generated binary STLs
+*.db
+*.db-shm
+*.db-wal
+*.sqlite*
+*.stl
+vault/private/
+output/
+slicer_ready_*/
+cad_and_molds/

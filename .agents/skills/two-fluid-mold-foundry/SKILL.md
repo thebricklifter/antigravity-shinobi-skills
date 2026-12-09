@@ -9,7 +9,7 @@ description: >-
   parts with internal cavities, auditing STL overhangs/topology, or preventing mold lock and PLA warp.
 ---
 
-# Two-Fluid Silicone & Concrete Mold Foundry Engine (V11C Zero-Fold Smooth)
+# Two-Fluid Silicone & Concrete Mold Foundry Engine (V11D Zero-Fold Smooth)
 
 ## Overview
 
@@ -54,18 +54,39 @@ python3 ~/.gemini/config/skills/two-fluid-mold-foundry/scripts/mold_foundry_cli.
   --units 1 --concrete-cm3 1241 \
   --outer-silicone-cm3 1066 --core-silicone-cm3 617 --pigment-pct 6.0 \
   --output /tmp/mix_recipe.json
+
+# 5. Audit multi-part STLs for 16-pose swept real-world assembly collisions & mold-cheek undercuts
+python3 ~/.gemini/config/skills/two-fluid-mold-foundry/scripts/mold_foundry_cli.py kinematic-audit \
+  --spec-json ./assembly_kinematic_manifest.json \
+  --pitch 1.5 --sweep-mm 65.0 --poses 16 \
+  --output /tmp/kinematic_audit.json
+
+# 6. Run mesh-agnostic stereotomy gate (auto-discovers 3D seams, flags <32mm snap-prongs/wafers & pin bloat)
+python3 ~/.gemini/config/skills/two-fluid-mold-foundry/scripts/mold_foundry_cli.py stereotomy-audit \
+  --blocks-dir ./models_stl/16_godzilla_3ft_mk4_blocks \
+  --source-stl ./godzilla_scan.stl --target-height-mm 914.4 \
+  --min-block-mm 95.0 --min-seam-diam-mm 48.0 --min-prong-diam-mm 32.0 --max-pins 1 \
+  --output /tmp/stereotomy_audit.json
+
+# 7. Audit print-in-order STL bundle for version tags, cm pocket-ruler dims & 0 SHA-256 cross-version mixups
+python3 ~/.gemini/config/skills/two-fluid-mold-foundry/scripts/mold_foundry_cli.py bundle-audit \
+  --bundle-dir ./desktop_export_v3 --version-tag V3 --forbid-dir ./desktop_export_print_order \
+  --output /tmp/v3_bundle_audit.json
 ```
 
 ## Utility Scripts ([mold_foundry_cli.py](./scripts/mold_foundry_cli.py) & [cad_engine.py](./resources/cad_engine.py))
 
 Every CLI subcommand requires `--output <path.json>` and writes structured JSON to disk:
-- **`stl-audit`**: Verifies binary STL byte count (`84 + 50*N`), `0` boundary edges, `0` non-manifold edges, `0` degenerate faces, positive volume, and `sorted(dims) <= sorted(bed_mm)`.
+- **`stl-audit`**: Verifies binary STL byte count (`84 + 50*N`), `0` boundary edges, `0` non-manifold edges, `0` degenerate faces, positive volume, and exact SO(3) **3D Print-Bed Oriented Bounding Box (`obb_sorted_dims_mm <= sorted(bed_mm)`)** as well as `aabb_sorted_dims_mm`.
 - **`slicer-overhang-audit`**: Verifies `z_min == 0`, first-layer bed contact `>= min_bed_cm2`, and horizontal mid-air ceiling area (`nz < -0.88` above `min_z_mm`) `<= max_ceil_cm2`—catching `+0.55 mm` boolean offset slits and flat wrench-pocket ceilings before overnight `Supports: None` printing.
 - **`buoyancy`**: Computes net Archimedes float ($F_{\text{up}} = k_{\text{vib}}\rho_{\text{fluid}}gV_{\text{sub}} - W_{\text{self}}$) across Fluid #1A, Fluid #1B, and vibrated Fluid #2 (`1.35×` dynamic concrete surge).
 - **`mix-recipe`**: Calculates 1:1 platinum silicone weights (`+8%` margin) and `w/c = 0.32` GFRC premix, iron oxide pigment, water, and `1.5%` chopped AR fiberglass weights (`+15%` margin).
-- **`scaffold`**: Scaffolds a new project bundling [cad_engine.py](./resources/cad_engine.py) (`sdf_callable_to_smooth_mesh`, countersunk `sdf_cyl_x/y/z`, `swept_undercut_count`, `check_pairwise_disjoint`).
+- **`kinematic-audit`**: Voxelizes closed 2-manifold `.stl` assemblies via exact Z-ray parity and checks (a) **16-pose swept rigid-body assembly trajectories** (`0` interpenetrating core voxels along `escape_vec` from `sweep_mm` to `0.0 mm`, catching loop-closer jams, pin-wall clipping, and blind-mortise lockups) and (b) **per-cheek silicone/mother-mold demold undercut monotonicity** (`0` trapped undercut voxels along declared mold pull axes).
+- **`stereotomy-audit`**: Mesh-agnostic Master-Mason Anti-Snap, Volume-Conservation & Pure-Masonry Gatekeeper (`0` caller-supplied seam hints!). Discovers every physical inter-block seam via 3D dilation (`dilate(B_i) & dilate(B_j)`), flags any severed `< 32 mm` thin jaw/claw prong or wafer block, checks `sum(vol) >= 88%` of source scan, and enforces `--max-pins` to prevent redundant pin bloat.
+- **`bundle-audit`**: Verifies version-tag parity across filenames and 80-byte binary `.stl` headers, emits a `cm` pocket-ruler table (`dims_mm` + `pocket_ruler_cm`), and enforces `0` SHA-256 overlap against `--forbid-dir`.
+- **`scaffold`**: Scaffolds a new project bundling [cad_engine.py](./resources/cad_engine.py) (`sdf_callable_to_smooth_mesh`, `sdf_drafted_cone_socket`, `sdf_open_u_trough`, `sdf_hexalith_torx_boss`, `sdf_cycloidal_float_boss`, `sdf_stepped_cremaillere_bed`, `compute_min_obb_dims`, `find_anatomical_appendage_neck`, `find_optimal_saddle_cut_z`, `classify_joint_mechanical_regime`, `audit_sculptural_split_methodology`, `swept_undercut_count`, `check_pairwise_disjoint`, `verify_swept_assembly_trajectory`).
 
-## The 15 Non-Negotiable Two-Fluid Mold Engineering Laws
+## The 21 Non-Negotiable Two-Fluid Mold & Mold-Native Neo-Masonry Laws
 
 See [TWO_FLUID_MOLD_LAWS.md](./references/TWO_FLUID_MOLD_LAWS.md) for full mathematical proofs:
 
@@ -85,6 +106,20 @@ See [TWO_FLUID_MOLD_LAWS.md](./references/TWO_FLUID_MOLD_LAWS.md) for full mathe
 13. **V11C Spectral Null-Space QEM + Independent `chamf_lo / chamf_hi` Countersinks:** Standard QEM collapses opposing ridge faces into `>120°` folded flaps along thin rims, while symmetric cylinder end-chamfers create blind-counterbore undercuts. Always mesh via `sdf_callable_to_smooth_mesh(..., qem_passes=3)` (single-owner ridge projection + 5-stage backtracking guard -> `0` folded creases, `0` slivers `>15`) and set `chamf_hi=0.0` (or `chamf_lo=0.0`) on internal step shoulders in `sdf_cyl_x/y/z`.
 14. **True Euclidean Parallel-Offset Structural Vaults & Viewer-Frame Parity:** When slimming curved shells, never pair independent outer and inner ellipses (which pinch thin near `45°` along the upper shoulder). Offset the outer Euclidean vault SDF directly inward ($\phi_{\text{in}} = \phi_{\text{out}} + t_{\text{wall}} - k\Delta y$) and ray-verify `min_thickness >= 16 mm` across `0°–90°`. Always verify **Viewer-Left vs. Viewer-Right** standing in front facing `+Y` (`+Z` up $\implies$ **Viewer-LEFT is `+X`**, Viewer-RIGHT is `-X`).
 15. **Single-Kit Captured-`M6` Hardware Consolidation & Solid Infill-Backed Reflectors:** Eliminate orphan `M5` or extra-long jack bolts by molding side-entry captured `M6` hex-nut slots into slide-in cartridges (`1× M6 × 16 mm` lock) and tuning mold clamping webs (`16 mm` Saddle -> `M6×25`, `20.5 mm` Base -> `M6×30`, `25 mm` Seam -> `M6×35`) so `100%` of mold and sconce fasteners come from one standard `M6` assortment box. Extend internal parabolic reflector walls down to the backplate (`0` hollow air gap behind reflector) so slicers fill the core with fast `15–20%` Gyroid infill instead of bridging `120+ cm²` in mid-air.
+16. **Mandatory 16-Pose Swept Assembly & Mold-Strip Kinematic Gate (`verify_swept_assembly_trajectory` + `kinematic-audit`):** Static `t = 0` disjointness (`check_pairwise_disjoint`) does **not** prove parts can physically assemble or demold! Every mold-making and precast construction workflow MUST run a `>= 16`-pose swept trajectory audit (`s in [60..0 mm]` along each part's real rigid-body insertion vector `escape_vec`) plus per-cheek `swept_undercut_count == 0` before exporting STLs or animations. Never animate a part translating through solid walls, pins, or overhanging stone lips.
+17. **Zero `0°` Straight Cylindrical Channels in Cast Concrete (`>= 8°` Stubby Gumdrop Sockets `L/D <= 1.2` + `>= 12°` Open U-Troughs):** Hydrating `w/c = 0.32` GFRC shrinks radially (`~0.06%`), clamping onto `0°` cylindrical cores like a collet (`~500 lbf` friction) and ripping skinny Shore 25A silicone fingers (`L/D > 2.5`). **Never** mold `0°` straight cylindrical tunnels in concrete:
+    - For short indexing/pin sockets: use `sdf_drafted_cone_socket(..., draft_deg=8.0)` (`depth <= 18 mm`, `L/D <= 1.2`, `3 mm` rounded AR-fiber tip). An `8°` taper (`tan 8° = 0.141` = `235×` curing shrinkage) breaks `100%` of surface grip within `0.2 mm` of silicone peel while clutching a soft-sleeved `3/8"` rod at the tip.
+    - For long ties, keeper bars, cable chases, or drainage ducts (`L/D > 1.2`): convert closed bores into positively-drafted **open-surface channels** via `sdf_open_u_trough(..., draft_deg=12.0)` on a bed/rear face sealed by the adjacent course or coping (`0` internal mandrels, `0` sacrificial tubing, instant open-air peel).
+18. **Anatomical-Root Mortise-and-Tenon + Non-Coplanar Multi-Altitude 3D Stereotomy (`find_anatomical_appendage_neck`, `compute_min_obb_dims`, `stereotomy-audit`):** Never slice organic 3D monuments into global flat horizontal Z-pancakes or evaluate diagonal limbs in naive world-axis AABB:
+    - **Isolate Appendages at Their True Anatomical Root (`Zero Chest/Shoulder Strip`):** Cut cantilevered arms, raised limbs, and upturned tails perpendicular to their skeletal bone axis right where the center of the appendage meets the trunk (`find_anatomical_appendage_neck`), maximizing circular root diameter ($D$) and section modulus ($\propto D^3$) with **zero thin strip of chest or shoulder** attached, and verify print-bed fit in exact 3D SO(3) **Oriented Bounding Box (`compute_min_obb_dims`)**.
+    - **Zero Open-Mouth / Prong Cuts (`max_inscribed_seam_diam >= 48 mm`, `min_prong_diam >= 32 mm`):** Route neck joints as sub-mandibular throat saddles (`find_optimal_saddle_cut_z`) completely below open jaws, verified mesh-agnostically by `mold_foundry_cli.py stereotomy-audit`.
+    - **Non-Coplanar Multi-Altitude Trunk Courses (`3D Interlocking Ashlar`):** Stagger Left Ventral, Right Ventral, and Posterior Dorsal Spine blocks at **independent, non-coplanar Z-altitudes** (`landing rear seams in natural dorsal fin canyons while keeping shoulder-girdle socket blocks unbroken!`) so every block bridges across its neighbor's horizontal seam in 3D shear.
+19. **Pure-Masonry Middle-Third Kern & Deep-Tenon Law — Zero Redundant Coaxial Pins (`classify_joint_mechanical_regime`):** Solid AR-GFRC (`45+ MPa` compression, `9.5 MPa` shear, `21 MPa` MOR) with **100% solid, un-cored `14°`-drafted `6-Lobe Hexalith ("Torx")` stone bosses** (`11–13 mm` on courses, **`20–24 mm` deep upward-outward gravity-wedged tenons** on glenoid/tail limb sockets), `2-Lobe` Shrinkage-Float bosses, and vertical `Queue d'Aronde` splines ALREADY provides `> 13 kN` lateral shear, `> 80×` cantilever flexural safety factor, and `60°` rotational anti-twist with **`0` loose metal pins**! Never core a hole down the middle of a gravity-clamped or deep-mortised `Torx` stone boss for a redundant thick dowel (which weakens the stone boss by `18–30%`).
+20. **Slender Universal `Ø1/4"` (`6.35 mm`) Rod Strictly for Tension-Limited Concrete:** Standardize `100%` of auxiliary reinforcement across the entire neo-masonry system to **one slender off-the-shelf SKU: `Ø1/4"` (`6.35 mm`) 316SS or pultruded fiberglass rod (`\$0.06/pin`)** inside `8°` stubby gumdrops or `12°` open U-troughs, deployed **strictly** when `classify_joint_mechanical_regime` proves concrete alone is tension-limited: (a) slender `< 48 mm` Gothic window tracery mullions, (b) un-mortised eccentric architectural cantilevers/corbels, and (c) internal cast-in-place tensile rebar inside `< 25 mm` thin sculpted extremities (such as open roaring jaws).
+
+21. **Version-Tagged Print-In-Order Bundles, `bundle-audit` SHA-256 Quarantine & Partial-Print Flat-Cradle Bench Test (`V11D`):**
+    - **Cross-Version Slicer Quarantine:** When iterating from a preserved baseline (e.g. `V2`: `12.9 cm` Master) to a slimmer revision (`V3`: `10.8 cm` Master), slicing `01` from the older folder while slicing `02–04` from the new folder causes `01` (`117.1 mm` below ear) to protrude **`+11.1 mm`** past `03`'s `106.0 mm` Saddle shelf! Stamp the explicit version tag (`_V3_`) into **every** print-in-order filename AND every 80-byte binary `.stl` header, verify `0` SHA-256 overlap against prior versions via `mold_foundry_cli.py bundle-audit`, and publish a `cm` **Pocket-Ruler Verification Table** in the manual.
+    - **Partial-Print Cantilever Droop vs. Flat-Cradle Bench Test:** When testing `01` + `02` + `03` before `04` (Right Wing) finishes printing, resting `01` upright on `03` alone supports only `13.7 mm` (`6.4%`) of `01`'s `215 mm` width across a `9.3 mm` silicone wall gap—allowing gravity to tip `01` `~7.5°` so its unsupported right edge droops `~12 mm` past the Baseplate plane. Always instruct makers to perform the **5-Second Flat-Cradle Bench Test**: lay `03` **flat on its outer side wall** (as printed) so gravity pulls perpendicular to the mold axis (`0°` droop), stand `02` against `03`'s `2` bottom cones, and seat `01`'s Left ear `90°`-square into `03`'s Saddle notch to verify the true `+9.7 mm` silicone floor gap.
 
 ## Common Mistakes
 

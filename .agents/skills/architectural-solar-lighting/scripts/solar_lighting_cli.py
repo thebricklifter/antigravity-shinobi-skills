@@ -4,8 +4,9 @@ Architectural Cast & Solar Exterior Lighting CLI (`solar_lighting_cli.py`).
 
 Subcommands (all write structured JSON to `--output`):
   - `solar-budget` : Computes 14h winter dusk-to-dawn Wh draw, PWM dimmer duty, solar harvest & cloudy-day autonomy.
-  - `glass-cut`    : Validates zero-waste half-sheet stained-glass cutting & 4-side concrete edge obscuration margins.
-  - `water-audit`  : Audits all 5 exterior rainwater & condensation defense layers against architectural thresholds.
+  - `glass-cut`            : Validates zero-waste half-sheet stained-glass cutting & 4-side concrete edge obscuration margins.
+  - `water-audit`          : Audits all 5 exterior rainwater & condensation defense layers against architectural thresholds.
+  - `cartridge-kinematics` : Audits slide-in optical/glass cassette insertion clearance, concrete rail demold draft, LED baffle snag margin, & French cleat lift engagement.
 """
 
 import argparse
@@ -150,6 +151,48 @@ def cmd_water_audit(args):
     print(f"Success! All 5 exterior rainwater & condensation defense layers verified. Report: {args.output}")
 
 
+def cmd_cartridge_kinematics(args):
+    """
+    Verifies real-world assembly & concrete-demold kinematics for exterior luminaires:
+      1. Slide-in cassette-to-concrete rail radial clearance (>= 0.6 mm per side to absorb concrete moisture expansion & thermal swing without binding).
+      2. Molded concrete guide-rail & sill positive demold draft (>= 8.0 deg, zero 0-deg straight slots/bores).
+      3. Swept cassette insertion clear of top COB baffle & rear wire drip bay (>= 1.5 mm).
+      4. Rear 45-deg French cleat lift-and-drop engagement stroke & positive mold draft (>= 6.0 deg) without hitting wall anchors.
+    """
+    checks = {
+        "cassette_rail_clearance_per_side_gte_0_6mm": args.rail_clearance_mm >= 0.6,
+        "cassette_rail_anti_rattle_lte_2_2mm": args.rail_clearance_mm <= 2.2,
+        "concrete_rail_demold_draft_gte_8deg": args.rail_draft_deg >= 8.0,
+        "swept_baffle_and_wire_clearance_gte_1_5mm": args.baffle_clearance_mm >= 1.5,
+        "french_cleat_lift_headroom_ok": args.cleat_headroom_mm >= (args.cleat_drop_mm + 3.0),
+        "french_cleat_mold_draft_gte_6deg": args.cleat_draft_deg >= 6.0,
+    }
+    failed = [k for k, v in checks.items() if not v]
+    release_mm = round((8.0 * 0.0006) / max(math.tan(math.radians(max(args.rail_draft_deg, 0.5))), 1e-4), 4)
+    payload = {
+        "inputs": {
+            "rail_clearance_mm": args.rail_clearance_mm,
+            "rail_draft_deg": args.rail_draft_deg,
+            "baffle_clearance_mm": args.baffle_clearance_mm,
+            "cleat_drop_mm": args.cleat_drop_mm,
+            "cleat_headroom_mm": args.cleat_headroom_mm,
+            "cleat_draft_deg": args.cleat_draft_deg,
+        },
+        "concrete_shrinkage_peel_release_mm": release_mm,
+        "kinematic_checks": checks,
+        "all_kinematics_verified": len(failed) == 0,
+        "failed_checks": failed,
+    }
+    os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
+    with open(args.output, "w", encoding="utf-8") as f:
+        json.dump(payload, f, indent=2)
+
+    if failed:
+        print(f"CARTRIDGE KINEMATIC AUDIT FAILED: {failed}. Report: {args.output}", file=sys.stderr)
+        sys.exit(1)
+    print(f"Success! Luminaire slide-in cartridge & French-cleat kinematics verified. Report: {args.output}")
+
+
 def main():
     p = argparse.ArgumentParser(description="Architectural Cast & Solar Exterior Lighting CLI")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -187,6 +230,16 @@ def main():
     pw.add_argument("--breathable-masonry-sealer", required=True, help="true or false")
     pw.add_argument("--output", required=True)
     pw.set_defaults(func=cmd_water_audit)
+
+    pk = sub.add_parser("cartridge-kinematics", help="Audit slide-in cassette clearance, concrete rail demold draft, & French-cleat kinematics")
+    pk.add_argument("--rail-clearance-mm", type=float, required=True, help="Per-side clearance between ASA cassette and concrete guide rail (e.g. 0.9)")
+    pk.add_argument("--rail-draft-deg", type=float, required=True, help="Positive concrete demold draft on guide rails/pockets in deg (e.g. 10.0)")
+    pk.add_argument("--baffle-clearance-mm", type=float, required=True, help="Minimum swept clearance past LED baffle & cord bay in mm (e.g. 2.5)")
+    pk.add_argument("--cleat-drop-mm", type=float, required=True, help="Vertical French cleat engagement drop in mm (e.g. 12.0)")
+    pk.add_argument("--cleat-headroom-mm", type=float, required=True, help="Unobstructed lift headroom above wall cleat in mm (e.g. 18.0)")
+    pk.add_argument("--cleat-draft-deg", type=float, required=True, help="Mold extraction draft on rear cleat pocket in deg (e.g. 8.0)")
+    pk.add_argument("--output", required=True)
+    pk.set_defaults(func=cmd_cartridge_kinematics)
 
     args = p.parse_args()
     args.func(args)

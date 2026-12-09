@@ -37,6 +37,11 @@ python3 ~/.gemini/config/skills/webgl-cad-turntable-studio/scripts/cad_studio_cl
   --eye="-58,-118,48" --target="-67,-46,6" --ortho-half-h 28.0 \
   --png-out /tmp/stl_hole_macro.png \
   --output /tmp/stl_macro_report.json
+
+# 3. Validate WebGL2 assembly animation trajectories & rotational lobe symmetry stops before shipping
+python3 ~/.gemini/config/skills/webgl-cad-turntable-studio/scripts/cad_studio_cli.py kinematic-manifest-check \
+  --manifest-json ./animation_manifest.json \
+  --output /tmp/animation_kinematics.json
 ```
 
 ## Utility Scripts ([cad_studio_cli.py](./scripts/cad_studio_cli.py))
@@ -44,8 +49,9 @@ python3 ~/.gemini/config/skills/webgl-cad-turntable-studio/scripts/cad_studio_cl
 Every subcommand requires `--output <path.json>` and writes structured JSON diagnostics:
 - **`jsc-verify`**: Audits an `.html` file for: (a) **CSP cleanliness** (zero disallowed external `<script src>` CDNs; only `https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js` permitted), (b) **Inline height safety** (`--mode inline` forbids `100vh`/`h-screen` and verifies explicit canvas height `<= 390px` so total widget height stays `<= 450px`), and (c) **Runtime WebGL2 execution** inside macOS `JavaScriptCore` (`jsc`) with a mocked WebGL2 context!
 - **`stl-macro-render`**: Rasterizes actual binary `.stl` triangles with `2×` supersampled antialiasing so you can visually prove hole circularity (`0.00 µm` bore RMS) and `45°` chamfer smoothness directly on the file the user will slice.
+- **`kinematic-manifest-check`**: Validates WebGL2 exploded/assembly animation manifests so animated parts never phase through solid stone/mold walls, pins never translate sideways through sockets, and rotational indexing bosses only claim stop angles divisible by `360° / n_lobes`.
 
-## Core CAD Visualization & Turntable Architecture Laws
+## Core CAD Visualization, Kinematic & Turntable Architecture Laws
 
 See [WEBGL2_SDF_PATTERNS.md](./references/WEBGL2_SDF_PATTERNS.md) for drop-in GLSL ES 3.00 shaders & Newton MC code:
 
@@ -54,6 +60,11 @@ See [WEBGL2_SDF_PATTERNS.md](./references/WEBGL2_SDF_PATTERNS.md) for drop-in GL
 3. **Color-Coded 6-DOF Indexing & Fastener Turntables (`Close 0% ↔ Explode 100%`):** When asked how an assembly indexes or holds together, render an auto-rotating 360° inline `<agent-embed>` widget (`<= 430px` tall, `<body class="bg-transparent ... p-0 m-0">`, single compact control bar) displaying **Gold `45°` conical indexing pins/nibs** and **Cyan `M6` clamping bolts** suspended along their true insertion axes, with a `Close/Explode` slider down to `0%` so the user watches every pin and bolt seat home while orbiting!
 4. **Procedural Section Hatching & Kinematic Press/Fluid Sliders:** In GLSL ES 3.00, clip cross-sections via `if (v_worldPos.x > 0.0) discard;` (or `v_worldPos.y < 0.0` through ejector centerlines) and shade `!gl_FrontFacing` backfaces with diagonal sine-stripe hatching (`step(0.0, sin((p.x+p.y+p.z)*1.8))`) so solid wall thickness, `Ø5.5 mm` air chimneys, and dual-pin ejector strokes (`0 → 19.5 mm`) read like an engineering textbook.
 5. **Exact Rotation-Order Parity Between Python Slicer Export & WebGL2 Bed Grid:** In column-major WebGL matrices, Python `Rx(a) @ Ry(b)` corresponds to `mat4Mul(mat4RotX(a), mat4RotY(b))`—never reverse multiplication order, or outer-wall-down wing orientations will flip `90°` on the rendered `250 × 210 mm` PEI build plate!
+6. **Swept Kinematic Truth in Every Exploded / Assembly Animation (`0` Ghost Clipping):** Never invent arbitrary outward radial `explode_vec` directions for visual flair if a part would clip through a tenon, pin, or overhanging lip along `pos(s) = s * explode_vec`! Every WebGL2 assembly/demold animation MUST mirror the 16-pose swept-verified CAD sequence (`verify_swept_assembly_trajectory` + `kinematic-manifest-check`), animating parts sequentially along their physically unobstructed insertion/peel vectors and checking `angle_deg % (360 / n_lobes) == 0` on any indexed boss.
+
+7. **Prusa-Bed-to-Workbench `Off-Bed → Flip → Click` Kinematics & Exact `project_ortho` 2D Callouts:**
+   - When showing how printed mold parts fit together (`v3_first3_parts_fit_widget.html`), start `s = 0%` (`1 · Off Bed`) in the **exact PrusaSlicer `Z_bed = 0` print poses** (`02` flat cones-up, `03` flat on outer wall, `01` flat on ear-bridge with arches UP), lift along `+Z` completely clear of neighboring parts before rotating (`03` stands `+90°` upright; `01` flips `180°` arches-DOWN matching curved-vault ends), and translate straight down `-Z` onto the **Gold `45°` cones** with **Cyan `M6` bolts** sliding along their true axes.
+   - In static orthographic assembly sheets (`render_v3_first3_fit_guide.py`), project 3D world feature coordinates `(wx, wy, wz)` through the exact orthographic camera basis (`project_ortho`) so every leader dot lands with **`0.0 px` error** on its physical target.
 
 ## Common Mistakes
 

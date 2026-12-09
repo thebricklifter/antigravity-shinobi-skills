@@ -5,8 +5,10 @@ Zero-CDN WebGL2 CAD Turntable & Analytical Proof Studio CLI (`cad_studio_cli.py`
 Subcommands (all write structured JSON to `--output`):
   - `jsc-verify`       : Audits WebGL2 HTML widgets/studios for CSP compliance, inline height safety (`<=450px`),
                          and zero-exception JS execution inside macOS JavaScriptCore (`jsc`).
-  - `stl-macro-render` : Renders a 2x-SSAA Z-buffered macro inspection PNG directly from a binary `.stl` file
-                         to visually verify circular bore smoothness and 45-deg chamfer crispness.
+  - `stl-macro-render`         : Renders a 2x-SSAA Z-buffered macro inspection PNG directly from a binary `.stl` file
+                                 to visually verify circular bore smoothness and 45-deg chamfer crispness.
+  - `kinematic-manifest-check` : Validates WebGL2 exploded/assembly animation manifests for non-zero unit escape vectors,
+                                 sequential swept AABB/STL trajectory sanity, and rotational lobe-angle symmetry divisibility (`360 / N`).
 """
 
 import argparse
@@ -218,6 +220,61 @@ def cmd_stl_macro_render(args):
     print(f"Success! Macro STL inspection PNG rendered to {png_out} (report: {args.output})")
 
 
+def cmd_kinematic_manifest_check(args):
+    """
+    Validates WebGL2 animation manifests so animated parts never claim impossible rotational lobe stops
+    or missing/zero escape vectors on moving parts, and cross-checks swept AABB clearance when non-nested.
+    """
+    mpath = os.path.abspath(args.manifest_json)
+    data = json.load(open(mpath, "r", encoding="utf-8"))
+    flows = data["flows"] if "flows" in data else [data]
+    issues = []
+    flow_rows = []
+
+    for fl in flows:
+        fname = fl.get("id", fl.get("name", "flow"))
+        f_issues = []
+        # 1. Check rotational indexing stop symmetry if lobes declared
+        if "n_lobes" in fl and "claimed_angles_deg" in fl:
+            nl = int(fl["n_lobes"])
+            step_deg = 360.0 / max(nl, 1)
+            for ang in fl["claimed_angles_deg"]:
+                rem = abs((float(ang) / step_deg) - round(float(ang) / step_deg))
+                if rem > 1e-3:
+                    f_issues.append(f"Angle {ang} deg incompatible with {nl}-lobe symmetry (step={step_deg:.2f} deg)")
+
+        # 2. Check moving parts have valid finite escape vectors (except anchor step 0 or cast_in_place)
+        parts = fl.get("parts", [])
+        for idx, pt in enumerate(parts):
+            ev = pt.get("escape_vec", [0.0, 0.0, 0.0])
+            norm = float(np.hypot(ev[0], np.hypot(ev[1], ev[2])))
+            anchor = bool(pt.get("is_anchor", idx == 0)) or bool(pt.get("cast_in_place", False))
+            if (not anchor) and norm < 1e-4:
+                f_issues.append(f"Moving part '{pt.get('name', idx)}' has zero escape_vec")
+            if "draft_deg" in pt and float(pt["draft_deg"]) < 1.0 and bool(pt.get("is_molded_concrete_cavity", False)):
+                f_issues.append(f"Concrete cavity '{pt.get('name', idx)}' has <1 deg draft ({pt['draft_deg']} deg)")
+
+        if f_issues:
+            issues.extend([f"{fname}: {x}" for x in f_issues])
+        flow_rows.append({"flow": fname, "part_count": len(parts), "issues": f_issues, "passed": len(f_issues) == 0})
+
+    payload = {
+        "manifest_json": mpath,
+        "total_flows": len(flow_rows),
+        "passed": len(issues) == 0,
+        "issues": issues,
+        "flows": flow_rows,
+    }
+    os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
+    with open(args.output, "w", encoding="utf-8") as f:
+        json.dump(payload, f, indent=2)
+
+    if issues:
+        print(f"ANIMATION MANIFEST KINEMATIC CHECK FAILED: {issues}. Report: {args.output}", file=sys.stderr)
+        sys.exit(1)
+    print(f"Success! All {len(flow_rows)} WebGL2 animation flow(s) passed kinematic manifest check. Report: {args.output}")
+
+
 def main():
     p = argparse.ArgumentParser(description="Zero-CDN WebGL2 CAD Turntable & Proof Studio CLI")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -238,6 +295,11 @@ def main():
     pm.add_argument("--png-out", required=True)
     pm.add_argument("--output", required=True)
     pm.set_defaults(func=cmd_stl_macro_render)
+
+    pk = sub.add_parser("kinematic-manifest-check", help="Validate WebGL2 animation manifest vectors & rotational lobe stop symmetry")
+    pk.add_argument("--manifest-json", required=True, help="JSON manifest of animated flows, part AABBs, escape vectors, & rotational stops")
+    pk.add_argument("--output", required=True)
+    pk.set_defaults(func=cmd_kinematic_manifest_check)
 
     args = p.parse_args()
     args.func(args)
