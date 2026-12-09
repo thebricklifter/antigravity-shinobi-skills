@@ -1,6 +1,6 @@
-# 🍥 Shinobi Arsenal: Antigravity Skills, Two-Fluid Mold Foundry (`V11D`) & Neo-Masonry Stereotomy (`V7`)
+# 🍥 Shinobi Arsenal: Antigravity Skills, Two-Fluid Mold Foundry (`V12`) & Neo-Masonry Stereotomy (`V7`)
 
-A complete, end-to-end tactical suite of **19 custom agent skills (Jutsus)** for Google Antigravity—spanning Socratic discovery, Kakashi-style mentorship, multi-agent Shadow Clone swarms, autonomous Rasengan debugging, visual QA, security lockdown, Jiraiya release chronicles, plus **two flagship computational CAD & cast-stone fabrication suites**: **Two-Fluid Mold Foundry (`V11D`)** and **Mold-Native Pure-Masonry & Non-Coplanar 3D Stereotomy (`V7`)**.
+A complete, end-to-end tactical suite of **19 custom agent skills (Jutsus)** for Google Antigravity—spanning Socratic discovery, Kakashi-style mentorship, multi-agent Shadow Clone swarms, autonomous Rasengan debugging, visual QA, security lockdown, Jiraiya release chronicles, plus **two flagship computational CAD & cast-stone fabrication suites**: **Two-Fluid Mold Foundry (`V12`)** and **Mold-Native Pure-Masonry & Non-Coplanar 3D Stereotomy (`V7`)**.
 
 ---
 
@@ -11,10 +11,10 @@ A complete, end-to-end tactical suite of **19 custom agent skills (Jutsus)** for
 - 🧱 **[Portable Neo-Masonry CAD & WebGL2 3D Studios (`examples/neo-masonry-stereotomy/`)](examples/neo-masonry-stereotomy/README.md):** Sanitized Python SDF/Stereotomy generators (`5`-Flow Architectural Cast-Stone System, `19`-Block `3`-Foot Prusa MK4 Godzilla Monument with `0` loose pins, Curved Gothic Bar Tracery, and `12`-Assembly York Minster *L'Art du Trait* Library), `5` zero-CDN interactive WebGL2 3D studios, `2×`-SSAA binary `.STL` macro proofs, and `13` verified JSON audit ledgers.
 - 📜 **[`v11.5.0` (`V7` Neo-Masonry) Release Notes (`docs/RELEASE_NOTES_NEO_MASONRY_V7.md`)](docs/RELEASE_NOTES_NEO_MASONRY_V7.md)**
 
-### 2. Two-Fluid Silicone & Concrete Mold Foundry (`V11D`)
-- 📘 **[Master Methodology (`docs/TWO_FLUID_MOLD_DESIGN_METHODOLOGY.md`)](docs/TWO_FLUID_MOLD_DESIGN_METHODOLOGY.md):** Complete end-to-end guide covering Two-Fluid (`PLA → Shore 25A–30A Platinum Silicone → Matte-Black GFRC Concrete`) mold architecture, true Euclidean parallel-offset structural vaults, 3-piece orthogonal strip-away mother molds, `100%` Single-Kit `M6` hardware consolidation, `V11C` Spectral Null-Space QEM smooth meshing, zero-support Prusa MK3/MK4 slicing, `V11D` cross-version `bundle-audit` quarantine, partial-print cantilever bench-fit diagnostics, and zero-CDN WebGL2 assembly studios.
-- 🧰 **[Portable Reference Codebase & Studios (`examples/two-fluid-mold-foundry/`)](examples/two-fluid-mold-foundry/README.md):** Sanitized, self-contained Python SDF CAD generators (`Option 2A V3 Slim` `186 × 78 × 168 mm` + preserved `V2` `212 × 98 × 168 mm`), 6-page cel-inked IKEA/LEGO manual builders, interactive WebGL2 fit & comparison widgets, true-scale `.STL` cross-section proofs, and verified JSON audit ledgers.
-- 📜 **[`v11.4.0` (`V11D`) Release Notes (`docs/RELEASE_NOTES_MOLD_FOUNDRY_V11_4.md`)](docs/RELEASE_NOTES_MOLD_FOUNDRY_V11_4.md)**
+### 2. Two-Fluid Silicone & Concrete Mold Foundry (`V12` — Latest `v12.0.0`)
+- 📘 **[Master Methodology (`docs/TWO_FLUID_MOLD_DESIGN_METHODOLOGY.md`)](docs/TWO_FLUID_MOLD_DESIGN_METHODOLOGY.md):** Complete end-to-end guide covering Two-Fluid (`PLA → Shore 25A–30A Platinum Silicone → Matte-Black GFRC Concrete`) mold architecture, dedicated laminar pour funnels & bubble-bleed risers, `0.30 mm` round Bead-and-Cove leak-stop seals, `R=18 mm` corner Mouse-Ear anti-lift baseplates, zero-force `10.55 mm` gravity-cradled `M6` hex garages with full bolt pass-through, **3D Anastomosing Gothic & Botanical Vine-Tracery Space-Frames (`Law 25`)**, and `V11C` Spectral Null-Space QEM smooth meshing.
+- 🧰 **[Portable Reference Codebase & Studios (`examples/two-fluid-mold-foundry/`)](examples/two-fluid-mold-foundry/README.md):** Sanitized Python SDF CAD generators (`Option 2A V3 Slim` + drop-in `V3R2` `06B, 07–14` + `V4` future molds + preserved `V2`), updated 6-page `V3R2` IKEA manual, 4-tab interactive WebGL2 pour/seal/nut/anti-lift studio, `2×`-SSAA `.STL` macro proofs, and `ergonomics-audit` JSON ledgers.
+- 📜 **[`v12.0.0` (`V12`) Release Notes (`docs/RELEASE_NOTES_MOLD_FOUNDRY_V12_0.md`)](docs/RELEASE_NOTES_MOLD_FOUNDRY_V12_0.md)** · **[`v11.4.0` (`V11D`) Release Notes (`docs/RELEASE_NOTES_MOLD_FOUNDRY_V11_4.md`)](docs/RELEASE_NOTES_MOLD_FOUNDRY_V11_4.md)**
 
 ---
 
@@ -52,10 +52,10 @@ A complete, end-to-end tactical suite of **19 custom agent skills (Jutsus)** for
 | **[`jiraiya`](.agents/skills/jiraiya/SKILL.md)** | `/jiraiya` | **The Master Author & GitHub Ship:** Sanitizes the workspace, verifies the target GitHub identity (`thebricklifter`), crafts conventional commits, and writes a human-readable Grand Release Chronicle. |
 | **[`ninja-scroll`](.agents/skills/ninja-scroll/SKILL.md)** | `/ninja-scroll` | **Interactive Jutsu Directory:** Scans workspace and global skill directories and presents a categorized tactical command card and pipeline map. |
 
-### 🏺 Hardware, 3D Printing, Two-Fluid Foundry (`V11D`), Exterior Lighting & WebGL2 CAD Studios
+### 🏺 Hardware, 3D Printing, Two-Fluid Foundry (`V12`), Exterior Lighting & WebGL2 CAD Studios
 | Skill | Invoke Command | Role & Purpose |
 | :--- | :--- | :--- |
-| **[`two-fluid-mold-foundry`](.agents/skills/two-fluid-mold-foundry/SKILL.md)** | `/two-fluid-mold-foundry` | **V11D Zero-Fold Silicone + GFRC Mold Foundry (21 Laws):** Spectral Null-Space QEM meshing (`0` folded flaps, `<10 µm` bore RMS), parallel-offset vaults, 3-piece strip-away PLA mother boxes, Single-Kit `M6` hardware, `slicer-overhang-audit`, `kinematic-audit`, `stereotomy-audit`, and `bundle-audit` SHA-256 cross-version quarantine. |
+| **[`two-fluid-mold-foundry`](.agents/skills/two-fluid-mold-foundry/SKILL.md)** | `/two-fluid-mold-foundry` | **V12 Zero-Fold Silicone + GFRC Mold Foundry (25 Laws):** Laminar pour funnels & risers, round Bead-and-Cove seals, corner Mouse-Ear anti-lift baseplates, zero-force `10.55 mm` captive `M6` hex garages, 3D Bezier vine-tracery space-frames (`smin`), `ergonomics-audit`, `slicer-overhang-audit`, `kinematic-audit`, `stereotomy-audit`, and `bundle-audit` quarantine. |
 | **[`architectural-solar-lighting`](.agents/skills/architectural-solar-lighting/SKILL.md)** | `/architectural-solar-lighting` | **5-Layer Exterior Water Shedding & Indirect Solar Optics:** Weatherproof outdoor cast sconces (`22°` sloped sills, `360°` capillary drip kerfs, internal drainage gutters, breathable rear weeps, `XFasten` cord bay, `Miracle 511`), parabolic Matte-White integrating reflectors with top-baffled COB LEDs, zero-sliver stained-glass sizing, and winter `solar-budget` CLI. |
 | **[`webgl-cad-turntable-studio`](.agents/skills/webgl-cad-turntable-studio/SKILL.md)** | `/webgl-cad-turntable-studio` | **Zero-CDN WebGL2 360° Fit/Indexing Turntables & `.STL` Macro Proofs:** CSP-safe inline `<=430px` 3D exploded & `Off-Bed → Flip → Click` studios (`M6` bolts + `45°` cones), cross-section fluid/ejector press sliders, headless macOS `jsc-verify`, `0 px`-error `project_ortho` 2D callouts, and `2×`-SSAA binary `.stl` macro renders. |
 

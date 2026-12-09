@@ -1,0 +1,11 @@
+# Release Notes — `v12.0.0` (`V12` Laminar Pour Systems, Round Bead-and-Cove Leak-Stop Seals, Anti-Lift Mouse-Ears, Zero-Force Gravity Hex Garages & 3D Vine-Tracery Space-Frames)
+
+## Headline
+**Upgrades the Two-Fluid Mold Foundry Engine & Methodology to `V12` (`25` Laws + `ergonomics-audit` CLI), ships drop-in `V3R2` remaining prints (`06B` + `07–14`, 100% compatible with already-printed `01–06`) plus `V4` future molds, and codifies the North-Star architecture for casting 3D diverging & reconnecting Gothic/botanical vine-tracery space-frames.**
+
+## Key Additions in `v12.0.0` (`V12`)
+- **Dedicated Wide-Mouth Laminar Pour Bowls & Bubble Elimination (Law 22):** Added `06B` `62 × 46 mm` Snap-On Silicone Pour Funnel for already-printed `01–06`, integrated `57 × 29 mm` `42°` Split Pour Funnel Bowls + `+Z` Bubble-Rise Sight Cups into `09 + 10` & `V4 03 + 04`, and added `4× Ø6.0 mm` Saddle Air-Bleed Risers + dual `-Z/+Z` concrete pour & bubble-escape chutes to `07`.
+- **Zero-Corner-Lift Baseplate Architecture (Law 23):** Upgraded `08` and `V4 02` Baseplates with `R = 18 mm` rounded corners, `4× Ø26 × 0.62 mm` built-in flush corner Mouse-Ear hold-down pads on `Z_bed = 0` (`no trimming needed`), and through-edge + `45°` diagonal corner-isolation kerfs.
+- **Slicer-Safe Round Bead-and-Cove Labyrinth Seals (`0.30 mm` Slip, `0.08 mm` Lands — Law 24A):** Closed the legacy `0.80 mm` Baseplate gap to `0.08 mm` flush contact paired with continuous `360°` Baseplate and `X = 0` Wing-Seam Round Bead-and-Cove capillary seals (`0.00 cm²` overhang ceiling).
+- **Zero-Force Gravity-Cradled Anti-Spin `M6` Hex Garages + Full Bolt Pass-Through (Law 24B):** `10.55 mm` across-flats pockets (`zero forcing, 100% one-handed anti-spin`) with closed floors (`can't fall through`), `0.85–0.95 mm` gravity retention sills, and `+8 to +19.5 mm` unobstructed bolt pass-through tunnels (`ergonomics-audit` CLI verified).
+- **3D Anastomosing Window & Vine-Tracery Space-Frames (Law 25):** Added `sdf_quadratic_bezier_rib`, `sdf_smooth_vine_blend` (`R_node >= 0.6 D`), and `detect_trapped_air_maxima_3d` to `cad_engine.py`, plus full methodology coverage of Bottom-Up U-Tube Siphon Pouring, Collapsible Deflating Bladder Cores, and Keyed Loop-Unlinking Silicone Seams for high-genus (`g >> 1`) 3D stone lattices.
