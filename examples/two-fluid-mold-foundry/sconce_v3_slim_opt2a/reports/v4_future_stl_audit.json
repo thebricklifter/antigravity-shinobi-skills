@@ -1,0 +1,96 @@
+{
+  "stl_dir": "./scratch/slicer_ready_opt2a_v4_future_gen1a",
+  "printer_bed_sorted_mm": [
+    210.0,
+    210.0,
+    250.0
+  ],
+  "total_files": 3,
+  "all_closed_2manifold": true,
+  "all_fit_printer_bed": true,
+  "failing_manifold_files": [],
+  "failing_bed_files": [],
+  "files": [
+    {
+      "file": "02_FutureV4_Gen1A_Outer_Mother_Baseplate.stl",
+      "bytes": 70788684,
+      "triangles": 1415772,
+      "sorted_dims_mm": [
+        12.43,
+        206.02,
+        224.08
+      ],
+      "aabb_sorted_dims_mm": [
+        12.43,
+        206.02,
+        224.08
+      ],
+      "obb_sorted_dims_mm": [
+        12.43,
+        206.02,
+        224.08
+      ],
+      "volume_cm3": 370.73,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_tris": 0,
+      "closed_2manifold": true,
+      "fits_printer_bed_aabb": true,
+      "fits_printer_bed": true
+    },
+    {
+      "file": "03_FutureV4_Gen1A_Outer_Mother_Left_Wing.stl",
+      "bytes": 73643984,
+      "triangles": 1472878,
+      "sorted_dims_mm": [
+        107.63,
+        122.99,
+        206.03
+      ],
+      "aabb_sorted_dims_mm": [
+        107.63,
+        122.99,
+        206.03
+      ],
+      "obb_sorted_dims_mm": [
+        107.63,
+        122.99,
+        206.03
+      ],
+      "volume_cm3": 554.04,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_tris": 0,
+      "closed_2manifold": true,
+      "fits_printer_bed_aabb": true,
+      "fits_printer_bed": true
+    },
+    {
+      "file": "04_FutureV4_Gen1A_Outer_Mother_Right_Wing.stl",
+      "bytes": 73495484,
+      "triangles": 1469908,
+      "sorted_dims_mm": [
+        108.78,
+        122.97,
+        206.04
+      ],
+      "aabb_sorted_dims_mm": [
+        108.78,
+        122.97,
+        206.04
+      ],
+      "obb_sorted_dims_mm": [
+        108.78,
+        122.97,
+        206.04
+      ],
+      "volume_cm3": 545.52,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_tris": 0,
+      "closed_2manifold": true,
+      "fits_printer_bed_aabb": true,
+      "fits_printer_bed": true
+    }
+  ]
+}

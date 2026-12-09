@@ -1,0 +1,200 @@
+{
+  "variant": "opt2a_v3_r2_dropin_and_v4_future_molds",
+  "compatible_with_already_printed_01_to_06": true,
+  "verified_zero_clip_pairs": 77,
+  "fine_0p20mm_bead_cove_overlap_voxels": 0,
+  "all_5_bolt_passthrough_and_nut_floor_proofs": true,
+  "concrete_within_4mm_of_plastic_voxels": 0,
+  "all_7_swept_undercut_vectors_zero": {
+    "funnel_06b_lift_-Y": 0,
+    "gen1B_r2_base_drop_+Y": 0,
+    "gen1B_r2_left_wing_-X": 0,
+    "gen1B_r2_right_wing_+X": 0,
+    "gen2_r2_krigid_pull_-Y": 0,
+    "hw_r2_cartridge_slide_-Y": 0,
+    "v4_gen1A_base_drop_+Y": 0
+  },
+  "parts": {
+    "06B_Print06B_V3_Gen1A_Snap_On_Silicone_Pour_Funnel.stl": {
+      "prusaslicer_xyz_mm": [
+        64.92,
+        67.9,
+        37.03
+      ],
+      "pocket_ruler_cm": [
+        6.5,
+        6.8,
+        3.7
+      ],
+      "first_layer_bed_contact_cm2": 13.1,
+      "steep_overhang_area_cm2": 2.9,
+      "triangles": 255664
+    },
+    "07_Print07_V3R2_Gen1B_Inner_Core_Bridge.stl": {
+      "prusaslicer_xyz_mm": [
+        215.02,
+        118.48,
+        81.09
+      ],
+      "pocket_ruler_cm": [
+        21.5,
+        11.8,
+        8.1
+      ],
+      "first_layer_bed_contact_cm2": 186.1,
+      "steep_overhang_area_cm2": 18.4,
+      "triangles": 1152874
+    },
+    "08_Print08_V3R2_Gen1B_Core_Boot_Baseplate.stl": {
+      "prusaslicer_xyz_mm": [
+        224.08,
+        196.12,
+        12.02
+      ],
+      "pocket_ruler_cm": [
+        22.4,
+        19.6,
+        1.2
+      ],
+      "first_layer_bed_contact_cm2": 371.2,
+      "steep_overhang_area_cm2": 34.2,
+      "triangles": 1305630
+    },
+    "09_Print09_V3R2_Gen1B_Core_Boot_Left_Wing.stl": {
+      "prusaslicer_xyz_mm": [
+        191.01,
+        95.99,
+        107.61
+      ],
+      "pocket_ruler_cm": [
+        19.1,
+        9.6,
+        10.8
+      ],
+      "first_layer_bed_contact_cm2": 144.4,
+      "steep_overhang_area_cm2": 14.4,
+      "triangles": 1260104
+    },
+    "10_Print10_V3R2_Gen1B_Core_Boot_Right_Wing.stl": {
+      "prusaslicer_xyz_mm": [
+        191.04,
+        95.99,
+        108.8
+      ],
+      "pocket_ruler_cm": [
+        19.1,
+        9.6,
+        10.9
+      ],
+      "first_layer_bed_contact_cm2": 144.1,
+      "steep_overhang_area_cm2": 14.4,
+      "triangles": 1257724
+    },
+    "11_Print11_V3R2_Gen2_20deg_Concrete_Pour_Tilt_Wedge.stl": {
+      "prusaslicer_xyz_mm": [
+        208.03,
+        114.65,
+        36.68
+      ],
+      "pocket_ruler_cm": [
+        20.8,
+        11.5,
+        3.7
+      ],
+      "first_layer_bed_contact_cm2": 234.6,
+      "steep_overhang_area_cm2": 0.0,
+      "triangles": 986578
+    },
+    "12_Print12_V3R2_Stage3_White_Reflector_Cartridge_PETG.stl": {
+      "prusaslicer_xyz_mm": [
+        158.71,
+        119.51,
+        57.8
+      ],
+      "pocket_ruler_cm": [
+        15.9,
+        12.0,
+        5.8
+      ],
+      "first_layer_bed_contact_cm2": 125.0,
+      "steep_overhang_area_cm2": 106.8,
+      "triangles": 1507378
+    },
+    "13_Print13_V3R2_Stage3_Glass_Keeper_Cap_PETG.stl": {
+      "prusaslicer_xyz_mm": [
+        147.62,
+        26.45,
+        3.84
+      ],
+      "pocket_ruler_cm": [
+        14.8,
+        2.6,
+        0.4
+      ],
+      "first_layer_bed_contact_cm2": 12.6,
+      "steep_overhang_area_cm2": 0.0,
+      "triangles": 74176
+    },
+    "14_Print14_V3R2_Stage3_Wall_French_Cleat_PETG.stl": {
+      "prusaslicer_xyz_mm": [
+        88.23,
+        59.85,
+        7.59
+      ],
+      "pocket_ruler_cm": [
+        8.8,
+        6.0,
+        0.8
+      ],
+      "first_layer_bed_contact_cm2": 47.7,
+      "steep_overhang_area_cm2": 0.0,
+      "triangles": 215832
+    },
+    "02_FutureV4_Gen1A_Outer_Mother_Baseplate.stl": {
+      "prusaslicer_xyz_mm": [
+        224.08,
+        206.02,
+        12.43
+      ],
+      "pocket_ruler_cm": [
+        22.4,
+        20.6,
+        1.2
+      ],
+      "first_layer_bed_contact_cm2": 368.7,
+      "steep_overhang_area_cm2": 47.8,
+      "triangles": 1415772
+    },
+    "03_FutureV4_Gen1A_Outer_Mother_Left_Wing.stl": {
+      "prusaslicer_xyz_mm": [
+        206.03,
+        122.99,
+        107.63
+      ],
+      "pocket_ruler_cm": [
+        20.6,
+        12.3,
+        10.8
+      ],
+      "first_layer_bed_contact_cm2": 205.9,
+      "steep_overhang_area_cm2": 14.8,
+      "triangles": 1472878
+    },
+    "04_FutureV4_Gen1A_Outer_Mother_Right_Wing.stl": {
+      "prusaslicer_xyz_mm": [
+        206.04,
+        122.97,
+        108.78
+      ],
+      "pocket_ruler_cm": [
+        20.6,
+        12.3,
+        10.9
+      ],
+      "first_layer_bed_contact_cm2": 205.7,
+      "steep_overhang_area_cm2": 14.7,
+      "triangles": 1469908
+    }
+  },
+  "elapsed_sec": 206.92
+}

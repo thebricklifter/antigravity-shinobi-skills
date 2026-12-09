@@ -1,0 +1,177 @@
+{
+  "stl_dir": "./scratch/slicer_ready_opt2a_v3_r2",
+  "printer_bed_sorted_mm": [
+    210.0,
+    210.0,
+    250.0
+  ],
+  "total_files": 6,
+  "all_closed_2manifold": true,
+  "all_fit_printer_bed": true,
+  "failing_manifold_files": [],
+  "failing_bed_files": [],
+  "files": [
+    {
+      "file": "06B_Print06B_V3_Gen1A_Snap_On_Silicone_Pour_Funnel.stl",
+      "bytes": 12783284,
+      "triangles": 255664,
+      "sorted_dims_mm": [
+        37.03,
+        64.92,
+        67.9
+      ],
+      "aabb_sorted_dims_mm": [
+        37.03,
+        64.92,
+        67.9
+      ],
+      "obb_sorted_dims_mm": [
+        37.03,
+        64.92,
+        67.9
+      ],
+      "volume_cm3": 29.98,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_tris": 0,
+      "closed_2manifold": true,
+      "fits_printer_bed_aabb": true,
+      "fits_printer_bed": true
+    },
+    {
+      "file": "07_Print07_V3R2_Gen1B_Inner_Core_Bridge.stl",
+      "bytes": 57643784,
+      "triangles": 1152874,
+      "sorted_dims_mm": [
+        81.09,
+        118.48,
+        215.02
+      ],
+      "aabb_sorted_dims_mm": [
+        81.09,
+        118.48,
+        215.02
+      ],
+      "obb_sorted_dims_mm": [
+        81.09,
+        118.48,
+        215.02
+      ],
+      "volume_cm3": 1314.08,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_tris": 0,
+      "closed_2manifold": true,
+      "fits_printer_bed_aabb": true,
+      "fits_printer_bed": true
+    },
+    {
+      "file": "08_Print08_V3R2_Gen1B_Core_Boot_Baseplate.stl",
+      "bytes": 65281584,
+      "triangles": 1305630,
+      "sorted_dims_mm": [
+        12.02,
+        196.12,
+        224.08
+      ],
+      "aabb_sorted_dims_mm": [
+        12.02,
+        196.12,
+        224.08
+      ],
+      "obb_sorted_dims_mm": [
+        12.02,
+        196.12,
+        224.08
+      ],
+      "volume_cm3": 363.02,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_tris": 0,
+      "closed_2manifold": true,
+      "fits_printer_bed_aabb": true,
+      "fits_printer_bed": true
+    },
+    {
+      "file": "09_Print09_V3R2_Gen1B_Core_Boot_Left_Wing.stl",
+      "bytes": 63005284,
+      "triangles": 1260104,
+      "sorted_dims_mm": [
+        95.99,
+        107.61,
+        191.01
+      ],
+      "aabb_sorted_dims_mm": [
+        95.99,
+        107.61,
+        191.01
+      ],
+      "obb_sorted_dims_mm": [
+        95.99,
+        107.61,
+        191.01
+      ],
+      "volume_cm3": 804.85,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_tris": 0,
+      "closed_2manifold": true,
+      "fits_printer_bed_aabb": true,
+      "fits_printer_bed": true
+    },
+    {
+      "file": "10_Print10_V3R2_Gen1B_Core_Boot_Right_Wing.stl",
+      "bytes": 62886284,
+      "triangles": 1257724,
+      "sorted_dims_mm": [
+        95.99,
+        108.8,
+        191.04
+      ],
+      "aabb_sorted_dims_mm": [
+        95.99,
+        108.8,
+        191.04
+      ],
+      "obb_sorted_dims_mm": [
+        95.99,
+        108.8,
+        191.04
+      ],
+      "volume_cm3": 794.46,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_tris": 0,
+      "closed_2manifold": true,
+      "fits_printer_bed_aabb": true,
+      "fits_printer_bed": true
+    },
+    {
+      "file": "11_Print11_V3R2_Gen2_20deg_Concrete_Pour_Tilt_Wedge.stl",
+      "bytes": 49328984,
+      "triangles": 986578,
+      "sorted_dims_mm": [
+        36.68,
+        114.65,
+        208.03
+      ],
+      "aabb_sorted_dims_mm": [
+        36.68,
+        114.65,
+        208.03
+      ],
+      "obb_sorted_dims_mm": [
+        36.68,
+        114.65,
+        208.03
+      ],
+      "volume_cm3": 272.89,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_tris": 0,
+      "closed_2manifold": true,
+      "fits_printer_bed_aabb": true,
+      "fits_printer_bed": true
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "stl_dir": "./scratch/slicer_ready_opt2a_v4_future_gen1a",
+  "thresholds": {
+    "min_z_mm": 6.5,
+    "min_bed_cm2": 8.0,
+    "max_ceil_cm2": 7.5
+  },
+  "total_files": 3,
+  "all_zero_support_ready": true,
+  "failing_files": [],
+  "files": [
+    {
+      "file": "02_FutureV4_Gen1A_Outer_Mother_Baseplate.stl",
+      "xyz_span_mm": [
+        224.08,
+        206.02,
+        12.43
+      ],
+      "z_min_mm": 0.0,
+      "bed_contact_cm2": 368.71,
+      "flat_ceiling_above_threshold_cm2": 0.0,
+      "ceiling_z_levels_mm": [],
+      "zero_support_ready": true
+    },
+    {
+      "file": "03_FutureV4_Gen1A_Outer_Mother_Left_Wing.stl",
+      "xyz_span_mm": [
+        206.03,
+        122.99,
+        107.63
+      ],
+      "z_min_mm": 0.0,
+      "bed_contact_cm2": 205.87,
+      "flat_ceiling_above_threshold_cm2": 5.45,
+      "ceiling_z_levels_mm": [
+        9.0,
+        10.0,
+        15.0,
+        16.0,
+        17.0,
+        41.0,
+        42.0,
+        43.0,
+        47.0,
+        89.0
+      ],
+      "zero_support_ready": true
+    },
+    {
+      "file": "04_FutureV4_Gen1A_Outer_Mother_Right_Wing.stl",
+      "xyz_span_mm": [
+        206.04,
+        122.97,
+        108.78
+      ],
+      "z_min_mm": 0.0,
+      "bed_contact_cm2": 205.72,
+      "flat_ceiling_above_threshold_cm2": 5.92,
+      "ceiling_z_levels_mm": [
+        8.0,
+        9.0,
+        10.0,
+        15.0,
+        16.0,
+        17.0,
+        41.0,
+        42.0,
+        46.0,
+        47.0
+      ],
+      "zero_support_ready": true
+    }
+  ]
+}

@@ -1,0 +1,296 @@
+{
+  "bundle_dir": "./scratch/desktop_export_v3_r2",
+  "version_tag": "V3",
+  "forbid_dir": "./scratch/desktop_export_print_order",
+  "file_count": 15,
+  "tag_violations": [],
+  "cross_version_contaminations": [],
+  "passed": true,
+  "parts": [
+    {
+      "file": "01_Print01_V3_Gen1A_Positive_Master.stl",
+      "header_ascii": "PrusaMK3 V3 Slim 01_Gen1A_Positive_Master.stl",
+      "triangles": 1949062,
+      "dims_mm": [
+        215.02,
+        170.43,
+        107.99
+      ],
+      "pocket_ruler_cm": [
+        21.5,
+        17.0,
+        10.8
+      ],
+      "sha256": "2627a20b8075ef9b01ac72eb3e25c3ffcb6d3d18342edb29a0105df7e92bd70e",
+      "filename_has_version_tag": true,
+      "header_has_version_tag": true,
+      "cross_version_clean": true
+    },
+    {
+      "file": "02_Print02_V3_Gen1A_Outer_Mother_Baseplate.stl",
+      "header_ascii": "PrusaMK3 V3 Slim 02_Gen1A_Outer_Mother_Baseplate.stl",
+      "triangles": 1259414,
+      "dims_mm": [
+        215.01,
+        206.02,
+        12.92
+      ],
+      "pocket_ruler_cm": [
+        21.5,
+        20.6,
+        1.3
+      ],
+      "sha256": "75f6ec6a8e0f8d978d384d24ce7bc44cb923dcb6c4566b768bdf75c44c8906ce",
+      "filename_has_version_tag": true,
+      "header_has_version_tag": true,
+      "cross_version_clean": true
+    },
+    {
+      "file": "03_Print03_V3_Gen1A_Outer_Mother_Left_Wing.stl",
+      "header_ascii": "PrusaMK3 V3 Slim 03_Gen1A_Outer_Mother_Left_Wing.stl",
+      "triangles": 1307666,
+      "dims_mm": [
+        206.02,
+        118.09,
+        107.65
+      ],
+      "pocket_ruler_cm": [
+        20.6,
+        11.8,
+        10.8
+      ],
+      "sha256": "4c726b61f7027caa8ada057955d60d8642e7daab0726afd47f01137256803acd",
+      "filename_has_version_tag": true,
+      "header_has_version_tag": true,
+      "cross_version_clean": true
+    },
+    {
+      "file": "04_Print04_V3_Gen1A_Outer_Mother_Right_Wing.stl",
+      "header_ascii": "PrusaMK3 V3 Slim 04_Gen1A_Outer_Mother_Right_Wing.stl",
+      "triangles": 1309128,
+      "dims_mm": [
+        206.02,
+        118.14,
+        107.53
+      ],
+      "pocket_ruler_cm": [
+        20.6,
+        11.8,
+        10.8
+      ],
+      "sha256": "089d9b7ac96158e337d65f149b56a80a86cc9c6cf84b033f21963ea809fa0f56",
+      "filename_has_version_tag": true,
+      "header_has_version_tag": true,
+      "cross_version_clean": true
+    },
+    {
+      "file": "05_Print05_V3_Gen1A_Stepped_Ejector_Plugs_x2.stl",
+      "header_ascii": "PrusaMK3 V3 Slim 05_Gen1A_Stepped_Ejector_Plugs_x2.stl",
+      "triangles": 136314,
+      "dims_mm": [
+        130.4,
+        40.4,
+        9.22
+      ],
+      "pocket_ruler_cm": [
+        13.0,
+        4.0,
+        0.9
+      ],
+      "sha256": "a2e1cf80c807a0e3764889faadfaa8f5cd66903cdc55ebdf50a9ce8b36e0083d",
+      "filename_has_version_tag": true,
+      "header_has_version_tag": true,
+      "cross_version_clean": true
+    },
+    {
+      "file": "06B_Print06B_V3_Gen1A_Snap_On_Silicone_Pour_Funnel.stl",
+      "header_ascii": "PrusaMK3 V3 Slim V3R2 06B_Print06B_V3_Gen1A_Snap_On_Silicone_Pour_Funnel.stl",
+      "triangles": 255664,
+      "dims_mm": [
+        64.92,
+        67.9,
+        37.03
+      ],
+      "pocket_ruler_cm": [
+        6.5,
+        6.8,
+        3.7
+      ],
+      "sha256": "c5957f21e765aba696a2c1ccc3b67150fb2767e81471039c86ff1f9028ff545e",
+      "filename_has_version_tag": true,
+      "header_has_version_tag": true,
+      "cross_version_clean": true
+    },
+    {
+      "file": "06_Print06_V3_Dual_Pin_Ejector_Press_Tool.stl",
+      "header_ascii": "PrusaMK3 V3 Slim 05B_Dual_Pin_Ejector_Press_Tool.stl",
+      "triangles": 427022,
+      "dims_mm": [
+        156.03,
+        58.02,
+        31.16
+      ],
+      "pocket_ruler_cm": [
+        15.6,
+        5.8,
+        3.1
+      ],
+      "sha256": "0e5028d1a5b5d9fce8a3d59c7c2fc13a9b0ceb3cd5d55946047d5c64ca03b1b9",
+      "filename_has_version_tag": true,
+      "header_has_version_tag": true,
+      "cross_version_clean": true
+    },
+    {
+      "file": "07_Print07_V3R2_Gen1B_Inner_Core_Bridge.stl",
+      "header_ascii": "PrusaMK3 V3 Slim V3R2 07_Print07_V3R2_Gen1B_Inner_Core_Bridge.stl",
+      "triangles": 1152874,
+      "dims_mm": [
+        215.02,
+        118.48,
+        81.09
+      ],
+      "pocket_ruler_cm": [
+        21.5,
+        11.8,
+        8.1
+      ],
+      "sha256": "1fc232af18e7a0667ffea98970f4e33ddaeacd46711dd7874c14f4b358c20310",
+      "filename_has_version_tag": true,
+      "header_has_version_tag": true,
+      "cross_version_clean": true
+    },
+    {
+      "file": "08_Print08_V3R2_Gen1B_Core_Boot_Baseplate.stl",
+      "header_ascii": "PrusaMK3 V3 Slim V3R2 08_Print08_V3R2_Gen1B_Core_Boot_Baseplate.stl",
+      "triangles": 1305630,
+      "dims_mm": [
+        224.08,
+        196.12,
+        12.02
+      ],
+      "pocket_ruler_cm": [
+        22.4,
+        19.6,
+        1.2
+      ],
+      "sha256": "2c14e0318d4951adfb3e11f76cecde5de19f1a54e6d6d247d1746afd4cff61ce",
+      "filename_has_version_tag": true,
+      "header_has_version_tag": true,
+      "cross_version_clean": true
+    },
+    {
+      "file": "09_Print09_V3R2_Gen1B_Core_Boot_Left_Wing.stl",
+      "header_ascii": "PrusaMK3 V3 Slim V3R2 09_Print09_V3R2_Gen1B_Core_Boot_Left_Wing.stl",
+      "triangles": 1260104,
+      "dims_mm": [
+        191.01,
+        95.99,
+        107.61
+      ],
+      "pocket_ruler_cm": [
+        19.1,
+        9.6,
+        10.8
+      ],
+      "sha256": "a6b98a23c3d5172912523f4a8fa257d3112c4103381c6ef98f77fb161ecce71b",
+      "filename_has_version_tag": true,
+      "header_has_version_tag": true,
+      "cross_version_clean": true
+    },
+    {
+      "file": "10_Print10_V3R2_Gen1B_Core_Boot_Right_Wing.stl",
+      "header_ascii": "PrusaMK3 V3 Slim V3R2 10_Print10_V3R2_Gen1B_Core_Boot_Right_Wing.stl",
+      "triangles": 1257724,
+      "dims_mm": [
+        191.04,
+        95.99,
+        108.8
+      ],
+      "pocket_ruler_cm": [
+        19.1,
+        9.6,
+        10.9
+      ],
+      "sha256": "4b0cdd744454625f8f32e270252de4d683d15ddbaba3a102162c9df22e6ea2d0",
+      "filename_has_version_tag": true,
+      "header_has_version_tag": true,
+      "cross_version_clean": true
+    },
+    {
+      "file": "11_Print11_V3R2_Gen2_20deg_Concrete_Pour_Tilt_Wedge.stl",
+      "header_ascii": "PrusaMK3 V3 Slim V3R2 11_Print11_V3R2_Gen2_20deg_Concrete_Pour_Tilt_Wedge.stl",
+      "triangles": 986578,
+      "dims_mm": [
+        208.03,
+        114.65,
+        36.68
+      ],
+      "pocket_ruler_cm": [
+        20.8,
+        11.5,
+        3.7
+      ],
+      "sha256": "6a64d2abf8974fe7f0cf38c90a64c9411ab59687e6006f6de6c236260539020e",
+      "filename_has_version_tag": true,
+      "header_has_version_tag": true,
+      "cross_version_clean": true
+    },
+    {
+      "file": "12_Print12_V3R2_Stage3_White_Reflector_Cartridge_PETG.stl",
+      "header_ascii": "PrusaMK3 V3 Slim V3R2 12_Print12_V3R2_Stage3_White_Reflector_Cartridge_PETG.stl",
+      "triangles": 1507378,
+      "dims_mm": [
+        158.71,
+        119.51,
+        57.8
+      ],
+      "pocket_ruler_cm": [
+        15.9,
+        12.0,
+        5.8
+      ],
+      "sha256": "ae52e616c77079428a0044bd14ebc1f48c9c550ba442f6f05cd9a38bc0f8312f",
+      "filename_has_version_tag": true,
+      "header_has_version_tag": true,
+      "cross_version_clean": true
+    },
+    {
+      "file": "13_Print13_V3R2_Stage3_Glass_Keeper_Cap_PETG.stl",
+      "header_ascii": "PrusaMK3 V3 Slim V3R2 13_Print13_V3R2_Stage3_Glass_Keeper_Cap_PETG.stl",
+      "triangles": 74176,
+      "dims_mm": [
+        147.62,
+        26.45,
+        3.84
+      ],
+      "pocket_ruler_cm": [
+        14.8,
+        2.6,
+        0.4
+      ],
+      "sha256": "7d55da46dffb94667e49162dbd3a4e07c9976a1368a041d7e945de37354dbcbb",
+      "filename_has_version_tag": true,
+      "header_has_version_tag": true,
+      "cross_version_clean": true
+    },
+    {
+      "file": "14_Print14_V3R2_Stage3_Wall_French_Cleat_PETG.stl",
+      "header_ascii": "PrusaMK3 V3 Slim V3R2 14_Print14_V3R2_Stage3_Wall_French_Cleat_PETG.stl",
+      "triangles": 215832,
+      "dims_mm": [
+        88.23,
+        59.85,
+        7.59
+      ],
+      "pocket_ruler_cm": [
+        8.8,
+        6.0,
+        0.8
+      ],
+      "sha256": "d6f8b1f0d08b8813edf93b33f054945f794c94702d7532ba6e789eeb70aef81b",
+      "filename_has_version_tag": true,
+      "header_has_version_tag": true,
+      "cross_version_clean": true
+    }
+  ]
+}

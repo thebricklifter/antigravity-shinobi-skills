@@ -1,0 +1,133 @@
+{
+  "project": "Option_2A_V3R2_and_V4_Two_Fluid_Foundry",
+  "pour_funnels": [
+    {
+      "stage": "Gen-1A_SnapOn_06B_Laminar_Wall_Curtain",
+      "mouth_dims_mm": [62.0, 46.0],
+      "funnel_wall_draft_deg": 45.0,
+      "riser_area_mm2": 430.0,
+      "chimney_count": 3
+    },
+    {
+      "stage": "Gen-1B_Integrated_Split_Bowl_09_10_plus_4x_Saddle_Vents",
+      "mouth_dims_mm": [62.6, 29.1],
+      "funnel_wall_draft_deg": 46.0,
+      "riser_area_mm2": 833.0,
+      "chimney_count": 4
+    },
+    {
+      "stage": "Gen-2_Dual_Lower_Pour_and_Upper_Bubble_Weir_07",
+      "mouth_dims_mm": [64.0, 25.0],
+      "funnel_wall_draft_deg": 45.0,
+      "riser_area_mm2": 1600.0,
+      "chimney_count": 0
+    }
+  ],
+  "baseplates": [
+    {
+      "name": "08_Print08_V3R2_Gen1B_Core_Boot_Baseplate",
+      "stl_path": "./scratch/slicer_ready_opt2a_v3_r2/08_Print08_V3R2_Gen1B_Core_Boot_Baseplate.stl",
+      "outer_corner_radius_mm": 18.0,
+      "mouse_ear_diam_mm": 26.0,
+      "mouse_ear_height_mm": 0.62,
+      "through_edge_kerfs": true,
+      "diagonal_corner_kerfs": true
+    },
+    {
+      "name": "02_FutureV4_Gen1A_Outer_Mother_Baseplate",
+      "stl_path": "./scratch/slicer_ready_opt2a_v4_future_gen1a/02_FutureV4_Gen1A_Outer_Mother_Baseplate.stl",
+      "outer_corner_radius_mm": 18.0,
+      "mouse_ear_diam_mm": 26.0,
+      "mouse_ear_height_mm": 0.62,
+      "through_edge_kerfs": true,
+      "diagonal_corner_kerfs": true
+    }
+  ],
+  "interlocking_seams": [
+    {
+      "id": "gen1b_base_to_wing_perimeter",
+      "seam": "Gen1B_Base_to_Wing_360_Perimeter",
+      "bead_radius_mm": 1.45,
+      "bead_height_mm": 1.35,
+      "cove_radius_mm": 1.75,
+      "cove_depth_mm": 1.65,
+      "clamping_land_gap_mm": 0.08
+    },
+    {
+      "id": "gen1b_wing_x0_seam",
+      "seam": "Gen1B_Wing_X0_Centerline",
+      "bead_radius_mm": 1.6,
+      "bead_height_mm": 1.2,
+      "cove_radius_mm": 1.9,
+      "cove_depth_mm": 1.5,
+      "clamping_land_gap_mm": 0.0
+    },
+    {
+      "id": "futurev4_base_to_wing_perimeter",
+      "seam": "FutureV4_Gen1A_Base_to_Wing_360_Perimeter",
+      "bead_radius_mm": 1.45,
+      "bead_height_mm": 1.35,
+      "cove_radius_mm": 1.75,
+      "cove_depth_mm": 1.65,
+      "clamping_land_gap_mm": 0.08
+    }
+  ],
+  "captive_nuts": [
+    {
+      "location": "12_cartridge_lock_x1_gravity_hex_garage",
+      "across_flats_mm": 10.55,
+      "slot_thickness_mm": 5.75,
+      "entry_funnel_chamfer_mm": 2.4,
+      "finger_reach_depth_mm": 9.0,
+      "bolt_bore_diam_mm": 6.8,
+      "bolt_lead_in_chamfer_mm": 1.6,
+      "bolt_passthrough_headroom_mm": 8.0,
+      "retention_sill_height_mm": 0.95,
+      "overhead_mouth_lift_clearance_mm": 1.4,
+      "closed_bottom_floor": true,
+      "zero_force_gravity_cradle": true
+    },
+    {
+      "location": "09_10_saddle_x4_hex_drawers",
+      "across_flats_mm": 10.55,
+      "slot_thickness_mm": 6.0,
+      "entry_funnel_chamfer_mm": 2.4,
+      "finger_reach_depth_mm": 6.9,
+      "bolt_bore_diam_mm": 6.8,
+      "bolt_lead_in_chamfer_mm": 1.4,
+      "bolt_passthrough_headroom_mm": 12.2,
+      "retention_sill_height_mm": 0.8,
+      "overhead_mouth_lift_clearance_mm": 1.1,
+      "closed_bottom_floor": true,
+      "zero_force_gravity_cradle": true
+    },
+    {
+      "location": "09_10_base_flange_x4_hex_drawers",
+      "across_flats_mm": 10.55,
+      "slot_thickness_mm": 6.0,
+      "entry_funnel_chamfer_mm": 2.4,
+      "finger_reach_depth_mm": 7.3,
+      "bolt_bore_diam_mm": 6.8,
+      "bolt_lead_in_chamfer_mm": 1.4,
+      "bolt_passthrough_headroom_mm": 19.5,
+      "retention_sill_height_mm": 0.8,
+      "overhead_mouth_lift_clearance_mm": 1.1,
+      "closed_bottom_floor": true,
+      "zero_force_gravity_cradle": true
+    },
+    {
+      "location": "09_10_wing_seam_x4_hex_drawers",
+      "across_flats_mm": 10.55,
+      "slot_thickness_mm": 6.1,
+      "entry_funnel_chamfer_mm": 2.2,
+      "finger_reach_depth_mm": 7.3,
+      "bolt_bore_diam_mm": 6.8,
+      "bolt_lead_in_chamfer_mm": 1.4,
+      "bolt_passthrough_headroom_mm": 10.4,
+      "retention_sill_height_mm": 0.85,
+      "overhead_mouth_lift_clearance_mm": 1.25,
+      "closed_bottom_floor": true,
+      "zero_force_gravity_cradle": true
+    }
+  ]
+}
