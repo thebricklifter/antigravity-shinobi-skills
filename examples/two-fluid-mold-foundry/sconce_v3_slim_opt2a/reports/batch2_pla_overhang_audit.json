@@ -1,0 +1,146 @@
+{
+  "stl_dir": "./slicer_ready_batch2_pla",
+  "thresholds": {
+    "min_z_mm": 6.5,
+    "min_bed_cm2": 8.0,
+    "max_ceil_cm2": 7.5
+  },
+  "total_files": 8,
+  "all_zero_support_ready": true,
+  "failing_files": [],
+  "files": [
+    {
+      "file": "01_Batch2_Mold2_Inner_Core_Bridge_PLA.stl",
+      "xyz_span_mm": [
+        239.04,
+        117.28,
+        81.1
+      ],
+      "z_min_mm": 0.0,
+      "bed_contact_cm2": 208.36,
+      "flat_ceiling_above_threshold_cm2": 0.0,
+      "ceiling_z_levels_mm": [],
+      "zero_support_ready": true
+    },
+    {
+      "file": "02_Batch2_Mold2_Core_Boot_Baseplate_PLA.stl",
+      "xyz_span_mm": [
+        228.09,
+        200.09,
+        12.03
+      ],
+      "z_min_mm": 0.0,
+      "bed_contact_cm2": 392.62,
+      "flat_ceiling_above_threshold_cm2": 0.0,
+      "ceiling_z_levels_mm": [],
+      "zero_support_ready": true
+    },
+    {
+      "file": "03_Batch2_Mold2_Core_Boot_Left_Wing_PLA.stl",
+      "xyz_span_mm": [
+        196.48,
+        83.16,
+        110.32
+      ],
+      "z_min_mm": 0.0,
+      "bed_contact_cm2": 144.26,
+      "flat_ceiling_above_threshold_cm2": 6.59,
+      "ceiling_z_levels_mm": [
+        12.0,
+        13.0,
+        14.0,
+        20.0,
+        21.0,
+        22.0,
+        46.0,
+        47.0,
+        49.0,
+        51.0
+      ],
+      "zero_support_ready": true
+    },
+    {
+      "file": "04_Batch2_Mold2_Core_Boot_Right_Wing_PLA.stl",
+      "xyz_span_mm": [
+        196.42,
+        83.16,
+        111.59
+      ],
+      "z_min_mm": 0.0,
+      "bed_contact_cm2": 144.06,
+      "flat_ceiling_above_threshold_cm2": 6.74,
+      "ceiling_z_levels_mm": [
+        13.0,
+        14.0,
+        18.0,
+        20.0,
+        21.0,
+        22.0,
+        46.0,
+        47.0,
+        51.0,
+        96.0
+      ],
+      "zero_support_ready": true
+    },
+    {
+      "file": "05_Batch2_Mold2_Silicone_Cascade_Funnel_PLA.stl",
+      "xyz_span_mm": [
+        129.01,
+        62.89,
+        48.57
+      ],
+      "z_min_mm": 0.0,
+      "bed_contact_cm2": 26.46,
+      "flat_ceiling_above_threshold_cm2": 0.0,
+      "ceiling_z_levels_mm": [
+        24.0
+      ],
+      "zero_support_ready": true
+    },
+    {
+      "file": "06_Batch2_Concrete_20deg_Tilt_Wedge_PLA.stl",
+      "xyz_span_mm": [
+        208.04,
+        133.04,
+        48.98
+      ],
+      "z_min_mm": 0.0,
+      "bed_contact_cm2": 244.48,
+      "flat_ceiling_above_threshold_cm2": 0.0,
+      "ceiling_z_levels_mm": [],
+      "zero_support_ready": true
+    },
+    {
+      "file": "07_Batch2_Concrete_Wide_Hopper_Funnel_PLA.stl",
+      "xyz_span_mm": [
+        158.01,
+        95.43,
+        57.53
+      ],
+      "z_min_mm": 0.0,
+      "bed_contact_cm2": 36.35,
+      "flat_ceiling_above_threshold_cm2": 0.0,
+      "ceiling_z_levels_mm": [
+        29.0
+      ],
+      "zero_support_ready": true
+    },
+    {
+      "file": "11_Batch2_Printed03_04_Clamp_Upgrade_Kit_PLA.stl",
+      "xyz_span_mm": [
+        134.52,
+        96.18,
+        21.48
+      ],
+      "z_min_mm": 0.0,
+      "bed_contact_cm2": 34.04,
+      "flat_ceiling_above_threshold_cm2": 0.02,
+      "ceiling_z_levels_mm": [
+        13.0,
+        16.0
+      ],
+      "zero_support_ready": true
+    }
+  ]
+}

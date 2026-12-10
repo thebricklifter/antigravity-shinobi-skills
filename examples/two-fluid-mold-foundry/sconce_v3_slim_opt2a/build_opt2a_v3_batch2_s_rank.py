@@ -34,12 +34,33 @@ import time
 import numpy as np
 from scipy.ndimage import binary_dilation, binary_propagation
 
-BRAIN_DIR = "$HOME/.gemini/antigravity/brain/c6424677-7656-4525-9f50-742af711b4ad"
-SCRATCH_DIR = os.path.join(BRAIN_DIR, "scratch")
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO_ROOT = os.path.dirname(HERE)
+BRAIN_DIR = os.path.join(REPO_ROOT, "docs") if os.path.isdir(os.path.join(REPO_ROOT, "docs")) else REPO_ROOT
+SCRATCH_DIR = HERE
+for _cand in (
+    HERE,
+    os.path.join(REPO_ROOT, "sconce_v10_opt2a"),
+    os.path.join(REPO_ROOT, "sconce_v3_slim_opt2a"),
+    os.path.join(REPO_ROOT, "skill", "two-fluid-mold-foundry", "resources"),
+    os.path.join(REPO_ROOT, "..", "..", ".agents", "skills", "two-fluid-mold-foundry", "resources"),
+    os.path.expanduser("~/.gemini/config/skills/two-fluid-mold-foundry/resources"),
+):
+    if os.path.isdir(_cand) and _cand not in sys.path:
+        sys.path.insert(0, _cand)
+
+def _find_mold_cli() -> str:
+    for c in (
+        os.path.join(REPO_ROOT, "skill", "two-fluid-mold-foundry", "scripts", "mold_foundry_cli.py"),
+        os.path.join(REPO_ROOT, "..", "..", ".agents", "skills", "two-fluid-mold-foundry", "scripts", "mold_foundry_cli.py"),
+        os.path.expanduser("~/.gemini/config/skills/two-fluid-mold-foundry/scripts/mold_foundry_cli.py"),
+    ):
+        if os.path.isfile(c):
+            return c
+    raise FileNotFoundError("mold_foundry_cli.py not found")
+
 BATCH2_PLA_DIR = os.path.join(SCRATCH_DIR, "slicer_ready_batch2_pla")
 BATCH2_PETG_DIR = os.path.join(SCRATCH_DIR, "slicer_ready_batch2_petg")
-sys.path.insert(0, SCRATCH_DIR)
-sys.path.insert(0, os.path.join(SCRATCH_DIR, "stage_v12_skill", "two-fluid-mold-foundry", "resources"))
 
 from cad_engine import (
     sdf_box,
@@ -1013,7 +1034,7 @@ def main():
             print(f"  ✓ {fname:<54} | {span_xyz[0]:5.1f}×{span_xyz[1]:5.1f}×{span_xyz[2]:5.1f} mm | bed={bed_cm2:5.1f} cm² | ovh={ovh_cm2:4.2f} cm²")
 
     print("Step 4/4: Running V12.2 `stl-audit`, `slicer-overhang-audit` & `ergonomics-audit` CLI Gates...")
-    mold_cli = os.path.join(SCRATCH_DIR, "stage_v12_skill", "two-fluid-mold-foundry", "scripts", "mold_foundry_cli.py")
+    mold_cli = _find_mold_cli()
     subprocess.run(["python3", mold_cli, "stl-audit", "--stl-dir", BATCH2_PLA_DIR, "--bed-mm", "250,210,210", "--output", os.path.join(SCRATCH_DIR, "batch2_pla_stl_audit.json")], check=True)
     subprocess.run(["python3", mold_cli, "stl-audit", "--stl-dir", BATCH2_PETG_DIR, "--bed-mm", "250,210,210", "--output", os.path.join(SCRATCH_DIR, "batch2_petg_stl_audit.json")], check=True)
     subprocess.run(["python3", mold_cli, "slicer-overhang-audit", "--stl-dir", BATCH2_PLA_DIR, "--min-z-mm", "6.5", "--min-bed-cm2", "8.0", "--max-ceil-cm2", "7.5", "--output", os.path.join(SCRATCH_DIR, "batch2_pla_overhang_audit.json")], check=True)

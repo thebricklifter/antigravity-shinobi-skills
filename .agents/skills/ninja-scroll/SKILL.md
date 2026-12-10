@@ -107,9 +107,9 @@ Every Ninja Scroll invocation must follow this exact structure:
 ### 🏺 VI. Hardware, 3D Printing, Foundry, Lighting & CAD Studios
 | Jutsu / Skill | Trigger | Role & Core Superpower | When to Summon |
 | :--- | :--- | :--- | :--- |
-| **Two-Fluid Mold Foundry** | `/two-fluid-mold-foundry` | V10 Smooth Silicone + GFRC Mold CAD, Zero-Support Slicer Audit & Dual-Pin Ejector Engine | Designing 3D-printed mother molds for silicone + concrete/resin casting, Newton+QEM smooth STLs, Prusa MK3 anti-warp kerfs, overhang/slit audits, 6-DOF conical + M6 clamping, or benchtop ejector press tools. |
+| **Two-Fluid Mold Foundry** | `/two-fluid-mold-foundry` | V12.2 Leak-Stop Silicone + GFRC Mold Foundry (25 Laws), Cascade/Concrete Funnels & Zero-Bend M6 Trenches | Designing 3D-printed mother molds for silicone + concrete casting, unpinched cascade funnels & >=50 mm concrete hoppers, T-junction bead/cove seals, 0-deg bolt-action screw trenches, solid-floor captive M6 V-cradles, retro-fit clamps, or 3D vine-tracery space-frames. |
 | **Architectural Solar Lighting** | `/architectural-solar-lighting` | 5-Layer Rainwater Shedding, Parabolic White-Reflector Optics & Dusk-to-Dawn Solar Engine | Designing weatherproof outdoor sconces/lanterns (`22°` sills, `360°` drip kerfs, breathable weeps), hidden top-COB white reflectors, zero-waste `2.00"` half-sheet stained-glass cuts, or winter solar Wh budgets. |
-| **WebGL CAD Turntable Studio** | `/webgl-cad-turntable-studio` | Zero-CDN WebGL2 360° Fastener/Indexing Turntables, Kinematic Cutaways & `.STL` Macro Proofs | Rendering CSP-safe inline `<=430px` 3D exploded assemblies (`M6` bolts + `45°` cones), cross-section fluid/ejector sliders, printer build-plate grids, headless `jsc` verification, or zoomed `.stl` smoothness proofs. |
+| **WebGL CAD Turntable Studio** | `/webgl-cad-turntable-studio` | Zero-CDN WebGL2 360° Fastener/Seal Turntables, Kinematic Cutaways & Anti-Haplography `.STL` Proofs (9 Laws) | Rendering CSP-safe inline `<=430px` 3D exploded studios with full bead/cove & captive-nut fidelity, cross-section fluid/ejector sliders, headless `jsc` verification, `<45 KB` byte-verified diagrams, or `2×`-SSAA `.stl` macro proofs. |
 
 ---
 

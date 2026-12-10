@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="py-1 space-y-1.5 min-w-0">
+    <!-- Single Compact Top Control Bar (<= 425px total inline widget height) -->
+    <div class="flex items-center justify-between gap-1.5 pb-1.5 border-b border-[var(--card-border)] text-xs min-w-0">
+      <div class="flex items-center gap-1 overflow-x-auto whitespace-nowrap min-w-0">
+        <button id="st-0" onclick="jumpPose(4)"  class="px-1.5 py-1 rounded font-medium border transition shrink-0">1 · Mold #2 Exploded</button>
+        <button id="st-1" onclick="jumpPose(24)" class="px-1.5 py-1 rounded font-medium border transition shrink-0">2 · Pour Green Boot</button>
+        <button id="st-2" onclick="jumpPose(38)" class="px-1.5 py-1 rounded font-medium border transition shrink-0">3 · Nest in 02–05</button>
+        <button id="st-3" onclick="jumpPose(60)" class="px-1.5 py-1 rounded font-medium border transition shrink-0">4 · 20° Concrete Pour</button>
+        <button id="st-4" onclick="jumpPose(76)" class="px-1.5 py-1 rounded font-medium border transition shrink-0">5 · Demold Stone</button>
+        <button id="st-5" onclick="jumpPose(88)" class="px-1.5 py-1 rounded font-medium border transition shrink-0">6 · Sconce Exploded</button>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <input id="seq-slider" type="range" min="0" max="100" value="38" oninput="onSlide(this.value)" class="accent-[var(--primary)] w-16 sm:w-24" aria-label="Phase 2 exploded process timeline" />
+        <button id="btn-play" onclick="togglePlay()" class="px-2 py-1 rounded font-medium bg-[var(--primary)] text-[var(--primary-foreground)] shrink-0">⏸ Pause</button>
+      </div>
+    </div>
+
+    <!-- Explicit 358px WebGL2 3D Viewport (~406px total height <= 425px) -->
+    <div class="relative w-full rounded border border-[var(--card-border)] overflow-hidden" style="height: 358px;">
+      <canvas id="gl-p2" width="860" height="358" style="height: 358px;" class="w-full block cursor-grab active:cursor-grabbing"></canvas>
+      <div id="load-msg" class="absolute inset-0 flex items-center justify-center bg-black/75 text-white text-xs font-mono">
+        Meshing Phase-2 Exploded Parts, Gold Cones, Captive M6 Nuts & Cyan Bolts…
+      </div>
+
+      <!-- Top HUD: Live Step Instruction + Cutaway & Spin Controls -->
+      <div class="absolute top-2 left-2.5 right-2.5 flex items-center justify-between gap-1.5 pointer-events-none text-xs">
+        <span id="hud-step" class="px-2 py-0.5 rounded bg-black/80 text-amber-200 border border-amber-500/40 font-mono truncate">
+          3/6 Exploded Nest: Hang 01_Batch2 + Green Boot + 07 Wide Hopper Into Printed 02–05!
+        </span>
+        <div class="flex items-center gap-1 pointer-events-auto shrink-0">
+          <button id="btn-cut" onclick="toggleCut()" class="px-2 py-0.5 rounded bg-black/80 text-sky-300 border border-sky-500/50 font-mono">
+            ◐ Cutaway: OFF
+          </button>
+          <button id="btn-spin" onclick="toggleSpin()" class="px-2 py-0.5 rounded bg-black/80 text-slate-100 border border-slate-600 font-mono">
+            ⟳ Spin: ON
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom HUD: Color Legend & Bolt / Compatibility Summary -->
+      <div class="absolute bottom-2 left-2.5 right-2.5 flex items-center justify-between gap-2 pointer-events-none text-xs">
+        <span id="hud-legend" class="px-2 py-0.5 rounded bg-black/80 text-slate-100 truncate">
+          01 Cream · 02–04 Terra/Amber · Blue+Green Silicone · 05 Violet · 07 Orange Hopper · Cyan M6
+        </span>
+        <span id="hud-right" class="hidden sm:inline px-2 py-0.5 rounded bg-black/80 text-cyan-300 font-mono shrink-0">
+          Click 1–6 to Freeze Any Exploded Stage · Drag to Orbit
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CORNERS = [[0,0,0],[1,0,0],[1,1,0],[0,1,0],[0,0,1],[1,0,1],[1,1,1],[0,1,1]];
+    const EDGES = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+    const FACES_CCW = [[0,3,2,1],[4,5,6,7],[0,1,5,4],[2,3,7,6],[3,0,4,7],[1,2,6,5]];
+
+    const MC = (() => {
+      const elook = {};
+      EDGES.forEach(([u, v], i) => { elook[u + ',' + v] = i; elook[v + ',' + u] = i; });
+      const tris = Array.from({ length: 256 }, () => []);
+      const cWeights = Array.from({ length: 256 }, () => [[], []]);
+      for (let mask = 0; mask < 256; mask++) {
+        const nextE = new Map();
+        for (const f of FACES_CCW) {
+          const bits = f.map(v => (mask >> v) & 1);
+          const fe = [0,1,2,3].map(m => elook[f[m] + ',' + f[(m+1)%4]]);
+          const s = bits[0]+bits[1]+bits[2]+bits[3];
+          if (s === 0 || s === 4) continue;
+          if ((bits[0]===1 && bits[1]===0 && bits[2]===1 && bits[3]===0) ||
+              (bits[0]===0 && bits[1]===1 && bits[2]===0 && bits[3]===1)) {
+            for (let m = 0; m < 4; m++) if (bits[m] === 1) nextE.set(fe[(m+3)%4], fe[m]);
+          } else {
+            let en = -1, ex = -1;
+            for (let m = 0; m < 4; m++) {
+              if (bits[m] === 0 && bits[(m+1)%4] === 1) en = fe[m];
+              else if (bits[m] === 1 && bits[(m+1)%4] === 0) ex = fe[m];
+            }
+            nextE.set(en, ex);
+          }
+        }
+        const vis = new Set();
+        let cSlot = 0;
+        for (const eStart of nextE.keys()) {
+          if (vis.has(eStart)) continue;
+          const cyc = [];
+          let cur = eStart;
+          while (!vis.has(cur)) { vis.add(cur); cyc.push(cur); cur = nextE.get(cur); }
+          if (cyc.length === 3) tris[mask].push([cyc[0], cyc[1], cyc[2]]);
+          else if (cyc.length >= 4) {
+            const vid = 12 + cSlot;
+            cWeights[mask][cSlot] = cyc.slice();
+            for (let k = 0; k < cyc.length; k++) tris[mask].push([cyc[k], cyc[(k+1)%cyc.length], vid]);
+            cSlot++;
+          }
+        }
+      }
+      return { tris, cWeights };
+    })();
+
+    function chPair(d1, d2, c) {
+      if (c <= 0) return Math.max(d1, d2);
+      const a1 = Math.max(d1 + c, 0), a2 = Math.max(d2 + c, 0);
+      const dSh = Math.max(d1, d2);
+      return (a1 > 0 && a2 > 0) ? Math.max(dSh, (a1 + a2) * 0.70710678 - c) : dSh;
+    }
+    function sBox(x, y, z, x0, x1, y0, y1, z0, z1, r = 0) {
+      const dx = Math.abs(x - 0.5*(x0+x1)) - (0.5*(x1-x0) - r);
+      const dy = Math.abs(y - 0.5*(y0+y1)) - (0.5*(y1-y0) - r);
+      const dz = Math.abs(z - 0.5*(z0+z1)) - (0.5*(z1-z0) - r);
+      return Math.hypot(Math.max(dx,0), Math.max(dy,0), Math.max(dz,0)) + Math.min(Math.max(dx, dy, dz), 0) - r;
+    }
+    function sCylX(x, y, z, cy, cz, r, x0, x1, ch = 0) {
+      const dr = Math.hypot(y - cy, z - cz) - r, dx = Math.abs(x - 0.5*(x0+x1)) - 0.5*(x1-x0);
+      return ch > 0 ? chPair(dr, dx, ch) : (Math.hypot(Math.max(dr,0), Math.max(dx,0)) + Math.min(Math.max(dr, dx), 0));
+    }
+    function sCylY(x, y, z, cx, cz, r, y0, y1, ch = 0) {
+      const dr = Math.hypot(x - cx, z - cz) - r, dy = Math.abs(y - 0.5*(y0+y1)) - 0.5*(y1-y0);
+      return ch > 0 ? chPair(dr, dy, ch) : (Math.hypot(Math.max(dr,0), Math.max(dy,0)) + Math.min(Math.max(dr, dy), 0));
+    }
+    function sCylZ(x, y, z, cx, cy, r, z0, z1) {
+      const dr = Math.hypot(x - cx, y - cy) - r, dz = Math.abs(z - 0.5*(z0+z1)) - 0.5*(z1-z0);
+      return Math.hypot(Math.max(dr,0), Math.max(dz,0)) + Math.min(Math.max(dr, dz), 0);
+    }
+    function sConePinY(x, y, z, cx, cz, yTip, yBase, rTip = 2.4, rBase = 4.2) {
+      const yLo = Math.min(yTip, yBase), yHi = Math.max(yTip, yBase);
+      const t = Math.max(0, Math.min(1, (y - yTip) / (yBase - yTip)));
+      return chPair(Math.hypot(x - cx, z - cz) - (rTip + t*(rBase - rTip)), Math.max(yLo - y, y - yHi), 0.4);
+    }
+    function sDeepArchY(x, y, z, cx, w, zSillInner, zPeak, yGlass, yFront) {
+      const r = 0.5 * w, zSp = zPeak - r;
+      const zBot = zSillInner - 0.404 * Math.max(0, y - yGlass);
+      const dx = Math.abs(x - cx) - r, dz = Math.max(zBot - z, z - zSp);
+      const dRect = Math.hypot(Math.max(dx,0), Math.max(dz,0)) + Math.min(Math.max(dx, dz), 0);
+      return Math.max(Math.min(dRect, Math.hypot(x - cx, z - zSp) - r), yGlass - 3 - y, y - (yFront + 6));
+    }
+    function vaultEllDist(y, z, yBack, ry, zSp, rz) {
+      if (z <= zSp) return y - (yBack + ry);
+      const dy = Math.max(y - yBack, 0), dz = Math.max(z - zSp, 0);
+      const u = dy / ry, v = dz / rz, q = Math.hypot(u, v);
+      if (q <= 1e-5) return -Math.min(ry, rz);
+      const gq = Math.max(Math.hypot(u / Math.max(q * ry, 1e-6), v / Math.max(q * rz, 1e-6)), 1 / Math.max(ry, rz));
+      return (q - 1) / gq;
+    }
+    function sAllEdgeVault(x, y, z, hw, yBack, yFront, zBot, zSp, zTop, draftDeg = 1.0, chamf = 2.4) {
+      const depth = Math.max(1, yFront - yBack);
+      const yRel = Math.max(0, Math.min(depth, y - yBack));
+      const shrink = Math.tan(draftDeg * Math.PI / 180) * yRel;
+      const hwLoc = hw - shrink, zbLoc = zBot + shrink * 0.5, ry = depth, rz = Math.max(5, (zTop - shrink * 0.5) - zSp);
+      const dTopFront = vaultEllDist(y, z, yBack, ry, zSp, rz);
+      const dx = Math.abs(x) - hwLoc, dBack = yBack - y, dBot = zbLoc - z, cs = 0.75 * chamf;
+      return chPair(dx, Math.max(chPair(dBot, dTopFront, cs), chPair(dBot, dBack, cs), chPair(dBack, dTopFront, cs)), chamf);
+    }
+
+    function rRectRingDistXZ(x, z, hx, z0, z1, rLoop) {
+      const zc = 0.5 * (z0 + z1), hz = 0.5 * (z1 - z0);
+      const qx = Math.abs(x) - (hx - rLoop), qz = Math.abs(z - zc) - (hz - rLoop);
+      return Math.abs(Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) - rLoop);
+    }
+    function sPerimBeadMinusY(x, y, z, yFace, hx, z0, z1, rLoop = 8.0, hBead = 1.45, rCrest = 1.65) {
+      const dL = rRectRingDistXZ(x, z, hx, z0, z1, rLoop), yC = (yFace - hBead) + rCrest;
+      const dArc = Math.hypot(dL, Math.max(0, yC - y)) - rCrest;
+      const dFlk = dL - (rCrest + Math.max(0, y - yC));
+      return Math.max(y <= yC ? dArc : dFlk, y - (yFace + 1.4));
+    }
+    function sPerimCovePlusY(x, y, z, yFace, hx, z0, z1, rLoop = 8.0, dCove = 1.85, rCove = 2.00) {
+      const dL = rRectRingDistXZ(x, z, hx, z0, z1, rLoop), yAp = yFace - dCove;
+      const dRnd = Math.hypot(dL, Math.max(0, (yAp + rCove) - y)) - rCove;
+      const d45 = dL - (rCove * 0.65 + (y - yAp) * 1.02);
+      return Math.max(Math.min(dRnd, d45), yAp - y, y - (yFace + 1.2));
+    }
+    function sX0BeadRight(x, y, z, zRib, y0, y1, hBead = 1.50, rBead = 1.80) {
+      const dyE = Math.max(0, y0 - y, y - y1), dT = Math.hypot(Math.abs(z - zRib), dyE);
+      return Math.max(Math.hypot(dT, Math.max(0, (-hBead + rBead) - x)) - rBead, x - 1.0);
+    }
+    function sX0CoveLeft(x, y, z, zRib, y0, y1, dCove = 1.85, rCove = 2.15) {
+      const dyE = Math.max(0, y0 - (y + 0.35), (y - 0.35) - y1), dT = Math.hypot(Math.abs(z - zRib), dyE);
+      return Math.max(Math.hypot(dT, Math.max(0, (-dCove + rCove) - x)) - rCove, (-dCove - 0.2) - x, x - 1.2);
+    }
+    function sHexNutY(x, y, z, cx, yc, cz) {
+      const au = Math.abs(x - cx), av = Math.abs(z - cz);
+      const dh = Math.max(au - 5.0, 0.5 * au + 0.866025 * av - 5.0);
+      return Math.max(dh, Math.abs(y - yc) - 2.6);
+    }
+    function sHexNutX(x, y, z, xc, cy, cz) {
+      const au = Math.abs(y - cy), av = Math.abs(z - cz);
+      const dh = Math.max(au - 5.0, 0.5 * au + 0.866025 * av - 5.0);
+      return Math.max(dh, Math.abs(x - xc) - 2.6);
+    }
+
+    function buildPhase2SDFs() {
+      const hw = 93.0, depth = 78.0, zSp = 110.0, height = 168.0, cavD = 60.0, bxPos = 48.0, archW = 31.0, ejX = 45.0;
+      const jWallX = hw + 14.5, m2WallX = hw + 17.2, boltX = hw + 7.6, bbX = hw - 26.0;
+      const zJLo = -19.0, zJHi = height + 19.0, zBLo = -14.2, zBHi = height + 14.2;
+
+      const outer = (x,y,z) => sAllEdgeVault(x,y,z, hw, 0, depth, 0, zSp, height, 1.0, 2.4);
+      const cavMain = (x,y,z) => {
+        const taper = 0.04366 * (cavD - Math.max(0, Math.min(cavD, y)));
+        const dVOut = vaultEllDist(Math.max(y, 0), z, 0, depth, zSp, height - zSp);
+        const dVIn = dVOut + (18.0 - 0.30 * taper);
+        const boxIn = sBox(x,y,z, -((hw-16.5)+taper), (hw-16.5)+taper, -6, cavD, 17.0 - 0.22*taper, (height-17.6) + 0.30*taper, 2.8);
+        return chPair(boxIn, dVIn, 3.0);
+      };
+      const rabbet = (x,y,z) => sBox(x,y,z, -(hw-11.5), hw-11.5, -3, 6, 15.5, 138.0, 2.2);
+      const arches = (x,y,z) => Math.min(
+        sDeepArchY(x,y,z, -bxPos, archW, 26, 104, cavD, depth),
+        sDeepArchY(x,y,z, 0, archW, 26, 104, cavD, depth),
+        sDeepArchY(x,y,z, +bxPos, archW, 26, 104, cavD, depth)
+      );
+      const botPorts = (x,y,z) => Math.min(
+        sBox(x,y,z, bxPos-11, bxPos+11, 16.5, 41.5, -2, 9, 3.0),
+        sCylZ(x,y,z, -bxPos, 27.0, 9.2, -2.0, 11.0)
+      );
+      const concShell = (x,y,z) => Math.max(outer(x,y,z), -cavMain(x,y,z), -rabbet(x,y,z), -arches(x,y,z), -botPorts(x,y,z));
+
+      const saddleGuard = (x,y,z, pad=0) => {
+        const xg = hw + 0.2 - pad;
+        return Math.min(sBox(x,y,z, -120, -xg, -25, -4.8+pad, 43.5-pad, 124.5+pad, 2.0), sBox(x,y,z, xg, 120, -25, -4.8+pad, 43.5-pad, 124.5+pad, 2.0));
+      };
+      const omegaOuter = (x,y,z) => {
+        const xdz = 0.0524 * Math.abs(x), hwy = (hw + 8.5) - 0.02618 * Math.max(0, Math.min(depth + 26, y + 16));
+        const raw = Math.max(
+          Math.min(sAllEdgeVault(x,y,z, hw+8.5, -16, depth+9, -5.8, zSp+4, height+5.8, 1.3, 3.0), sBox(x,y,z, -(hw+8.5), hw+8.5, -16, 22, -5.8, height+5.8, 2.5)),
+          sBox(x,y,z, -hwy, hwy, -16, depth+9, -5.8 + xdz*0.25, height+5.8 - xdz*0.25)
+        );
+        return Math.max(raw, -saddleGuard(x,y,z, 0));
+      };
+      const moldPosExact = (x,y,z) => {
+        const yn = Math.max(0, -y), flz = 0.18 * yn;
+        const skirt = Math.max(sAllEdgeVault(x, Math.max(y,0), z, hw, -25, depth, -flz, zSp, height+flz, 1.0, 2.4), -18 - y, y - 2.6);
+        return Math.min(Math.max(Math.min(outer(x,y,z), skirt), -arches(x,y,z), -botPorts(x,y,z)), cavMain(x,y,z), rabbet(x,y,z));
+      };
+      const sOuter = (x,y,z) => Math.max(omegaOuter(x,y,z), -moldPosExact(x,y,z));
+
+      // Printed 02 + 05 + 03 + 04 + 06 (from Batch 1!)
+      const jBase02 = (x,y,z) => {
+        const slab = sBox(x,y,z, -jWallX, jWallX, depth+9.8, depth+19.2, zJLo, zJHi, 7.5);
+        const ej = Math.min(sCylY(x,y,z, -ejX, 84, 17, depth+9, depth+20), sCylY(x,y,z, +ejX, 84, 17, depth+9, depth+20));
+        return Math.max(slab, -ej);
+      };
+      const ejPlugs05 = (x,y,z) => Math.min(
+        Math.min(sCylY(x,y,z, -ejX, 84, 16.4, depth+10.0, depth+19.0), sCylY(x,y,z, -ejX, 84, 20.4, depth+10.0, depth+13.8)),
+        Math.min(sCylY(x,y,z, +ejX, 84, 16.4, depth+10.0, depth+19.0), sCylY(x,y,z, +ejX, 84, 20.4, depth+10.0, depth+13.8))
+      );
+      const press06 = (x,y,z) => Math.min(
+        sBox(x,y,z, -76, 76, depth+38.0, depth+48.0, 56, 112, 4.0),
+        sCylY(x,y,z, -ejX, 84, 14.5, depth+18.5, depth+40.0),
+        sCylY(x,y,z, +ejX, 84, 14.5, depth+18.5, depth+40.0)
+      );
+      const jWing0304 = (x,y,z) => {
+        const raw = Math.max(
+          Math.min(sBox(x,y,z, -jWallX, jWallX, -16.0, depth+9.0, zJLo, zJHi, 2.0), sBox(x,y,z, -jWallX, jWallX, -19.0, -4.0, 44.0, 124.0, 2.0)),
+          -sBox(x,y,z, -(hw+0.8), hw+0.8, -22, -16, 42, 126, 1.5)
+        );
+        return Math.max(raw, -(omegaOuter(x,y,z) - 0.8));
+      };
+
+      // Batch 2: 01_Batch2 (`k_rigid_b2` w/ ±119.5mm Dual-Pattern Saddle!), Green Boot (`sCore`), 02..05_Batch2, 06 Wedge, 07 Hopper, 11 Clamp Kit!
+      const boltXS3 = 113.5;
+      const kRigid01 = (x,y,z) => {
+        const slab = sBox(x,y,z, -119.5, +119.5, -30.5, -19.6, 44.0, 124.0, 6.0);
+        const yCl = Math.max(-18.5, Math.min(cavD - 8.5, y));
+        const pt = 0.0524 * ((cavD - 8.5) - yCl);
+        const dVK = vaultEllDist(Math.max(y, 0), z, 0, depth, zSp, height - zSp) + (26.5 - 0.30 * pt);
+        const boxK = sBox(x,y,z, -((hw-25.5)+pt*0.45), (hw-25.5)+pt*0.45, -30.5, cavD-8.5, 25.5-pt*0.30, (height-26.5)+pt*0.30, 5.0);
+        const plug = Math.max(chPair(boxK, dVK, 3.0), sBox(x,y,z, -(hw-19), hw-19, -30.5, cavD-8.5, 21.5, height-21.5, 5.0));
+        const holes = Math.min(
+          sCylY(x,y,z, -77.5, 62, 3.25, -32, -18), sCylY(x,y,z, -77.5, 106, 3.25, -32, -18),
+          sCylY(x,y,z, +77.5, 62, 3.25, -32, -18), sCylY(x,y,z, +77.5, 106, 3.25, -32, -18),
+          sCylY(x,y,z, -boltX, 53, 3.4, -32, -18), sCylY(x,y,z, -boltX, 115, 3.4, -32, -18),
+          sCylY(x,y,z, +boltX, 53, 3.4, -32, -18), sCylY(x,y,z, +boltX, 115, 3.4, -32, -18),
+          sCylY(x,y,z, -boltXS3, 53, 3.4, -32, -18), sCylY(x,y,z, -boltXS3, 115, 3.4, -32, -18),
+          sCylY(x,y,z, +boltXS3, 53, 3.4, -32, -18), sCylY(x,y,z, +boltXS3, 115, 3.4, -32, -18),
+          sCylY(x,y,z, 0, 84, 4.0, -32, cavD-8)
+        );
+        return Math.max(Math.min(plug, slab), -holes);
+      };
+      const saddleNibs = (x,y,z) => Math.min(
+        sConePinY(x,y,z, -boltX, 68, -16.6, -20.2, 2.1, 4.1), sConePinY(x,y,z, -boltX, 100, -16.6, -20.2, 2.1, 4.1),
+        sConePinY(x,y,z, +boltX, 68, -16.6, -20.2, 2.1, 4.1), sConePinY(x,y,z, +boltX, 100, -16.6, -20.2, 2.1, 4.1)
+      );
+      const vCoreTot = (x,y,z) => {
+        const yVc = Math.max(-18.5, Math.min(cavD, y)), vct = 0.04366 * (cavD - yVc);
+        const dVIn = vaultEllDist(Math.max(y, 0), z, 0, depth, zSp, height - zSp) + (18.0 - 0.28 * vct);
+        const boxVc = sBox(x,y,z, -((hw-16.5)+vct*0.65), (hw-16.5)+vct*0.65, -18.5, cavD, 17.0-0.15*vct, (height-17.6)+0.28*vct, 2.8);
+        return Math.max(Math.min(chPair(boxVc, dVIn, 3.0), rabbet(x,y,z)), sBox(x,y,z, -(hw-11), hw-11, -18.5, cavD+0.5, 14.5, height-11.5), -(concShell(x,y,z) - 0.1));
+      };
+      const sCore = (x,y,z) => Math.max(vCoreTot(x,y,z), -(kRigid01(x,y,z) - 0.55));
+
+      const bootBase02 = (x,y,z) => {
+        const plate = sBox(x,y,z, -m2WallX, m2WallX, 60.54, 69.80, zBLo, zBHi, 18.0);
+        const ears = Math.min(
+          sCylY(x,y,z, -101, -3, 13, 69.18, 69.80), sCylY(x,y,z, +101, -3, 13, 69.18, 69.80),
+          sCylY(x,y,z, -101, height+3, 13, 69.18, 69.80), sCylY(x,y,z, +101, height+3, 13, 69.18, 69.80)
+        );
+        const bead360 = sPerimBeadMinusY(x,y,z, 60.54, 87.5, 6.5, 161.5, 8.0, 1.45, 1.65);
+        const bHoles = Math.min(
+          sCylY(x,y,z, -bbX, -4.2, 3.4, 59.5, 71.0), sCylY(x,y,z, -bbX, height+4.2, 3.4, 59.5, 71.0),
+          sCylY(x,y,z, +bbX, -4.2, 3.4, 59.5, 71.0), sCylY(x,y,z, +bbX, height+4.2, 3.4, 59.5, 71.0)
+        );
+        const kerfs = Math.min(
+          sBox(x,y,z, -113, 113, 65.8, 71.0, 36.4, 39.6, 0.5),
+          sBox(x,y,z, -113, 113, 65.8, 71.0, 82.4, 85.6, 0.5),
+          sBox(x,y,z, -113, 113, 65.8, 71.0, 128.4, 131.6, 0.5)
+        );
+        return Math.max(Math.min(plate, ears, bead360), -bHoles, -kerfs);
+      };
+      const bootCones = (x,y,z) => Math.min(
+        sConePinY(x,y,z, -hw, -4.0, 57.6, 61.2, 2.4, 4.3), sConePinY(x,y,z, -hw, height+4.0, 57.6, 61.2, 2.4, 4.3),
+        sConePinY(x,y,z, +hw, -4.0, 57.6, 61.2, 2.4, 4.3), sConePinY(x,y,z, +hw, height+4.0, 57.6, 61.2, 2.4, 4.3)
+      );
+      const bootWingCommon = (x,y,z) => {
+        const raw = Math.max(
+          Math.min(sBox(x,y,z, -m2WallX, m2WallX, -18.5, 60.46, zBLo, zBHi, 2.2), sBox(x,y,z, -m2WallX, m2WallX, -19.0, -4.0, 44.0, 124.0, 2.0)),
+          -sBox(x,y,z, -(hw+0.8), hw+0.8, -22, -16, 42, 126, 1.5)
+        );
+        const cove360 = sPerimCovePlusY(x,y,z, 60.46, 87.5, 6.5, 161.5, 8.0, 1.85, 2.00);
+        // All 12 Captive M6 Nut Garages + Allen Bays + Bolt Bores:
+        const sadGar = Math.min(
+          sBox(x,y,z, -112.0, -94.0, -14.8, -7.8, 47.4, 58.6, 0.8), sBox(x,y,z, -112.0, -94.0, -14.8, -7.8, 109.4, 120.6, 0.8),
+          sBox(x,y,z, +94.0, +112.0, -14.8, -7.8, 47.4, 58.6, 0.8), sBox(x,y,z, +94.0, +112.0, -14.8, -7.8, 109.4, 120.6, 0.8),
+          sCylY(x,y,z, -boltX, 53.0, 3.4, -20.0, 4.0), sCylY(x,y,z, -boltX, 115.0, 3.4, -20.0, 4.0),
+          sCylY(x,y,z, +boltX, 53.0, 3.4, -20.0, 4.0), sCylY(x,y,z, +boltX, 115.0, 3.4, -20.0, 4.0)
+        );
+        const basGar = Math.min(
+          sBox(x,y,z, -bbX-5.6, -bbX+5.6, 47.0, 54.0, zBLo-2.0, 1.8, 0.8), sBox(x,y,z, -bbX-5.6, -bbX+5.6, 47.0, 54.0, height-1.8, zBHi+2.0, 0.8),
+          sBox(x,y,z, +bbX-5.6, +bbX+5.6, 47.0, 54.0, zBLo-2.0, 1.8, 0.8), sBox(x,y,z, +bbX-5.6, +bbX+5.6, 47.0, 54.0, height-1.8, zBHi+2.0, 0.8),
+          sCylY(x,y,z, -bbX, -4.2, 3.4, 28.0, 62.0), sCylY(x,y,z, -bbX, height+4.2, 3.4, 28.0, 62.0),
+          sCylY(x,y,z, +bbX, -4.2, 3.4, 28.0, 62.0), sCylY(x,y,z, +bbX, height+4.2, 3.4, 28.0, 62.0)
+        );
+        const smGar = Math.min(
+          sBox(x,y,z, -31.0, -11.5, 6.6, 17.4, zBLo-2.0, 1.5, 0.8), sBox(x,y,z, -31.0, -11.5, 30.6, 41.4, zBLo-2.0, 1.5, 0.8),
+          sBox(x,y,z, -31.0, -11.5, 6.6, 17.4, height-1.5, zBHi+2.0, 0.8), sBox(x,y,z, -31.0, -11.5, 30.6, 41.4, height-1.5, zBHi+2.0, 0.8),
+          // 48.0 mm Bolt-Action Screw-Loading Trenches (`X = +11.5 .. +59.5 mm`) on 04_Batch2 (`0°` bend drop-in for 41mm M6x35!):
+          sBox(x,y,z, +11.5, +59.5, 3.8, 20.2, zBLo-2.0, 1.4, 1.0), sBox(x,y,z, +11.5, +59.5, 27.8, 44.2, zBLo-2.0, 1.4, 1.0),
+          sBox(x,y,z, +11.5, +59.5, 3.8, 20.2, height-1.4, zBHi+2.0, 1.0), sBox(x,y,z, +11.5, +59.5, 27.8, 44.2, height-1.4, zBHi+2.0, 1.0),
+          sCylX(x,y,z, 12.0, -4.2, 3.4, -31.5, +13.0), sCylX(x,y,z, 36.0, -4.2, 3.4, -31.5, +13.0),
+          sCylX(x,y,z, 12.0, height+4.2, 3.4, -31.5, +13.0), sCylX(x,y,z, 36.0, height+4.2, 3.4, -31.5, +13.0)
+        );
+        return Math.max(raw, -(vCoreTot(x,y,z) - 0.8), -cove360, -sadGar, -basGar, -smGar);
+      };
+      const bWing03Fn = (x,y,z) => {
+        const half = chPair(bootWingCommon(x,y,z), x, 0.45);
+        const coves = Math.min(sX0CoveLeft(x,y,z, 6.5, -17.0, 57.2), sX0CoveLeft(x,y,z, 161.5, -17.0, 57.2));
+        return Math.max(half, -coves);
+      };
+      const bWing04Fn = (x,y,z) => {
+        const half = chPair(bootWingCommon(x,y,z), -x, 0.45);
+        const beads = Math.min(sX0BeadRight(x,y,z, 6.5, -17.0, 57.2), sX0BeadRight(x,y,z, 161.5, -17.0, 57.2));
+        return Math.min(half, beads);
+      };
+
+      // Mold #2 Fasteners: 12× Gold Captive M6 Hex Nuts (4 groups exploding along real entry axes!) + Cyan M6 Bolts!
+      const m2NutsSadL = (x,y,z) => Math.min(sHexNutY(x,y,z, -boltX, -10.8, 53.0), sHexNutY(x,y,z, -boltX, -10.8, 115.0));
+      const m2NutsSadR = (x,y,z) => Math.min(sHexNutY(x,y,z, +boltX, -10.8, 53.0), sHexNutY(x,y,z, +boltX, -10.8, 115.0));
+      const m2NutsNegZ = (x,y,z) => Math.min(
+        sHexNutY(x,y,z, -bbX, 50.5, -4.2), sHexNutY(x,y,z, +bbX, 50.5, -4.2),
+        sHexNutX(x,y,z, -14.4, 12.0, -4.2), sHexNutX(x,y,z, -14.4, 36.0, -4.2)
+      );
+      const m2NutsPosZ = (x,y,z) => Math.min(
+        sHexNutY(x,y,z, -bbX, 50.5, height+4.2), sHexNutY(x,y,z, +bbX, 50.5, height+4.2),
+        sHexNutX(x,y,z, -14.4, 12.0, height+4.2), sHexNutX(x,y,z, -14.4, 36.0, height+4.2)
+      );
+      const m2BoltsBase = (x,y,z) => Math.min(
+        sCylY(x,y,z, -bbX, -4.2, 3.2, 42.0, 74.0), sCylY(x,y,z, -bbX, height+4.2, 3.2, 42.0, 74.0),
+        sCylY(x,y,z, +bbX, -4.2, 3.2, 42.0, 74.0), sCylY(x,y,z, +bbX, height+4.2, 3.2, 42.0, 74.0)
+      );
+      const m2BoltsSeam = (x,y,z) => Math.min(
+        sCylX(x,y,z, 12.0, -4.2, 3.1, -23.5, +11.5), sCylX(x,y,z, 12.0, -4.2, 5.0, +11.5, +17.5),
+        sCylX(x,y,z, 36.0, -4.2, 3.1, -23.5, +11.5), sCylX(x,y,z, 36.0, -4.2, 5.0, +11.5, +17.5),
+        sCylX(x,y,z, 12.0, height+4.2, 3.1, -23.5, +11.5), sCylX(x,y,z, 12.0, height+4.2, 5.0, +11.5, +17.5),
+        sCylX(x,y,z, 36.0, height+4.2, 3.1, -23.5, +11.5), sCylX(x,y,z, 36.0, height+4.2, 5.0, +11.5, +17.5)
+      );
+      // 11_Batch2 Retro-Fit Saddle Nut Jaws (`±113.5 mm`) & External Seam Pinch Clamps for Already-Printed Slim 03 & 04!
+      const s3ClampKit11 = (x,y,z) => {
+        const ax = Math.abs(x);
+        const sadJaws = Math.min(
+          sBox(ax,y,z, 100.4, 122.0, -19.2, 1.5, 44.0, 62.0, 1.2),
+          sBox(ax,y,z, 100.4, 122.0, -19.2, 1.5, 106.0, 124.0, 1.2)
+        );
+        const seamClamps = Math.min(
+          sBox(x,y,z, -21.5, +14.0, 6.6, 17.4, -33.5, -19.4, 1.0),
+          sBox(x,y,z, -21.5, +14.0, 44.6, 55.4, -33.5, -19.4, 1.0),
+          sBox(x,y,z, -21.5, +14.0, 6.6, 17.4, 187.4, 201.5, 1.0),
+          sBox(x,y,z, -21.5, +14.0, 44.6, 55.4, 187.4, 201.5, 1.0)
+        );
+        return Math.min(sadJaws, seamClamps);
+      };
+      const saddleBolts4 = (x,y,z) => Math.min(
+        sCylY(x,y,z, -boltX, 53.0, 3.2, -36.0, -6.0), sCylY(x,y,z, -boltX, 115.0, 3.2, -36.0, -6.0),
+        sCylY(x,y,z, +boltX, 53.0, 3.2, -36.0, -6.0), sCylY(x,y,z, +boltX, 115.0, 3.2, -36.0, -6.0)
+      );
+
+      // 05_Batch2: Mold #2 Silicone Cascade Funnel (+2.70 mm hook matching zBHi=182.2)
+      const funnelMold2 = (x,y,z) => {
+        const u1 = Math.max(0, Math.min(1, (y - (-56.0)) / 25.3));
+        const u2 = Math.max(0, Math.min(1, (y - (-30.7)) / 12.3));
+        const zInHi = 184.0 - 23.20 * u1 - 12.60 * u2;
+        const zInLoU = 135.0 + 7.50 * Math.max(0, Math.min(1, (y - (-56.0)) / 25.25));
+        const hxIn = 52.0 - 3.0 * Math.max(0, Math.min(1, (y - (-56.0)) / 38.0)), hxOut = hxIn + 6.0;
+        const upper = sBox(x,y,z, -hxOut, +hxOut, -60.0, -30.70, 127.0, Math.max(zInHi + 6.0, 189.8), 2.2);
+        const grips = sBox(x,y,z, -64.5, +64.5, -60.0, -48.5, 148.0, 184.0, 3.0);
+        const rear = sBox(x,y,z, -hxOut, +hxOut, -33.0, -18.70, zInHi - 0.2, Math.max(zInHi + 6.0, 189.8), 1.0);
+        const sL = sBox(x,y,z, -hxOut, -hxIn + 0.8, -33.0, -18.70, 143.0, 189.8, 0.9);
+        const sR = sBox(x,y,z, +hxIn - 0.8, +hxOut, -33.0, -18.70, 143.0, 189.8, 0.9);
+        const hook = sBox(x,y,z, -50.0, +50.0, -20.5, -7.5, 183.45, 189.8, 1.1);
+        const apron = sBox(x,y,z, -53.0, +53.0, -20.5, -12.0, 148.20, 149.70, 0.6);
+        const outerS = Math.max(Math.min(upper, grips, rear, sL, sR, hook, apron), -56.0 - y);
+        const innerC = sBox(x,y,z, -hxIn, +hxIn, -58.0, -8.0, zInLoU - Math.max(0, y - (-30.70))*1.25, Math.max(zInHi, 148.20), 1.0);
+        return Math.max(outerS, -innerC);
+      };
+
+      // 06_Batch2: 20° Concrete Pour Tilt Wedge + Built-In 9mm Anti-Slide Vibration Toe-Stop!
+      const wedgeWorld06 = (x,y,z) => {
+        const t20 = Math.tan(20.0 * Math.PI / 180);
+        const slopeTop = z - (0.8 + (y + 103.0) * t20);
+        const mainW = chPair(sBox(x,y,z, -104, 104, -30, 94, 0, 74, 2.2), slopeTop, 1.4);
+        const toeStop = Math.max(
+          chPair(sBox(x,y,z, -104, 104, -42, -26, 0, 14, 1.8), slopeTop - 9.0, 1.0),
+          -sBox(x,y,z, -20, 20, -45, -24, -2, 18, 1.5)
+        );
+        return Math.min(mainW, toeStop);
+      };
+
+      // 07_Batch2: Wide-Aperture Chunky-Concrete Hopper Funnel
+      const hopperConc07 = (x,y,z) => {
+        const uF = Math.max(0, Math.min(1, (y - (-62.0)) / 42.4));
+        const zInLoC = 126.0 + 24.80 * uF;
+        const uB1 = Math.max(0, Math.min(1, (y - (-62.0)) / 37.5));
+        const uB2 = Math.max(0, Math.min(1, (y - (-24.5)) / 8.25));
+        const zInHiC = 207.0 - 31.0 * uB1 - 7.40 * uB2;
+        const hxInC = 66.0 - 5.0 * Math.max(0, Math.min(1, (y - (-62.0)) / 46.0)), hxOutC = hxInC + 6.5;
+        const pad = sBox(x,y,z, -hxOutC, +hxOutC, -66.0, -30.75, 118.0, Math.max(zInHiC + 6.5, 194.8), 2.5);
+        const fShield = sBox(x,y,z, -hxOutC, +hxOutC, -33.5, -19.60, 143.55, Math.max(zInHiC + 6.5, 194.8), 1.0);
+        const grips = sBox(x,y,z, -79.0, +79.0, -66.0, -53.5, 152.0, 192.0, 3.2);
+        const rSeat = sBox(x,y,z, -hxOutC, +hxOutC, -22.5, -16.30, zInHiC - 0.2, 194.8, 1.0);
+        const sL = sBox(x,y,z, -hxOutC, -hxInC + 0.8, -22.5, -16.30, 151.2, 194.8, 0.9);
+        const sR = sBox(x,y,z, +hxInC - 0.8, +hxOutC, -22.5, -16.30, 151.2, 194.8, 0.9);
+        const hook = sBox(x,y,z, -58.0, +58.0, -18.5, -4.5, 188.25, 194.8, 1.2);
+        const lip = sBox(x,y,z, -61.5, +61.5, -18.0, -11.8, 166.80, 167.95, 0.5);
+        const outerC = Math.max(Math.min(pad, fShield, grips, rSeat, sL, sR, hook, lip), -62.0 - y);
+        const innerC = sBox(x,y,z, -hxInC, +hxInC, -64.0, -9.0, zInLoC - Math.max(0, y - (-19.60))*1.35, Math.max(zInHiC, 166.80), 1.2);
+        return Math.max(outerC, -innerC);
+      };
+
+      // Stage 3 Final Wall Sconce (08..10 + Stained Glass + 1x M6x16 Bolt + Captive Nut)
+      const stainedGlass = (x,y,z) => sBox(x,y,z, -(hw-15.5), hw-15.5, 1.2, 4.2, 17.5, 126.0, 1.0);
+      const cartridge08 = (x,y,z) => {
+        const bp = sBox(x,y,z, -(hw-13.7), hw-13.7, 0.65, 4.8, 16.9, 136.4, 1.8);
+        const floorT = sBox(x,y,z, -74, 74, 4.6, 58, 17.8, 21.0, 0.8);
+        const refl = sBox(x,y,z, -73.8, 73.8, 3.8, 24.5, 19.2, 110.6, 0.8);
+        const boss = sBox(x,y,z, -60.5, -35.5, 18.5, 36.0, 17.8, 31.5, 1.8);
+        const hex = sBox(x,y,z, -53.3, -42.7, 22.0, 37.0, 19.8, 26.2, 0.5);
+        const bolt = sCylZ(x,y,z, -48.0, 27.0, 3.6, 16.5, 33.5);
+        return Math.max(Math.min(bp, floorT, refl, boss), -hex, -bolt);
+      };
+      const cartNutGold = (x,y,z) => sBox(x,y,z, -53.0, -43.0, 22.0, 32.0, 20.2, 25.4, 1.0);
+      const cartBoltM6 = (x,y,z) => Math.min(
+        sCylZ(x,y,z, -48.0, 27.0, 3.1, -2.0, 26.0),
+        sCylZ(x,y,z, -48.0, 27.0, 5.8, -6.5, -1.5)
+      );
+      const cap09 = (x,y,z) => sBox(x,y,z, -(hw-14), hw-14, 1.0, 8.0, 126.0, 135.5, 1.5);
+      const cleat10 = (x,y,z) => chPair(sBox(x,y,z, -44, 44, -6.5, 3.5, 43.0, 99.5, 1.2), (z - 99.5) + y, 0.8);
+
+      return {
+        concShell, sOuter, jBase02, ejPlugs05, press06,
+        jWing03: (x,y,z) => chPair(jWing0304(x,y,z), x + 0.05, 0.5),
+        jWing04: (x,y,z) => chPair(jWing0304(x,y,z), 0.05 - x, 0.5),
+        kRigid01, saddleNibs, sCore, bootBase02, bootCones,
+        bWing03: bWing03Fn,
+        bWing04: bWing04Fn,
+        m2NutsSadL, m2NutsSadR, m2NutsNegZ, m2NutsPosZ,
+        m2BoltsBase, m2BoltsSeam, saddleBolts4, s3ClampKit11, funnelMold2, wedgeWorld06, hopperConc07,
+        stainedGlass, cartridge08, cartNutGold, cartBoltM6, cap09, cleat10
+      };
+    }
+
+    function buildTableGrid(gl) {
+      const pos = [], nrm = [], idx = [];
+      let v = 0;
+      for (let i = -220; i <= 220; i += 44) {
+        pos.push(i-0.5,-220,-0.4, i+0.5,-220,-0.4, i+0.5,220,-0.4, i-0.5,220,-0.4);
+        nrm.push(0,0,1, 0,0,1, 0,0,1, 0,0,1);
+        idx.push(v,v+1,v+2, v,v+2,v+3); v += 4;
+        pos.push(-220,i-0.5,-0.4, 220,i-0.5,-0.4, 220,i+0.5,-0.4, -220,i+0.5,-0.4);
+        nrm.push(0,0,1, 0,0,1, 0,0,1, 0,0,1);
+        idx.push(v,v+1,v+2, v,v+2,v+3); v += 4;
+      }
+      const vboPos = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vboPos); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pos), gl.STATIC_DRAW);
+      const vboNrm = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vboNrm); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(nrm), gl.STATIC_DRAW);
+      const ibo = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(idx), gl.STATIC_DRAW);
+      return { vboPos, vboNrm, ibo, count: idx.length };
+    }
+
+    function meshSDF(gl, fn, bounds, pitch) {
+      const [[x0,x1],[y0,y1],[z0,z1]] = bounds;
+      const nx = Math.ceil((x1 - x0) / pitch) + 3, ny = Math.ceil((y1 - y0) / pitch) + 3, nz = Math.ceil((z1 - z0) / pitch) + 3;
+      const ox = x0 - pitch, oy = y0 - pitch, oz = z0 - pitch;
+      const grid = new Float32Array(nx * ny * nz), sY = nz, sX = ny * nz;
+      for (let i = 0; i < nx; i++) {
+        const px = ox + i * pitch, bi = (i === 0 || i === nx - 1);
+        for (let j = 0; j < ny; j++) {
+          const py = oy + j * pitch, bij = bi || (j === 0 || j === ny - 1), base = i * sX + j * sY;
+          for (let k = 0; k < nz; k++) {
+            if (bij || k === 0 || k === nz - 1) grid[base + k] = 10.0;
+            else { let v = fn(px, py, oz + k * pitch); if (Math.abs(v) < 1e-4) v = 1e-4; grid[base + k] = v; }
+          }
+        }
+      }
+      const posArr = [], idxArr = [], keyMap = new Map(), sK = 5, sJ = nz * sK, sI = ny * sJ;
+      function getEV(gi, gj, gk, ax, xA, yA, zA, sA, xB, yB, zB, sB) {
+        const key = gi * sI + gj * sJ + gk * sK + ax;
+        let vid = keyMap.get(key);
+        if (vid !== undefined) return vid;
+        const t = Math.max(0.03, Math.min(0.97, sA / (sA - sB)));
+        vid = posArr.length / 3;
+        posArr.push(xA + t*(xB - xA), yA + t*(yB - yA), zA + t*(zB - zA));
+        keyMap.set(key, vid);
+        return vid;
+      }
+      const cVal = new Float32Array(8), cX = new Float32Array(8), cY = new Float32Array(8), cZ = new Float32Array(8), slotVid = new Int32Array(14);
+      for (let i = 0; i < nx - 1; i++) for (let j = 0; j < ny - 1; j++) for (let k = 0; k < nz - 1; k++) {
+        let mask = 0;
+        for (let c = 0; c < 8; c++) { const v = grid[(i+CORNERS[c][0])*sX + (j+CORNERS[c][1])*sY + (k+CORNERS[c][2])]; cVal[c] = v; if (v < 0) mask |= (1 << c); }
+        if (mask === 0 || mask === 255) continue;
+        for (let c = 0; c < 8; c++) { cX[c] = ox + (i+CORNERS[c][0])*pitch; cY[c] = oy + (j+CORNERS[c][1])*pitch; cZ[c] = oz + (k+CORNERS[c][2])*pitch; }
+        for (let e = 0; e < 12; e++) {
+          const u = EDGES[e][0], v = EDGES[e][1];
+          if (((mask >> u) & 1) === ((mask >> v) & 1)) continue;
+          const cu = CORNERS[u], cv = CORNERS[v], ax = cu[0] !== cv[0] ? 0 : (cu[1] !== cv[1] ? 1 : 2);
+          slotVid[e] = getEV(i+Math.min(cu[0],cv[0]), j+Math.min(cu[1],cv[1]), k+Math.min(cu[2],cv[2]), ax, cX[u],cY[u],cZ[u],cVal[u], cX[v],cY[v],cZ[v],cVal[v]);
+        }
+        for (let cs = 0; cs < 2; cs++) {
+          const cyc = MC.cWeights[mask][cs];
+          if (!cyc.length) continue;
+          let mx = 0, my = 0, mz = 0;
+          for (const eid of cyc) { const vv = slotVid[eid]*3; mx += posArr[vv]; my += posArr[vv+1]; mz += posArr[vv+2]; }
+          slotVid[12+cs] = posArr.length / 3;
+          posArr.push(mx/cyc.length, my/cyc.length, mz/cyc.length);
+        }
+        for (const [a, b, c] of MC.tris[mask]) idxArr.push(slotVid[a], slotVid[b], slotVid[c]);
+      }
+      const nv = posArr.length / 3, nrmArr = new Float32Array(posArr.length), eh = 0.16, inv2h = 0.5 / eh;
+      for (let m = 0; m < nv; m++) {
+        let px = posArr[m*3], py = posArr[m*3+1], pz = posArr[m*3+2];
+        const f0 = fn(px, py, pz);
+        if (Math.abs(f0) >= 0.01) {
+          const gx = (fn(px+eh,py,pz)-fn(px-eh,py,pz))*inv2h, gy = (fn(px,py+eh,pz)-fn(px,py-eh,pz))*inv2h, gz = (fn(px,py,pz+eh)-fn(px,py,pz-eh))*inv2h;
+          const g2 = gx*gx + gy*gy + gz*gz;
+          if (g2 > 0.08) { const st = Math.max(-0.5*pitch, Math.min(0.5*pitch, -0.82 * f0 / g2)); px += st*gx; py += st*gy; pz += st*gz; }
+        }
+        posArr[m*3] = px; posArr[m*3+1] = py; posArr[m*3+2] = pz;
+        const gx = fn(px+eh,py,pz)-fn(px-eh,py,pz), gy = fn(px,py+eh,pz)-fn(px,py-eh,pz), gz = fn(px,py,pz+eh)-fn(px,py,pz-eh), gln = Math.hypot(gx,gy,gz) || 1;
+        nrmArr[m*3] = gx/gln; nrmArr[m*3+1] = gy/gln; nrmArr[m*3+2] = gz/gln;
+      }
+      const vboPos = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vboPos); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(posArr), gl.STATIC_DRAW);
+      const vboNrm = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vboNrm); gl.bufferData(gl.ARRAY_BUFFER, nrmArr, gl.STATIC_DRAW);
+      const ibo = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(idxArr), gl.STATIC_DRAW);
+      return { vboPos, vboNrm, ibo, count: idxArr.length };
+    }
+
+    const VS = `#version 300 es
+      layout(location=0) in vec3 a_pos;
+      layout(location=1) in vec3 a_nrm;
+      uniform mat4 u_proj, u_view, u_model;
+      out vec3 v_nrm, v_pos;
+      void main() {
+        vec4 wp = u_model * vec4(a_pos, 1.0);
+        v_pos = wp.xyz;
+        v_nrm = mat3(u_model) * a_nrm;
+        gl_Position = u_proj * u_view * wp;
+      }`;
+
+    const FS = `#version 300 es
+      precision highp float;
+      in vec3 v_nrm, v_pos;
+      uniform vec4 u_color;
+      uniform int u_mode;
+      uniform int u_cut;
+      uniform float u_fill_z;
+      out vec4 outColor;
+      void main() {
+        if (u_cut == 1 && v_pos.x > 2.0) discard;
+        if (u_fill_z < 500.0 && v_pos.z > u_fill_z) discard;
+        if (u_mode == 2) { outColor = u_color; return; }
+        vec3 N = normalize(v_nrm);
+        bool back = !gl_FrontFacing;
+        if (back) N = -N;
+        vec3 L1 = normalize(vec3(-0.48, -0.62, 0.62));
+        vec3 L2 = normalize(vec3(0.55, 0.42, 0.72));
+        float amb = u_mode == 1 ? 0.55 : 0.40;
+        vec3 lit = u_color.rgb * (amb + 0.54 * max(dot(N, L1), 0.0) + 0.24 * max(dot(N, L2), 0.0));
+        if (back && u_cut == 1) {
+          float st = step(0.0, sin((v_pos.x + v_pos.y + v_pos.z) * 1.65));
+          lit = mix(lit * 0.72, lit * 1.12 + vec3(0.08), st);
+        }
+        outColor = vec4(lit, u_color.a);
+      }`;
+
+    function mat4Mul(a, b) {
+      const o = new Float32Array(16);
+      for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c*4+r] = a[r]*b[c*4] + a[4+r]*b[c*4+1] + a[8+r]*b[c*4+2] + a[12+r]*b[c*4+3];
+      return o;
+    }
+    function mat4Translate(tx, ty, tz) { return new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, tx,ty,tz,1]); }
+    function mat4RotX(rad) { const c = Math.cos(rad), s = Math.sin(rad); return new Float32Array([1,0,0,0, 0,c,s,0, 0,-s,c,0, 0,0,0,1]); }
+    function mat4Persp(fov, asp, n, f) { const t = 1/Math.tan(fov*0.5), nf = 1/(n-f); return new Float32Array([t/asp,0,0,0, 0,t,0,0, 0,0,(f+n)*nf,-1, 0,0,2*f*n*nf,0]); }
+    function mat4LookAt(eye, tgt, up) {
+      let zx=eye[0]-tgt[0], zy=eye[1]-tgt[1], zz=eye[2]-tgt[2], zl=Math.hypot(zx,zy,zz)||1; zx/=zl; zy/=zl; zz/=zl;
+      let xx=up[1]*zz-up[2]*zy, xy=up[2]*zx-up[0]*zz, xz=up[0]*zy-up[1]*zx, xl=Math.hypot(xx,xy,xz)||1; xx/=xl; xy/=xl; xz/=xl;
+      let yx=zy*xz-zz*xy, yy=zz*xx-zx*xz, yz=zx*xy-zy*xx;
+      return new Float32Array([xx,yx,zx,0, xy,yy,zy,0, xz,yz,zz,0, -(xx*eye[0]+xy*eye[1]+xz*eye[2]), -(yx*eye[0]+yy*eye[1]+yz*eye[2]), -(zx*eye[0]+zy*eye[1]+zz*eye[2]), 1]);
+    }
+    function smooth(x) { const c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c); }
+
+    const canvas = document.getElementById('gl-p2');
+    const gl = canvas.getContext('webgl2', { antialias: true, depth: true, alpha: false });
+    let prog, locs, meshes = null;
+    let progress = 0.04;   // Starts right at Stage 1: Mold #2 Exploded so Bead/Cove Seals & 12× Captive M6 Garages are front & center!
+    let playing = true;
+    let autoSpin = true;
+    let cutaway = false;
+    let yaw = 2.38, pitch = 0.34, zoomMul = 1.02;
+    let dragging = false, lx = 0, ly = 0, lastTs = performance.now();
+
+    const TO_UP = mat4Mul(mat4Translate(0, -84.0, 97.2), mat4RotX(-Math.PI * 0.5));
+    const atUp = (dx, dy, dz) => mat4Mul(mat4Translate(dx, dy, dz), TO_UP);
+
+    function ensureBuilt() {
+      if (meshes) return meshes;
+      const s = buildPhase2SDFs();
+      meshes = {
+        grid:         buildTableGrid(gl),
+        concShell:    meshSDF(gl, s.concShell,    [[-96,96],[-3,81],[-3,171]], 2.5),
+        sOuter:       meshSDF(gl, s.sOuter,       [[-104,104],[-18,89],[-8,176]], 2.7),
+        jBase02:      meshSDF(gl, s.jBase02,      [[-110,110],[86,99],[-21,189]], 2.5),
+        ejPlugs05:    meshSDF(gl, s.ejPlugs05,    [[-68,68],[87,98],[62,106]], 1.8),
+        press06:      meshSDF(gl, s.press06,      [[-80,80],[94,128],[54,114]], 2.2),
+        jWing03:      meshSDF(gl, s.jWing03,      [[-110,2],[-21,89],[-21,189]], 2.7),
+        jWing04:      meshSDF(gl, s.jWing04,      [[-2,110],[-21,89],[-21,189]], 2.7),
+        kRigid01:     meshSDF(gl, s.kRigid01,     [[-121,121],[-33,55],[18,150]], 2.5),
+        saddleNibs:   meshSDF(gl, s.saddleNibs,   [[-108,108],[-22,-15],[60,108]], 1.2),
+        sCore:        meshSDF(gl, s.sCore,        [[-86,86],[-20,62],[12,160]], 2.6),
+        bootBase02:   meshSDF(gl, s.bootBase02,   [[-116,116],[58,72],[-18,186]], 1.9),
+        bootCones:    meshSDF(gl, s.bootCones,    [[-100,100],[56,63],[-10,178]], 1.2),
+        bWing03:      meshSDF(gl, s.bWing03,      [[-112.5,2],[-21,62],[-16.5,184.5]], 2.1),
+        bWing04:      meshSDF(gl, s.bWing04,      [[-3.5,112.5],[-21,62],[-16.5,184.5]], 2.1),
+        m2NutsSadL:   meshSDF(gl, s.m2NutsSadL,   [[-108,-93],[-15,-6],[45,123]], 1.0),
+        m2NutsSadR:   meshSDF(gl, s.m2NutsSadR,   [[93,108],[-15,-6],[45,123]], 1.0),
+        m2NutsNegZ:   meshSDF(gl, s.m2NutsNegZ,   [[-75,75],[5,56],[-12,4]], 1.1),
+        m2NutsPosZ:   meshSDF(gl, s.m2NutsPosZ,   [[-75,75],[5,56],[164,180]], 1.1),
+        m2BoltsBase:  meshSDF(gl, s.m2BoltsBase,  [[-75,75],[40,76],[-10,178]], 1.4),
+        m2BoltsSeam:  meshSDF(gl, s.m2BoltsSeam,  [[-25,19],[5,44],[-10,178]], 1.4),
+        saddleBolts4: meshSDF(gl, s.saddleBolts4, [[-106,106],[-38,-5],[46,122]], 1.4),
+        s3ClampKit11: meshSDF(gl, s.s3ClampKit11, [[-124,124],[-21,57],[-35,203]], 2.3),
+        funnelMold2:  meshSDF(gl, s.funnelMold2,  [[-66.5,66.5],[-58,-6],[126,192]], 1.6),
+        wedgeWorld06: meshSDF(gl, s.wedgeWorld06, [[-106,106],[-44,96],[-2,76]], 2.2),
+        hopperConc07: meshSDF(gl, s.hopperConc07, [[-81,81],[-64,-3],[116,214]], 1.7),
+        stainedGlass: meshSDF(gl, s.stainedGlass, [[-80,80],[0,6],[15,128]], 2.2),
+        cartridge08:  meshSDF(gl, s.cartridge08,  [[-82,82],[-1,60],[15,138]], 2.3),
+        cartNutGold:  meshSDF(gl, s.cartNutGold,  [[-56,-40],[20,34],[18,28]], 1.1),
+        cartBoltM6:   meshSDF(gl, s.cartBoltM6,   [[-56,-40],[19,35],[-8,28]], 1.1),
+        cap09:        meshSDF(gl, s.cap09,        [[-82,82],[-1,10],[124,138]], 1.8),
+        cleat10:      meshSDF(gl, s.cleat10,      [[-46,46],[-8,5],[41,102]], 1.8)
+      };
+      document.getElementById('load-msg').classList.add('hidden');
+      return meshes;
+    }
+
+    function stageIndex(t) {
+      const p = t * 100;
+      if (p < 18) return 0;
+      if (p < 33) return 1;
+      if (p < 50) return 2;
+      if (p < 70) return 3;
+      if (p < 84) return 4;
+      return 5;
+    }
+
+    function updateHud() {
+      const p = Math.round(progress * 100);
+      document.getElementById('seq-slider').value = p;
+      const idx = stageIndex(progress);
+      for (let k = 0; k < 6; k++) {
+        document.getElementById('st-' + k).className = 'px-1.5 py-1 rounded font-medium border transition shrink-0 ' +
+          (k === idx
+            ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent'
+            : 'bg-[var(--card)] text-[var(--foreground)] border-[var(--card-border)]');
+      }
+      const labels = [
+        '1/6 Mold #2 Exploded: 48mm Bolt-Action Screw Trenches (0° Bend!) + 12× Solid-Floor Captive M6 Cradles!',
+        '2/6 Cast Green Boot: Zero-Fall Nuts + Straight-In M6×35 Bolts + 05 Funnel -> ~550g Silicone',
+        '3/6 Nest Into Printed 02–05 + 11_Batch2 Saddle Jaws & External Seam Clamps (0° Bend!)',
+        '4/6 20° Concrete Pour: 06 Wedge (9mm Toe-Stop!) + Pour ~2.3kg GFRC Down 07 Wide Hopper!',
+        '5/6 Exploded Demold: Pull 01 + Green Boot UP, Peel 03+04 Wings, Press UP on Printed 06!',
+        '6/6 Final Sconce Exploded (08–10 PETG): Glass + 09 Cap + 08 Cartridge + M6 Lock + 10 Cleat!'
+      ];
+      document.getElementById('hud-step').textContent = labels[idx];
+    }
+
+    function drawMesh(m, model, col, mode = 0, cut = 0, fillZ = 600.0) {
+      if (!m || !m.count) return;
+      gl.uniformMatrix4fv(locs.u_model, false, model);
+      gl.uniform4f(locs.u_color, col[0], col[1], col[2], col[3]);
+      gl.uniform1i(locs.u_mode, mode);
+      gl.uniform1i(locs.u_cut, cut);
+      gl.uniform1f(locs.u_fill_z, fillZ);
+      gl.bindBuffer(gl.ARRAY_BUFFER, m.vboPos); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, m.vboNrm); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.ibo);
+      gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_INT, 0);
+    }
+
+    function drawFrame() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(280, Math.floor(rect.width * dpr)), h = Math.max(220, Math.floor(rect.height * dpr));
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+      gl.viewport(0, 0, w, h);
+
+      const isLight = document.documentElement.classList.contains('light');
+      gl.clearColor(isLight ? 0.94 : 0.08, isLight ? 0.95 : 0.11, isLight ? 0.97 : 0.16, 1.0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.enable(gl.DEPTH_TEST);
+      gl.disable(gl.CULL_FACE);
+
+      const m = ensureBuilt();
+      const t = progress;
+      const idx = stageIndex(t);
+      const cutFlag = cutaway ? 1 : 0;
+
+      const dist = (idx === 5 ? 450 : 465) * zoomMul;
+      const tgt = idx === 5 ? [0, -25, 96] : [0, 0, 92];
+      const eye = [tgt[0] + dist * Math.cos(pitch) * Math.sin(yaw), tgt[1] - dist * Math.cos(pitch) * Math.cos(yaw), tgt[2] + dist * Math.sin(pitch)];
+      gl.useProgram(prog);
+      gl.uniformMatrix4fv(locs.u_proj, false, mat4Persp(37 * Math.PI / 180, w / h, 8, 2200));
+      gl.uniformMatrix4fv(locs.u_view, false, mat4LookAt(eye, tgt, [0, 0, 1]));
+
+      gl.depthMask(true);
+      gl.disable(gl.BLEND);
+      const IDENT = new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);
+      drawMesh(m.grid, IDENT, isLight ? [0.85,0.88,0.92,1] : [0.13,0.17,0.24,1], 2, 0);
+
+      if (idx <= 1) {
+        // === STAGES 1 & 2: MOLD #2 EXPLODED -> ASSEMBLED -> POUR GREEN SILICONE BOOT ===
+        const pMate = smooth((t - 0.05) / 0.12);
+        const pFill = smooth((t - 0.19) / 0.12);
+        const ex = 1.0 - pMate;
+        const lift = -27.4; // puts 02_Batch2 flat on Z=0
+
+        drawMesh(m.bootBase02, atUp(0, 0, lift), [0.84, 0.47, 0.30, 1.0], 0, cutFlag);
+        drawMesh(m.bootCones,  atUp(0, 0, lift), [0.98, 0.78, 0.16, 1.0], 1, cutFlag);
+        drawMesh(m.bWing03,    atUp(-ex * 48, 0, lift + ex * 26), [0.90, 0.62, 0.34, 1.0], 0, 0);
+        drawMesh(m.bWing04,    atUp(+ex * 48, 0, lift + ex * 26), [0.80, 0.52, 0.26, 1.0], 0, cutFlag);
+        // 12× Gold Captive M6 Hex Nuts exploding along their true insertion vectors (±X Saddle, ±Y_world = ±Z_cad Ends)!
+        drawMesh(m.m2NutsSadL, atUp(-ex * 72, 0, lift + ex * 26), [0.98, 0.78, 0.16, 1.0], 1, 0);
+        drawMesh(m.m2NutsSadR, atUp(+ex * 72, 0, lift + ex * 26), [0.98, 0.78, 0.16, 1.0], 1, cutFlag);
+        drawMesh(m.m2NutsNegZ, atUp(-ex * 24, -ex * 28, lift + ex * 26), [0.98, 0.78, 0.16, 1.0], 1, 0);
+        drawMesh(m.m2NutsPosZ, atUp(-ex * 24, +ex * 28, lift + ex * 26), [0.98, 0.78, 0.16, 1.0], 1, 0);
+        drawMesh(m.m2BoltsBase,atUp(0, 0, lift - ex * 38), [0.18, 0.78, 0.98, 1.0], 1, cutFlag);
+        drawMesh(m.m2BoltsSeam,atUp(+ex * 76, 0, lift + ex * 26), [0.18, 0.78, 0.98, 1.0], 1, cutFlag);
+        drawMesh(m.kRigid01,   atUp(0, 0, lift + ex * 78), [0.91, 0.88, 0.80, 1.0], 0, cutFlag);
+        drawMesh(m.saddleNibs, atUp(0, 0, lift + ex * 78), [0.98, 0.78, 0.16, 1.0], 1, cutFlag);
+        drawMesh(m.saddleBolts4,atUp(0, 0, lift + ex * 112), [0.18, 0.78, 0.98, 1.0], 1, cutFlag);
+        drawMesh(m.funnelMold2,atUp(0, 0, lift + ex * 142), [0.64, 0.44, 0.96, 1.0], 0, cutFlag);
+
+        if (pFill > 0.01) {
+          gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+          if (!cutaway) { gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); }
+          drawMesh(m.sCore, atUp(0, 0, lift), [0.14, 0.82, 0.50, 0.82], 0, cutFlag, 8.0 + pFill * 112.0);
+          gl.disable(gl.CULL_FACE); gl.depthMask(true); gl.disable(gl.BLEND);
+        }
+      } else if (idx <= 3) {
+        // === STAGES 3 & 4: EXPLODED NESTING INTO PRINTED 02–05 -> 20° TILT ON 06 WEDGE + POUR CONCRETE ===
+        const pNest = smooth((t - 0.39) / 0.10);
+        const pTilt = smooth((t - 0.50) / 0.07);
+        const pConc = smooth((t - 0.57) / 0.11);
+        const ex = 1.0 - pNest;
+
+        const tiltRad = pTilt * (20.0 * Math.PI / 180.0);
+        const TILT_M = mat4Mul(mat4Translate(0, 0, pTilt * 36.2), mat4RotX(tiltRad));
+        const inMold = (dx, dy, dz) => mat4Mul(TILT_M, atUp(dx, dy, dz));
+
+        // 06_Batch2 Tilt Wedge slides in under +Y half as mold tilts 20°!
+        drawMesh(m.wedgeWorld06, mat4Translate((1 - pTilt) * 195.0, 0, 0), [0.22, 0.78, 0.42, 1.0], 0, cutFlag);
+
+        // Already-Printed 02 + 05 + 03 + 04 + Blue Outer Liner + 11_Batch2 Retro-Fit Saddle Jaws & Seam Clamps!
+        drawMesh(m.jBase02,      inMold(0, 0, 0), [0.84, 0.47, 0.30, 1.0], 0, cutFlag);
+        drawMesh(m.ejPlugs05,    inMold(0, 0, 0), [0.16, 0.74, 0.68, 1.0], 0, cutFlag);
+        drawMesh(m.jWing03,      inMold(0, 0, 0), [0.90, 0.62, 0.34, 1.0], 0, 0);
+        drawMesh(m.jWing04,      inMold(0, 0, 0), [0.80, 0.52, 0.26, 1.0], 0, cutFlag);
+        drawMesh(m.s3ClampKit11, inMold(0, 0, 0), [0.64, 0.44, 0.96, 1.0], 0, cutFlag);
+        drawMesh(m.sOuter,       inMold(0, 0, 0), [0.14, 0.58, 0.96, 1.0], 0, cutFlag);
+
+        // Exploded Drop-In of 01_Batch2 + Green Silicone Boot + 4× M6×25 Saddle Bolts + 07_Batch2 Concrete Hopper!
+        drawMesh(m.sCore,       inMold(0, 0, ex * 78.0), [0.16, 0.80, 0.50, 1.0], 0, cutFlag);
+        drawMesh(m.kRigid01,    inMold(0, 0, ex * 78.0), [0.91, 0.88, 0.80, 1.0], 0, cutFlag);
+        drawMesh(m.saddleNibs,  inMold(0, 0, ex * 78.0), [0.98, 0.78, 0.16, 1.0], 1, cutFlag);
+        drawMesh(m.saddleBolts4,inMold(0, 0, ex * 114.0), [0.18, 0.78, 0.98, 1.0], 1, cutFlag);
+        drawMesh(m.hopperConc07,inMold(0, 0, ex * 148.0), [0.96, 0.58, 0.14, 1.0], 0, cutFlag);
+
+        if (pConc > 0.01) {
+          drawMesh(m.concShell, inMold(0, 0, 0), [0.22, 0.25, 0.30, 1.0], 0, cutFlag, 16.0 + pConc * 136.0);
+        }
+      } else if (idx === 4) {
+        // === STAGE 5: EXPLODED DEMOLD (LIFT 07 + 01/GREEN BOOT UP, PEEL 03+04 WINGS, PRESS UP ON PRINTED 06!) ===
+        const pDem = smooth((t - 0.70) / 0.12);
+        const liftBox = 48.0 - pDem * 19.5;
+        const popStone = pDem * 28.0;
+
+        drawMesh(m.press06,      atUp(0, 0, 48.0), [0.22, 0.78, 0.42, 1.0], 0, cutFlag);
+        drawMesh(m.jBase02,      atUp(0, 0, liftBox), [0.84, 0.47, 0.30, 1.0], 0, cutFlag);
+        drawMesh(m.ejPlugs05,    atUp(0, 0, liftBox + popStone), [0.16, 0.74, 0.68, 1.0], 0, cutFlag);
+        drawMesh(m.jWing03,      atUp(-32 - pDem * 58, 0, liftBox), [0.90, 0.62, 0.34, 1.0], 0, 0);
+        drawMesh(m.jWing04,      atUp(+32 + pDem * 58, 0, liftBox), [0.80, 0.52, 0.26, 1.0], 0, cutFlag);
+        drawMesh(m.concShell,    atUp(0, 0, liftBox + popStone + pDem * 16), [0.22, 0.25, 0.30, 1.0], 0, cutFlag);
+        drawMesh(m.sCore,        atUp(0, 0, liftBox + popStone + 48 + pDem * 48), [0.16, 0.80, 0.50, 1.0], 0, cutFlag);
+        drawMesh(m.kRigid01,     atUp(0, 0, liftBox + popStone + 48 + pDem * 48), [0.91, 0.88, 0.80, 1.0], 0, cutFlag);
+        drawMesh(m.hopperConc07, atUp(0, 0, liftBox + popStone + 96 + pDem * 58), [0.96, 0.58, 0.14, 1.0], 0, cutFlag);
+
+        gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+        if (!cutaway) { gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); }
+        drawMesh(m.sOuter, atUp(0, 0, liftBox + popStone), [0.14, 0.58, 0.96, 0.68], 0, cutFlag);
+        gl.disable(gl.CULL_FACE); gl.depthMask(true); gl.disable(gl.BLEND);
+      } else {
+        // === STAGE 6: EXPLODED -> ASSEMBLED FINAL WALL SCONCE (08–10 PETG + STAINED GLASS + M6 BOLT) ===
+        const pAsm = smooth((t - 0.89) / 0.10);
+        const ex = 1.0 - pAsm;
+        const WALL = mat4Translate(0, 20.0, 22.0);
+        const wAt = (dx, dy, dz) => mat4Mul(mat4Translate(dx, dy, dz), WALL);
+
+        drawMesh(m.concShell,   wAt(0, 0, 0), [0.20, 0.23, 0.28, 1.0], 0, cutFlag);
+        // 09 Keeper Cap enters from open back (-Y) inside z <= 138 rabbet (0 ghost clipping!)
+        drawMesh(m.cap09,       wAt(0, -ex * 56.0, ex * 4.0), [0.32, 0.36, 0.43, 1.0], 0, cutFlag);
+        drawMesh(m.cartridge08, wAt(0, -ex * 102.0, 0), [0.95, 0.96, 0.98, 1.0], 0, cutFlag);
+        drawMesh(m.cartNutGold, wAt(0, -ex * 102.0, ex * 22.0), [0.98, 0.78, 0.16, 1.0], 1, cutFlag);
+        drawMesh(m.cartBoltM6,  wAt(0, 0, -ex * 36.0), [0.18, 0.78, 0.98, 1.0], 1, cutFlag);
+        drawMesh(m.cleat10,     wAt(0, -ex * 158.0, 0), [0.18, 0.76, 0.68, 1.0], 0, cutFlag);
+
+        gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+        drawMesh(m.stainedGlass, wAt(0, -ex * 34.0, 0), [0.96, 0.66, 0.16, 0.76], 1, cutFlag);
+        gl.depthMask(true); gl.disable(gl.BLEND);
+      }
+    }
+
+    function initGL() {
+      if (!gl) return;
+      const vs = gl.createShader(gl.VERTEX_SHADER); gl.shaderSource(vs, VS); gl.compileShader(vs);
+      const fs = gl.createShader(gl.FRAGMENT_SHADER); gl.shaderSource(fs, FS); gl.compileShader(fs);
+      prog = gl.createProgram(); gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+      locs = {
+        u_proj: gl.getUniformLocation(prog, 'u_proj'),
+        u_view: gl.getUniformLocation(prog, 'u_view'),
+        u_model: gl.getUniformLocation(prog, 'u_model'),
+        u_color: gl.getUniformLocation(prog, 'u_color'),
+        u_mode: gl.getUniformLocation(prog, 'u_mode'),
+        u_cut: gl.getUniformLocation(prog, 'u_cut'),
+        u_fill_z: gl.getUniformLocation(prog, 'u_fill_z')
+      };
+      canvas.addEventListener('pointerdown', e => { dragging = true; lx = e.clientX; ly = e.clientY; canvas.setPointerCapture(e.pointerId); });
+      canvas.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        yaw += (e.clientX - lx) * 0.0085;
+        pitch = Math.max(-0.25, Math.min(1.25, pitch + (e.clientY - ly) * 0.007));
+        lx = e.clientX; ly = e.clientY;
+      });
+      canvas.addEventListener('pointerup', () => { dragging = false; });
+      canvas.addEventListener('wheel', e => { e.preventDefault(); zoomMul = Math.max(0.50, Math.min(1.90, zoomMul * (1 + e.deltaY * 0.001))); }, { passive: false });
+      window.addEventListener('themechange', drawFrame);
+
+      updateHud();
+      function tick(ts) {
+        const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) * 0.001));
+        lastTs = ts;
+        if (playing) {
+          progress += dt * 0.045;
+          if (progress > 1.03) progress = 0.0;
+          updateHud();
+        }
+        if (autoSpin && !dragging) yaw += dt * 0.20;
+        drawFrame();
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    window.jumpPose = function(val) {
+      playing = false;
+      document.getElementById('btn-play').textContent = '▶ Play';
+      progress = Math.max(0, Math.min(1, Number(val) / 100));
+      updateHud();
+      drawFrame();
+    };
+    window.onSlide = function(val) {
+      playing = false;
+      document.getElementById('btn-play').textContent = '▶ Play';
+      progress = Math.max(0, Math.min(1, Number(val) / 100));
+      updateHud();
+      drawFrame();
+    };
+    window.togglePlay = function() {
+      playing = !playing;
+      document.getElementById('btn-play').textContent = playing ? '⏸ Pause' : '▶ Play';
+    };
+    window.toggleCut = function() {
+      cutaway = !cutaway;
+      document.getElementById('btn-cut').textContent = cutaway ? '◐ Cutaway: ON' : '◐ Cutaway: OFF';
+      drawFrame();
+    };
+    window.toggleSpin = function() {
+      autoSpin = !autoSpin;
+      document.getElementById('btn-spin').textContent = autoSpin ? '⟳ Spin: ON' : '⟳ Spin: OFF';
+    };
+
+    initGL();
+  </script>
+</body>
+</html>

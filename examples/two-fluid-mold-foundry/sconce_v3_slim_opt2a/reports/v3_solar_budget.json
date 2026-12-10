@@ -8,7 +8,7 @@
     "winter_sun_hours": 2.8,
     "night_hours": 14.0,
     "target_dimmer_pct": 30.0,
-    "output": "~/.gemini/antigravity/brain/13732f5c-8206-4c0b-b29d-e6ac312c9d15/scratch/v3_solar_budget.json"
+    "output": "~/.gemini/antigravity/./v3_solar_budget.json"
   },
   "power_analysis": {
     "full_power_watts": 1.12,

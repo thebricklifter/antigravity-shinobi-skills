@@ -47,3 +47,24 @@ When generating high-resolution PNG plates, **never** pre-bake a coarse `1.2–1
 1. Intersect rays against each part's tight world AABB (`ray_aabb_intersect`) to cull `> 55%` of rays immediately.
 2. Evaluate `sdf_world(px, py, pz)` directly on active 1D NumPy vectors using conservative step `max(0.32, 0.78 * d)` (prevents overshooting `45°` chamfered boolean lips where $|\nabla\phi| \approx 1.15$).
 3. Refine hits with `5` bisection iterations (`< 0.02 mm` precision) and central-difference normals at `eps = 0.08 mm`.
+
+
+## 4. Full Seal, Trench & Captive-Nut Fidelity in Browser Exploded Studios (`Law 8`)
+When building WebGL2 exploded process studios for clamped molds:
+- Mesh mold halves at `pitch <= 1.25 mm` so `r = 1.50–1.95 mm` round beads/coves, `10.42–10.55 mm` across-flats `120°` hex V-cradles, and `48 mm` `0°` bolt-action loading trenches resolve crisply after 2-pass Newton snapping.
+- Add explicit `m6_hex_nut` (`Gold`) and `m6_cap_bolt` (`Cyan`) mesh instances whose `pose(t)` inserts the hex nuts laterally into their side-entry garages first, then slides the cap screws straight (`0°` bend) down the bolt-action trenches through the clamped seam.
+
+## 5. Post-Write Base64 HTML Anti-Haplography Verification (`Law 9`)
+Always keep inline base64 HTML image wrappers `< 45,000` bytes (`1` tool read chunk) and run this deterministic gate immediately after `write_file`:
+
+```python
+import base64, hashlib, io, re
+from PIL import Image
+
+staged = open(staged_html_path, "rb").read()
+written = open(artifact_html_path, "rb").read()
+assert hashlib.sha256(staged).hexdigest() == hashlib.sha256(written).hexdigest(), "Base64 transcription drift!"
+m = re.search(rb"data:image/webp;base64,([A-Za-z0-9+/=]+)", written)
+img = Image.open(io.BytesIO(base64.b64decode(m.group(1))))
+img.load()  # Verifies zero VP8 partition truncation or bit-shift corruption
+```

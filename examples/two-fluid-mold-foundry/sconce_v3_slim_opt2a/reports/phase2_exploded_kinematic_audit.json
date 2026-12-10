@@ -1,0 +1,32 @@
+{
+  "manifest_json": "./phase2_exploded_kinematic_manifest.json",
+  "total_flows": 4,
+  "passed": true,
+  "issues": [],
+  "flows": [
+    {
+      "flow": "Stage1_2_Mold2_Core_Boot_Exploded",
+      "part_count": 9,
+      "issues": [],
+      "passed": true
+    },
+    {
+      "flow": "Stage3_4_Concrete_Nesting_And_Hopper",
+      "part_count": 6,
+      "issues": [],
+      "passed": true
+    },
+    {
+      "flow": "Stage5_Demold_And_Ejector_Press",
+      "part_count": 6,
+      "issues": [],
+      "passed": true
+    },
+    {
+      "flow": "Stage6_Final_Wall_Sconce_Exploded",
+      "part_count": 7,
+      "issues": [],
+      "passed": true
+    }
+  ]
+}

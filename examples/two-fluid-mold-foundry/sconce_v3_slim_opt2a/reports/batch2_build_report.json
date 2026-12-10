@@ -1,0 +1,130 @@
+{
+  "compatible_with_printed_01_to_06": true,
+  "anbu_nut_and_seal_proofs": {
+    "concentric_iso_m6_nut_zero_overlap_all_stations": true,
+    "saddle_solid_push_floor_voxels": 16160,
+    "cross_seam_48mm_bolt_action_trench_zero_bend_m6x35_verified": true,
+    "printed03_04_retrofit_saddle_jaws_and_seam_clamps_verified": true,
+    "zero_sill_cocking_tilt_deg": 0.0,
+    "dual_orientation_base_flange_retention_verified": true,
+    "right_wing_x0_bead_protrusion_mm": 1.3,
+    "baseplate_perimeter_bead_engagement_into_wing_mm": 1.16
+  },
+  "verified_zero_clip_pairs": 62,
+  "mold2_silicone_funnel_exit_width_mm": 18.45,
+  "concrete_hopper_exit_width_mm": 21.15,
+  "concrete_vault_unpinched_width_mm": 17.1,
+  "parts": {
+    "01_Batch2_Mold2_Inner_Core_Bridge_PLA.stl": {
+      "prusaslicer_xyz_mm": [
+        239.04,
+        117.28,
+        81.1
+      ],
+      "first_layer_bed_contact_cm2": 208.4,
+      "steep_overhang_area_cm2": 15.1,
+      "triangles": 1291918
+    },
+    "02_Batch2_Mold2_Core_Boot_Baseplate_PLA.stl": {
+      "prusaslicer_xyz_mm": [
+        228.09,
+        200.09,
+        12.03
+      ],
+      "first_layer_bed_contact_cm2": 392.6,
+      "steep_overhang_area_cm2": 36.1,
+      "triangles": 1363714
+    },
+    "03_Batch2_Mold2_Core_Boot_Left_Wing_PLA.stl": {
+      "prusaslicer_xyz_mm": [
+        196.48,
+        83.16,
+        110.32
+      ],
+      "first_layer_bed_contact_cm2": 144.3,
+      "steep_overhang_area_cm2": 13.4,
+      "triangles": 1434742
+    },
+    "04_Batch2_Mold2_Core_Boot_Right_Wing_PLA.stl": {
+      "prusaslicer_xyz_mm": [
+        196.42,
+        83.16,
+        111.59
+      ],
+      "first_layer_bed_contact_cm2": 144.1,
+      "steep_overhang_area_cm2": 13.5,
+      "triangles": 1477586
+    },
+    "05_Batch2_Mold2_Silicone_Cascade_Funnel_PLA.stl": {
+      "prusaslicer_xyz_mm": [
+        129.01,
+        62.89,
+        48.57
+      ],
+      "first_layer_bed_contact_cm2": 26.5,
+      "steep_overhang_area_cm2": 0.0,
+      "triangles": 563972
+    },
+    "06_Batch2_Concrete_20deg_Tilt_Wedge_PLA.stl": {
+      "prusaslicer_xyz_mm": [
+        208.04,
+        133.04,
+        48.98
+      ],
+      "first_layer_bed_contact_cm2": 244.5,
+      "steep_overhang_area_cm2": 24.0,
+      "triangles": 1229182
+    },
+    "07_Batch2_Concrete_Wide_Hopper_Funnel_PLA.stl": {
+      "prusaslicer_xyz_mm": [
+        158.01,
+        95.43,
+        57.53
+      ],
+      "first_layer_bed_contact_cm2": 36.3,
+      "steep_overhang_area_cm2": 0.0,
+      "triangles": 841812
+    },
+    "11_Batch2_Printed03_04_Clamp_Upgrade_Kit_PLA.stl": {
+      "prusaslicer_xyz_mm": [
+        134.52,
+        96.18,
+        21.48
+      ],
+      "first_layer_bed_contact_cm2": 34.0,
+      "steep_overhang_area_cm2": 0.1,
+      "triangles": 535236
+    },
+    "08_Batch2_Stage3_White_Reflector_Cartridge_PETG.stl": {
+      "prusaslicer_xyz_mm": [
+        158.71,
+        119.51,
+        57.8
+      ],
+      "first_layer_bed_contact_cm2": 125.0,
+      "steep_overhang_area_cm2": 106.8,
+      "triangles": 1507378
+    },
+    "09_Batch2_Stage3_Glass_Keeper_Cap_PETG.stl": {
+      "prusaslicer_xyz_mm": [
+        147.62,
+        26.45,
+        3.84
+      ],
+      "first_layer_bed_contact_cm2": 12.6,
+      "steep_overhang_area_cm2": 0.0,
+      "triangles": 74176
+    },
+    "10_Batch2_Stage3_Wall_French_Cleat_PETG.stl": {
+      "prusaslicer_xyz_mm": [
+        88.23,
+        59.85,
+        7.59
+      ],
+      "first_layer_bed_contact_cm2": 47.7,
+      "steep_overhang_area_cm2": 0.0,
+      "triangles": 215832
+    }
+  },
+  "elapsed_sec": 212.03
+}

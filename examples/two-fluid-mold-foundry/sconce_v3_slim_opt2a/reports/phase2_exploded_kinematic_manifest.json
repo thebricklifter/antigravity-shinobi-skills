@@ -1,0 +1,252 @@
+{
+  "project": "Option_2A_V3_Phase2_Exploded_Process_View",
+  "flows": [
+    {
+      "id": "Stage1_2_Mold2_Core_Boot_Exploded",
+      "parts": [
+        {
+          "name": "02_Batch2_Core_Boot_Baseplate",
+          "is_anchor": true,
+          "escape_vec": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "03_Batch2_Core_Boot_Left_Wing",
+          "escape_vec": [
+            -48,
+            0,
+            26
+          ]
+        },
+        {
+          "name": "04_Batch2_Core_Boot_Right_Wing",
+          "escape_vec": [
+            48,
+            0,
+            26
+          ]
+        },
+        {
+          "name": "M6x30_Base_Bolts_x4",
+          "escape_vec": [
+            0,
+            0,
+            -38
+          ]
+        },
+        {
+          "name": "M6x35_Seam_Bolts_x4",
+          "escape_vec": [
+            -36,
+            0,
+            26
+          ]
+        },
+        {
+          "name": "01_Batch2_Inner_Core_Bridge",
+          "escape_vec": [
+            0,
+            0,
+            78
+          ],
+          "draft_deg": 2.5
+        },
+        {
+          "name": "M6x25_Saddle_Bolts_x4",
+          "escape_vec": [
+            0,
+            0,
+            112
+          ]
+        },
+        {
+          "name": "05_Batch2_Silicone_Cascade_Funnel",
+          "escape_vec": [
+            0,
+            0,
+            142
+          ]
+        },
+        {
+          "name": "Green_Silicone_Core_Boot",
+          "cast_in_place": true
+        }
+      ]
+    },
+    {
+      "id": "Stage3_4_Concrete_Nesting_And_Hopper",
+      "parts": [
+        {
+          "name": "Printed_02_05_03_04_With_Blue_Liner",
+          "is_anchor": true,
+          "escape_vec": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "06_Batch2_20deg_Tilt_Wedge",
+          "escape_vec": [
+            195,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "01_Batch2_Plus_Green_Silicone_Boot",
+          "escape_vec": [
+            0,
+            0,
+            78
+          ],
+          "draft_deg": 2.5,
+          "is_molded_concrete_cavity": true
+        },
+        {
+          "name": "M6x25_Saddle_Bolts_x4",
+          "escape_vec": [
+            0,
+            0,
+            114
+          ]
+        },
+        {
+          "name": "07_Batch2_Concrete_Wide_Hopper_Funnel",
+          "escape_vec": [
+            0,
+            0,
+            148
+          ]
+        },
+        {
+          "name": "Matte_Black_GFRC_Shell",
+          "cast_in_place": true
+        }
+      ]
+    },
+    {
+      "id": "Stage5_Demold_And_Ejector_Press",
+      "parts": [
+        {
+          "name": "Printed_06_Dual_Pin_Ejector_Press",
+          "is_anchor": true,
+          "escape_vec": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "Printed_02_Baseplate",
+          "escape_vec": [
+            0,
+            0,
+            -19.5
+          ]
+        },
+        {
+          "name": "Printed_03_Left_Wing",
+          "escape_vec": [
+            -58,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "Printed_04_Right_Wing",
+          "escape_vec": [
+            58,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "Matte_Black_GFRC_Shell",
+          "escape_vec": [
+            0,
+            0,
+            44
+          ],
+          "draft_deg": 1.0,
+          "is_molded_concrete_cavity": true
+        },
+        {
+          "name": "01_Batch2_Plus_Green_Boot",
+          "escape_vec": [
+            0,
+            0,
+            96
+          ],
+          "draft_deg": 2.5,
+          "is_molded_concrete_cavity": true
+        }
+      ]
+    },
+    {
+      "id": "Stage6_Final_Wall_Sconce_Exploded",
+      "parts": [
+        {
+          "name": "Matte_Black_GFRC_Shell",
+          "is_anchor": true,
+          "escape_vec": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "Stained_Glass_Panel",
+          "escape_vec": [
+            0,
+            -34,
+            0
+          ]
+        },
+        {
+          "name": "09_Batch2_Glass_Keeper_Cap",
+          "escape_vec": [
+            0,
+            -56,
+            4
+          ]
+        },
+        {
+          "name": "08_Batch2_White_Reflector_Cartridge",
+          "escape_vec": [
+            0,
+            -102,
+            0
+          ]
+        },
+        {
+          "name": "Captive_M6_Hex_Nut",
+          "escape_vec": [
+            0,
+            -102,
+            22
+          ]
+        },
+        {
+          "name": "M6x16_Bottom_Lock_Bolt",
+          "escape_vec": [
+            0,
+            0,
+            -36
+          ]
+        },
+        {
+          "name": "10_Batch2_Wall_French_Cleat",
+          "escape_vec": [
+            0,
+            -158,
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}
