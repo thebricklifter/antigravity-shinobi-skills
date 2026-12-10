@@ -1,0 +1,96 @@
+{
+  "stl_dir": "./slicer_ready_mk4_seam_test_rig",
+  "printer_bed_sorted_mm": [
+    210.0,
+    220.0,
+    250.0
+  ],
+  "total_files": 3,
+  "all_closed_2manifold": true,
+  "all_fit_printer_bed": true,
+  "failing_manifold_files": [],
+  "failing_bed_files": [],
+  "files": [
+    {
+      "file": "01_ONE_PRINT_Both_Halves_M6_Trench_and_ZipTie_Test_MK4.stl",
+      "bytes": 33154784,
+      "triangles": 663094,
+      "sorted_dims_mm": [
+        24.1,
+        66.06,
+        101.53
+      ],
+      "aabb_sorted_dims_mm": [
+        24.1,
+        66.06,
+        101.53
+      ],
+      "obb_sorted_dims_mm": [
+        24.1,
+        66.06,
+        101.53
+      ],
+      "volume_cm3": 86.89,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_tris": 0,
+      "closed_2manifold": true,
+      "fits_printer_bed_aabb": true,
+      "fits_printer_bed": true
+    },
+    {
+      "file": "02A_Optional_Left_Half_Nut_Cradle_and_Cove_Only.stl",
+      "bytes": 16785784,
+      "triangles": 335714,
+      "sorted_dims_mm": [
+        24.02,
+        33.01,
+        66.07
+      ],
+      "aabb_sorted_dims_mm": [
+        24.02,
+        33.01,
+        66.07
+      ],
+      "obb_sorted_dims_mm": [
+        24.02,
+        33.01,
+        66.07
+      ],
+      "volume_cm3": 35.51,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_tris": 0,
+      "closed_2manifold": true,
+      "fits_printer_bed_aabb": true,
+      "fits_printer_bed": true
+    },
+    {
+      "file": "02B_Optional_Right_Half_Bolt_Trench_and_Bead_Only.stl",
+      "bytes": 24144184,
+      "triangles": 482882,
+      "sorted_dims_mm": [
+        24.02,
+        64.87,
+        66.05
+      ],
+      "aabb_sorted_dims_mm": [
+        24.02,
+        64.87,
+        66.05
+      ],
+      "obb_sorted_dims_mm": [
+        24.02,
+        64.87,
+        66.05
+      ],
+      "volume_cm3": 51.38,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_tris": 0,
+      "closed_2manifold": true,
+      "fits_printer_bed_aabb": true,
+      "fits_printer_bed": true
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "version": "V12.3",
+  "count": 5,
+  "selections": [
+    {
+      "seam_id": "Gen1B_Mold2_Corner_Ends_03_04",
+      "recommended_fastener_system": "M6_BOLT_TRENCH_V_CRADLE",
+      "high_load_regime": false,
+      "min_bolt_trench_runway_mm": 45.0,
+      "trench_fits_flange": true,
+      "requires_bead_and_cove_plus_shear_cone": true,
+      "capstan_drum_min_radius_mm": null,
+      "rationale": "Multi-cycle (25x) silicone mold with ample runway (63.5 >= 45.0 mm) uses infinitely reusable zero-bend M6 Bolt-Action Trenches + 120-deg solid-floor V-cradles."
+    },
+    {
+      "seam_id": "Gen2_Concrete_Vibrated_Main_Seam",
+      "recommended_fastener_system": "M6_BOLT_TRENCH_V_CRADLE",
+      "high_load_regime": true,
+      "min_bolt_trench_runway_mm": 45.0,
+      "trench_fits_flange": true,
+      "requires_bead_and_cove_plus_shear_cone": true,
+      "capstan_drum_min_radius_mm": null,
+      "rationale": "High-load/vibrated concrete (uplift=185 N) demands 175 kN/mm steel stiffness & zero 24h creep; flange runway (63.5 mm) fits >= 45.0 mm 0-deg trench."
+    },
+    {
+      "seam_id": "Gen2_Concrete_Legacy_Batch1_Short_Cutout",
+      "recommended_fastener_system": "OUTBOARD_PARALLEL_PINCH_CLAMP",
+      "high_load_regime": true,
+      "min_bolt_trench_runway_mm": 45.0,
+      "trench_fits_flange": false,
+      "requires_bead_and_cove_plus_shear_cone": true,
+      "capstan_drum_min_radius_mm": null,
+      "rationale": "High-load/vibrated concrete needs rigid M6 preload, but flange runway (21.5 mm) is shorter than 0-deg bolt trench (45.0 mm) -> use external parallel-fulcrum M6 pinch clamps."
+    },
+    {
+      "seam_id": "Future_3D_Vine_Curved_Silicone_Petal",
+      "recommended_fastener_system": "CAPSTAN_ZIP_TIE_SADDLE",
+      "high_load_regime": false,
+      "min_bolt_trench_runway_mm": 45.0,
+      "trench_fits_flange": false,
+      "requires_bead_and_cove_plus_shear_cone": true,
+      "capstan_drum_min_radius_mm": 5.8,
+      "rationale": "Unvibrated silicone (head=150 mm <= 220 mm) has low separation force; R>=5.8 mm self-threading Capstan Zip-Tie (1.50x T_pull) fits in 25.5 mm flange with 3s install / 0.5s snip (MUST pair with Round Bead-and-Cove + 45-deg shear cones & cinch 1 extra click with pliers/tie-gun)."
+    },
+    {
+      "seam_id": "Tall_240mm_Column_Mold_Seam",
+      "recommended_fastener_system": "HYBRID_M6_ENDS_PLUS_ZIP_STITCH",
+      "high_load_regime": true,
+      "min_bolt_trench_runway_mm": 45.0,
+      "trench_fits_flange": true,
+      "requires_bead_and_cove_plus_shear_cone": true,
+      "capstan_drum_min_radius_mm": 5.8,
+      "rationale": "High-load/vibrated concrete requires rigid M6 bolt-action trenches at ends (runway 55.0 >= 45.0 mm), plus a compact 25.5 mm Capstan Zip-Tie stitch mid-span across the 180.0 mm span."
+    }
+  ]
+}

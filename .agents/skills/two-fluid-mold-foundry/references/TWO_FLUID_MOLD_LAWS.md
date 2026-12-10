@@ -141,3 +141,21 @@ Chopped `12 mm` AR glass fibers suspended in Bingham GFRC paste jam across sharp
    $$A_{\text{rubber}} = P_{\text{belly}}\,t_b \;\ll\; 0.65\,A_{\text{neck}}$$
    allowing atmospheric/vacuum fold-in so the deflated bladder slips cleanly out the narrow neck.
 2. **Topological Loop Unlinking (`Linking Number -> 0`):** A closed stone loop of genus $g$ links any uncut outer mold shell in $\mathbb{R}^3$. Parting the rigid Mother Jacket into $N$ radial **Bead-and-Cove Petals** while routing **keyed zig-zag V-chevron scalpel seams** along the hidden inner/rear meridians of $S_{\text{outer}}$ cuts every linking cycle ($Lk = 0$), allowing each outer silicone sector to peel radially outward with zero bending stress on green `14 mm` stone tendrils and zero front-face seam flash.
+
+
+## 15. V12.3 Zero-Island `45°` V-Chisel Part ID Cartouches (`Law 26`)
+
+Let $d_{2	ext{D}}(u, v)$ be the exact 2D signed distance in the local tangent plane $(u, v)$ of a flat dry exterior face ($\hat{\mathbf{n}}_{	ext{out}}$) to the union of rounded-cap stencil strokes of radius $r_s \ge 0.62	ext{ mm}$, and let $s_{	ext{into}} = -(\mathbf{x} - \mathbf{c})\cdot\hat{\mathbf{n}}_{	ext{out}} \ge 0$ denote depth into the solid wall. Defining the 3D recessed chisel field:
+$$\phi_{	ext{id}}(\mathbf{x}) = \max\!\left(rac{d_{2	ext{D}}(u, v) + \max(s_{	ext{into}}, 0) - 0.16}{\sqrt{2}},\;\; -0.60 - s_{	ext{into}},\;\; s_{	ext{into}} - h_{	ext{id}}ight), \qquad h_{	ext{id}} \in [0.80, 0.95]	ext{ mm}$$
+guarantees three simultaneous FDM invariants:
+1. **Universal `45°` Self-Supporting Overhang Bound:** On any vertical wall ($\hat{\mathbf{n}}_{	ext{out}} \perp \hat{\mathbf{z}}_{	ext{bed}}$), $|
+abla\phi_{	ext{id}} \cdot \hat{\mathbf{z}}_{	ext{bed}}| \le rac{1}{\sqrt{2}} pprox 0.707 < 0.88$, adding **`0.00 cm²` unsupported ceiling** without supports.
+2. **Simply-Connected Zero-Island Skin ($eta_0(\Omega_{	ext{skin}}) = 1$):** Every closed numeral/totem loop (`0, 4, 6, 8, 9, ◇`) incorporates an explicit stencil bridge gap $g_{	ext{bridge}} \ge 1.5	ext{ mm} > 3\,w_{	ext{nozzle}}$, ensuring the uncarved surface skin $\{d_{2	ext{D}}(u, v) > 0.16\}$ is a **single connected component** (`0` detached islands to peel or string).
+3. **First-Layer & Cavity Isolation:** Enforcing $z_{	ext{bed},\min}(	ext{Cartouche}) \ge 2.5	ext{ mm}$ and $	ext{Cartouche} \cap (	ext{Wetted} \cup 	ext{SealLand}) = arnothing$ prevents elephant-foot closure, PEI bed detachment, and concrete/silicone mechanical lock.
+
+## 16. V12.3 Capstan-Saddle Zip-Tie Mechanics & Dynamic Fastener Selection (`Law 27`)
+
+For a Nylon 6/6 strap (width $w_z \in \{4.8, 7.6\}	ext{ mm}$, modulus $E_{	ext{ny}} pprox 2.0	ext{ GPa}$, dry PLA friction $\mu pprox 0.22$) wrapping `180°` ($	heta = \pi$) around twin semicircular capstan drums of radius $R_d \ge 5.8	ext{ mm} \ge 3.5\,t_{	ext{strap}}$ with both top and bottom runs crossing the $X = 0$ seam at $lpha = 0^\circ$:
+$$F_{	ext{clamp},x} = T_{	ext{pull}}\cos 0^\circigl(1 + e^{-\mu\pi}igr) pprox 1.501\,T_{	ext{pull}}, \qquad k_{	ext{zip}} = rac{2 E_{	ext{ny}} A_z}{L_{	ext{loop}}} pprox 300	ext{–}650	ext{ N/mm} \ll k_{	ext{M6}} pprox 175{,}000	ext{ N/mm}$$
+- **Shear & Moment Decoupling ($\sum M_z = 0$):** Because $k_{	ext{shear,zip}} pprox 0$, `100%` of in-plane shear ($F_y, F_z$) MUST be carried by Round Bead-and-Cove couples + `45°` conical shear pins, while an outer **Anti-Pry Heel Land** balances the inner clamping land across the strap centerline so tension produces pure parallel compression.
+- **Regime Boundary (`select_optimal_seam_fastener`):** Deploy `M6_BOLT_TRENCH_V_CRADLE` whenever concrete vibration ($1.35	imes$ surge), core buoyancy ($F_{	ext{up}} > 120	ext{ N}$), tall hydrostatic head ($H > 220	ext{ mm}$), or high reuse ($N_{	ext{cycles}} > 8$) demands zero-stepback continuous thread preload and zero `24h` hygroscopic relaxation (`given flange runway >= L_bolt + H_head + 4 mm`); deploy `CAPSTAN_ZIP_TIE_SADDLE` on unvibrated silicone seams or `< 45 mm` tight curved petals where a `25.5 mm` self-threading loop saves `60%` wall width.

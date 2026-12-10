@@ -1,0 +1,52 @@
+{
+  "seams": [
+    {
+      "seam_id": "Gen1B_Mold2_Corner_Ends_03_04",
+      "fluid_type": "silicone",
+      "vibrated": false,
+      "head_height_mm": 182.0,
+      "available_flange_runway_mm": 63.5,
+      "seam_span_mm": 95.0,
+      "expected_cycles": 25
+    },
+    {
+      "seam_id": "Gen2_Concrete_Vibrated_Main_Seam",
+      "fluid_type": "concrete",
+      "vibrated": true,
+      "head_height_mm": 175.0,
+      "available_flange_runway_mm": 63.5,
+      "seam_span_mm": 110.0,
+      "buoyancy_uplift_n": 185.0,
+      "expected_cycles": 25
+    },
+    {
+      "seam_id": "Gen2_Concrete_Legacy_Batch1_Short_Cutout",
+      "fluid_type": "concrete",
+      "vibrated": true,
+      "head_height_mm": 175.0,
+      "available_flange_runway_mm": 21.5,
+      "seam_span_mm": 110.0,
+      "buoyancy_uplift_n": 185.0,
+      "expected_cycles": 25
+    },
+    {
+      "seam_id": "Future_3D_Vine_Curved_Silicone_Petal",
+      "fluid_type": "silicone",
+      "vibrated": false,
+      "head_height_mm": 150.0,
+      "available_flange_runway_mm": 26.0,
+      "seam_span_mm": 70.0,
+      "expected_cycles": 6
+    },
+    {
+      "seam_id": "Tall_240mm_Column_Mold_Seam",
+      "fluid_type": "concrete",
+      "vibrated": true,
+      "head_height_mm": 240.0,
+      "available_flange_runway_mm": 55.0,
+      "seam_span_mm": 180.0,
+      "buoyancy_uplift_n": 210.0,
+      "expected_cycles": 20
+    }
+  ]
+}

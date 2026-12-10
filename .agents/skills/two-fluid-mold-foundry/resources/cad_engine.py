@@ -1398,3 +1398,327 @@ def find_optimal_saddle_cut_z(
                 "safe_convex_cut": thin_prongs == 0,
             }
     return best_info
+
+# ===========================================================================
+# V12.3 Standardized Zero-Island 45-Deg Part ID Cartouche & Fastener Selector
+# (`Laws 26 & 27` — Zero Floating Islands, `0.00 cm²` Overhang in Any Pose)
+# ===========================================================================
+def sdf_seg2d(u, v, u0: float, v0: float, u1: float, v1: float):
+    """Exact 2D Euclidean distance to line segment `(u0, v0) -> (u1, v1)` (`C¹` rounded caps)."""
+    du, dv = u1 - u0, v1 - v0
+    l2 = max(du * du + dv * dv, 1e-9)
+    t = np.clip(((u - u0) * du + (v - v0) * dv) / l2, 0.0, 1.0)
+    return np.hypot(u - (u0 + t * du), v - (v0 + t * dv))
+
+
+# Normalized `[-0.5, +0.5] x [-0.5, +0.5]` Zero-Island Stencil Numeral Segments (`0`–`9`):
+# Every closed loop (`0, 6, 8, 9`) has an explicit open stencil gap (`>= 0.24 * H`) so ZERO enclosed
+# floating plastic peninsulas/islands exist on `0.4 mm` FDM nozzles!
+_STENCIL_DIGITS = {
+    "0": [
+        # Classic military/aerospace left/right split-arch stencil '0' — wide 2.0 mm top & bottom bridges!
+        (-0.34, -0.34, -0.34, +0.34),
+        (-0.34, +0.34, -0.17, +0.48),
+        (-0.34, -0.34, -0.17, -0.48),
+        (+0.34, -0.34, +0.34, +0.34),
+        (+0.34, +0.34, +0.17, +0.48),
+        (+0.34, -0.34, +0.17, -0.48),
+    ],
+    "1": [
+        (-0.22, +0.30, +0.04, +0.48),
+        (+0.04, -0.48, +0.04, +0.48),
+        (-0.26, -0.48, +0.30, -0.48),
+    ],
+    "2": [
+        (-0.30, +0.30, -0.10, +0.48),
+        (-0.10, +0.48, +0.24, +0.48),
+        (+0.24, +0.48, +0.32, +0.24),
+        (+0.32, +0.24, -0.32, -0.48),
+        (-0.32, -0.48, +0.34, -0.48),
+    ],
+    "3": [
+        (-0.30, +0.48, +0.26, +0.48),
+        (+0.26, +0.48, +0.32, +0.06),
+        (-0.08, +0.02, +0.32, +0.02),
+        (+0.32, -0.02, +0.26, -0.48),
+        (-0.30, -0.48, +0.26, -0.48),
+    ],
+    "4": [
+        (-0.34, +0.48, -0.34, -0.04),
+        (-0.34, -0.04, +0.02, -0.04),
+        (+0.26, +0.48, +0.26, -0.48),
+    ],
+    "5": [
+        (+0.30, +0.48, -0.30, +0.48),
+        (-0.30, +0.48, -0.30, +0.04),
+        (-0.30, +0.04, +0.26, +0.04),
+        (+0.26, +0.04, +0.30, -0.42),
+        (+0.24, -0.48, -0.30, -0.48),
+    ],
+    "6": [
+        (+0.26, +0.48, -0.22, +0.48),
+        (-0.34, +0.34, -0.34, -0.36),
+        (-0.34, -0.36, -0.14, -0.48),
+        (+0.18, -0.48, +0.34, -0.34),
+        (+0.34, -0.34, +0.34, -0.02),
+        (+0.34, -0.02, +0.04, -0.02),  # wide stencil bridge on left & bottom!
+    ],
+    "7": [
+        (-0.32, +0.48, +0.32, +0.48),
+        (+0.32, +0.48, -0.12, -0.48),
+    ],
+    "8": [
+        # Left & Right bracket halves `< >` + detached center waist bar (2.0 mm top/bottom bridges -> 0 islands!)
+        (-0.34, +0.16, -0.34, +0.38),
+        (-0.34, +0.38, -0.18, +0.48),
+        (+0.34, +0.16, +0.34, +0.38),
+        (+0.34, +0.38, +0.18, +0.48),
+        (-0.12,  0.00, +0.12,  0.00),
+        (-0.34, -0.38, -0.34, -0.16),
+        (-0.34, -0.38, -0.18, -0.48),
+        (+0.34, -0.38, +0.34, -0.16),
+        (+0.34, -0.38, +0.18, -0.48),
+    ],
+    "9": [
+        (-0.34, +0.02, -0.34, +0.34),
+        (-0.34, +0.34, -0.18, +0.48),
+        (-0.34, +0.02, -0.04, +0.02),  # wide stencil bridge on right & top!
+        (+0.14, +0.48, +0.34, +0.36),
+        (+0.34, +0.36, +0.34, -0.34),
+        (+0.22, -0.48, -0.26, -0.48),
+    ],
+}
+
+
+def sdf_stencil_digits_2d(u, v, digits_str: str, char_h: float = 8.4, stroke_r: float = 0.62):
+    """2D signed distance (`<= 0` inside stroke) for a 1- or 2-digit Zero-Island Stencil number centered at `(0, 0)`."""
+    char_w = 0.68 * char_h
+    pitch_u = char_w + 2.6 * stroke_r
+    n = len(digits_str)
+    d_min = None
+    for idx, ch in enumerate(digits_str):
+        segs = _STENCIL_DIGITS.get(ch)
+        if not segs:
+            raise ValueError(f"Unsupported stencil digit '{ch}' (use '0'..'9')")
+        uc = (idx - 0.5 * (n - 1)) * pitch_u
+        for u0, v0, u1, v1 in segs:
+            ds = sdf_seg2d(u - uc, v, u0 * char_w, v0 * char_h, u1 * char_w, v1 * char_h) - stroke_r
+            d_min = ds if d_min is None else np.minimum(d_min, ds)
+    return d_min
+
+
+def sdf_family_totem_2d(u, v, family: str, size: float = 7.6, stroke_r: float = 0.65, is_petg: bool = False):
+    """
+    `45°`-Safe Bold Geometric Assembly Family Totem (`0` enclosed islands via stencil corner breaks!):
+      - `MOLD1`:    `◇` Open-Apex Stencil Diamond (Batch-1 Outer Silicone Pour)
+      - `MOLD2`:    `◇◇` Twin Stencil Chevrons/Diamonds (Batch-2 Inner Core Boot Pour)
+      - `CONCRETE`: `▲` Bold `45°` Delta Chevron + Base Bar (Concrete Cast Stage)
+      - `SCONCE`:   `✦` Sun-Burst Cross-Diamond + `••` Tactile PETG Dots (Final Outdoor Fixture)
+      - `CLAMP`:    `><` Opposing `45°` Pinch Jaws (Retro-Fit Clamps & Seam Test Rig)
+    """
+    r = 0.46 * size
+    segs = []
+    dots = []
+    fam = family.upper()
+    if fam == "MOLD1":
+        # Open-top/bottom stencil diamond `< >` (`45°` edges, wide central stencil bridge -> 0 enclosed island!)
+        g = 0.28 * r
+        segs = [(-r, 0.0, -g, +r - g), (-r, 0.0, -g, -r + g), (+r, 0.0, +g, +r - g), (+r, 0.0, +g, -r + g)]
+    elif fam == "MOLD2":
+        # Twin parallel `45°` chevrons `<<` / `<>` (`>>` twin mold mark, 2.5 mm open center -> 0 enclosed islands!)
+        segs = [
+            (-1.12*r, 0.0, -0.42*r, +0.85*r), (-1.12*r, 0.0, -0.42*r, -0.85*r),
+            (+1.12*r, 0.0, +0.42*r, +0.85*r), (+1.12*r, 0.0, +0.42*r, -0.85*r),
+        ]
+        dots = [(0.0, 0.0, stroke_r * 0.90)]
+    elif fam == "CONCRETE":
+        # Bold `45°` Delta Peak `^` + separated base bar `_` (`0` enclosed island!)
+        segs = [
+            (-r, -0.55*r, 0.0, +0.88*r),
+            (0.0, +0.88*r, +r, -0.55*r),
+            (-0.62*r, -0.88*r, +0.62*r, -0.88*r),
+        ]
+    elif fam == "SCONCE":
+        # 4-Ray Solar Star / Compass (`45°` X-rays + central Sun disc, 0 enclosed islands!)
+        segs = [(-0.82*r, -0.82*r, +0.82*r, +0.82*r), (-0.82*r, +0.82*r, +0.82*r, -0.82*r)]
+        dots = [(0.0, 0.0, stroke_r * 1.45)]
+    elif fam == "CLAMP":
+        # Opposing `><` Pinch Wedges (`45°` jaws, 0 enclosed islands!)
+        segs = [
+            (-0.95*r, +0.78*r, -0.18*r, 0.0), (-0.95*r, -0.78*r, -0.18*r, 0.0),
+            (+0.95*r, +0.78*r, +0.18*r, 0.0), (+0.95*r, -0.78*r, +0.18*r, 0.0),
+        ]
+    else:
+        raise ValueError(f"Unknown family totem '{family}' (expected MOLD1, MOLD2, CONCRETE, SCONCE, or CLAMP)")
+
+    d = None
+    for u0, v0, u1, v1 in segs:
+        ds = sdf_seg2d(u, v, u0, v0, u1, v1) - stroke_r
+        d = ds if d is None else np.minimum(d, ds)
+    for uc, vc, rd in dots:
+        dd = np.hypot(u - uc, v - vc) - rd
+        d = dd if d is None else np.minimum(d, dd)
+    if is_petg:
+        # Add two unmistakable tactile PETG conical dots (`••`) right under/beside the totem!
+        for sgn in (-1.0, +1.0):
+            dp = np.hypot(u - sgn * 0.56 * r, v - (-1.52 * r)) - (stroke_r * 1.12)
+            d = np.minimum(d, dp)
+    return d
+
+
+def sdf_dir_arrow_2d(u, v, direction: str = "U", size: float = 6.2, stroke_r: float = 0.62):
+    """Bold `45°` Directional Chevron (`L` = `◁` Left, `R` = `▷` Right, `U` = `△` Up/+Z, `N` = Dot)."""
+    r = 0.45 * size
+    d_code = direction.upper()
+    if d_code == "L":
+        segs = [(+0.55*r, +0.85*r, -0.55*r, 0.0), (-0.55*r, 0.0, +0.55*r, -0.85*r)]
+    elif d_code == "R":
+        segs = [(-0.55*r, +0.85*r, +0.55*r, 0.0), (+0.55*r, 0.0, -0.55*r, -0.85*r)]
+    elif d_code == "U":
+        segs = [(-0.85*r, -0.45*r, 0.0, +0.55*r), (0.0, +0.55*r, +0.85*r, -0.45*r)]
+    else:
+        return np.hypot(u, v) - (stroke_r * 1.25)
+    return np.minimum(
+        sdf_seg2d(u, v, segs[0][0], segs[0][1], segs[0][2], segs[0][3]) - stroke_r,
+        sdf_seg2d(u, v, segs[1][0], segs[1][1], segs[1][2], segs[1][3]) - stroke_r,
+    )
+
+
+def sdf_foundry_cartouche_3d(
+    X,
+    Y,
+    Z,
+    center: tuple,
+    u_axis: tuple,
+    v_axis: tuple,
+    n_outward: tuple,
+    family: str,
+    part_num: str,
+    direction: str = "U",
+    is_petg: bool = False,
+    scale: float = 1.0,
+    depth_mm: float = 0.90,
+):
+    """
+    Carves a standardized V12.3 Zero-Island `45°` V-Chisel Part ID Cartouche (`[TOTEM] [DIGITS] [DIR]`)
+    into a flat exterior face (`center` lies on the surface; `n_outward` is the unit outward normal):
+      - Subtract from part solid via `sdf_diff(part_sdf, cartouche_sdf)`.
+      - Because groove walls bevel inward at exact `45°` (`d_2d + s_into`), `|n_z_bed| <= 0.707` in BOTH
+        horizontal top-deck AND vertical side-wall orientations -> `0.00 cm²` slicer overhang everywhere!
+    """
+    cx, cy, cz = center
+    ux, uy, uz = u_axis
+    vx, vy, vz = v_axis
+    nx, ny, nz = n_outward
+
+    # Enforce right-handed outward frame `(u × v) · n_outward > 0` so Cartouches NEVER mirror-reverse!
+    hand = (uy * vz - uz * vy) * nx + (uz * vx - ux * vz) * ny + (ux * vy - uy * vx) * nz
+    if hand < 0.0:
+        ux, uy, uz = -ux, -uy, -uz
+
+    dx, dy, dz = X - cx, Y - cy, Z - cz
+    u = (dx * ux + dy * uy + dz * uz) / scale
+    v = (dx * vx + dy * vy + dz * vz) / scale
+    s_into = -(dx * nx + dy * ny + dz * nz)  # 0 at surface, >0 going inward into plastic
+
+    stroke_r = 0.64
+    has_num = bool(part_num)
+    if has_num:
+        n_dig = len(part_num)
+        totem_u = -11.2 if n_dig == 2 else -8.4
+        num_u = +0.2
+        dir_u = +11.2 if n_dig == 2 else +8.6
+        d_tot = sdf_family_totem_2d(u - totem_u, v - (0.5 if is_petg else 0.0), family, size=7.6, stroke_r=stroke_r, is_petg=is_petg)
+        d_num = sdf_stencil_digits_2d(u - num_u, v, part_num, char_h=8.4, stroke_r=stroke_r)
+        d_dir = sdf_dir_arrow_2d(u - dir_u, v, direction, size=6.2, stroke_r=stroke_r)
+        d_2d = np.minimum(d_tot, np.minimum(d_num, d_dir))
+    else:
+        # Ultra-compact 2-slot mini-cartouche (`[TOTEM] [DIR]`) for small clamp jaws (`18 x 8 mm`!):
+        d_tot = sdf_family_totem_2d(u - (-3.8), v, family, size=6.6, stroke_r=stroke_r, is_petg=is_petg)
+        d_dir = sdf_dir_arrow_2d(u - (+3.8), v, direction, size=5.8, stroke_r=stroke_r)
+        d_2d = np.minimum(d_tot, d_dir)
+
+    d_2d_world = d_2d * scale
+    # Exact 45° V-chisel inward bevel: at s_into = 0 width is `2*(stroke_r*scale + 0.16)`, narrowing 1:1 with depth!
+    d_bevel = (d_2d_world + np.maximum(s_into, 0.0) - 0.16) * 0.70710678
+    return np.maximum(d_bevel, np.maximum(-0.60 - s_into, s_into - depth_mm))
+
+
+def select_optimal_seam_fastener(
+    fluid_type: str,
+    vibrated: bool,
+    head_height_mm: float,
+    available_flange_runway_mm: float,
+    seam_span_mm: float = 80.0,
+    buoyancy_uplift_n: float = 0.0,
+    expected_cycles: int = 20,
+    bolt_length_mm: float = 35.0,
+    bolt_head_height_mm: float = 6.0,
+) -> dict:
+    """
+    Deterministic `V12.3` Physics Selector (`Law 27`) choosing between:
+      - `M6_BOLT_TRENCH_V_CRADLE` (`1,800–2,600 N`, `175 kN/mm` rigid, continuous `0.00 mm` pull-up, infinite reuse)
+      - `CAPSTAN_ZIP_TIE_SADDLE` (`225–480 N` around `R >= 5.8 mm` capstan, `25.5 mm` compact flange, `0.5 s` snip)
+      - `OUTBOARD_PARALLEL_PINCH_CLAMP` (when concrete/vibration demands `M6` rigidity on `< 45 mm` narrow flanges)
+      - `HYBRID_M6_ENDS_PLUS_ZIP_STITCH` (`M6` corner preload + compact mid-span zip-tie anti-bow stitch on `> 140 mm` spans)
+    """
+    min_trench_mm = bolt_length_mm + bolt_head_height_mm + 4.0
+    high_load = (
+        fluid_type.lower() in ("concrete", "gfrc", "mortar", "plaster_vibrated")
+        or bool(vibrated)
+        or buoyancy_uplift_n > 120.0
+        or head_height_mm > 220.0
+    )
+    trench_fits = available_flange_runway_mm >= min_trench_mm
+
+    if high_load:
+        if trench_fits:
+            if seam_span_mm > 145.0:
+                mode = "HYBRID_M6_ENDS_PLUS_ZIP_STITCH"
+                reason = (
+                    f"High-load/vibrated {fluid_type} requires rigid M6 bolt-action trenches at ends "
+                    f"(runway {available_flange_runway_mm:.1f} >= {min_trench_mm:.1f} mm), plus a compact 25.5 mm "
+                    f"Capstan Zip-Tie stitch mid-span across the {seam_span_mm:.1f} mm span."
+                )
+            else:
+                mode = "M6_BOLT_TRENCH_V_CRADLE"
+                reason = (
+                    f"High-load/vibrated {fluid_type} (uplift={buoyancy_uplift_n:.0f} N) demands 175 kN/mm steel stiffness "
+                    f"& zero 24h creep; flange runway ({available_flange_runway_mm:.1f} mm) fits >= {min_trench_mm:.1f} mm 0-deg trench."
+                )
+        else:
+            mode = "OUTBOARD_PARALLEL_PINCH_CLAMP"
+            reason = (
+                f"High-load/vibrated {fluid_type} needs rigid M6 preload, but flange runway ({available_flange_runway_mm:.1f} mm) "
+                f"is shorter than 0-deg bolt trench ({min_trench_mm:.1f} mm) -> use external parallel-fulcrum M6 pinch clamps."
+            )
+    else:
+        if not trench_fits or expected_cycles <= 8:
+            mode = "CAPSTAN_ZIP_TIE_SADDLE"
+            reason = (
+                f"Unvibrated {fluid_type} (head={head_height_mm:.0f} mm <= 220 mm) has low separation force; "
+                f"R>=5.8 mm self-threading Capstan Zip-Tie (1.50x T_pull) fits in 25.5 mm flange with 3s install / 0.5s snip "
+                f"(MUST pair with Round Bead-and-Cove + 45-deg shear cones & cinch 1 extra click with pliers/tie-gun)."
+            )
+        elif seam_span_mm > 145.0:
+            mode = "HYBRID_M6_ENDS_PLUS_ZIP_STITCH"
+            reason = (
+                f"Multi-cycle ({expected_cycles}x) {fluid_type} mold with ample end runway ({available_flange_runway_mm:.1f} mm) "
+                f"uses reusable M6 Bolt-Action Trenches at corners + compact Capstan Zip-Tie stitch on {seam_span_mm:.1f} mm span."
+            )
+        else:
+            mode = "M6_BOLT_TRENCH_V_CRADLE"
+            reason = (
+                f"Multi-cycle ({expected_cycles}x) {fluid_type} mold with ample runway ({available_flange_runway_mm:.1f} >= {min_trench_mm:.1f} mm) "
+                f"uses infinitely reusable zero-bend M6 Bolt-Action Trenches + 120-deg solid-floor V-cradles."
+            )
+
+    return {
+        "recommended_fastener_system": mode,
+        "high_load_regime": high_load,
+        "min_bolt_trench_runway_mm": round(min_trench_mm, 2),
+        "trench_fits_flange": trench_fits,
+        "requires_bead_and_cove_plus_shear_cone": True,
+        "capstan_drum_min_radius_mm": 5.80 if "ZIP" in mode else None,
+        "rationale": reason,
+    }

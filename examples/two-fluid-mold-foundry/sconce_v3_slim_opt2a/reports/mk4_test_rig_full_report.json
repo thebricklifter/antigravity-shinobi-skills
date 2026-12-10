@@ -1,0 +1,216 @@
+{
+  "elapsed_s": 18.53,
+  "physics_and_kinematics": {
+    "mated_overlap_voxels": 0,
+    "bead_cove_crest_clearance_mm": 0.3,
+    "m6x35_trench_length_mm": 48.0,
+    "m6x35_total_screw_length_mm": 41.0,
+    "m6x35_0deg_drop_collisions": 0,
+    "m6x35_0deg_slide_collisions": 0,
+    "m6_nut_drop_collisions": 0,
+    "m6_nut_seat_overlap_voxels": 0,
+    "m6_solid_axial_bearing_wall_voxels": 63017,
+    "ziptie_track_width_mm": 8.8,
+    "ziptie_capstan_drum_radius_mm": 5.8,
+    "ziptie_chute_outer_radius_mm": 9.3,
+    "ziptie_self_threading_points_verified": 158,
+    "ziptie_capstan_clamp_multiplier": 1.501,
+    "ziptie_50lb_est_clamp_force_n": 225.1,
+    "ziptie_120lb_est_clamp_force_n": 480.3
+  },
+  "meshes": [
+    {
+      "file": "01_ONE_PRINT_Both_Halves_M6_Trench_and_ZipTie_Test_MK4.stl",
+      "triangles": 661466,
+      "dims_mm": [
+        101.53,
+        66.06,
+        24.07
+      ]
+    },
+    {
+      "file": "02A_Optional_Left_Half_Nut_Cradle_and_Cove_Only.stl",
+      "triangles": 334642,
+      "dims_mm": [
+        33.01,
+        66.07,
+        24.01
+      ]
+    },
+    {
+      "file": "02B_Optional_Right_Half_Bolt_Trench_and_Bead_Only.stl",
+      "triangles": 482054,
+      "dims_mm": [
+        64.87,
+        66.05,
+        24.02
+      ]
+    }
+  ],
+  "stl_audit": {
+    "stl_dir": "./slicer_ready_mk4_seam_test_rig",
+    "printer_bed_sorted_mm": [
+      210.0,
+      220.0,
+      250.0
+    ],
+    "total_files": 3,
+    "all_closed_2manifold": true,
+    "all_fit_printer_bed": true,
+    "failing_manifold_files": [],
+    "failing_bed_files": [],
+    "files": [
+      {
+        "file": "01_ONE_PRINT_Both_Halves_M6_Trench_and_ZipTie_Test_MK4.stl",
+        "bytes": 33073384,
+        "triangles": 661466,
+        "sorted_dims_mm": [
+          24.07,
+          66.06,
+          101.53
+        ],
+        "aabb_sorted_dims_mm": [
+          24.07,
+          66.06,
+          101.53
+        ],
+        "obb_sorted_dims_mm": [
+          24.07,
+          66.06,
+          101.53
+        ],
+        "volume_cm3": 86.91,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "degenerate_tris": 0,
+        "closed_2manifold": true,
+        "fits_printer_bed_aabb": true,
+        "fits_printer_bed": true
+      },
+      {
+        "file": "02A_Optional_Left_Half_Nut_Cradle_and_Cove_Only.stl",
+        "bytes": 16732184,
+        "triangles": 334642,
+        "sorted_dims_mm": [
+          24.01,
+          33.01,
+          66.07
+        ],
+        "aabb_sorted_dims_mm": [
+          24.01,
+          33.01,
+          66.07
+        ],
+        "obb_sorted_dims_mm": [
+          24.01,
+          33.01,
+          66.07
+        ],
+        "volume_cm3": 35.52,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "degenerate_tris": 0,
+        "closed_2manifold": true,
+        "fits_printer_bed_aabb": true,
+        "fits_printer_bed": true
+      },
+      {
+        "file": "02B_Optional_Right_Half_Bolt_Trench_and_Bead_Only.stl",
+        "bytes": 24102784,
+        "triangles": 482054,
+        "sorted_dims_mm": [
+          24.02,
+          64.87,
+          66.05
+        ],
+        "aabb_sorted_dims_mm": [
+          24.02,
+          64.87,
+          66.05
+        ],
+        "obb_sorted_dims_mm": [
+          24.02,
+          64.87,
+          66.05
+        ],
+        "volume_cm3": 51.38,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "degenerate_tris": 0,
+        "closed_2manifold": true,
+        "fits_printer_bed_aabb": true,
+        "fits_printer_bed": true
+      }
+    ]
+  },
+  "overhang_audit": {
+    "stl_dir": "./slicer_ready_mk4_seam_test_rig",
+    "thresholds": {
+      "min_z_mm": 2.0,
+      "min_bed_cm2": 6.0,
+      "max_ceil_cm2": 0.25
+    },
+    "total_files": 3,
+    "all_zero_support_ready": true,
+    "failing_files": [],
+    "files": [
+      {
+        "file": "01_ONE_PRINT_Both_Halves_M6_Trench_and_ZipTie_Test_MK4.stl",
+        "xyz_span_mm": [
+          101.53,
+          66.06,
+          24.07
+        ],
+        "z_min_mm": 0.0,
+        "bed_contact_cm2": 43.53,
+        "flat_ceiling_above_threshold_cm2": 0.13,
+        "ceiling_z_levels_mm": [
+          7.0,
+          10.0,
+          16.0,
+          19.0,
+          24.0
+        ],
+        "zero_support_ready": true
+      },
+      {
+        "file": "02A_Optional_Left_Half_Nut_Cradle_and_Cove_Only.stl",
+        "xyz_span_mm": [
+          33.01,
+          66.07,
+          24.01
+        ],
+        "z_min_mm": 0.0,
+        "bed_contact_cm2": 16.7,
+        "flat_ceiling_above_threshold_cm2": 0.09,
+        "ceiling_z_levels_mm": [
+          6.0,
+          10.0,
+          16.0,
+          19.0,
+          24.0
+        ],
+        "zero_support_ready": true
+      },
+      {
+        "file": "02B_Optional_Right_Half_Bolt_Trench_and_Bead_Only.stl",
+        "xyz_span_mm": [
+          64.87,
+          66.05,
+          24.02
+        ],
+        "z_min_mm": 0.0,
+        "bed_contact_cm2": 26.7,
+        "flat_ceiling_above_threshold_cm2": 0.03,
+        "ceiling_z_levels_mm": [
+          6.0,
+          10.0,
+          16.0,
+          19.0,
+          20.0
+        ],
+        "zero_support_ready": true
+      }
+    ]
+  }
+}

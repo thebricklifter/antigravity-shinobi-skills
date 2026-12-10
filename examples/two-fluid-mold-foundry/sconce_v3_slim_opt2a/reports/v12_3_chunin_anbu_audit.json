@@ -1,0 +1,15 @@
+{
+  "real_14_stl_id_audit": {
+    "passed": true,
+    "checked": 14,
+    "min_v_chisel_tris": 1389,
+    "max_steep_ceiling_cm2": 0.0025
+  },
+  "adversarial_cheats_blocked": {
+    "unstamped_stl_rc": 1,
+    "z_bed_0_rc": 1,
+    "wetted_face_rc": 1
+  },
+  "concurrency_16x_passed": true,
+  "elapsed_s": 0.72
+}

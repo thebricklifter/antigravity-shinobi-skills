@@ -1,0 +1,70 @@
+{
+  "stl_dir": "./slicer_ready_mk4_seam_test_rig",
+  "thresholds": {
+    "min_z_mm": 2.0,
+    "min_bed_cm2": 6.0,
+    "max_ceil_cm2": 0.25
+  },
+  "total_files": 3,
+  "all_zero_support_ready": true,
+  "failing_files": [],
+  "files": [
+    {
+      "file": "01_ONE_PRINT_Both_Halves_M6_Trench_and_ZipTie_Test_MK4.stl",
+      "xyz_span_mm": [
+        101.53,
+        66.06,
+        24.1
+      ],
+      "z_min_mm": 0.0,
+      "bed_contact_cm2": 43.53,
+      "flat_ceiling_above_threshold_cm2": 0.13,
+      "ceiling_z_levels_mm": [
+        7.0,
+        10.0,
+        16.0,
+        19.0,
+        24.0
+      ],
+      "zero_support_ready": true
+    },
+    {
+      "file": "02A_Optional_Left_Half_Nut_Cradle_and_Cove_Only.stl",
+      "xyz_span_mm": [
+        33.01,
+        66.07,
+        24.02
+      ],
+      "z_min_mm": 0.0,
+      "bed_contact_cm2": 16.7,
+      "flat_ceiling_above_threshold_cm2": 0.09,
+      "ceiling_z_levels_mm": [
+        6.0,
+        10.0,
+        16.0,
+        19.0,
+        24.0
+      ],
+      "zero_support_ready": true
+    },
+    {
+      "file": "02B_Optional_Right_Half_Bolt_Trench_and_Bead_Only.stl",
+      "xyz_span_mm": [
+        64.87,
+        66.05,
+        24.02
+      ],
+      "z_min_mm": 0.0,
+      "bed_contact_cm2": 26.7,
+      "flat_ceiling_above_threshold_cm2": 0.03,
+      "ceiling_z_levels_mm": [
+        6.0,
+        10.0,
+        16.0,
+        19.0,
+        20.0
+      ],
+      "zero_support_ready": true
+    }
+  ]
+}

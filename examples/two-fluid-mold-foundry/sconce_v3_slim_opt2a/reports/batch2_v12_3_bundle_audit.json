@@ -1,0 +1,220 @@
+{
+  "bundle_dir": "./desktop_export_batch2_v12_3",
+  "version_tag": "Batch2",
+  "forbid_dir": null,
+  "file_count": 11,
+  "tag_violations": [],
+  "cross_version_contaminations": [],
+  "passed": true,
+  "parts": [
+    {
+      "file": "01_Batch2_Mold2_Inner_Core_Bridge_PLA.stl",
+      "header_ascii": "PrusaMK3 V12.3 Batch2 01_Batch2_Mold2_Inner_Core_Bridge_PLA.stl",
+      "triangles": 1292526,
+      "dims_mm": [
+        239.04,
+        117.28,
+        81.1
+      ],
+      "pocket_ruler_cm": [
+        23.9,
+        11.7,
+        8.1
+      ],
+      "sha256": "1f0936716430c73b8c06685323df95940e8b6a21fa408c6b8068f6e6da70611a",
+      "filename_has_version_tag": true,
+      "header_has_version_tag": true,
+      "cross_version_clean": true
+    },
+    {
+      "file": "02_Batch2_Mold2_Core_Boot_Baseplate_PLA.stl",
+      "header_ascii": "PrusaMK3 V12.3 Batch2 02_Batch2_Mold2_Core_Boot_Baseplate_PLA.stl",
+      "triangles": 1364386,
+      "dims_mm": [
+        228.09,
+        200.09,
+        12.03
+      ],
+      "pocket_ruler_cm": [
+        22.8,
+        20.0,
+        1.2
+      ],
+      "sha256": "4051712fd3ef23212ac44c067f122b6a51e97fb95a6828424bc498975ca7cb23",
+      "filename_has_version_tag": true,
+      "header_has_version_tag": true,
+      "cross_version_clean": true
+    },
+    {
+      "file": "03_Batch2_Mold2_Core_Boot_Left_Wing_PLA.stl",
+      "header_ascii": "PrusaMK3 V12.3 Batch2 03_Batch2_Mold2_Core_Boot_Left_Wing_PLA.stl",
+      "triangles": 1435506,
+      "dims_mm": [
+        196.48,
+        83.16,
+        110.32
+      ],
+      "pocket_ruler_cm": [
+        19.6,
+        8.3,
+        11.0
+      ],
+      "sha256": "58fca32e286023f6a3b1cb8c5f176e7eaaf3b2f733c3872fcbe349171b5575e6",
+      "filename_has_version_tag": true,
+      "header_has_version_tag": true,
+      "cross_version_clean": true
+    },
+    {
+      "file": "04_Batch2_Mold2_Core_Boot_Right_Wing_PLA.stl",
+      "header_ascii": "PrusaMK3 V12.3 Batch2 04_Batch2_Mold2_Core_Boot_Right_Wing_PLA.stl",
+      "triangles": 1478334,
+      "dims_mm": [
+        196.45,
+        83.16,
+        111.59
+      ],
+      "pocket_ruler_cm": [
+        19.6,
+        8.3,
+        11.2
+      ],
+      "sha256": "540555c66abc8589ba484bca4e77e0ef655e2462668af516c16bc283b476d982",
+      "filename_has_version_tag": true,
+      "header_has_version_tag": true,
+      "cross_version_clean": true
+    },
+    {
+      "file": "05_Batch2_Mold2_Silicone_Cascade_Funnel_PLA.stl",
+      "header_ascii": "PrusaMK3 V12.3 Batch2 05_Batch2_Mold2_Silicone_Cascade_Funnel_PLA.stl",
+      "triangles": 565520,
+      "dims_mm": [
+        129.01,
+        62.89,
+        48.57
+      ],
+      "pocket_ruler_cm": [
+        12.9,
+        6.3,
+        4.9
+      ],
+      "sha256": "b3859b708855a4e10d989d635c5a73c17336616a1846a0949c9f3cf35fa4a146",
+      "filename_has_version_tag": true,
+      "header_has_version_tag": true,
+      "cross_version_clean": true
+    },
+    {
+      "file": "06_Batch2_Concrete_20deg_Tilt_Wedge_PLA.stl",
+      "header_ascii": "PrusaMK3 V12.3 Batch2 06_Batch2_Concrete_20deg_Tilt_Wedge_PLA.stl",
+      "triangles": 1230030,
+      "dims_mm": [
+        208.04,
+        133.1,
+        48.98
+      ],
+      "pocket_ruler_cm": [
+        20.8,
+        13.3,
+        4.9
+      ],
+      "sha256": "7db9b215656864f7d871bb42c984bbb8dc51446af2248466fc6f98bc18ff52fa",
+      "filename_has_version_tag": true,
+      "header_has_version_tag": true,
+      "cross_version_clean": true
+    },
+    {
+      "file": "07_Batch2_Concrete_Wide_Hopper_Funnel_PLA.stl",
+      "header_ascii": "PrusaMK3 V12.3 Batch2 07_Batch2_Concrete_Wide_Hopper_Funnel_PLA.stl",
+      "triangles": 842636,
+      "dims_mm": [
+        158.01,
+        95.43,
+        57.53
+      ],
+      "pocket_ruler_cm": [
+        15.8,
+        9.5,
+        5.8
+      ],
+      "sha256": "e090c602f5782751c3f7f2d6dcc01691697aac4f653fa712859a30241f09ab82",
+      "filename_has_version_tag": true,
+      "header_has_version_tag": true,
+      "cross_version_clean": true
+    },
+    {
+      "file": "08_Batch2_Stage3_White_Reflector_Cartridge_PETG.stl",
+      "header_ascii": "PrusaMK3 V12.3 Batch2 08_Batch2_Stage3_White_Reflector_Cartridge_PETG.stl",
+      "triangles": 1508010,
+      "dims_mm": [
+        158.71,
+        119.51,
+        57.8
+      ],
+      "pocket_ruler_cm": [
+        15.9,
+        12.0,
+        5.8
+      ],
+      "sha256": "c5575505ce57f5bbade77b6f8908239075833a3200258508398c41123e23723b",
+      "filename_has_version_tag": true,
+      "header_has_version_tag": true,
+      "cross_version_clean": true
+    },
+    {
+      "file": "09_Batch2_Stage3_Glass_Keeper_Cap_PETG.stl",
+      "header_ascii": "PrusaMK3 V12.3 Batch2 09_Batch2_Stage3_Glass_Keeper_Cap_PETG.stl",
+      "triangles": 86926,
+      "dims_mm": [
+        147.62,
+        26.46,
+        3.87
+      ],
+      "pocket_ruler_cm": [
+        14.8,
+        2.6,
+        0.4
+      ],
+      "sha256": "14829324475d62bec9d564679c8c5afb4aa689e8d14f24d2c52b965af7134fee",
+      "filename_has_version_tag": true,
+      "header_has_version_tag": true,
+      "cross_version_clean": true
+    },
+    {
+      "file": "10_Batch2_Stage3_Wall_French_Cleat_PETG.stl",
+      "header_ascii": "PrusaMK3 V12.3 Batch2 10_Batch2_Stage3_Wall_French_Cleat_PETG.stl",
+      "triangles": 245596,
+      "dims_mm": [
+        88.22,
+        59.68,
+        7.59
+      ],
+      "pocket_ruler_cm": [
+        8.8,
+        6.0,
+        0.8
+      ],
+      "sha256": "78498effd2d84cf85ffb6f0bea4987620747ecbcbc194a9884f7ffa3d38973b8",
+      "filename_has_version_tag": true,
+      "header_has_version_tag": true,
+      "cross_version_clean": true
+    },
+    {
+      "file": "11_Batch2_Printed03_04_Clamp_Upgrade_Kit_PLA.stl",
+      "header_ascii": "PrusaMK3 V12.3 Batch2 11_Batch2_Printed03_04_Clamp_Upgrade_Kit_PLA.stl",
+      "triangles": 559462,
+      "dims_mm": [
+        134.54,
+        96.22,
+        21.49
+      ],
+      "pocket_ruler_cm": [
+        13.5,
+        9.6,
+        2.1
+      ],
+      "sha256": "78ef5478df37f04665cad3ecfd3b79cf395e35e0f67d7325867d29ffb5221c04",
+      "filename_has_version_tag": true,
+      "header_has_version_tag": true,
+      "cross_version_clean": true
+    }
+  ]
+}

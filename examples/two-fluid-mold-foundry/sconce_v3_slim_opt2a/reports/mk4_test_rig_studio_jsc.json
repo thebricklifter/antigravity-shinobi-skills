@@ -1,0 +1,15 @@
+{
+  "html": "./_seam_clamp_test_rig_studio_stage.html",
+  "mode": "inline",
+  "csp_clean": true,
+  "disallowed_cdns": [],
+  "viewport_relative_classes_found": [],
+  "canvas_heights_px": [
+    360
+  ],
+  "inline_height_budget_ok": true,
+  "jsc_runtime_ok": true,
+  "jsc_stdout": "JSC_VERIFY_OK",
+  "jsc_error": "",
+  "passed": true
+}
