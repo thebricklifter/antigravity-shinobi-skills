@@ -232,9 +232,9 @@ python3 .agents/skills/webgl-cad-turntable-studio/scripts/cad_studio_cli.py jsc-
 ```json
 {
   "pour_funnels": [
-    {"stage": "Gen-1A", "name": "06B_or_V4_Outer_Silicone_Funnel", "mouth_dims_mm": [28.0, 52.0], "funnel_wall_draft_deg": 40.0, "riser_area_mm2": 260.0, "chimney_count": 3},
-    {"stage": "Gen-1B", "name": "09_10_Core_Boot_Split_Funnel", "mouth_dims_mm": [26.0, 50.0], "funnel_wall_draft_deg": 38.0, "riser_area_mm2": 314.0, "chimney_count": 1},
-    {"stage": "Gen-2",  "name": "Tilt_Wedge_Concrete_Pour_Chute", "mouth_dims_mm": [26.0, 54.0], "funnel_wall_draft_deg": 36.0, "riser_area_mm2": 320.0, "chimney_count": 0}
+    {"stage": "Gen-1A", "fluid_type": "silicone", "name": "06B_PASS4_Outer_Cascade_Funnel", "mouth_dims_mm": [108.0, 56.0], "exit_throat_width_mm": 18.45, "funnel_wall_draft_deg": 56.0, "riser_area_mm2": 475.0, "chimney_count": 3},
+    {"stage": "Gen-1B", "fluid_type": "silicone", "name": "05_Batch2_Inner_Cascade_Funnel", "mouth_dims_mm": [96.0, 56.0],  "exit_throat_width_mm": 16.50, "funnel_wall_draft_deg": 56.0, "riser_area_mm2": 580.0, "chimney_count": 4},
+    {"stage": "Gen-2",  "fluid_type": "concrete", "name": "07_Batch2_Wide_Concrete_Hopper", "mouth_dims_mm": [104.0, 58.0], "exit_throat_width_mm": 21.15, "funnel_wall_draft_deg": 56.0, "riser_area_mm2": 728.0, "chimney_count": 2}
   ],
   "baseplates": [
     {"name": "02_V4_Mother_Baseplate", "stl_path": "./slicer_ready_opt2a_v4/02_Print02_V4_Mother_Baseplate.stl", "outer_corner_radius_mm": 18.0, "mouse_ear_diam_mm": 22.0, "mouse_ear_height_mm": 0.60, "through_edge_kerfs": true, "diagonal_corner_kerfs": true},
@@ -245,22 +245,59 @@ python3 .agents/skills/webgl-cad-turntable-studio/scripts/cad_studio_cli.py jsc-
     {"seam_id": "base_to_wing_perimeter", "bead_radius_mm": 1.50, "bead_height_mm": 1.20, "cove_radius_mm": 1.80, "cove_depth_mm": 1.50, "clamping_land_gap_mm": 0.00}
   ],
   "captive_nuts": [
-    {"location": "saddle_x4",         "across_flats_mm": 10.55, "slot_thickness_mm": 6.25, "entry_funnel_chamfer_mm": 1.80, "finger_reach_depth_mm": 11.0, "bolt_bore_diam_mm": 6.70, "bolt_lead_in_chamfer_mm": 1.40, "closed_bottom_floor": true, "retention_sill_height_mm": 0.85, "overhead_mouth_lift_clearance_mm": 1.25, "bolt_passthrough_headroom_mm": 8.0},
-    {"location": "base_flange_x4",    "across_flats_mm": 10.55, "slot_thickness_mm": 6.25, "entry_funnel_chamfer_mm": 1.80, "finger_reach_depth_mm": 11.5, "bolt_bore_diam_mm": 6.70, "bolt_lead_in_chamfer_mm": 1.40, "closed_bottom_floor": true, "retention_sill_height_mm": 0.85, "overhead_mouth_lift_clearance_mm": 1.25, "bolt_passthrough_headroom_mm": 7.5},
-    {"location": "wing_seam_x4",      "across_flats_mm": 10.55, "slot_thickness_mm": 6.25, "entry_funnel_chamfer_mm": 1.80, "finger_reach_depth_mm": 12.0, "bolt_bore_diam_mm": 6.70, "bolt_lead_in_chamfer_mm": 1.40, "closed_bottom_floor": true, "retention_sill_height_mm": 0.85, "overhead_mouth_lift_clearance_mm": 1.25, "bolt_passthrough_headroom_mm": 8.0},
-    {"location": "cartridge_lock_x1", "across_flats_mm": 10.55, "slot_thickness_mm": 6.20, "entry_funnel_chamfer_mm": 1.60, "finger_reach_depth_mm": 10.0, "bolt_bore_diam_mm": 6.65, "bolt_lead_in_chamfer_mm": 1.30, "closed_bottom_floor": true, "retention_sill_height_mm": 0.85, "overhead_mouth_lift_clearance_mm": 1.20, "bolt_passthrough_headroom_mm": 6.5}
+    {"location": "saddle_x4",         "across_flats_mm": 10.42, "slot_thickness_mm": 6.00, "entry_funnel_chamfer_mm": 1.60, "finger_reach_depth_mm": 9.60,  "bolt_bore_diam_mm": 6.80, "bolt_lead_in_chamfer_mm": 1.40, "closed_bottom_floor": true, "axial_push_bearing_floor": true, "backstop_eccentricity_mm": 0.00, "retention_sill_height_mm": 0.50, "overhead_mouth_lift_clearance_mm": 0.80, "bolt_passthrough_headroom_mm": 7.0,  "screw_entry_mode": "open_top"},
+    {"location": "base_flange_x4",    "across_flats_mm": 10.42, "slot_thickness_mm": 6.60, "entry_funnel_chamfer_mm": 1.60, "finger_reach_depth_mm": 10.00, "bolt_bore_diam_mm": 6.80, "bolt_lead_in_chamfer_mm": 1.40, "closed_bottom_floor": true, "axial_push_bearing_floor": true, "backstop_eccentricity_mm": 0.00, "retention_sill_height_mm": 0.50, "overhead_mouth_lift_clearance_mm": 1.40, "bolt_passthrough_headroom_mm": 9.5,  "screw_entry_mode": "open_top"},
+    {"location": "wing_seam_x4",      "across_flats_mm": 10.42, "slot_thickness_mm": 6.00, "entry_funnel_chamfer_mm": 1.60, "finger_reach_depth_mm": 10.00, "bolt_bore_diam_mm": 6.80, "bolt_lead_in_chamfer_mm": 1.40, "closed_bottom_floor": true, "axial_push_bearing_floor": true, "backstop_eccentricity_mm": 0.00, "retention_sill_height_mm": 0.65, "overhead_mouth_lift_clearance_mm": 0.80, "bolt_passthrough_headroom_mm": 11.5, "screw_entry_mode": "recessed_trench", "bolt_length_mm": 35.0, "bolt_head_height_mm": 6.0, "screw_loading_trench_length_mm": 48.0},
+    {"location": "cartridge_lock_x1", "across_flats_mm": 10.45, "slot_thickness_mm": 6.00, "entry_funnel_chamfer_mm": 1.60, "finger_reach_depth_mm": 9.50,  "bolt_bore_diam_mm": 6.70, "bolt_lead_in_chamfer_mm": 1.30, "closed_bottom_floor": true, "axial_push_bearing_floor": true, "backstop_eccentricity_mm": 0.23, "retention_sill_height_mm": 0.65, "overhead_mouth_lift_clearance_mm": 0.80, "bolt_passthrough_headroom_mm": 7.0,  "screw_entry_mode": "open_top"}
   ]
 }
 ```
 
-### V12.1 Upgrade — Unpinched Insert-Deck Cascade Funnels & Wide-Aperture Chunky-Concrete Hoppers
+---
 
-- **Unpinched Silicone Cascade Rule (`Pass-4` `06B` & `05_Batch2`):** Never drop a front funnel skirt down alongside a suspended Master/Core insert (which pinches the bottom exit slit and risks binding on FDM tolerances). Stop the front splash lip directly on top of the inner Master/Core flat deck (`exit_throat_width_mm >= 16–18.5 mm`) while sealing back and sides via a `6.5–8.0 mm`-deep internal waterfall apron, full-height cheek dams, and a `12 mm` chamfered outer back-hook (`±1.1–1.2 mm` slip clearance, `0` leaks under 3D `binary_propagation` flood-fill).
-- **Chunky-Concrete Wide-Aperture Hopper Rule (`fluid_type: "concrete"` in `ergonomics-audit`):** GFRC / coarse mortar with sand aggregate and `12–19 mm` chopped AR glass fibers bridges across narrow `< 15 mm` slots. Every `Gen-2` concrete stage MUST provide a dedicated scoop-friendly **Wide Concrete Hopper** (`min(mouth_dims_mm) >= 50 mm`, `mouth_area >= 5,000 mm²`, **`exit_throat_width_mm >= 18–25 mm`** [`21.15 mm -> 18.6 × 122 mm` full vault in `07_Batch2`], `50–60°` slick chute walls bridging over any flat rubber shelves and stopping `>= 10 mm` above the finished concrete screed line).
+## 5. `V12.1` & `V12.2` Real-Bench Hardening: Unpinched Cascade Funnels, Chunky-Concrete Hoppers, `0°` Bolt-Action Screw Trenches, Zero-Fall Solid-Floor `M6` Cradles & Cross-Batch Retro-Fit Clamps
+
+Hands-on dry-fit and pour testing on physical FDM-printed `Option 2A V3 Slim` parts (`01–06`) exposed five real-world bench failure modes that geometric CAD clearance checks alone miss—codified permanently into **`V12.1` and `V12.2`** across `two-fluid-mold-foundry` and `ergonomics-audit`:
+
+```mermaid
+flowchart TD
+    F1["Bench Finding 1: Perimeter Slot Funnels Leak & Front Skirts Pinch Exit (< 4 mm)"] --> S1["V12.1 Pass-4 Unpinched Cascade Rule:<br/>Stop Front Lip on Master/Core Deck (>= 16.5-18.5 mm Throat) + 8 mm Back Waterfall Apron"]
+    F2["Bench Finding 2: Chunky AR-Fiber Concrete Bridges Narrow Funnels & Vibrates Mold Downhill"] --> S2["V12.1 Concrete Hopper + Toe-Stop:<br/>>= 50 mm Mouth (>= 5,000 mm²), >= 21 mm Throat, 56° Chute + 9 mm Tilt-Wedge Toe-Stop"]
+    F3["Bench Finding 3: 41 mm M6x35 Screw Jams Inside 21.5 mm Recessed Seam Pocket"] --> S3["V12.2 0° Bolt-Action Trench:<br/>L_trench >= L_bolt + H_head + 4 mm (48 mm) + Ø11.3 mm Coaxial Flat Spotface"]
+    F4["Bench Finding 4: Saddle Nut Falls Straight Into Mold Cavity Under Top Screw Push"] --> S4["V12.2 Solid-Floor 120° V-Cradle:<br/>Solid PLA Bearing Floor (0 Breakthrough) + <= 0.35 mm V-Stop + Sill Outside 5.774 mm Corner"]
+    F5["Bench Finding 5: Already-Printed Batch-1 Shells Have Tight Pockets (Avoid 20h Reprint)"] --> S5["V12.2 Cross-Batch Retro-Fit Kit (11_Batch2):<br/>Dual ±100.6/±113.5 mm Saddle Ears + Slide-In Saddle Nut Jaws + Parallel-Fulcrum Seam Clamps"]
+```
+
+### 1. Pass-1 → Pass-4 Funnel Evolution & Chunky-Concrete Wide-Aperture Hoppers (`Law 22`, `V12.1`)
+| Iteration | Geometry Attempted | Physical Bench Failure / Bottleneck | `V12.1` Permanent Fix |
+| :--- | :--- | :--- | :--- |
+| **Pass 1 (`Snap-Over Rim Slot`)** | Perimeter-hugging slot straddling outer wall + handles | Open clearance cutouts around rim handles leaked silicone out the back/sides | Seat funnel strictly over a **handle-free uninterrupted wall span** |
+| **Pass 2 (`2-Piece Split Bowl`)** | Split across `X = 0` wing seam | Adds an extra capillary seam right through the liquid pool; relies on tight multi-wall fit | **1-piece seamless lift-off cascade** (`0` seam inside bowl, `±1.2 mm` forgiving slip) |
+| **Pass 3 (`Deep Front Skirt`)** | Front skirt dropped `6–10 mm` alongside inner Master/Core | Steals `3.5–4.5 mm` of cavity width, pinching the silicone throat to `< 4 mm` and choking viscous flow (`Q ∝ d³`) | **Unpinched Insert-Deck Stop (`Pass-4`):** terminate front splash lip **directly atop the flat Master/Core deck** |
+| **Pass 4 (`06B_PASS4` & `05_Batch2`)** | Front lip stops on deck (`0.9 mm` drip overhang) + `6.5–8.0 mm` internal back waterfall apron + full-height side cheek dams + `12 mm` outer back-hook | **`0` leak voxels** under 3D `binary_propagation`; wide-open **`18.45 mm` (`06B_PASS4`)** & **`16.50 mm` (`05_Batch2`)** unpinched exit throats! | Enforced for all silicone pours (`exit_throat_width_mm >= 12–16 mm`) |
+| **`Gen-2` Concrete (`07_Batch2`)** | `104 × 58 mm` (`6,032 mm²`) wide scoop hopper + **`21.15 mm` unpinched throat** + `56°` slick chute bridging over rubber boot shelf (`stops 11 mm above screed`) | Accommodates coarse sand + `12–19 mm` chopped AR glass fibers without bridging; paired with **`9.0 mm` anti-slide vibration toe-stop** on `06_Batch2` `20°` Tilt Wedge | Enforced whenever `fluid_type == "concrete"` (`min_dim >= 50 mm`, `area >= 5,000 mm²`, `throat >= 18 mm`) |
+
+### 2. Why Short Recessed Screw Cutouts Jam — and the `0°` Bolt-Action Screw Trench Law (`Law 24B`, `V12.2`)
+- **Exact Rigid-Body Jam Kinematics:** An `M6 × 35 mm` socket-head cap screw has total rigid length $L_{	ext{total}} = L_{	ext{shank}} + H_{	ext{head}} = 35.0 + 6.0 = 41.0	ext{ mm}$ (`Ø6.0 mm` shank, `Ø10.2 mm` cap head). Once its tip enters a `Ø6.80 mm` clearance hole across the `X = 0` seam by $\ell = 3.5	ext{ mm}$, maximum angular tilt is $	heta_{\max} = rctanigl((6.80 - 6.00)/3.5igr) = 12.9^\circ$, requiring $41.0 \cos 12.9^\circ = 39.96	ext{ mm}$ of axial room behind the hole mouth. A legacy `21.5 mm` pocket makes insertion physically impossible without flexing plastic or cross-threading.
+- **`V12.2` Bolt-Action Loading Trench + Coaxial Spotface:** Whenever `screw_entry_mode == "recessed_trench"`, `ergonomics-audit` enforces:
+  $$L_{	ext{trench}} \;\ge\; L_{	ext{bolt}} + H_{	ext{head}} + 4.0	ext{ mm}$$
+  In `04_Batch2` (`Mold #2 Right Half`), all `4` `X = 0` cross-seam screw stations feature **`48.0 mm`-long (`X = +11.5 .. +59.5 mm`), `14.4 mm`-wide open bolt-action loading trenches** plus coaxial **`Ø11.3 mm` flat cap-head spotfaces** (`0` overlap voxels across `18` `0°`-flat vertical/horizontal drop poses + `26` pure `-X` slide poses!).
+
+### 3. Zero-Fall-In Solid Axial Bearing Floors, `120°` V-Cradles & Dual `±Y` Sills (`Law 24B`, `V12.2`)
+1. **Solid Axial Push-Bearing Floor (`axial_push_bearing_floor == true`):** On `Slim 03/04`, the top Saddle nut slot hovered directly over the mold interior with no bottom floor (`0` supporting voxels beneath the nut), so pressing downward on the top `M6` screw pushed the nut straight into the mold cavity. In `03_Batch2` & `04_Batch2`, every Saddle pocket sits atop a **`4.3 mm`-thick (`68.5 mm²`, `16,160`-voxel) solid PLA floor** (`0` mold-cavity breakthrough!).
+2. **`120°` Hex V-Cradle Backstop (`backstop_eccentricity_mm <= 0.35 mm`) & Sill-Outside-Corner (`0.00°` Tilt):** Replacing flat back walls and premature `45°` roofs with true self-centering **`120°` hex V-cradles** (`0.00 mm` eccentricity on all `12` Mold #2 pockets; `0.23 mm` `45°` V-shoulder on `10_Batch2` Cartridge) and expanding outer-wall reach to `9.6–10.0 mm` places every retention sill **`+1.23 to +1.63 mm` outside** the nut's `5.774 mm` across-corners tip (`0.00°` dead-flat seating).
+3. **Dual `±Y` Sills on Baseplate Flanges:** `Base Flange x4` pockets carry symmetric `0.50 mm` sills on **both `+Y` and `-Y` faces** (`5.60 mm` finger pass-throat → `6.60 mm` well) so nuts stay captive both right-side-up and when `03+04` is flipped upside-down on the workbench to bolt `02_Batch2` on.
+
+### 4. T-Junction Labyrinth Continuity & Cross-Batch Retro-Fit Clamps (`11_Batch2`, `V12.2`)
+- **Zero T-Gap Seam Intersection:** Aligning `03/04_Batch2`'s vertical `X = 0` round bead/cove (`r = 1.65 / 1.95 mm`) dead-on `z_rib = 6.50 & 161.50 mm` mates seamlessly into `02_Batch2`'s `360°` perimeter bead/cove (`0` corner T-gap, `+0.30 mm` end-cap slip).
+- **Rescue Already-Printed Batch-1 Shells Without Reprinting (`11_Batch2`):**
+  - `01_Batch2` Core Saddle includes **dual mounting ear holes**: inner `X = ±100.6 mm` (matching `03/04_Batch2` V-cradles) AND outboard `X = ±113.5 mm` (`6.5 mm` clear outside already-printed `Slim 03/04`'s `107 mm` rim!).
+  - **`4×` Slide-In Outboard Saddle Nut Jaws** clip around `Slim 03/04`'s top ears from the outside with solid-floor `120°` captive `M6` V-cradles (`nut cannot fall in!`).
+  - **`4×` Parallel-Fulcrum External Seam Pinch Clamps** straddle `Slim 03 + 04`'s `X = 0` flanges from outside, pairing front pinch jaws (`Y = -20.5 mm`) with **rear heel fulcrum pads** (`Y = -44.2 mm`) and open-air `M6 × 35` bolts (`Y = -33.0 mm`) so tightening squeezes the seam `100%` parallel with zero screw bending and zero reprint time!
 
 ---
 
-## 5. Future Horizon: 3D Anastomosing Gothic & Botanical Vine-Tracery Space-Frames (`Law 25`)
+## 6. Future Horizon: 3D Anastomosing Gothic & Botanical Vine-Tracery Space-Frames (`Law 25`)
 
 The North-Star creative evolution of the Two-Fluid Mold Foundry lifts the spindly, arching, diverging-and-reconnecting language of Gothic stained-glass tracery out of a flat 2D wall plane into **full 3D space**—branching outward like trees or climbing vines, curving around suspended lanterns, vessels, or sculptures, and re-fusing overhead into **high-genus ($g \gg 1$) 3D stone space-frames**.
 

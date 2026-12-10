@@ -1,8 +1,9 @@
-# Two-Fluid Mold Foundry (`V11D`) — Portable CAD, Studios & Visual Manual Reference Codebase
+# Two-Fluid Mold Foundry (`V12.2`) — Portable CAD, Studios & Bench-Hardened Reference Codebase
 
-Complete, sanitized, zero-external-dependency Python CAD generators, interactive WebGL2 assembly studios, cel-inked IKEA/LEGO manual engines, and physics audit ledgers implementing the **[Two-Fluid Mold Foundry Methodology (`../../docs/TWO_FLUID_MOLD_DESIGN_METHODOLOGY.md`)](../../docs/TWO_FLUID_MOLD_DESIGN_METHODOLOGY.md)**.
+Complete, sanitized, zero-external-dependency Python CAD generators, interactive WebGL2 assembly studios, cel-inked IKEA/LEGO manual engines, and `V12.2` physics/ergonomics audit ledgers implementing the **[Two-Fluid Mold Foundry Methodology (`../../docs/TWO_FLUID_MOLD_DESIGN_METHODOLOGY.md`)](../../docs/TWO_FLUID_MOLD_DESIGN_METHODOLOGY.md)**.
 
-![4-Step Two-Fluid Mold Process](docs/v3_minimal_mold_process.png)
+![V12.2 0-Degree Bolt-Action Screw Trench, Zero-Fall Solid-Floor M6 V-Cradles & Batch-1 Retro-Fit Clamps](docs/v3_batch2_screw_trench_and_nut_proof.png)
+![Phase 2 Exploded Two-Fluid Process Guide](docs/v3_phase2_exploded_process_guide.png)
 
 ---
 
@@ -10,26 +11,23 @@ Complete, sanitized, zero-external-dependency Python CAD generators, interactive
 
 ```text
 examples/two-fluid-mold-foundry/
-├── sconce_v3_slim_opt2a/                     # Option 2A — V3 Slim (186×78×168 mm, Uniform Vault, 100% Single-Kit M6)
-│   ├── build_opt2a_v3_slim.py                # Generates all 15 V3 Slim smooth STLs + 91-ray vault & 82-pair zero-clip proofs
-│   ├── render_v3_comparison_and_plates.py    # Renders V3-vs-V2 comparison & 4-view dimension sheets
-│   ├── build_ikea_manual_opt2a_v3.py         # Renders 6-page VÄLVA V3 cel-inked PDF & interactive HTML manual
-│   ├── render_minimal_target_and_process.py  # Renders minimal 2-card End-State Target & 4-card Mold Process sheets
-│   ├── render_v3_first3_fit_guide.py         # Exact `project_ortho` 3-panel visual fit strip for parts 01 + 02 + 03
-│   ├── render_v3_droop_vs_level_proof.py     # True-scale .STL cross-section proving cantilever droop vs. +9.7 mm level gap
-│   └── reports/                              # Verified build, STL, overhang, bundle-audit, buoyancy, mix, glass & water JSONs
+├── sconce_v3_slim_opt2a/                     # Option 2A — V3 Slim + V12.2 Batch-2 S-Rank Kit
+│   ├── build_opt2a_v3_batch2_s_rank.py       # NEW (V12.2): Generates all 11 Batch-2 smooth STLs (0° trenches, solid-floor 120° V-cradles, concrete hopper & 11_Batch2 retro-fit clamps)
+│   ├── build_pass4_wideopen_cascade_06b.py   # NEW (V12.1): Pass-4 unpinched 18.45 mm-throat 06B cascade funnel for Batch-1
+│   ├── build_opt2a_v3_r2_s_rank.py           # V3R2 + V4 future molds generator
+│   ├── build_opt2a_v3_slim.py                # Original 15-part V3 Slim baseline generator
+│   ├── render_v3_screw_trench_and_nut_proof.py # 6-panel V12.2 .STL macro & kinematic proof sheet
+│   ├── render_phase2_exploded_guide.py       # Phase-2 exploded process sheet + full-fidelity WebGL2 studio builder
+│   ├── build_ikea_manual_opt2a_v3_r2.py      # 6-page VÄLVA V3R2 cel-inked PDF & interactive HTML manual
+│   └── reports/                              # Verified Batch-2 & V3 build, STL, overhang, ergonomics & JSC JSON ledgers
 ├── sconce_v10_opt2a/                         # Preserved Option 2A — V2 Deep-Vault Baseline (212×98×168 mm)
-│   ├── build_v10_opt2a_s_rank.py             # Generates all 15 preserved V2 STLs + 82-pair zero-clip proofs
-│   ├── build_ikea_manual_opt2a.py            # Shared cel-inked 3D sphere-tracing & IKEA callout engine
-│   ├── render_v10_opt2a_analytical_plates.py # Analytical-SDF sphere-tracer & bed-alignment transforms
-│   └── render_exploded_turntable_and_indexing.py
 ├── studio/                                   # Zero-CDN CSP-Safe Interactive WebGL2 Studios & IKEA Flipbooks
-│   ├── v3_first3_parts_fit_widget.html       # Interactive 3D `1·Off Bed -> 2·Stand 03 -> 3·Flip 01 -> 4·Clicked!` + Ghost 04+05
-│   ├── opt2a_v2_vs_v3_comparison.html        # Interactive V2 vs V3 Vault Section, Silhouette & All-M6 Studio
-│   ├── opt2a_exploded_turntable_widget.html  # 360° 6-DOF Conical Indexing & External M6 Fastener Turntable
-│   ├── opt2a_dimensions_blueprint.html       # 4-View mm / inch Orthographic Blueprint
+│   ├── v3_phase2_exploded_process_studio.html     # Full-seal/trench/captive-nut Phase 2 exploded 3D process studio
+│   ├── v3_batch2_mold2_and_concrete_studio.html   # Batch-2 Mold #2 + chunky-concrete hopper interactive studio
+│   ├── v3_mold1_01_to_06b_studio.html             # Mold #1 (01–06 + Pass-4 06B) assembly & pour studio
+│   ├── v3_r2_pour_seal_nut_studio.html            # 4-tab V12 pour/seal/nut/anti-lift studio
 │   └── 00B_Interactive_IKEA_Manual_Option2A_V3.html
-└── docs/                                     # Printable IKEA PDF manual, dimension sheets, fit guides & .STL macro proofs
+└── docs/                                     # Printable IKEA PDF manual, V12.1/V12.2 .STL macro proofs & process sheets
 ```
 
 ---
@@ -37,18 +35,15 @@ examples/two-fluid-mold-foundry/
 ## Quick Start
 
 ```bash
-# 1. Generate all 15 Option 2A V3 Slim smooth STLs (outputs locally to git-ignored ./slicer_ready_opt2a_v3/)
-python3 examples/two-fluid-mold-foundry/sconce_v3_slim_opt2a/build_opt2a_v3_slim.py
+# 1. Build all 11 V12.2 Batch-2 smooth STLs (8 PLA + 3 PETG) with 44-pose 0° screw-trench & 62-pair Batch-1 compatibility proofs
+python3 examples/two-fluid-mold-foundry/sconce_v3_slim_opt2a/build_opt2a_v3_batch2_s_rank.py
 
-# 2. Audit manifold topology, zero-support overhangs & V3 bundle quarantine
-python3 .agents/skills/two-fluid-mold-foundry/scripts/mold_foundry_cli.py stl-audit \
-  --stl-dir examples/two-fluid-mold-foundry/slicer_ready_opt2a_v3 --bed-mm 250,210,210 --output /tmp/v3_stl.json
+# 2. Run V12.2 ergonomics-audit (cascade/concrete funnels, mouse-ears, T-junction bead/cove seals & 0° bolt-action screw trenches)
+python3 .agents/skills/two-fluid-mold-foundry/scripts/mold_foundry_cli.py ergonomics-audit \
+  --spec-json examples/two-fluid-mold-foundry/sconce_v3_slim_opt2a/reports/batch2_ergonomics_manifest.json \
+  --output /tmp/batch2_ergonomics_audit.json
 
-python3 .agents/skills/two-fluid-mold-foundry/scripts/mold_foundry_cli.py bundle-audit \
-  --bundle-dir examples/two-fluid-mold-foundry/slicer_ready_opt2a_v3 --version-tag V3 \
-  --allow-untagged-header --output /tmp/v3_bundle.json
-
-# 3. Headless-verify the interactive WebGL2 First-3-Parts assembly widget via JavaScriptCore
+# 3. Headless-verify the Phase-2 Exploded Process WebGL2 Studio via JavaScriptCore
 python3 .agents/skills/webgl-cad-turntable-studio/scripts/cad_studio_cli.py jsc-verify \
-  --html examples/two-fluid-mold-foundry/studio/v3_first3_parts_fit_widget.html --mode inline --output /tmp/jsc.json
+  --html examples/two-fluid-mold-foundry/studio/v3_phase2_exploded_process_studio.html --mode inline --output /tmp/jsc.json
 ```
