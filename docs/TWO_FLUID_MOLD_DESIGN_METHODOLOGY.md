@@ -295,6 +295,19 @@ flowchart TD
   - **`4×` Slide-In Outboard Saddle Nut Jaws** clip around `Slim 03/04`'s top ears from the outside with solid-floor `120°` captive `M6` V-cradles (`nut cannot fall in!`).
   - **`4×` Parallel-Fulcrum External Seam Pinch Clamps** straddle `Slim 03 + 04`'s `X = 0` flanges from outside, pairing front pinch jaws (`Y = -20.5 mm`) with **rear heel fulcrum pads** (`Y = -44.2 mm`) and open-air `M6 × 35` bolts (`Y = -33.0 mm`) so tightening squeezes the seam `100%` parallel with zero screw bending and zero reprint time!
 
+### 5. `V12.3` Standardized Zero-Island `45°` Part ID Cartouches (`Law 26`) & Dynamic Seam Fastener Selector (`Law 27`)
+
+- **Why Standard CAD Font Text Introduces Print Errors:** Tiny alphabetic serifs (`< 0.6 mm`), enclosed floating plastic islands inside `0, 6, 8, 9, A, B, O, P, R` (which peel off Layer 1 or cause retraction stringing), and horizontal letter ceilings (`nz = -1.0` on vertical walls) introduce unnecessary print defects.
+- **The `V12.3` 3-Slot Zero-Island `45°` V-Chisel Cartouche (`sdf_foundry_cartouche_3d` + `id-audit`):**
+  1. **Family Totem (`Mating Group Icon`):** `◇` (`MOLD1`: Outer Silicone), `<<·>>` (`MOLD2`: Inner Core Boot), `▲` (`CONCRETE`: Tilt Wedge & Concrete Hopper), `✦••` (`SCONCE`: Final Outdoor Fixture + `••` tactile `PETG` dots), `><` (`CLAMP`: Retro-Fit Jaws & Seam Test Tooling).
+  2. **Open-Bridged Stencil Digits (`01`..`99`):** Rounded-capsule straight strokes with `>= 1.6 mm` open stencil bridges on `0, 4, 6, 8, 9` (`n_comp == 1` simply-connected skin -> `0` detached islands!) carved with exact **`45°` V-chisel bevels** (`0.00 cm²` overhang ceiling on both horizontal decks and vertical walls!).
+  3. **Directional Chevron:** `◁` (`Left -X`), `▷` (`Right +X`), or `△` (`+Z Pour / Uphill / Wall-Up` — prevents `180°` inverted baseplate or French-cleat installation).
+  4. **Mesh-Verified Placement Invariants (`mold_foundry_cli.py id-audit --require-stl`):** Strictly `z_bed >= 2.5 mm` (`never on Layer 1`), `0` wetted-cavity or seal-land contact, and verified directly on the exported `.STL` triangles inside `slicer_bbox_mm`.
+- **Dynamic Physics-Driven Seam Fastener Selection (`Law 27` — `mold_foundry_cli.py fastener-select`):**
+  - **`M6_BOLT_TRENCH_V_CRADLE` (`1,800–2,600 N`, `175 kN/mm` rigid, `0.00 mm` continuous pull-up):** Selected automatically for vibrated `concrete`/`GFRC`, core buoyancy `> 120 N`, hydrostatic head `> 220 mm`, or `> 8` reuse cycles whenever straight flange runway `>= L_bolt + H_head + 4 mm`.
+  - **`CAPSTAN_ZIP_TIE_SADDLE` (`225–480 N` at `1.50× T_pull`, `25.5 mm` compact flange, `3 s` auto-thread / `0.5 s` snip):** Selected automatically for unvibrated `silicone` pours (`head <= 220 mm`) or `< 45 mm` curved multi-petal seams—wrapping `0°`-perpendicular around `R >= 5.8 mm` capstan drums with an `R >= 9.3 mm` auto-return bottom U-chute, flush tangent pawl pocket (`0°` pawl bend), `8 mm` flush-cutter snip slot, outer Anti-Pry Heel Land (`Sum M = 0`), and mandatory Round Bead-and-Cove + `45°` shear-cone registration (cinched `+1` click with pliers/tie-gun).
+  - **`OUTBOARD_PARALLEL_PINCH_CLAMP` & `HYBRID_M6_ENDS_PLUS_ZIP_STITCH`:** Selected automatically when vibrated concrete meets `< 45 mm` narrow flanges or tall seam spans `> 145 mm`.
+
 ---
 
 ## 6. Future Horizon: 3D Anastomosing Gothic & Botanical Vine-Tracery Space-Frames (`Law 25`)
