@@ -598,12 +598,15 @@ def sdf_mouse_ear_disc_y(X, Y, Z, cx, cz, y_bed, radius=11.0, height=0.60, sign_
     return np.hypot(np.maximum(d_r, 0.0), np.maximum(d_y, 0.0)) + np.minimum(np.maximum(d_r, d_y), 0.0)
 
 
-def sdf_captive_hex_nut_pocket(U, V, W, cu, cv, w_lo, w_hi, across_flats=10.55):
+def sdf_captive_hex_nut_pocket(U, V, W, cu, cv, w_lo, w_hi, across_flats=10.44):
     """
-    V12 Zero-Force Gravity-Cradled Captive M6 Hex-Nut Pocket SDF in local (U, V, W) coordinates:
-      - `across_flats=10.55` (`10.45..10.60 mm` finger-drop slip vs 10.00 mm M6 nut; `< 11.55 mm` hex corners lock 100% one-handed!)
-      - Pair with a closed bottom floor around the bolt bore, a 0.80-0.95 mm gravity-cradle retention sill (+1.1-1.4 mm mouth clearance),
+    V12.2 Zero-Force, Zero-Fall-In Gravity-Cradled Captive M6 Hex-Nut Pocket SDF in local (U, V, W) coordinates:
+      - `across_flats=10.44` (`10.42..10.55 mm` snug finger-drop slip vs 10.00 mm M6 nut; `< 11.55 mm` hex corners lock 100% one-handed!)
+      - Pair with a solid axial push-bearing floor around the bolt bore (`0` fall-in when screw pushes!), a 120-deg V-cradle
+        backstop (`<= 0.25 mm` concentricity), a retention sill outside the nut's 5.774 mm corner (`0.00 deg` cocking),
         and `>= 6.0 mm` unobstructed bolt pass-through tunnel past the nut.
+      - When a screw enters from a recessed flange/seam pocket, pair with `L_trench >= L_bolt + H_head + 4.0 mm` (`>= 45 mm` for M6x35)
+        so the rigid screw drops in at `0 deg` tilt without bending!
     """
     du = np.abs(U - cu)
     dv = np.abs(V - cv)

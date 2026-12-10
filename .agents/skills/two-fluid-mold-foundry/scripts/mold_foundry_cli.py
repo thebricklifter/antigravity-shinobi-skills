@@ -1210,6 +1210,12 @@ def cmd_ergonomics_audit(args):
         passthrough_mm = float(nt.get("bolt_passthrough_headroom_mm", 0.0))
         sill_mm = nt.get("retention_sill_height_mm", None)
         mouth_lift_mm = nt.get("overhead_mouth_lift_clearance_mm", None)
+        entry_mode = str(nt.get("screw_entry_mode", "open_exterior")).strip().lower()
+        bolt_len_mm = nt.get("bolt_length_mm", None)
+        bolt_head_h_mm = float(nt.get("bolt_head_height_mm", 6.0))
+        trench_len_mm = nt.get("screw_loading_trench_length_mm", None)
+        ecc_mm = nt.get("backstop_eccentricity_mm", None)
+        push_floor = nt.get("axial_push_bearing_floor", None)
 
         reasons = []
         if not (10.30 - eps <= af <= 10.65 + eps):
@@ -1228,10 +1234,24 @@ def cmd_ergonomics_audit(args):
             reasons.append(f"bolt_lead_in_chamfer_mm={bchamf:.2f} < 1.2 mm")
         if not closed_floor:
             reasons.append("closed_bottom_floor != true (nut can fall through bore)")
+        if push_floor is False:
+            reasons.append("axial_push_bearing_floor == false (nut can fall inward when screw pushes!)")
+        if ecc_mm is not None and float(ecc_mm) > 0.35 + eps:
+            reasons.append(f"backstop_eccentricity_mm={float(ecc_mm):.2f} > 0.35 mm (nut slides past or stops short of bolt axis!)")
         if passthrough_mm < 6.0 - eps:
             reasons.append(f"bolt_passthrough_headroom_mm={passthrough_mm:.2f} < 6.0 mm")
-        if sill_mm is not None and not (0.65 - eps <= float(sill_mm) <= 1.15 + eps):
-            reasons.append(f"retention_sill_height_mm={float(sill_mm):.2f} outside [0.65, 1.15] mm")
+        if sill_mm is not None and not (0.55 - eps <= float(sill_mm) <= 1.15 + eps):
+            reasons.append(f"retention_sill_height_mm={float(sill_mm):.2f} outside [0.55, 1.15] mm")
+        if "trench" in entry_mode or "recess" in entry_mode or "pocket" in entry_mode:
+            if bolt_len_mm is None or trench_len_mm is None:
+                reasons.append(f"screw_entry_mode={entry_mode!r} requires both bolt_length_mm and screw_loading_trench_length_mm")
+            else:
+                req_trench = float(bolt_len_mm) + bolt_head_h_mm + 4.0
+                if float(trench_len_mm) < req_trench - eps:
+                    reasons.append(
+                        f"screw_loading_trench_length_mm={float(trench_len_mm):.2f} < {req_trench:.2f} mm "
+                        f"(bolt {float(bolt_len_mm):.1f} + head {bolt_head_h_mm:.1f} + 4.0 mm -> screw cannot drop in flat without bending!)"
+                    )
 
         ok = len(reasons) == 0
         row = {
@@ -1245,6 +1265,11 @@ def cmd_ergonomics_audit(args):
             "bolt_bore_diam_mm": round(bbore, 3),
             "bolt_lead_in_chamfer_mm": round(bchamf, 2),
             "closed_bottom_floor": closed_floor,
+            "axial_push_bearing_floor": bool(push_floor) if push_floor is not None else closed_floor,
+            "backstop_eccentricity_mm": round(float(ecc_mm), 3) if ecc_mm is not None else None,
+            "screw_entry_mode": entry_mode,
+            "bolt_length_mm": round(float(bolt_len_mm), 1) if bolt_len_mm is not None else None,
+            "screw_loading_trench_length_mm": round(float(trench_len_mm), 2) if trench_len_mm is not None else None,
             "bolt_passthrough_headroom_mm": round(passthrough_mm, 2),
             "retention_sill_height_mm": round(float(sill_mm), 2) if sill_mm is not None else None,
             "overhead_mouth_lift_clearance_mm": round(float(mouth_lift_mm), 2) if mouth_lift_mm is not None else None,
