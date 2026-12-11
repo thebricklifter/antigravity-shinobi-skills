@@ -1548,8 +1548,102 @@ def cmd_fastener_select(args):
     print(f"Success! V12.3 Fastener selection written to {args.output}")
 
 
+
+def cmd_baseplate_seal_audit(args):
+    """
+    V12.4 Zero-Weep Multi-Barrier Baseplate Seal Audit (`Law 28`):
+      Verifies that silicone-stage mold baseplate interfaces prevent Poiseuille + capillary leakage via:
+        1. `zero_x0_bottom_chamfer_gutter == True` (`0.00 mm^2` split-edge chamfer tunnel along baseplate!).
+        2. `inner_coining_land_width_mm` in `[2.0, 5.5] mm` + `flange_relief_step_mm >= 0.15 mm` (`~10x` contact pressure).
+        3. `capillary_moat_volume_ml >= 2.0` + `labyrinth_bead_height_mm >= 1.80 mm` (`Gibbs capillary pinning + uphill weir`).
+        4. `elastomer_cord_groove_width_mm` in `[1.90, 2.60] mm` & `elastomer_cord_groove_depth_mm` in `[1.20, 1.60] mm`
+           (`dual-use Ø1.75 mm TPU filament / Ø2.0 mm O-ring / Vaseline yield-stress channel`).
+        5. `outer_bathtub_rim_height_mm >= 3.0 mm` (`360-deg gravity-opposing containment tub + hoop lock`).
+        6. `max_unclamped_bolt_span_mm <= 105.0 mm` & `bottom_cross_seam_bolt_lever_mm <= 16.0 mm` (`zero mid-span bow`).
+    """
+    spec_path = os.path.abspath(args.spec_json)
+    raw = json.loads(open(spec_path, "r", encoding="utf-8").read())
+    joints = raw.get("baseplate_joints", [])
+    if not joints:
+        raise ValueError("No 'baseplate_joints' entries found in spec JSON")
+
+    rows = []
+    failures = []
+    eps = 1e-6
+    for idx, jt in enumerate(joints):
+        jname = str(jt.get("joint_id", f"joint_{idx+1}"))
+        no_gutter = jt.get("zero_x0_bottom_chamfer_gutter") is True
+        coin_w = float(jt.get("inner_coining_land_width_mm", 0.0))
+        rel_step = float(jt.get("flange_relief_step_mm", 0.0))
+        moat_ml = float(jt.get("capillary_moat_volume_ml", 0.0))
+        bead_h = float(jt.get("labyrinth_bead_height_mm", 0.0))
+        gw = float(jt.get("elastomer_cord_groove_width_mm", 0.0))
+        gd = float(jt.get("elastomer_cord_groove_depth_mm", 0.0))
+        tub_h = float(jt.get("outer_bathtub_rim_height_mm", 0.0))
+        max_span = float(jt.get("max_unclamped_bolt_span_mm", 999.0))
+        seam_lever = float(jt.get("bottom_cross_seam_bolt_lever_mm", 999.0))
+
+        reasons = []
+        if not no_gutter:
+            reasons.append("zero_x0_bottom_chamfer_gutter != true (split-seam chamfer creates open triangular leak pipe!)")
+        if not (2.0 - eps <= coin_w <= 5.5 + eps):
+            reasons.append(f"inner_coining_land_width_mm={coin_w:.2f} outside [2.0, 5.5] mm")
+        if rel_step < 0.15 - eps:
+            reasons.append(f"flange_relief_step_mm={rel_step:.2f} < 0.15 mm (full-flange contact starves inner seal pressure)")
+        if moat_ml < 2.0 - eps:
+            reasons.append(f"capillary_moat_volume_ml={moat_ml:.2f} < 2.0 mL")
+        if bead_h < 1.80 - eps:
+            reasons.append(f"labyrinth_bead_height_mm={bead_h:.2f} < 1.80 mm")
+        if not (1.90 - eps <= gw <= 2.60 + eps):
+            reasons.append(f"elastomer_cord_groove_width_mm={gw:.2f} outside [1.90, 2.60] mm (must fit Ø1.75 TPU / Ø2.0 O-ring)")
+        if not (1.20 - eps <= gd <= 1.60 + eps):
+            reasons.append(f"elastomer_cord_groove_depth_mm={gd:.2f} outside [1.20, 1.60] mm (20-35% elastomer squeeze)")
+        if tub_h < 3.0 - eps:
+            reasons.append(f"outer_bathtub_rim_height_mm={tub_h:.2f} < 3.0 mm")
+        if max_span > 105.0 + eps:
+            reasons.append(f"max_unclamped_bolt_span_mm={max_span:.1f} > 105.0 mm (requires mid-span side bolts to stop bow!)")
+        if seam_lever > 16.0 + eps:
+            reasons.append(f"bottom_cross_seam_bolt_lever_mm={seam_lever:.1f} > 16.0 mm (lower X=0 bolt too high above baseplate!)")
+
+        ok = len(reasons) == 0
+        row = {
+            "joint_id": jname,
+            "zero_x0_bottom_chamfer_gutter": no_gutter,
+            "inner_coining_land_width_mm": round(coin_w, 2),
+            "flange_relief_step_mm": round(rel_step, 2),
+            "capillary_moat_volume_ml": round(moat_ml, 2),
+            "labyrinth_bead_height_mm": round(bead_h, 2),
+            "elastomer_cord_groove_mm": [round(gw, 2), round(gd, 2)],
+            "outer_bathtub_rim_height_mm": round(tub_h, 2),
+            "max_unclamped_bolt_span_mm": round(max_span, 1),
+            "bottom_cross_seam_bolt_lever_mm": round(seam_lever, 1),
+            "passed": ok,
+            "violations": reasons,
+        }
+        rows.append(row)
+        if not ok:
+            failures.append(row)
+
+    passed = len(failures) == 0
+    payload = {
+        "spec_json": spec_path,
+        "version": "V12.4",
+        "checked_count": len(rows),
+        "failing_count": len(failures),
+        "passed": passed,
+        "joints": rows,
+    }
+    os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
+    with open(args.output, "w", encoding="utf-8") as f:
+        json.dump(payload, f, indent=2)
+    if not passed:
+        print(f"BASEPLATE SEAL AUDIT FAILED ({len(failures)}/{len(rows)} failed)! Inspect {args.output}", file=sys.stderr)
+        sys.exit(1)
+    print(f"Success! All {len(rows)} V12.4 Zero-Weep Baseplate Seal joints verified. Report: {args.output}")
+
+
 def main():
-    p = argparse.ArgumentParser(description="Two-Fluid Silicone & Concrete Mold Foundry CLI (V12.3)")
+    p = argparse.ArgumentParser(description="Two-Fluid Silicone & Concrete Mold Foundry CLI (V12.4)")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     p_aud = sub.add_parser("stl-audit", help="Audit binary STLs for 2-manifold topology & 3-axis printer bed fit")
@@ -1655,6 +1749,12 @@ def main():
     p_fsel.add_argument("--bolt-length-mm", type=float, default=35.0)
     p_fsel.add_argument("--output", required=True)
     p_fsel.set_defaults(func=cmd_fastener_select)
+
+
+    p_bps = sub.add_parser("baseplate-seal-audit", help="V12.4 Zero-Weep Multi-Barrier Baseplate Cup, Coining Land & Gasket Audit (Law 28)")
+    p_bps.add_argument("--spec-json", required=True, help="Path to JSON containing baseplate_joints list")
+    p_bps.add_argument("--output", required=True, help="Output JSON report path")
+    p_bps.set_defaults(func=cmd_baseplate_seal_audit)
 
     args = p.parse_args()
     args.func(args)

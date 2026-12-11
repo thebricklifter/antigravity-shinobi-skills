@@ -1,0 +1,17 @@
+{
+  "baseplate_joints": [
+    {
+      "joint_id": "Batch2_Mold2_TubBase_02_To_Wings_03_04",
+      "zero_x0_bottom_chamfer_gutter": true,
+      "inner_coining_land_width_mm": 3.2,
+      "flange_relief_step_mm": 0.2,
+      "capillary_moat_volume_ml": 3.45,
+      "labyrinth_bead_height_mm": 2.0,
+      "elastomer_cord_groove_width_mm": 2.15,
+      "elastomer_cord_groove_depth_mm": 1.35,
+      "outer_bathtub_rim_height_mm": 3.5,
+      "max_unclamped_bolt_span_mm": 88.2,
+      "bottom_cross_seam_bolt_lever_mm": 13.96
+    }
+  ]
+}

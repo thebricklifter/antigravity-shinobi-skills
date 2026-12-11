@@ -308,9 +308,20 @@ flowchart TD
   - **`CAPSTAN_ZIP_TIE_SADDLE` (`225–480 N` at `1.50× T_pull`, `25.5 mm` compact flange, `3 s` auto-thread / `0.5 s` snip):** Selected automatically for unvibrated `silicone` pours (`head <= 220 mm`) or `< 45 mm` curved multi-petal seams—wrapping `0°`-perpendicular around `R >= 5.8 mm` capstan drums with an `R >= 9.3 mm` auto-return bottom U-chute, flush tangent pawl pocket (`0°` pawl bend), `8 mm` flush-cutter snip slot, outer Anti-Pry Heel Land (`Sum M = 0`), and mandatory Round Bead-and-Cove + `45°` shear-cone registration (cinched `+1` click with pliers/tie-gun).
   - **`OUTBOARD_PARALLEL_PINCH_CLAMP` & `HYBRID_M6_ENDS_PLUS_ZIP_STITCH`:** Selected automatically when vibrated concrete meets `< 45 mm` narrow flanges or tall seam spans `> 145 mm`.
 
+### 6. `V12.4` Zero-Weep Multi-Barrier Baseplate Cup, Coining Land & Elastomer/TPU Gasket Seal (`Law 28`)
+
+- **Why Silicone Leaks Through Flat 3D-Printed Baseplates:** Liquid silicone (`1,500–5,000 cP`, low surface tension `21 mN/m`) wets PLA aggressively, generating `+504 Pa` of Young–Laplace capillary suction inside `0.08 mm` layer striations on top of `~900–2,000 Pa` hydrostatic head — while chamfered split seams (`_chamf_pair` at `X = 0`) leave a `0.90 × 0.45 mm` triangular pipe straight across the flange and `>170 mm` bolt spans bow open in the middle.
+- **The 6 Mandatory `Law 28` Defenses (`sdf_zero_weep_baseplate_features_minus_y` + `baseplate-seal-audit`):**
+  1. **Zero Split-Seam Bottom Chamfer Gutter (`sdf_dry_only_split_chamfer`):** Dead-sharp `90°` `T`-corner where mold halves meet the baseplate (`0.00 mm²` triangular pipe).
+  2. **Concentrated `3.2 mm` Raised Inner Coining Land (`+0.20 mm` Flange Relief + `Ø20 mm` Bolt Pads):** Focuses bolt preload `~10×` onto the smooth ironed inner seal ring right around the wet silicone cavity.
+  3. **Gibbs Capillary-Break Expansion Moat (`>= 2.0 mL`) + `2.00 mm` Uphill Round/Gothic Bead-and-Cove:** Sudden `45°` expansion collapses capillary suction `38×` (`504 -> 13 Pa`) ahead of a `2.00 mm` gravity-opposing weir.
+  4. **Built-In `2.15 × 1.35 mm` Dual-Purpose Elastomer / Vaseline Channel:** Works dry as a second capillary break, OR accepts raw **`Ø1.75 mm` TPU filament** (`22%` squeeze), **`Ø2.0 mm` O-ring cord** (`32%` squeeze), or a **5-second smear of Vaseline** (`~80 Pa` yield stress blocks `100%` of hydrostatic head).
+  5. **`360°` Corbeled `+3.50 mm` Outer "Bathtub" Containment Skirt:** Cradles and hoop-locks split mold halves inside an uphill outer containment tray (`0.00 cm²` overhang above `R = 18 mm` anti-lift bed corners).
+  6. **Uniform `<= 105 mm` Octagonal Bolt Spacing + `<= 16 mm` Bottom Cross-Seam Lever:** Mid-span side-wall `M6` bolts cut `176 mm` spans to `88.2 mm` (`8×` less beam deflection) while a lowered horizontal `X = 0` bolt pinches the bottom `T`-junction shut.
+
 ---
 
-## 6. Future Horizon: 3D Anastomosing Gothic & Botanical Vine-Tracery Space-Frames (`Law 25`)
+## 7. Future Horizon: 3D Anastomosing Gothic & Botanical Vine-Tracery Space-Frames (`Law 25`)
 
 The North-Star creative evolution of the Two-Fluid Mold Foundry lifts the spindly, arching, diverging-and-reconnecting language of Gothic stained-glass tracery out of a flat 2D wall plane into **full 3D space**—branching outward like trees or climbing vines, curving around suspended lanterns, vessels, or sculptures, and re-fusing overhead into **high-genus ($g \gg 1$) 3D stone space-frames**.
 

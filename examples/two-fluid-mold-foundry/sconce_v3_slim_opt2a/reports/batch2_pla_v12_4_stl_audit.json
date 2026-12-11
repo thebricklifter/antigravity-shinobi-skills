@@ -1,0 +1,231 @@
+{
+  "stl_dir": "./slicer_ready_batch2_pla",
+  "printer_bed_sorted_mm": [
+    210.0,
+    210.0,
+    250.0
+  ],
+  "total_files": 8,
+  "all_closed_2manifold": true,
+  "all_fit_printer_bed": true,
+  "failing_manifold_files": [],
+  "failing_bed_files": [],
+  "files": [
+    {
+      "file": "01_Batch2_Mold2_Inner_Core_Bridge_PLA.stl",
+      "bytes": 64626384,
+      "triangles": 1292526,
+      "sorted_dims_mm": [
+        81.1,
+        117.28,
+        239.04
+      ],
+      "aabb_sorted_dims_mm": [
+        81.1,
+        117.28,
+        239.04
+      ],
+      "obb_sorted_dims_mm": [
+        81.1,
+        117.28,
+        239.04
+      ],
+      "volume_cm3": 1322.08,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_tris": 0,
+      "closed_2manifold": true,
+      "fits_printer_bed_aabb": true,
+      "fits_printer_bed": true
+    },
+    {
+      "file": "02_Batch2_Mold2_Core_Boot_Baseplate_PLA.stl",
+      "bytes": 82825384,
+      "triangles": 1656506,
+      "sorted_dims_mm": [
+        12.89,
+        203.63,
+        227.63
+      ],
+      "aabb_sorted_dims_mm": [
+        12.89,
+        203.63,
+        227.63
+      ],
+      "obb_sorted_dims_mm": [
+        12.89,
+        203.63,
+        227.63
+      ],
+      "volume_cm3": 420.37,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_tris": 0,
+      "closed_2manifold": true,
+      "fits_printer_bed_aabb": true,
+      "fits_printer_bed": true
+    },
+    {
+      "file": "03_Batch2_Mold2_Core_Boot_Left_Wing_PLA.stl",
+      "bytes": 72899384,
+      "triangles": 1457986,
+      "sorted_dims_mm": [
+        83.16,
+        110.23,
+        196.47
+      ],
+      "aabb_sorted_dims_mm": [
+        83.16,
+        110.23,
+        196.47
+      ],
+      "obb_sorted_dims_mm": [
+        83.16,
+        110.23,
+        196.47
+      ],
+      "volume_cm3": 864.31,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_tris": 0,
+      "closed_2manifold": true,
+      "fits_printer_bed_aabb": true,
+      "fits_printer_bed": true
+    },
+    {
+      "file": "04_Batch2_Mold2_Core_Boot_Right_Wing_PLA.stl",
+      "bytes": 75020784,
+      "triangles": 1500414,
+      "sorted_dims_mm": [
+        83.16,
+        111.61,
+        196.52
+      ],
+      "aabb_sorted_dims_mm": [
+        83.16,
+        111.61,
+        196.52
+      ],
+      "obb_sorted_dims_mm": [
+        83.16,
+        111.61,
+        196.52
+      ],
+      "volume_cm3": 833.58,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_tris": 0,
+      "closed_2manifold": true,
+      "fits_printer_bed_aabb": true,
+      "fits_printer_bed": true
+    },
+    {
+      "file": "05_Batch2_Mold2_Silicone_Cascade_Funnel_PLA.stl",
+      "bytes": 28276084,
+      "triangles": 565520,
+      "sorted_dims_mm": [
+        48.57,
+        62.89,
+        129.01
+      ],
+      "aabb_sorted_dims_mm": [
+        48.57,
+        62.89,
+        129.01
+      ],
+      "obb_sorted_dims_mm": [
+        48.57,
+        62.89,
+        129.01
+      ],
+      "volume_cm3": 153.75,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_tris": 0,
+      "closed_2manifold": true,
+      "fits_printer_bed_aabb": true,
+      "fits_printer_bed": true
+    },
+    {
+      "file": "06_Batch2_Concrete_20deg_Tilt_Wedge_PLA.stl",
+      "bytes": 61501584,
+      "triangles": 1230030,
+      "sorted_dims_mm": [
+        48.98,
+        133.1,
+        208.04
+      ],
+      "aabb_sorted_dims_mm": [
+        48.98,
+        133.1,
+        208.04
+      ],
+      "obb_sorted_dims_mm": [
+        48.98,
+        133.1,
+        208.04
+      ],
+      "volume_cm3": 446.86,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_tris": 0,
+      "closed_2manifold": true,
+      "fits_printer_bed_aabb": true,
+      "fits_printer_bed": true
+    },
+    {
+      "file": "07_Batch2_Concrete_Wide_Hopper_Funnel_PLA.stl",
+      "bytes": 42131884,
+      "triangles": 842636,
+      "sorted_dims_mm": [
+        57.53,
+        95.43,
+        158.01
+      ],
+      "aabb_sorted_dims_mm": [
+        57.53,
+        95.43,
+        158.01
+      ],
+      "obb_sorted_dims_mm": [
+        57.53,
+        95.43,
+        158.01
+      ],
+      "volume_cm3": 195.13,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_tris": 0,
+      "closed_2manifold": true,
+      "fits_printer_bed_aabb": true,
+      "fits_printer_bed": true
+    },
+    {
+      "file": "11_Batch2_Printed03_04_Clamp_Upgrade_Kit_PLA.stl",
+      "bytes": 27973184,
+      "triangles": 559462,
+      "sorted_dims_mm": [
+        21.49,
+        96.22,
+        134.54
+      ],
+      "aabb_sorted_dims_mm": [
+        21.49,
+        96.22,
+        134.54
+      ],
+      "obb_sorted_dims_mm": [
+        21.49,
+        96.22,
+        134.54
+      ],
+      "volume_cm3": 37.21,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_tris": 0,
+      "closed_2manifold": true,
+      "fits_printer_bed_aabb": true,
+      "fits_printer_bed": true
+    }
+  ]
+}

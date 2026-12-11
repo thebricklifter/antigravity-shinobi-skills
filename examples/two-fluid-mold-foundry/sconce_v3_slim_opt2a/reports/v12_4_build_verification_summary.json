@@ -1,0 +1,18 @@
+{
+  "frozen_01_batch2_sha256": "1f0936716430c73b8c06685323df95940e8b6a21fa408c6b8068f6e6da70611a",
+  "voxel_overlaps_12_pairs": {
+    "FROZEN_01_CoreBridge_vs_03_LeftWing": 0,
+    "FROZEN_01_CoreBridge_vs_04_RightWing": 0,
+    "FROZEN_01_CoreBridge_vs_02_TubBase": 0,
+    "UPGRADED_02_TubBase_vs_03_LeftWing": 0,
+    "UPGRADED_02_TubBase_vs_04_RightWing": 0,
+    "UPGRADED_03_LeftWing_vs_04_RightWing": 0,
+    "05_SiliconeFunnel_vs_03_LeftWing": 0,
+    "05_SiliconeFunnel_vs_04_RightWing": 0,
+    "FROZEN_01_CoreBridge_vs_05_Funnel": 0,
+    "SiliconeBoot_vs_02_TubBase": 0,
+    "SiliconeBoot_vs_03_LeftWing": 0,
+    "SiliconeBoot_vs_04_RightWing": 0
+  },
+  "elapsed_s": 76.4
+}

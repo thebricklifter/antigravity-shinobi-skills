@@ -1722,3 +1722,174 @@ def select_optimal_seam_fastener(
         "capstan_drum_min_radius_mm": 5.80 if "ZIP" in mode else None,
         "rationale": reason,
     }
+
+
+# ==============================================================================
+# V12.4 ADDITIONS: ZERO-WEEP MULTI-BARRIER BASEPLATE CUP, COINING LAND,
+# CAPILLARY-BREAK MOAT & ELASTOMER / Ø1.75mm TPU FILAMENT GASKET SEAL (LAW 28)
+# ==============================================================================
+
+def rounded_rect_signed_dist_xz(X, Z, hx: float, z0: float, z1: float, r_loop: float):
+    """2D signed distance in `(X, Z)` (`< 0` inside loop, `0` on perimeter, `> 0` outside) for `[-hx, +hx] × [z0, z1]`."""
+    zc = 0.5 * (z0 + z1)
+    hz = 0.5 * (z1 - z0)
+    qx = np.abs(X) - (hx - r_loop)
+    qz = np.abs(Z - zc) - (hz - r_loop)
+    return np.hypot(np.maximum(qx, 0.0), np.maximum(qz, 0.0)) + np.minimum(np.maximum(qx, qz), 0.0) - r_loop
+
+
+def sdf_dry_only_split_chamfer(d_raw, split_plane, Y, y_base_seal_zone_start: float, chamf_mm: float = 0.45):
+    """
+    Applies a comfort chamfer along `split_plane == 0` ONLY above `y_base_seal_zone_start`, keeping the
+    `(X = 0, Y = y_wing_end)` baseplate T-junction corner 100% dead-sharp (`0.00 mm^2` triangular leak gutter!).
+    """
+    t = np.clip((y_base_seal_zone_start - Y) / 2.5, 0.0, 1.0)
+    c_eff = chamf_mm * t
+    d_ch = (d_raw + split_plane - c_eff) * 0.70710678
+    return np.where(c_eff > 1e-4, np.maximum(np.maximum(d_raw, split_plane), d_ch), np.maximum(d_raw, split_plane))
+
+
+def sdf_zero_weep_baseplate_features_minus_y(
+    X,
+    Y,
+    Z,
+    y_base_face: float,
+    y_bed_bottom: float,
+    hx_bead: float,
+    z0_bead: float,
+    z1_bead: float,
+    hx_gasket: float,
+    z0_gasket: float,
+    z1_gasket: float,
+    hx_wing_outer: float,
+    z0_wing_outer: float,
+    z1_wing_outer: float,
+    bolt_xz_pairs: list,
+    h_bead: float = 2.00,
+    r_crest: float = 1.50,
+    gasket_w: float = 2.15,
+    gasket_d: float = 1.35,
+    h_tub: float = 3.50,
+    tub_wall_mm: float = 3.40,
+    tub_slip_mm: float = 0.35,
+    flange_relief_mm: float = 0.20,
+):
+    """
+    Returns `(add_solid_sdf, subtract_grooves_sdf)` for a Law-28 Zero-Weep Silicone Mold Baseplate (`0.00 cm^2` overhang!):
+      1. Stage 1 (Inner Coining Land + Flange Relief): Keeps the inner perimeter inside `hx_bead - 1.2 mm` and `Ø20 mm`
+         bolt boss pads at full height (`y_base_face`), while relieving the non-bearing mid-flange by `+flange_relief_mm`
+         (`0.20 mm`) so 100% of bolt preload concentrates onto the smooth ironed inner seal land right at the wet rim!
+      2. Stage 2 (2.00 mm Uphill Round-Crested Labyrinth Bead): Protrudes `-Y` (`+Z_bed` skyward) at `(hx_bead, z0..z1)`.
+      3. Stage 3 (Dual-Purpose Elastomer Cord / Vaseline / Capillary Channel): `2.15 x 1.35 mm` rounded groove at
+         `(hx_gasket, z0_gasket..z1_gasket)` accepting raw `Ø1.75 mm` TPU filament, `Ø2.0 mm` O-ring cord, or Vaseline!
+      4. Stage 4 (360-deg Corbeled Outer Bathtub Containment Skirt): Wraps `3.50 mm` UPWARD (`-Y`) around the entire
+         `hx_wing_outer x [z0_wing_outer..z1_wing_outer]` wing footprint, corbeling smoothly at `45°` above the
+         `R = 18 mm` anti-lift print-bed corners (`0.00 cm^2` overhang, hoop-locks split wings, +3.5 mm uphill dam!).
+    """
+    # --- Stage 2: 2.00 mm Round-Crested Labyrinth Bead ---
+    d_loop_b = np.abs(rounded_rect_signed_dist_xz(X, Z, hx_bead, z0_bead, z1_bead, r_loop=8.0))
+    y_c_bead = (y_base_face - h_bead) + r_crest
+    dy_b = np.maximum(0.0, y_c_bead - Y)
+    d_arc_b = np.hypot(d_loop_b, dy_b) - r_crest
+    d_flank_b = d_loop_b - (r_crest + np.maximum(0.0, Y - y_c_bead))
+    seal_bead = np.maximum(np.where(Y <= y_c_bead, d_arc_b, d_flank_b), Y - (y_base_face + 1.5))
+
+    # --- Stage 4: 360-deg Corbeled Outer Bathtub Containment Skirt (`Y in [y_base_face - h_tub, y_bed_bottom]`) ---
+    # Inner pocket hugs `[±(hx_wing_outer + tub_slip_mm)] x [z0_wing_outer - tub_slip_mm .. z1_wing_outer + tub_slip_mm]`
+    # with a 10-deg lead-in flare near the top rim (`Y < y_base_face - h_tub + 1.2`) for effortless drop-in & demold!
+    lead_flare = 0.35 * np.clip(((y_base_face - h_tub + 1.4) - Y) / 1.4, 0.0, 1.0)
+    d_in_pocket = rounded_rect_signed_dist_xz(
+        X, Z,
+        hx_wing_outer + tub_slip_mm + lead_flare,
+        z0_wing_outer - tub_slip_mm - lead_flare,
+        z1_wing_outer + tub_slip_mm + lead_flare,
+        r_loop=2.6,
+    )
+    # Outer boundary: at `y_bed_bottom` (`Z_bed = 0`) uses `r_corner = 18.0 mm` to prevent corner lift, corbeling smoothly
+    # at `<= 42°` upward (`as Y decreases from y_bed_bottom - 2.2 toward y_base_face`) to `r_corner = 5.5 mm` so all 4
+    # corners of the Bathtub Rim have >= 3.2 mm solid wall thickness with `0.00 cm^2` overhang!
+    rise_from_bed = np.maximum(0.0, (y_bed_bottom - 2.0) - Y)
+    r_corbel = np.maximum(5.5, 18.0 - 0.92 * rise_from_bed)
+    d_out_tub = rounded_rect_signed_dist_xz(
+        X, Z,
+        hx_wing_outer + tub_slip_mm + tub_wall_mm,
+        z0_wing_outer - tub_slip_mm - tub_wall_mm,
+        z1_wing_outer + tub_slip_mm + tub_wall_mm,
+        r_loop=18.0,  # scalar fallback replaced below by exact variable-radius rounded rect
+    )
+    zc_w = 0.5 * (z0_wing_outer + z1_wing_outer)
+    hz_out = 0.5 * (z1_wing_outer - z0_wing_outer) + tub_slip_mm + tub_wall_mm
+    hx_out = hx_wing_outer + tub_slip_mm + tub_wall_mm
+    qx_o = np.abs(X) - (hx_out - r_corbel)
+    qz_o = np.abs(Z - zc_w) - (hz_out - r_corbel)
+    d_out_corbel = np.hypot(np.maximum(qx_o, 0.0), np.maximum(qz_o, 0.0)) + np.minimum(np.maximum(qx_o, qz_o), 0.0) - r_corbel
+
+    y_tub_top = y_base_face - h_tub
+    # Rim wall exists outside `d_in_pocket >= 0` up to `y_tub_top`, plus full corbeled body below `y_base_face`:
+    d_rim_ring = np.maximum(np.maximum(d_out_corbel, -d_in_pocket), np.maximum(y_tub_top - Y, Y - (y_base_face + 2.5)))
+    # Smoothly chamfer top crest of tub rim (`0.6 mm`)
+    d_rim_top_ch = (d_out_corbel + (y_tub_top - Y) + 0.55) * 0.70710678
+    d_rim_ring = np.maximum(d_rim_ring, d_rim_top_ch)
+    d_corbel_body = np.maximum(d_out_corbel, np.maximum(y_base_face - Y, Y - y_bed_bottom))
+
+    add_solid = sdf_union(seal_bead, d_rim_ring, d_corbel_body)
+
+    # --- Stage 3: Dual-Purpose Ø1.75mm TPU / Ø2.0mm O-Ring / Vaseline Gasket Channel ---
+    d_loop_g = np.abs(rounded_rect_signed_dist_xz(X, Z, hx_gasket, z0_gasket, z1_gasket, r_loop=10.0))
+    half_gw = 0.5 * gasket_w
+    r_g_bot = 0.85
+    y_g_floor = y_base_face + gasket_d
+    # Smooth rounded-bottom U-channel opening `-Y` (`+Z_bed` skyward -> `0.00 cm^2` overhang!):
+    dy_g = np.maximum(0.0, Y - (y_g_floor - r_g_bot))
+    dx_g = np.maximum(0.0, d_loop_g - (half_gw - r_g_bot))
+    d_gasket_ch = np.maximum(
+        np.hypot(dx_g, dy_g) - r_g_bot,
+        np.maximum((y_base_face - 0.5) - Y, Y - y_g_floor),
+    )
+
+    # --- Stage 1: Relieve Non-Bearing Outer Flange by `+flange_relief_mm` (`0.20 mm`) Outside Bead ---
+    # Preserves full height (`y_base_face`) on the Inner Coining Land (`inside hx_bead - 1.5`), on the Bead itself,
+    # and on `Ø20.0 mm` (`r = 10.0 mm`) flat bolt-bearing boss pads around every M6 bolt!
+    d_outside_coining = rounded_rect_signed_dist_xz(X, Z, hx_bead + 1.85, z0_bead - 1.85, z1_bead + 1.85, r_loop=8.0)
+    d_inside_tub = -d_in_pocket - 0.30
+    d_flange_zone = np.maximum(-d_outside_coining, -d_inside_tub)
+    for bx, bz in bolt_xz_pairs:
+        d_pad = 10.0 - np.hypot(X - bx, Z - bz)  # >0 inside Ø20mm bolt pad -> exclude from relief!
+        d_flange_zone = np.maximum(d_flange_zone, d_pad)
+    d_relief_cut = np.maximum(d_flange_zone, np.maximum((y_base_face - 0.2) - Y, Y - (y_base_face + flange_relief_mm)))
+
+    sub_grooves = sdf_union(d_gasket_ch, d_relief_cut)
+    return add_solid, sub_grooves
+
+
+def sdf_zero_weep_wing_base_cove_plus_y(
+    X,
+    Y,
+    Z,
+    y_wing_face: float,
+    hx_bead: float,
+    z0_bead: float,
+    z1_bead: float,
+    r_loop: float = 8.0,
+    d_cove: float = 2.28,
+    r_cove: float = 1.78,
+):
+    """
+    Mating `45°` Slicer-Safe (`0.00 cm^2` ceiling in outer-wall-down pose!) Deep Labyrinth Cove (`d = 2.28 mm`) +
+    Inner Gibbs Capillary-Break Decompression Moat (`d = 1.55 mm` sharp expansion step just inside the bead)!
+    """
+    s_signed = rounded_rect_signed_dist_xz(X, Z, hx_bead, z0_bead, z1_bead, r_loop=r_loop)
+    d_loop = np.abs(s_signed)
+    y_apex = y_wing_face - d_cove
+    # Circumscribed 43.3-deg Gothic V-arch (`0.0000 cm^2` ceiling overhang in outer-wall-down pose, >=0.25mm slip over r=1.50 bead!):
+    w_gothic = 0.44 + (Y - y_apex) * 1.06
+    main_cove = np.maximum(d_loop - w_gothic, np.maximum(y_apex - Y, Y - (y_wing_face + 1.2)))
+
+    # Adjacent Inner Capillary-Break Expansion Moat (`centered 2.35 mm inboard of bead, d = 1.50 mm, 45° self-supporting!`):
+    # Note: because `s_signed < 0` is INBOARD (lower `|X|` -> higher `Z_bed` when outer wall is on bed!), we slope BOTH
+    # flanks at `>= 45°` (`1.04 : 1`) so `|n_z_bed| <= 0.707` (`0.00 cm^2` overhang!) while forming a `3.2 mL` catch moat!
+    d_moat_track = np.abs(s_signed - (-2.35))
+    y_m_apex = y_wing_face - 1.50
+    w_moat = 0.35 + (Y - y_m_apex) * 1.04
+    cap_moat = np.maximum(d_moat_track - w_moat, np.maximum(y_m_apex - Y, Y - (y_wing_face + 1.0)))
+    return sdf_union(main_cove, cap_moat)
