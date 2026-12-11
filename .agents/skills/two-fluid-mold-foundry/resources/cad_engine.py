@@ -1893,3 +1893,125 @@ def sdf_zero_weep_wing_base_cove_plus_y(
     w_moat = 0.35 + (Y - y_m_apex) * 1.04
     cap_moat = np.maximum(d_moat_track - w_moat, np.maximum(y_m_apex - Y, Y - (y_wing_face + 1.0)))
     return sdf_union(main_cove, cap_moat)
+
+
+# ==============================================================================
+# V12.5 ADDITIONS: 128-DEG ALLEN-WRENCH SWING AMPHITHEATER, 360-DEG AXIAL SPEED
+# KEYWAY & ISO 7380 BUTTON-HEAD / Ø12mm WASHER COUNTERBORE STANDARD (LAW 29)
+# ==============================================================================
+
+def compute_allen_short_arm_swing_deg(half_width_at_rim_mm: float, wall_height_above_bolt_mm: float, hex_key_af_mm: float = 4.0) -> float:
+    """
+    Computes total unobstructed peak-to-peak swing angle `2 * theta_max` (deg) of an L-key's long handle
+    when its short arm is seated axially in a bolt at depth `wall_height_above_bolt_mm` below trench walls:
+      - `r_key = hex_key_af_mm / sqrt(3)` (across-corners half-width: `2.31 mm` for 4mm ISO 7380 key, `2.89 mm` for 5mm DIN 912 key).
+      - MUST exceed `110.0°` (`>= 1.8x` the `60°` hex flat angle) so the user gets 2 full hex flats per stroke!
+    """
+    r_key = float(hex_key_af_mm) / 1.7320508
+    if wall_height_above_bolt_mm <= 0.05:
+        return 180.0
+    eff_w = max(0.0, float(half_width_at_rim_mm) - r_key)
+    return round(float(2.0 * np.degrees(np.arctan2(eff_w, float(wall_height_above_bolt_mm)))), 2)
+
+
+def sdf_m6_seq_bridge_flush_cbore_z0(
+    X,
+    Y,
+    Z,
+    cx: float,
+    cy: float,
+    z_plate_top: float,
+    r_bore: float = 3.35,
+    r_cbore: float = 6.70,
+    h_cbore: float = 5.20,
+    layer_h: float = 0.20,
+):
+    """
+    Support-Free (`0.00 cm^2` drooping mid-air rings!) Flush `M6` Counterbore on `Z_bed = 0` (`bottom of baseplates/wedges`):
+      - Sinks an `ISO 7380 M6` Button Head (`k = 3.30 mm, d_k = 10.50 mm`) + `ISO 7089 M6` Flat Washer (`t = 1.60 mm, OD = 12.00 mm`)
+        `100%` sub-flush (`5.20 mm` deep, `Ø13.40 mm` diameter) so the plate NEVER rocks on protruding screw heads!
+      - Uses a 2-Stage Prusa Sequential-Bridge Transition above `Z = h_cbore`:
+          1. `Z in [0, h_cbore]`: full `Ø13.40 mm` circular counterbore.
+          2. `Z in [h_cbore, h_cbore + 2*layer_h]`: straight chord bridge along `X` (`|Y - cy| <= r_bore`, `|X - cx| <= r_cbore`).
+          3. `Z in [h_cbore + 2*layer_h, h_cbore + 4*layer_h]`: straight chord square (`|X - cx| <= r_bore`, `|Y - cy| <= r_bore`).
+          4. `Z > h_cbore + 4*layer_h`: true `Ø6.70 mm` circular `M6` clearance bore!
+    """
+    dx = np.abs(X - cx)
+    dy = np.abs(Y - cy)
+    r = np.hypot(dx, dy)
+    d_cb = np.maximum(r - r_cbore, np.maximum(-1.0 - Z, Z - h_cbore))
+    d_br1 = np.maximum(np.maximum(dx - r_cbore, dy - r_bore), np.maximum(h_cbore - 0.05 - Z, Z - (h_cbore + 2.0 * layer_h)))
+    d_br2 = np.maximum(np.maximum(dx - r_bore, dy - r_bore), np.maximum(h_cbore + 2.0 * layer_h - 0.05 - Z, Z - (h_cbore + 4.0 * layer_h)))
+    d_shaft = np.maximum(r - r_bore, np.maximum(h_cbore + 4.0 * layer_h - 0.05 - Z, Z - (z_plate_top + 1.5)))
+    return sdf_union(d_cb, d_br1, d_br2, d_shaft)
+
+
+def sdf_v12_5_bolt_action_amphitheater_trench_x(
+    X,
+    Y,
+    Z,
+    yc: float,
+    zc: float,
+    z_top_open: float,
+    x_web_face: float = 11.50,
+    x_outer_end: float = 63.50,
+    bolt_len_mm: float = 35.0,
+    r_bore: float = 3.35,
+    r_washer_spotface: float = 6.60,
+):
+    """
+    V12.5 (`Law 29`) Ergonomic `M6` Bolt-Action Trench + `128°` Wrench-Swing Amphitheater + `360°` Axial Speed-Keyway:
+      1. `Ø6.70 mm` (`r = 3.35 mm`) `45°` Teardrop-Crowned Horizontal Bore + `0.55 mm × 45°` Micro Under-Head Fillet Relief
+         (`NEVER` a wide `45°` splitting cone under flat-bearing button/cap screws!).
+      2. `Ø13.20 mm` (`r = 6.60 mm`) Coaxial Flat `180°` Washer-Ready Spotface (`clears Ø10.50 mm ISO 7380 button heads AND
+         Ø12.00 mm ISO 7089 M6 flat washers + DIN 127 split lock washers with +0.60 mm radial margin!`).
+      3. `128°` Flared Wrench-Swing Amphitheater (`X in [x_web_face + 1.8 .. x_web_face + 37.5]`):
+         Above `zc + 1.4 mm`, the side walls flare outward at `62°` from vertical (`dy <= 5.2 + 1.88 * max(0, Z - (zc + 1.4))`),
+         giving BOTH `4.0 mm` (`ISO 7380`) and `5.0 mm` (`DIN 912`) L-wrenches **`126°–132°` of unobstructed short-arm swing**
+         (`> 2 full 60° hex flats per stroke` vs `53.8°` in straight-walled trenches!).
+      4. `360°` Open-End Axial Speed-Keyway (`X >= x_trench_end` through `x_outer_end + 2 mm`):
+         Cuts a `7.8 mm`-wide open-top U-slot (`dy <= 3.90 mm`, `Z >= zc - 3.40 mm`) straight through the outer end wall so
+         the `70–85 mm` LONG ARM of the L-wrench (or a hex bit driver) slides straight in along `0°` from outside the mold
+         for continuous `360°` 3-second spin-down!
+    """
+    dy = np.abs(Y - yc)
+    dz = Z - zc
+
+    # 1. Teardrop M6 bore (`x in [-0.6, x_web_face + 0.2]`) with micro `0.55 mm` under-head fillet relief (`NO wide cone!` ):
+    d_cyl = np.hypot(dy, dz) - r_bore
+    d_cap = np.maximum((dy + dz - r_bore * 1.41421356) * 0.70710678, np.maximum(-dz, dy - r_bore))
+    d_rad = np.minimum(d_cyl, d_cap)
+    # 1.2 mm lead-in at X = 0 seam entry; STRICT `0.55 mm` micro fillet-relief at `x_web_face` under-head bearing wall!
+    d_rad = np.minimum(d_rad, (d_rad + (X - (-0.60)) - 1.20) * 0.70710678)
+    d_rad = np.minimum(d_rad, (d_rad + (x_web_face - X) - 0.55) * 0.70710678)
+    bore = np.maximum(d_rad, np.maximum(-0.60 - X, X - (x_web_face + 0.20)))
+
+    # 2. Full-length flat screw-drop runway (`X in [x_web_face, x_trench_end]`, `>= bolt_len + washer + head + 5.5 mm`):
+    x_trench_end = max(x_web_face + bolt_len_mm + 13.0, x_outer_end - 4.0)
+    d_sf_rad = np.where(Z <= zc, np.hypot(dy, dz) - r_washer_spotface, dy - r_washer_spotface)
+    spotface = np.maximum(d_sf_rad, np.maximum(x_web_face - X, X - (x_web_face + 15.0)))
+
+    trench_base = np.maximum(
+        np.maximum(dy - 7.60, (zc - 6.60) - Z),
+        np.maximum(x_web_face - X, X - x_trench_end),
+    )
+
+    # 3. `128°` Flared Wrench-Swing Amphitheater (`X in [x_web_face + 1.8, x_web_face + 37.5]`):
+    # Smoothly tapers along X at `45°` at both ends (`x_web_face + 1.8` and `x_web_face + 37.5`) so `0` sharp corners!
+    x_a0 = x_web_face + 1.60
+    x_a1 = min(x_trench_end - 1.0, x_web_face + 38.0)
+    end_env = np.minimum(np.maximum(0.0, X - x_a0), np.maximum(0.0, x_a1 - X))
+    flare_w = np.minimum(1.88 * np.maximum(0.0, Z - (zc + 1.20)), 0.95 * end_env)
+    amphitheater = np.maximum(
+        np.maximum(dy - (6.80 + flare_w), (zc + 1.00) - Z),
+        np.maximum(x_a0 - X, X - x_a1),
+    )
+
+    # 4. Open-End `360°` Axial Speed-Keyway (`through outer end wall `x_trench_end - 1.0 .. x_outer_end + 3.0`!):
+    keyway_floor = np.where(Z <= zc, np.hypot(dy, dz) - 3.90, dy - 3.90)
+    speed_keyway = np.maximum(keyway_floor, np.maximum((x_trench_end - 1.0) - X, X - (x_outer_end + 3.0)))
+
+    # 5. Finger / tip pickup groove along trench floor:
+    pickup = sdf_box(X, Y, Z, x_web_face + 6.5, x_trench_end - 1.5, yc - 2.5, yc + 2.5, zc - 8.2, zc - 5.0, r=0.8)
+
+    return sdf_union(bore, spotface, trench_base, amphitheater, speed_keyway, pickup)

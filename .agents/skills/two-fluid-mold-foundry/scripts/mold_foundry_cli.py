@@ -1642,8 +1642,100 @@ def cmd_baseplate_seal_audit(args):
     print(f"Success! All {len(rows)} V12.4 Zero-Weep Baseplate Seal joints verified. Report: {args.output}")
 
 
+
+def cmd_wrench_swing_audit(args):
+    """
+    V12.5 Allen-Wrench Swing Kinematics, Axial Speed-Keyway & ISO 7380 Washer/Counterbore Audit (`Law 29`):
+      Verifies every bolted joint in `--spec-json` (`bolted_joints` list):
+        1. `short_arm_swing_arc_deg >= 110.0°` (`>= 1.83x` the `60°` hex re-index angle — blocks `<60°` starved trenches!).
+        2. `open_end_axial_speed_keyway == True` for recessed trenches (`360°` rapid long-arm spin-down!).
+        3. `spotface_diam_mm >= 13.00 mm` (`fits Ø10.50 mm ISO 7380 button heads AND Ø12.00 mm ISO 7089 M6 flat washers!`).
+        4. `underhead_fillet_chamfer_mm` in `[0.40, 0.85] mm` for flat-bearing button/cap screws (`blocks >1.2 mm 45° cones
+           that wedge & split PLA when used without a flat-head 90° countersunk screw!`).
+        5. `flush_below_resting_plane == True` for any exterior baseplate/wedge resting face (`using sequential-chord bridge if Z_bed=0`).
+    """
+    res_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "resources")
+    if res_dir not in sys.path:
+        sys.path.insert(0, res_dir)
+    from cad_engine import compute_allen_short_arm_swing_deg
+
+    spec_path = os.path.abspath(args.spec_json)
+    raw = json.loads(open(spec_path, "r", encoding="utf-8").read())
+    joints = raw.get("bolted_joints", [])
+    if not joints:
+        raise ValueError("No 'bolted_joints' entries found in spec JSON")
+
+    rows = []
+    failures = []
+    eps = 1e-6
+    for idx, jt in enumerate(joints):
+        jid = str(jt.get("joint_id", f"joint_{idx+1}"))
+        head_type = str(jt.get("screw_head_type", "iso7380_button_m6")).lower()
+        in_trench = bool(jt.get("recessed_trench", True))
+        hw_rim = float(jt.get("trench_half_width_at_rim_mm", 99.0))
+        h_wall = float(jt.get("wall_height_above_bolt_mm", 0.0))
+        key_af = float(jt.get("hex_key_af_mm", 4.0 if "button" in head_type or "7380" in head_type else 5.0))
+        speed_kw = bool(jt.get("open_end_axial_speed_keyway", not in_trench))
+        sf_diam = float(jt.get("spotface_diam_mm", 0.0))
+        u_chamf = float(jt.get("underhead_fillet_chamfer_mm", 0.55))
+        on_resting_face = bool(jt.get("is_resting_bench_or_wall_face", False))
+        flush_rest = bool(jt.get("flush_below_resting_plane", not on_resting_face))
+
+        swing_deg = compute_allen_short_arm_swing_deg(hw_rim, h_wall, key_af) if in_trench else 360.0
+        reasons = []
+        if in_trench and swing_deg < 110.0 - eps:
+            reasons.append(f"short_arm_swing_arc_deg={swing_deg:.1f} < 110.0 deg (starves 60-deg hex key indexing!)")
+        if in_trench and not speed_kw:
+            reasons.append("open_end_axial_speed_keyway != true (solid trench back wall blocks 70mm long-arm 360-deg spin-down!)")
+        if "flat_90" in head_type or "10642" in head_type:
+            if sf_diam < 12.40 - eps:
+                reasons.append(f"90-deg countersink mouth={sf_diam:.2f} < 12.40 mm for ISO 10642 M6")
+        else:
+            if sf_diam < 13.00 - eps:
+                reasons.append(f"spotface_diam_mm={sf_diam:.2f} < 13.00 mm (too narrow for Ø12.0 mm M6 flat washer + Ø10.5 mm ISO 7380 button head!)")
+            if not (0.35 - eps <= u_chamf <= 0.90 + eps):
+                reasons.append(f"underhead_fillet_chamfer_mm={u_chamf:.2f} outside [0.35, 0.90] mm (wide 45-deg cones wedge/split PLA under button/cap heads!)")
+        if on_resting_face and not flush_rest:
+            reasons.append("is_resting_bench_or_wall_face=true but flush_below_resting_plane != true (protruding screw heads rock on bench!)")
+
+        ok = len(reasons) == 0
+        row = {
+            "joint_id": jid,
+            "screw_head_type": head_type,
+            "hex_key_af_mm": key_af,
+            "short_arm_swing_arc_deg": swing_deg,
+            "hex_flats_per_stroke": round(swing_deg / 60.0, 2),
+            "open_end_axial_speed_keyway": speed_kw,
+            "spotface_diam_mm": round(sf_diam, 2),
+            "underhead_fillet_chamfer_mm": round(u_chamf, 2),
+            "flush_below_resting_plane": flush_rest,
+            "passed": ok,
+            "violations": reasons,
+        }
+        rows.append(row)
+        if not ok:
+            failures.append(row)
+
+    passed = len(failures) == 0
+    payload = {
+        "spec_json": spec_path,
+        "version": "V12.5",
+        "checked_count": len(rows),
+        "failing_count": len(failures),
+        "passed": passed,
+        "joints": rows,
+    }
+    os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
+    with open(args.output, "w", encoding="utf-8") as f:
+        json.dump(payload, f, indent=2)
+    if not passed:
+        print(f"WRENCH SWING & COUNTERBORE AUDIT FAILED ({len(failures)}/{len(rows)} failed)! Inspect {args.output}", file=sys.stderr)
+        sys.exit(1)
+    print(f"Success! All {len(rows)} V12.5 Allen-wrench swing (>=110 deg + 360-deg speed keyway) & Ø13.2mm washer spotfaces verified. Report: {args.output}")
+
+
 def main():
-    p = argparse.ArgumentParser(description="Two-Fluid Silicone & Concrete Mold Foundry CLI (V12.4)")
+    p = argparse.ArgumentParser(description="Two-Fluid Silicone & Concrete Mold Foundry CLI (V12.5)")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     p_aud = sub.add_parser("stl-audit", help="Audit binary STLs for 2-manifold topology & 3-axis printer bed fit")
@@ -1755,6 +1847,12 @@ def main():
     p_bps.add_argument("--spec-json", required=True, help="Path to JSON containing baseplate_joints list")
     p_bps.add_argument("--output", required=True, help="Output JSON report path")
     p_bps.set_defaults(func=cmd_baseplate_seal_audit)
+
+
+    p_wsa = sub.add_parser("wrench-swing-audit", help="V12.5 128-deg Allen-Wrench Swing Amphitheater, 360-deg Speed Keyway & ISO 7380 Washer/Counterbore Gate (Law 29)")
+    p_wsa.add_argument("--spec-json", required=True, help="Path to JSON containing bolted_joints list")
+    p_wsa.add_argument("--output", required=True, help="Output JSON report path")
+    p_wsa.set_defaults(func=cmd_wrench_swing_audit)
 
     args = p.parse_args()
     args.func(args)

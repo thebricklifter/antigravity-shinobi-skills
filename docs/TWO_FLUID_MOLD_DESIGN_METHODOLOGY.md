@@ -319,9 +319,17 @@ flowchart TD
   5. **`360°` Corbeled `+3.50 mm` Outer "Bathtub" Containment Skirt:** Cradles and hoop-locks split mold halves inside an uphill outer containment tray (`0.00 cm²` overhang above `R = 18 mm` anti-lift bed corners).
   6. **Uniform `<= 105 mm` Octagonal Bolt Spacing + `<= 16 mm` Bottom Cross-Seam Lever:** Mid-span side-wall `M6` bolts cut `176 mm` spans to `88.2 mm` (`8×` less beam deflection) while a lowered horizontal `X = 0` bolt pinches the bottom `T`-junction shut.
 
+### 7. `V12.5` `131°` Allen-Wrench Swing Amphitheater, `360°` Speed-Keyway & `ISO 7380` Button-Head / `Ø12 mm` Washer Standard (`Law 29`)
+
+- **Why Straight-Walled Screw Trenches Starve Hex Keys (`53.8° < 60°`):** An `ISO 7380 M6` button-head screw uses a `4.0 mm` L-wrench (`r_key = 2.31 mm`). Inside a `±7.4 mm` straight-walled trench `10 mm` deep, total swing is `2 * atan(5.09 / 10.0) = 53.8° < 60°` (unable to re-index to the next hex flat!).
+- **Mandatory `Law 29` Geometry (`sdf_v12_5_bolt_action_amphitheater_trench_x` + `wrench-swing-audit`):**
+  1. **`>= 110°` (`131.6°`) Flared Wrench-Swing Amphitheater (`62°` side-wall bevels above `Z_bolt + 1.2 mm`):** Gives `> 2` full `60°` hex flats per stroke in high-torque short-arm mode.
+  2. **Open-End `360°` Axial Speed-Keyway (`7.8 mm` U-slot through outer end wall):** Allows the `70–85 mm` long arm of the L-wrench (or a hex bit driver) to enter axially along `0°` for `3`-second `360°` continuous spin-down.
+  3. **`Ø13.20 mm` Flat `180°` Washer-Ready Spotface + `0.55 mm` Under-Head Fillet Relief (`NEVER` a wide `45°` splitting cone under button/cap heads!):** Seats both `Ø10.50 mm` `ISO 7380` button heads and `Ø12.00 mm` `ISO 7089` `M6` flat washers + `DIN 127` split lock washers dead-flat, using `sdf_m6_seq_bridge_flush_cbore_z0` (`Ø13.4 × 5.2 mm` 2-stage bridged counterbore) on `Z_bed = 0` resting faces so molds never rock on screw heads.
+
 ---
 
-## 7. Future Horizon: 3D Anastomosing Gothic & Botanical Vine-Tracery Space-Frames (`Law 25`)
+## 8. Future Horizon: 3D Anastomosing Gothic & Botanical Vine-Tracery Space-Frames (`Law 25`)
 
 The North-Star creative evolution of the Two-Fluid Mold Foundry lifts the spindly, arching, diverging-and-reconnecting language of Gothic stained-glass tracery out of a flat 2D wall plane into **full 3D space**—branching outward like trees or climbing vines, curving around suspended lanterns, vessels, or sculptures, and re-fusing overhead into **high-genus ($g \gg 1$) 3D stone space-frames**.
 
