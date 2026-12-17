@@ -33,3 +33,9 @@ slicer_ready_*/
 cad_and_molds/
 models_stl/
 models_obj/
+york_minster_lego_catalog.json
+
+# Allow curated ready-to-slice canonical STL runs in examples/two-fluid-mold-foundry/stl_runs/
+!examples/two-fluid-mold-foundry/stl_runs/
+!examples/two-fluid-mold-foundry/stl_runs/**
+!examples/two-fluid-mold-foundry/stl_runs/**/*.stl
