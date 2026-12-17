@@ -1,11 +1,15 @@
-# The Two-Fluid Mold Foundry Methodology (`V12`)
+# The Two-Fluid Mold Foundry Methodology (`V12.5` — Complete 29-Law Specification)
 
 > **End-to-End Computational CAD, Multi-State Physics Verification, Zero-Support & Zero-Corner-Lift FDM Slicing, Leak-Stop Labyrinth Tooling, One-Handed Captive `M6` Ergonomics, Two-Fluid Silicone/GFRC Casting, and Interactive Visual Instruction Methodology**
 >
 > **Associated Antigravity Skills:**
-> - [`two-fluid-mold-foundry`](../.agents/skills/two-fluid-mold-foundry/SKILL.md) — Parametric SDF CAD, `V11C` Spectral Null-Space QEM meshing, 3-piece orthogonal strip-away molds, `V12` wide-mouth `40–45°` laminar pour funnels & Saddle vents, corner anti-lift mouse-ear baseplates, round bead-and-cove labyrinth seals, `10.55 mm` gravity-cradled one-handed captive `M6` hex garages with full bolt pass-through, `Law 25` 3D anastomosing vine-tracery space-frames, `ergonomics-audit` / `bundle-audit` / `buoyancy` / `mix-recipe` CLIs, and **25 Foundry Laws**.
+> - [`two-fluid-mold-foundry`](../.agents/skills/two-fluid-mold-foundry/SKILL.md) — Parametric SDF CAD, `V11C` Spectral Null-Space QEM meshing, 3-piece orthogonal strip-away molds, `V12` wide-mouth `40–45°` laminar pour funnels & Saddle vents, corner anti-lift mouse-ear baseplates, round bead-and-cove labyrinth seals, `10.55 mm` gravity-cradled one-handed captive `M6` hex garages with full bolt pass-through, `Law 25` 3D anastomosing vine-tracery space-frames, `ergonomics-audit` / `bundle-audit` / `buoyancy` / `mix-recipe` CLIs, and **29 Non-Negotiable Foundry Laws (`V12.5`)**.
 > - [`architectural-solar-lighting`](../.agents/skills/architectural-solar-lighting/SKILL.md) — 5-layer exterior rainwater/condensation shedding, parabolic Matte-White integrating reflectors, zero-sliver stained-glass sizing, and winter solar power budgets.
 > - [`webgl-cad-turntable-studio`](../.agents/skills/webgl-cad-turntable-studio/SKILL.md) — Zero-CDN WebGL2 360° exploded/flip turntables, headless `jsc-verify`, `2×`-SSAA binary `.stl` macro proof rasters, and `0 px`-error orthographic IKEA manual callout projection.
+
+> 🚀 **New User / New Device Quickstart & Ready-to-Slice `.STL`s:**
+> - **[Operator Quickstart & Antigravity Co-Engineering Guide (`ANTIGRAVITY_CONCRETE_FOUNDRY_OPERATOR_GUIDE.md`)](ANTIGRAVITY_CONCRETE_FOUNDRY_OPERATOR_GUIDE.md)** — 60-second setup, exact prompts to operate Antigravity like our live studio, PrusaSlicer settings, and shop-floor silicone/GFRC pouring manual.
+> - **[Grand-Scheme Assembly Atlas & All `23` Ready-to-Slice `.STL` Runs (`../examples/two-fluid-mold-foundry/stl_runs/README.md`)](../examples/two-fluid-mold-foundry/stl_runs/README.md)** — Wave 1 (`01–06 + Pass-4 06B`), Wave 2 (`01–11_Batch2` with stamped IDs), and Fastener/Seal R&D coupons.
 
 ---
 
@@ -278,9 +282,9 @@ flowchart TD
 | **`Gen-2` Concrete (`07_Batch2`)** | `104 × 58 mm` (`6,032 mm²`) wide scoop hopper + **`21.15 mm` unpinched throat** + `56°` slick chute bridging over rubber boot shelf (`stops 11 mm above screed`) | Accommodates coarse sand + `12–19 mm` chopped AR glass fibers without bridging; paired with **`9.0 mm` anti-slide vibration toe-stop** on `06_Batch2` `20°` Tilt Wedge | Enforced whenever `fluid_type == "concrete"` (`min_dim >= 50 mm`, `area >= 5,000 mm²`, `throat >= 18 mm`) |
 
 ### 2. Why Short Recessed Screw Cutouts Jam — and the `0°` Bolt-Action Screw Trench Law (`Law 24B`, `V12.2`)
-- **Exact Rigid-Body Jam Kinematics:** An `M6 × 35 mm` socket-head cap screw has total rigid length $L_{	ext{total}} = L_{	ext{shank}} + H_{	ext{head}} = 35.0 + 6.0 = 41.0	ext{ mm}$ (`Ø6.0 mm` shank, `Ø10.2 mm` cap head). Once its tip enters a `Ø6.80 mm` clearance hole across the `X = 0` seam by $\ell = 3.5	ext{ mm}$, maximum angular tilt is $	heta_{\max} = rctanigl((6.80 - 6.00)/3.5igr) = 12.9^\circ$, requiring $41.0 \cos 12.9^\circ = 39.96	ext{ mm}$ of axial room behind the hole mouth. A legacy `21.5 mm` pocket makes insertion physically impossible without flexing plastic or cross-threading.
+- **Exact Rigid-Body Jam Kinematics:** An `M6 × 35 mm` socket-head cap screw has total rigid length $L_{\text{total}} = L_{\text{shank}} + H_{\text{head}} = 35.0 + 6.0 = 41.0\text{ mm}$ (`Ø6.0 mm` shank, `Ø10.2 mm` cap head). Once its tip enters a `Ø6.80 mm` clearance hole across the `X = 0` seam by $\ell = 3.5\text{ mm}$, maximum angular tilt is $	heta_{\max} = \arctan\bigl((6.80 - 6.00)/3.5\bigr) = 12.9^\circ$, requiring $41.0 \cos 12.9^\circ = 39.96\text{ mm}$ of axial room behind the hole mouth. A legacy `21.5 mm` pocket makes insertion physically impossible without flexing plastic or cross-threading.
 - **`V12.2` Bolt-Action Loading Trench + Coaxial Spotface:** Whenever `screw_entry_mode == "recessed_trench"`, `ergonomics-audit` enforces:
-  $$L_{	ext{trench}} \;\ge\; L_{	ext{bolt}} + H_{	ext{head}} + 4.0	ext{ mm}$$
+  $$L_{\text{trench}} \;\ge\; L_{\text{bolt}} + H_{\text{head}} + 4.0\text{ mm}$$
   In `04_Batch2` (`Mold #2 Right Half`), all `4` `X = 0` cross-seam screw stations feature **`48.0 mm`-long (`X = +11.5 .. +59.5 mm`), `14.4 mm`-wide open bolt-action loading trenches** plus coaxial **`Ø11.3 mm` flat cap-head spotfaces** (`0` overlap voxels across `18` `0°`-flat vertical/horizontal drop poses + `26` pure `-X` slide poses!).
 
 ### 3. Zero-Fall-In Solid Axial Bearing Floors, `120°` V-Cradles & Dual `±Y` Sills (`Law 24B`, `V12.2`)
@@ -308,6 +312,8 @@ flowchart TD
   - **`CAPSTAN_ZIP_TIE_SADDLE` (`225–480 N` at `1.50× T_pull`, `25.5 mm` compact flange, `3 s` auto-thread / `0.5 s` snip):** Selected automatically for unvibrated `silicone` pours (`head <= 220 mm`) or `< 45 mm` curved multi-petal seams—wrapping `0°`-perpendicular around `R >= 5.8 mm` capstan drums with an `R >= 9.3 mm` auto-return bottom U-chute, flush tangent pawl pocket (`0°` pawl bend), `8 mm` flush-cutter snip slot, outer Anti-Pry Heel Land (`Sum M = 0`), and mandatory Round Bead-and-Cove + `45°` shear-cone registration (cinched `+1` click with pliers/tie-gun).
   - **`OUTBOARD_PARALLEL_PINCH_CLAMP` & `HYBRID_M6_ENDS_PLUS_ZIP_STITCH`:** Selected automatically when vibrated concrete meets `< 45 mm` narrow flanges or tall seam spans `> 145 mm`.
 
+![V12.3 Zero-Island 45-Degree Part ID Cartouches & Dynamic Fastener Selector](../examples/two-fluid-mold-foundry/docs/v12_3_part_id_cartouche_and_fastener_proof.png)
+
 ### 6. `V12.4` Zero-Weep Multi-Barrier Baseplate Cup, Coining Land & Elastomer/TPU Gasket Seal (`Law 28`)
 
 - **Why Silicone Leaks Through Flat 3D-Printed Baseplates:** Liquid silicone (`1,500–5,000 cP`, low surface tension `21 mN/m`) wets PLA aggressively, generating `+504 Pa` of Young–Laplace capillary suction inside `0.08 mm` layer striations on top of `~900–2,000 Pa` hydrostatic head — while chamfered split seams (`_chamf_pair` at `X = 0`) leave a `0.90 × 0.45 mm` triangular pipe straight across the flange and `>170 mm` bolt spans bow open in the middle.
@@ -319,6 +325,8 @@ flowchart TD
   5. **`360°` Corbeled `+3.50 mm` Outer "Bathtub" Containment Skirt:** Cradles and hoop-locks split mold halves inside an uphill outer containment tray (`0.00 cm²` overhang above `R = 18 mm` anti-lift bed corners).
   6. **Uniform `<= 105 mm` Octagonal Bolt Spacing + `<= 16 mm` Bottom Cross-Seam Lever:** Mid-span side-wall `M6` bolts cut `176 mm` spans to `88.2 mm` (`8×` less beam deflection) while a lowered horizontal `X = 0` bolt pinches the bottom `T`-junction shut.
 
+![V12.4 Zero-Weep Multi-Barrier Baseplate Cup, Coining Land & TPU/Vaseline Gasket Seal](../examples/two-fluid-mold-foundry/docs/v12_4_zero_weep_baseplate_seal_proof.png)
+
 ### 7. `V12.5` `131°` Allen-Wrench Swing Amphitheater, `360°` Speed-Keyway & `ISO 7380` Button-Head / `Ø12 mm` Washer Standard (`Law 29`)
 
 - **Why Straight-Walled Screw Trenches Starve Hex Keys (`53.8° < 60°`):** An `ISO 7380 M6` button-head screw uses a `4.0 mm` L-wrench (`r_key = 2.31 mm`). Inside a `±7.4 mm` straight-walled trench `10 mm` deep, total swing is `2 * atan(5.09 / 10.0) = 53.8° < 60°` (unable to re-index to the next hex flat!).
@@ -326,6 +334,8 @@ flowchart TD
   1. **`>= 110°` (`131.6°`) Flared Wrench-Swing Amphitheater (`62°` side-wall bevels above `Z_bolt + 1.2 mm`):** Gives `> 2` full `60°` hex flats per stroke in high-torque short-arm mode.
   2. **Open-End `360°` Axial Speed-Keyway (`7.8 mm` U-slot through outer end wall):** Allows the `70–85 mm` long arm of the L-wrench (or a hex bit driver) to enter axially along `0°` for `3`-second `360°` continuous spin-down.
   3. **`Ø13.20 mm` Flat `180°` Washer-Ready Spotface + `0.55 mm` Under-Head Fillet Relief (`NEVER` a wide `45°` splitting cone under button/cap heads!):** Seats both `Ø10.50 mm` `ISO 7380` button heads and `Ø12.00 mm` `ISO 7089` `M6` flat washers + `DIN 127` split lock washers dead-flat, using `sdf_m6_seq_bridge_flush_cbore_z0` (`Ø13.4 × 5.2 mm` 2-stage bridged counterbore) on `Z_bed = 0` resting faces so molds never rock on screw heads.
+
+![V12.5 131.6-Degree Allen-Wrench Amphitheater, 360-Degree Speed-Keyway & ISO 7380 Washer Spotface](../examples/two-fluid-mold-foundry/docs/v12_5_allen_swing_and_button_head_counterbore_proof.png)
 
 ---
 

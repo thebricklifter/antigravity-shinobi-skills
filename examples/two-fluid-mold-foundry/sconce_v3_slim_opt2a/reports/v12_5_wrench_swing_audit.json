@@ -1,0 +1,35 @@
+{
+  "spec_json": "./v12_5_wrench_swing_spec.json",
+  "version": "V12.5",
+  "checked_count": 2,
+  "failing_count": 0,
+  "passed": true,
+  "joints": [
+    {
+      "joint_id": "V12_5_Amphitheater_M6_ButtonHead_Plus_12mm_Washer",
+      "screw_head_type": "iso7380_button_m6",
+      "hex_key_af_mm": 4.0,
+      "short_arm_swing_arc_deg": 129.05,
+      "hex_flats_per_stroke": 2.15,
+      "open_end_axial_speed_keyway": true,
+      "spotface_diam_mm": 13.2,
+      "underhead_fillet_chamfer_mm": 0.55,
+      "flush_below_resting_plane": true,
+      "passed": true,
+      "violations": []
+    },
+    {
+      "joint_id": "V12_5_Baseplate_Z0_SequentialBridge_Flush_Counterbore",
+      "screw_head_type": "iso7380_button_m6",
+      "hex_key_af_mm": 4.0,
+      "short_arm_swing_arc_deg": 360.0,
+      "hex_flats_per_stroke": 6.0,
+      "open_end_axial_speed_keyway": true,
+      "spotface_diam_mm": 13.4,
+      "underhead_fillet_chamfer_mm": 0.55,
+      "flush_below_resting_plane": true,
+      "passed": true,
+      "violations": []
+    }
+  ]
+}

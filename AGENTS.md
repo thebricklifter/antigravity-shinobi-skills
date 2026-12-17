@@ -1,0 +1,50 @@
+# Antigravity Continuation & Foundry Rules (`Option 2A V3 Slim` & Two-Fluid Mold Foundry `V12.5`)
+
+> **AUTOMATIC HANDOFF MEMORY FOR ANY NEW DEVICE / CONVERSATION:**
+> Opening this repository in Google Antigravity automatically loads this file so you can **pick up right where we left off** without re-explaining the hardware, printer beds, active print waves, or the 29 Foundry Laws.
+
+---
+
+## 1. First-Run Setup on a New Device
+If you just cloned this repository onto a new machine, run:
+```bash
+make setup
+```
+This installs all **19 Shinobi & Foundry skills** (`.agents/skills/*`) into `~/.gemini/config/skills/` and runs a 5-second verification across `mold_foundry_cli.py`, `cad_studio_cli.py`, and the ready-to-slice `.STL` archives.
+- **Full Operator & Co-Engineering Guide:** [`docs/ANTIGRAVITY_CONCRETE_FOUNDRY_OPERATOR_GUIDE.md`](docs/ANTIGRAVITY_CONCRETE_FOUNDRY_OPERATOR_GUIDE.md)
+- **Master 29-Law Methodology (`V12.5`):** [`docs/TWO_FLUID_MOLD_DESIGN_METHODOLOGY.md`](docs/TWO_FLUID_MOLD_DESIGN_METHODOLOGY.md)
+- **Grand-Scheme Assembly Atlas & All `23` `.STL` Runs:** [`examples/two-fluid-mold-foundry/stl_runs/README.md`](examples/two-fluid-mold-foundry/stl_runs/README.md)
+
+---
+
+## 2. Live Project State — What We Have Built & Printed So Far (`Option 2A V3 Slim` Solar Concrete Sconce)
+
+### Target Product
+An outdoor architectural **Matte-Black AR-GFRC Cast-Concrete Stained-Glass Solar Wall Sconce** (`186 × 78 × 168 mm` parallel-offset Gothic vault, `17.2–18.7 mm` uniform stone wall, 5-layer rainwater shedding, indirect Matte-White parabolic COB LED reflector, French-cleat wall mount), cast via **Two-Fluid Tooling** (`3D-Printed PLA → Shore 25A–30A Platinum Silicone Liner & Collapsible Core Boot → w/c = 0.32 AR-GFRC Concrete` so wet concrete touches `100%` silicone and `0%` rigid plastic).
+
+### Print Wave Status & Immutability Boundaries (`Dual-Horizon Protocol`)
+1. **Wave 1 — Stage-1A Outer Silicone Mold (`examples/two-fluid-mold-foundry/stl_runs/01_wave1_stage1a_outer_silicone_mold/`, `7` PLA `.STL`s) — ✅ PRINTED & FROZEN:**
+   - `01` Positive Master, `02` Outer Mother Baseplate, `03` Left Wing, `04` Right Wing, `05` Stepped Ejector Plugs (`×2`), `06` Dual-Pin Ejector Press Stand, and `06B_PASS4` Wide-Open Silicone Cascade Funnel (`18.45 mm` unpinched throat).
+   - **Rule:** NEVER modify mating interfaces of Wave-1 `01–06` (`02 + 03 + 04` are reused in Stage-2 Concrete casting via `11_Batch2` retro-fit clamps!).
+2. **Wave 2 — `Batch 2` Inner Core Boot, Concrete Pour Tools, `PETG` Sconce Hardware & Clamp Kit (`examples/two-fluid-mold-foundry/stl_runs/02_wave2_batch2_v12_3_stamped_production/`, `11` `.STL`s) — 🚀 IN ACTIVE PRODUCTION (`V12.3` FROZEN):**
+   - Physically stamped with `V12.3` zero-island `45°` Part ID Cartouches (`<·> 01..05` Mold #2 PLA; `▲ 06..07` Concrete Wedge & `21.15 mm` Hopper PLA; `✦•• 08..10` Outdoor Sconce `PETG`; `>< 11` `12`-Jaw Wave-1 Clamp Upgrade Kit PLA).
+   - `01_Batch2` is printed; `02_Batch2` & `03_Batch2` are printed/printing on the Prusa MK4; `04_Batch2`–`11_Batch2` match `01–03` `100%`. **Do NOT alter `Batch 2` mating coordinates (`Y = 12 & 36 mm` cross-bolts, `z_rib = 6.5 & 161.5 mm`, `±100.6 / ±113.5 mm` dual saddle ears) unless starting a separate clean-sheet `V5` or new product!**
+3. **Bench R&D Coupons & Next-Gen Standards (`examples/two-fluid-mold-foundry/stl_runs/03_bench_rd_fastener_and_amphitheater_coupons/`, `5` `.STL`s) — ✅ BENCH-TESTED & CODIFIED FOR ALL FUTURE BUILDS:**
+   - Prusa MK4 `25`-minute Dual-System Seam Test Rig (`0°` `M6` Bolt Trench + `120°` Nut V-Cradle vs. Self-Threading `R = 5.8 mm` Capstan Zip-Tie Saddle) printed & tested on bench -> directly inspired **Laws 26–29 (`V12.3–V12.5`)**!
+
+---
+
+## 3. Shop Printers, Hardware Kit & Mandatory Design Rules (`Laws 1–29`)
+
+Whenever generating or modifying **any** new mold, funnel, clamp, or cast-concrete part in this workspace:
+1. **Printers & Slicing:** Target **Prusa MK4 (`250 × 210 × 220 mm`)** and **Prusa MK3S+ (`250 × 210 × 210 mm`)**, `0.4 mm` nozzle, pre-oriented flat on `Z_bed = 0` with **`Supports: None`** (`verified by stl-audit & slicer-overhang-audit`).
+2. **Standard Shop Fastener Kit:**
+   - **`ISO 7380 M6` Black-Oxide Button-Head Socket Screws** (`d_k = 10.50 mm` domed head, `k = 3.30 mm` tall, **`4.0 mm` Allen L-key** `25 × 70 mm`, lengths `8, 12, 16, 20, 25, 30, 35, 40 mm`) + **`ISO 7089 M6` Flat Washers (`Ø12.00 × 1.60 mm`)** + **Plain `ISO 4032 M6` Hex Nuts (`10.0 mm` AF × `5.2 mm`)** *(avoid Nyloc nuts inside printed captive pockets; skip split lock washers against bare PLA)*.
+3. **Mandatory `V12.1–V12.5` Bench-Hardened Laws (Enforced Automatically by `mold_foundry_cli.py`):**
+   - **Dedicated Funnels (`Law 22`):** Unpinched insert-deck cascade funnels (`>= 16.5 mm` throat + rear waterfall apron) for silicone; wide-aperture (`>= 50 mm` mouth, `>= 18–21 mm` throat) hoppers + `9 mm` tilt-wedge vibration toe-stop for chunky AR-GFRC concrete (`ergonomics-audit`).
+   - **Zero-Fall Captive `M6` V-Cradles & `0°` Bolt-Action Trenches (`Law 24B`):** Solid axial push-bearing floors (`nut can NEVER fall into cavity`), `120°` hex V-cradles (`<= 0.35 mm` eccentricity, sills outside `5.774 mm` nut corners), and `L_trench >= L_bolt + H_head + 4 mm`.
+   - **Standardized Zero-Island `45°` Part ID Cartouches (`Law 26` — `id-audit --require-stl`):** Auto-stamp every `.STL` above `Z_bed >= 2.5 mm` on dry exterior faces with right-handed `[FAMILY TOTEM] [STENCIL #] [ARROW]` (`n_comp == 1` zero floating islands, `0.00 cm²` overhang; `••` tactile dots on `PETG`).
+   - **Dynamic Seam Fastener Selection (`Law 27` — `fastener-select`):** Choose dynamically between `M6_BOLT_TRENCH_V_CRADLE` (concrete/vibrated/buoyancy/high-cycle) and `CAPSTAN_ZIP_TIE_SADDLE` (`1.50× T_pull` around `R >= 5.8 mm` capstan drums in `25.5 mm` compact flanges for unvibrated silicone & curved petals).
+   - **Zero-Weep Multi-Barrier Baseplates (`Law 28` — `baseplate-seal-audit`):** Zero `X = 0` bottom split-chamfer gutter (`sdf_dry_only_split_chamfer`), `3.2 mm` raised inner coining land (`+0.20 mm` flange relief), `45°` Gibbs capillary-break moat + `2.00 mm` uphill bead, `2.15 × 1.35 mm` `Ø1.75 mm` TPU / `Ø2.0 mm` O-ring / Vaseline gasket channel, `360°` `+3.50 mm` corbeled Bathtub containment skirt, and `<= 105 mm` (`88.2 mm`) perimeter bolt spacing.
+   - **`131.6°` Allen-Wrench Amphitheater & `Ø13.20 mm` Washer Seat (`Law 29` — `wrench-swing-audit`):** Flare trench side walls `>= 60°` above `Z_bolt + 1.2 mm` (`>= 110°` swing = `2+` hex flats/stroke), cut an open **`7.8 mm` axial speed-keyway** through the outer end wall (`360°` long-arm spin-down), provide **`Ø13.20 mm` flat `180°` washer-ready spotfaces** + **`0.55 mm` micro fillet relief** (`NEVER` wide `45°` cones under button/cap heads!), and sink resting-face bolts inside `Z_bed = 0` sequential-chord-bridged flush counterbores (`sdf_m6_seq_bridge_flush_cbore_z0`).
+   - **Visual Verification (`webgl-cad-turntable-studio` + `sexy-jutsu`):** Verify interactive WebGL2 studios via `cad_studio_cli.py jsc-verify` (`full seal/trench/nut fidelity, zero box-proxy omissions`) and inspect every rendered proof plate multimodally before delivery.

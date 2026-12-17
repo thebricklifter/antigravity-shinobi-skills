@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>V12.5 Law 29 — Allen-Wrench Amphitheater &amp; 360° Speed-Keyway Kinematics</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+  <div class="py-1.5 space-y-2 min-w-0">
+    <!-- Single Compact Control Row (<= 38px) -->
+    <div class="flex flex-wrap items-center justify-between gap-x-2.5 gap-y-1.5 pb-1.5 border-b border-[var(--card-border)] text-xs">
+      <div class="flex items-center gap-2 min-w-0">
+        <button id="btnPlay" type="button" class="px-2.5 py-1 rounded font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">
+          ⏸ Pause
+        </button>
+        <input id="scrub" type="range" min="0" max="1000" value="0" class="w-24 sm:w-32 accent-[var(--primary)]" />
+        <span id="phaseBadge" class="font-mono tabular-nums text-[var(--foreground)] truncate">1 · 0° Drop-In</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btnMode" type="button" class="px-2.5 py-1 rounded border border-[var(--card-border)] bg-[var(--card)] text-[var(--foreground)] font-medium hover:opacity-90">
+          Mode: V12.5 (131.6° + 360° Keyway)
+        </button>
+        <label class="flex items-center gap-1 text-[var(--muted-foreground)] cursor-pointer">
+          <input id="chkCut" type="checkbox" class="accent-[var(--primary)]" />
+          Cutaway
+        </label>
+      </div>
+    </div>
+
+    <!-- Compact Dual-Viewport Row: 3D WebGL2 CAD (Left) + Synced 2D Protractor & Seat Cross-Section (Right) -->
+    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-stretch min-w-0">
+      <div class="sm:col-span-8 relative rounded border border-[var(--card-border)] overflow-hidden">
+        <canvas id="glCanvas" width="580" height="350" class="w-full block cursor-grab active:cursor-grabbing" style="height:350px;"></canvas>
+        <div id="hud3d" class="pointer-events-none absolute left-2 top-2 px-2 py-0.5 rounded text-xs font-mono bg-[var(--card)]/85 border border-[var(--card-border)] text-[var(--foreground)]">
+          Drag to orbit · Scroll to zoom
+        </div>
+      </div>
+      <div class="sm:col-span-4 rounded border border-[var(--card-border)] overflow-hidden">
+        <canvas id="hudCanvas" width="290" height="350" class="w-full block" style="height:350px;"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    // =========================================================================
+    // 1. COMPACT 256-CASE MARCHING CUBES + 2-PASS ANALYTICAL NEWTON SNAP
+    // =========================================================================
+    const EDGE_V = [
+      [0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]
+    ];
+    const C_OFF = [
+      [0,0,0],[1,0,0],[1,1,0],[0,1,0],[0,0,1],[1,0,1],[1,1,1],[0,1,1]
+    ];
+
+    // Dual-contouring / surface-nets topological quad-on-grid-edges extractor + 2-pass analytical Newton snap:
+    // Guarantees closed 2-manifold smooth meshes with zero lookup-table bloat and CNC-smooth holes!
+    function extractSmoothSdfMesh(sdfFn, bmin, bmax, pitch) {
+      const nx = Math.max(4, Math.ceil((bmax[0] - bmin[0]) / pitch));
+      const ny = Math.max(4, Math.ceil((bmax[1] - bmin[1]) / pitch));
+      const nz = Math.max(4, Math.ceil((bmax[2] - bmin[2]) / pitch));
+      const dx = (bmax[0] - bmin[0]) / nx;
+      const dy = (bmax[1] - bmin[1]) / ny;
+      const dz = (bmax[2] - bmin[2]) / nz;
+      const sx = nx + 1, sy = ny + 1, sz = nz + 1;
+      const vals = new Float32Array(sx * sy * sz);
+
+      function gIdx(i, j, k) { return (i * sy + j) * sz + k; }
+      for (let i = 0; i < sx; i++) {
+        const x = bmin[0] + i * dx;
+        for (let j = 0; j < sy; j++) {
+          const y = bmin[1] + j * dy;
+          for (let k = 0; k < sz; k++) {
+            vals[gIdx(i, j, k)] = sdfFn(x, y, bmin[2] + k * dz);
+          }
+        }
+      }
+
+      const cellVert = new Int32Array(nx * ny * nz);
+      cellVert.fill(-1);
+      const pos = [];
+
+      function cIdx(i, j, k) { return (i * ny + j) * nz + k; }
+
+      for (let i = 0; i < nx; i++) {
+        for (let j = 0; j < ny; j++) {
+          for (let k = 0; k < nz; k++) {
+            let mask = 0;
+            const cv = new Float32Array(8);
+            for (let c = 0; c < 8; c++) {
+              const v = vals[gIdx(i + C_OFF[c][0], j + C_OFF[c][1], k + C_OFF[c][2])];
+              cv[c] = v;
+              if (v <= 0.0) mask |= (1 << c);
+            }
+            if (mask === 0 || mask === 255) continue;
+            let cx = 0, cy = 0, cz = 0, cnt = 0;
+            for (let e = 0; e < 12; e++) {
+              const a = EDGE_V[e][0], b = EDGE_V[e][1];
+              const va = cv[a], vb = cv[b];
+              if ((va <= 0.0) !== (vb <= 0.0)) {
+                const t = va / (va - vb);
+                const x0 = bmin[0] + (i + C_OFF[a][0]) * dx;
+                const y0 = bmin[1] + (j + C_OFF[a][1]) * dy;
+                const z0 = bmin[2] + (k + C_OFF[a][2]) * dz;
+                const x1 = bmin[0] + (i + C_OFF[b][0]) * dx;
+                const y1 = bmin[1] + (j + C_OFF[b][1]) * dy;
+                const z1 = bmin[2] + (k + C_OFF[b][2]) * dz;
+                cx += x0 + t * (x1 - x0);
+                cy += y0 + t * (y1 - y0);
+                cz += z0 + t * (z1 - z0);
+                cnt++;
+              }
+            }
+            cx /= cnt; cy /= cnt; cz /= cnt;
+            // 2-Pass damped analytical Newton snap onto exact SDF = 0 isosurface
+            const eh = 0.09;
+            for (let it = 0; it < 2; it++) {
+              const f0 = sdfFn(cx, cy, cz);
+              const gx = (sdfFn(cx + eh, cy, cz) - sdfFn(cx - eh, cy, cz)) / (2 * eh);
+              const gy = (sdfFn(cx, cy + eh, cz) - sdfFn(cx, cy - eh, cz)) / (2 * eh);
+              const gz = (sdfFn(cx, cy, cz + eh) - sdfFn(cx, cy, cz - eh)) / (2 * eh);
+              const g2 = Math.max(gx * gx + gy * gy + gz * gz, 0.25);
+              const step = Math.max(-0.65 * pitch, Math.min(0.65 * pitch, -0.82 * f0 / g2));
+              cx += step * gx;
+              cy += step * gy;
+              cz += step * gz;
+            }
+            cellVert[cIdx(i, j, k)] = pos.length / 3;
+            pos.push(cx, cy, cz);
+          }
+        }
+      }
+
+      const idx = [];
+      function emitQuad(v0, v1, v2, v3, flip) {
+        if (v0 < 0 || v1 < 0 || v2 < 0 || v3 < 0) return;
+        if (!flip) {
+          idx.push(v0, v1, v2, v0, v2, v3);
+        } else {
+          idx.push(v0, v2, v1, v0, v3, v2);
+        }
+      }
+
+      // X-directed interior edges
+      for (let i = 0; i < nx; i++) {
+        for (let j = 1; j < ny; j++) {
+          for (let k = 1; k < nz; k++) {
+            const va = vals[gIdx(i, j, k)], vb = vals[gIdx(i + 1, j, k)];
+            if ((va <= 0.0) !== (vb <= 0.0)) {
+              emitQuad(
+                cellVert[cIdx(i, j - 1, k - 1)],
+                cellVert[cIdx(i, j, k - 1)],
+                cellVert[cIdx(i, j, k)],
+                cellVert[cIdx(i, j - 1, k)],
+                va > 0.0
+              );
+            }
+          }
+        }
+      }
+      // Y-directed interior edges
+      for (let i = 1; i < nx; i++) {
+        for (let j = 0; j < ny; j++) {
+          for (let k = 1; k < nz; k++) {
+            const va = vals[gIdx(i, j, k)], vb = vals[gIdx(i, j + 1, k)];
+            if ((va <= 0.0) !== (vb <= 0.0)) {
+              emitQuad(
+                cellVert[cIdx(i - 1, j, k - 1)],
+                cellVert[cIdx(i - 1, j, k)],
+                cellVert[cIdx(i, j, k)],
+                cellVert[cIdx(i, j, k - 1)],
+                va > 0.0
+              );
+            }
+          }
+        }
+      }
+      // Z-directed interior edges
+      for (let i = 1; i < nx; i++) {
+        for (let j = 1; j < ny; j++) {
+          for (let k = 0; k < nz; k++) {
+            const va = vals[gIdx(i, j, k)], vb = vals[gIdx(i, j, k + 1)];
+            if ((va <= 0.0) !== (vb <= 0.0)) {
+              emitQuad(
+                cellVert[cIdx(i - 1, j - 1, k)],
+                cellVert[cIdx(i, j - 1, k)],
+                cellVert[cIdx(i, j, k)],
+                cellVert[cIdx(i - 1, j, k)],
+                va > 0.0
+              );
+            }
+          }
+        }
+      }
+
+      const nv = pos.length / 3;
+      const nrm = new Float32Array(pos.length);
+      const ehN = 0.12;
+      for (let v = 0; v < nv; v++) {
+        const px = pos[3 * v], py = pos[3 * v + 1], pz = pos[3 * v + 2];
+        let gx = sdfFn(px + ehN, py, pz) - sdfFn(px - ehN, py, pz);
+        let gy = sdfFn(px, py + ehN, pz) - sdfFn(px, py - ehN, pz);
+        let gz = sdfFn(px, py, pz + ehN) - sdfFn(px, py, pz - ehN);
+        const gl = Math.hypot(gx, gy, gz) || 1.0;
+        nrm[3 * v] = gx / gl;
+        nrm[3 * v + 1] = gy / gl;
+        nrm[3 * v + 2] = gz / gl;
+      }
+      return { pos: new Float32Array(pos), nrm: nrm, idx: new Uint32Array(idx) };
+    }
+
+    // =========================================================================
+    // 2. EXACT SDF DEFINITIONS: LEFT V-CRADLE + RIGHT V12.5 AMPHITHEATER vs OLD
+    // =========================================================================
+    function sdfBox(x, y, z, x0, x1, y0, y1, z0, z1, r) {
+      const cx = 0.5 * (x0 + x1), cy = 0.5 * (y0 + y1), cz = 0.5 * (z0 + z1);
+      const hx = 0.5 * (x1 - x0) - r, hy = 0.5 * (y1 - y0) - r, hz = 0.5 * (z1 - z0) - r;
+      const qx = Math.abs(x - cx) - hx, qy = Math.abs(y - cy) - hy, qz = Math.abs(z - cz) - hz;
+      const out = Math.hypot(Math.max(qx, 0), Math.max(qy, 0), Math.max(qz, 0));
+      const inn = Math.min(Math.max(qx, qy, qz), 0);
+      return out + inn - r;
+    }
+
+    function teardropBoreX(x, y, z, zc, r, xLo, xHi, chLo, chHi) {
+      const dy = Math.abs(y), dz = z - zc;
+      const dCyl = Math.hypot(dy, dz) - r;
+      const dCap = Math.max((dy + dz - r * 1.41421356) * 0.70710678, Math.max(-dz, dy - r));
+      let dRad = Math.min(dCyl, dCap);
+      if (chLo > 0) dRad = Math.min(dRad, (dRad + (x - xLo) - chLo) * 0.70710678);
+      if (chHi > 0) dRad = Math.min(dRad, (dRad + (xHi - x) - chHi) * 0.70710678);
+      return Math.max(dRad, Math.max(xLo - x, x - xHi));
+    }
+
+    function sdfLeftHalf(x, y, z) {
+      let body = sdfBox(x, y, z, -28.0, 0.0, -25.0, 25.0, 0.0, 24.0, 1.1);
+      // Twin vertical coves at Y = ±19.5
+      for (const yc of [-19.5, 19.5]) {
+        const dCove = Math.max(Math.hypot(x - 0.30, Math.abs(y - yc)) - 1.95, Math.max(0.8 - z, z - 23.2));
+        body = Math.max(body, -dCove);
+      }
+      // Bore
+      const bore = teardropBoreX(x, y, z, 14.0, 3.35, -12.2, 0.6, 0.5, 1.2);
+      // 120-deg V-cradle hex pocket X in [-17.35, -11.50]
+      const sIn = 24.0 - z, sBolt = 10.0;
+      const flare = Math.max(0, 1.8 - Math.max(0, sIn));
+      const dy = Math.abs(y);
+      const dVStop = (0.5 * dy + 0.8660254 * (sIn - sBolt)) - 5.20;
+      const hexPkt = Math.max(
+        Math.max(dy - (5.22 + flare * 0.6), Math.max(-17.35 - x, x - (-11.50))),
+        Math.max(dVStop, -2.0 - sIn)
+      );
+      // Sight pass-through channel X in [-29, -17.25]
+      const passFloor = z <= 14.0 ? (Math.hypot(y, z - 14.0) - 4.1) : (dy - 4.1);
+      const passCh = Math.max(passFloor, Math.max(-29.0 - x, x - (-17.25)));
+      return Math.max(body, -Math.min(bore, Math.min(hexPkt, passCh)));
+    }
+
+    function sdfRightV125(x, y, z) {
+      let body = sdfBox(x, y, z, 0.0, 63.5, -25.0, 25.0, 0.0, 24.0, 1.1);
+      for (const yc of [-19.5, 19.5]) {
+        const bead = Math.max(Math.hypot(x - 0.30, y - yc) - 1.65, Math.max(x - 0.8, Math.max(0.8 - z, z - 23.2)));
+        body = Math.min(body, bead);
+      }
+      // 0.55 mm micro under-head fillet relief (NO wide splitting cone!)
+      const bore = teardropBoreX(x, y, z, 14.0, 3.35, -0.6, 11.7, 1.1, 0.55);
+      const dy = Math.abs(y), dz = z - 14.0;
+      // Ø13.20 mm (r = 6.60 mm) washer-ready flat 180° spotface
+      const sfRad = z <= 14.0 ? (Math.hypot(dy, dz) - 6.60) : (dy - 6.60);
+      const spotface = Math.max(sfRad, Math.max(11.50 - x, x - 26.5));
+      // 48 mm flat 0-deg screw drop runway
+      const trench = Math.max(Math.max(dy - 7.60, 7.40 - z), Math.max(11.50 - x, x - 59.50));
+      // 131.6° Flared Wrench-Swing Amphitheater (62° side-wall bevels above Z = 15.2)
+      const xA0 = 13.1, xA1 = 50.5;
+      const endEnv = Math.min(Math.max(0, x - xA0), Math.max(0, xA1 - x));
+      const flareW = Math.min(1.88 * Math.max(0, z - 15.20), 0.95 * endEnv);
+      const amphi = Math.max(Math.max(dy - (6.80 + flareW), 15.0 - z), Math.max(xA0 - x, x - xA1));
+      // Open +X 360° Axial Speed-Keyway (7.8 mm wide through X = 58.5..64.5)
+      const kwFloor = z <= 14.0 ? (Math.hypot(dy, dz) - 3.90) : (dy - 3.90);
+      const keyway = Math.max(kwFloor, Math.max(58.5 - x, x - 65.0));
+      const carve = Math.min(bore, Math.min(spotface, Math.min(trench, Math.min(amphi, keyway))));
+      return Math.max(body, -carve);
+    }
+
+    function sdfRightOld(x, y, z) {
+      let body = sdfBox(x, y, z, 0.0, 63.5, -25.0, 25.0, 0.0, 24.0, 1.1);
+      for (const yc of [-19.5, 19.5]) {
+        const bead = Math.max(Math.hypot(x - 0.30, y - yc) - 1.65, Math.max(x - 0.8, Math.max(0.8 - z, z - 23.2)));
+        body = Math.min(body, bead);
+      }
+      // Old wide 1.5 mm cone + narrow Ø11.30 mm spotface + straight ±7.4 mm walls + CLOSED X=59.5..63.5 back wall!
+      const bore = teardropBoreX(x, y, z, 14.0, 3.40, -0.6, 11.7, 1.4, 1.50);
+      const dy = Math.abs(y), dz = z - 14.0;
+      const sfRad = z <= 14.0 ? (Math.hypot(dy, dz) - 5.65) : (dy - 5.65);
+      const spotface = Math.max(sfRad, Math.max(11.50 - x, x - 24.0));
+      const trench = Math.max(Math.max(dy - 7.40, 8.10 - z), Math.max(11.50 - x, x - 59.50));
+      return Math.max(body, -Math.min(bore, Math.min(spotface, trench)));
+    }
+
+    // =========================================================================
+    // 3. PROCEDURAL HARDWARE MESHES (HEX NUT, Ø12 WASHER, ISO 7380 SCREW, L-KEY)
+    // =========================================================================
+    function buildAnnulusX(x0, x1, rIn, rOut, segs) {
+      const pos = [], nrm = [], idx = [];
+      for (let i = 0; i < segs; i++) {
+        const a0 = (i / segs) * Math.PI * 2, a1 = ((i + 1) / segs) * Math.PI * 2;
+        const c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
+        // Outer rim, inner rim, -X face, +X face
+        function quad(p0, p1, p2, p3, nx, ny, nz) {
+          const base = pos.length / 3;
+          pos.push(p0[0],p0[1],p0[2], p1[0],p1[1],p1[2], p2[0],p2[1],p2[2], p3[0],p3[1],p3[2]);
+          for (let q = 0; q < 4; q++) nrm.push(nx, ny, nz);
+          idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+        }
+        quad([x0, rOut*c0, rOut*s0], [x1, rOut*c0, rOut*s0], [x1, rOut*c1, rOut*s1], [x0, rOut*c1, rOut*s1], 0, 0.5*(c0+c1), 0.5*(s0+s1));
+        quad([x1, rIn*c0, rIn*s0], [x0, rIn*c0, rIn*s0], [x0, rIn*c1, rIn*s1], [x1, rIn*c1, rIn*s1], 0, -0.5*(c0+c1), -0.5*(s0+s1));
+        quad([x0, rIn*c0, rIn*s0], [x0, rOut*c0, rOut*s0], [x0, rOut*c1, rOut*s1], [x0, rIn*c1, rIn*s1], -1, 0, 0);
+        quad([x1, rOut*c0, rOut*s0], [x1, rIn*c0, rIn*s0], [x1, rIn*c1, rIn*s1], [x1, rOut*c1, rOut*s1], 1, 0, 0);
+      }
+      return { pos: new Float32Array(pos), nrm: new Float32Array(nrm), idx: new Uint32Array(idx) };
+    }
+
+    function buildButtonScrewX(shankLen) {
+      // Origin at under-head flat face (X = 0); shank extends to X = -shankLen; ISO 7380 domed head X = 0..+3.30 (Ø10.50)
+      const pos = [], nrm = [], idx = [];
+      const segs = 28;
+      function addRingPair(xA, rA, xB, rB, nxBias) {
+        const base = pos.length / 3;
+        for (let i = 0; i <= segs; i++) {
+          const a = (i / segs) * Math.PI * 2;
+          const c = Math.cos(a), s = Math.sin(a);
+          pos.push(xA, rA * c, rA * s, xB, rB * c, rB * s);
+          const dr = rA - rB, dx = xB - xA;
+          const gl = Math.hypot(dr, dx) || 1.0;
+          nrm.push((dr / gl) + nxBias, (dx / gl) * c, (dx / gl) * s);
+          nrm.push((dr / gl) + nxBias, (dx / gl) * c, (dx / gl) * s);
+        }
+        for (let i = 0; i < segs; i++) {
+          const b = base + 2 * i;
+          idx.push(b, b + 1, b + 3, b, b + 3, b + 2);
+        }
+      }
+      // Shank with subtle thread grooves
+      const steps = 24;
+      for (let s = 0; s < steps; s++) {
+        const x0 = -shankLen + (s / steps) * shankLen;
+        const x1 = -shankLen + ((s + 1) / steps) * shankLen;
+        const r0 = s % 2 === 0 ? 2.98 : 2.76;
+        const r1 = s % 2 === 0 ? 2.76 : 2.98;
+        addRingPair(x0, r0, x1, r1, 0);
+      }
+      addRingPair(-shankLen, 0.0, -shankLen, 2.85, -1);
+      // Under-head flat face (r = 3.0 -> 5.25)
+      addRingPair(0.0, 3.00, 0.0, 5.25, -1);
+      // ISO 7380 domed button profile X = 0..3.30 -> socket rim r = 2.31
+      const domeRings = 6;
+      for (let d = 0; d < domeRings; d++) {
+        const t0 = d / domeRings, t1 = (d + 1) / domeRings;
+        const x0 = 3.30 * Math.sin(t0 * Math.PI * 0.5);
+        const x1 = 3.30 * Math.sin(t1 * Math.PI * 0.5);
+        const r0 = 2.35 + (5.25 - 2.35) * Math.cos(t0 * Math.PI * 0.46);
+        const r1 = 2.35 + (5.25 - 2.35) * Math.cos(t1 * Math.PI * 0.46);
+        addRingPair(x0, r0, x1, r1, 0.25);
+      }
+      // Recessed 4mm hex socket cavity
+      addRingPair(3.30, 2.35, 1.10, 2.25, 0);
+      addRingPair(1.10, 2.25, 1.10, 0.0, 1);
+      return { pos: new Float32Array(pos), nrm: new Float32Array(nrm), idx: new Uint32Array(idx) };
+    }
+
+    function buildAllenLKey() {
+      // Canonical L-key frame:
+      // Short arm tip at (0, 0, 0) going along +X to X = 21.0, 90° bend R = 4.5 in (X, Z) to (25.5, 0, 4.5),
+      // then long arm rising along +Z to (25.5, 0, 68.0)!
+      const spine = [];
+      spine.push([0.0, 0.0, 0.0], [20.5, 0.0, 0.0]);
+      const bSegs = 8, Rb = 4.5;
+      for (let i = 1; i <= bSegs; i++) {
+        const th = (i / bSegs) * (Math.PI * 0.5);
+        spine.push([20.5 + Rb * Math.sin(th), 0.0, Rb * (1.0 - Math.cos(th))]);
+      }
+      spine.push([25.0, 0.0, 66.0]);
+
+      const rHex = 2.31; // 4.0 mm AF -> 2.31 mm across corners
+      const pos = [], nrm = [], idx = [];
+      for (let s = 0; s < spine.length - 1; s++) {
+        const pA = spine[s], pB = spine[s + 1];
+        let tx = pB[0] - pA[0], tz = pB[2] - pA[2];
+        const tl = Math.hypot(tx, tz) || 1.0;
+        tx /= tl; tz /= tl;
+        // Normal frame: U = (0, 1, 0), V = (-tz, 0, tx)
+        const vx = -tz, vz = tx;
+        for (let f = 0; f < 6; f++) {
+          const a0 = (f / 6) * Math.PI * 2, a1 = ((f + 1) / 6) * Math.PI * 2;
+          const u0 = Math.cos(a0) * rHex, w0 = Math.sin(a0) * rHex;
+          const u1 = Math.cos(a1) * rHex, w1 = Math.sin(a1) * rHex;
+          const am = 0.5 * (a0 + a1);
+          const ny = Math.cos(am), nx = Math.sin(am) * vx, nz = Math.sin(am) * vz;
+          const base = pos.length / 3;
+          pos.push(
+            pA[0] + w0 * vx, u0, pA[2] + w0 * vz,
+            pB[0] + w0 * vx, u0, pB[2] + w0 * vz,
+            pB[0] + w1 * vx, u1, pB[2] + w1 * vz,
+            pA[0] + w1 * vx, u1, pA[2] + w1 * vz
+          );
+          for (let q = 0; q < 4; q++) nrm.push(nx, ny, nz);
+          idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+        }
+      }
+      return { pos: new Float32Array(pos), nrm: new Float32Array(nrm), idx: new Uint32Array(idx) };
+    }
+
+    // =========================================================================
+    // 4. WEBGL2 INITIALIZATION & SHADERS
+    // =========================================================================
+    const glCanvas = document.getElementById("glCanvas");
+    const hudCanvas = document.getElementById("hudCanvas");
+    const ctx2d = hudCanvas.getContext("2d");
+    const gl = glCanvas.getContext("webgl2", { antialias: true, alpha: true });
+
+    const VS = `#version 300 es
+    precision highp float;
+    layout(location=0) in vec3 a_pos;
+    layout(location=1) in vec3 a_nrm;
+    uniform mat4 u_mvp;
+    uniform mat4 u_model;
+    out vec3 v_wpos;
+    out vec3 v_wnrm;
+    void main() {
+      vec4 wp = u_model * vec4(a_pos, 1.0);
+      v_wpos = wp.xyz;
+      v_wnrm = mat3(u_model) * a_nrm;
+      gl_Position = u_mvp * wp;
+    }`;
+
+    const FS = `#version 300 es
+    precision highp float;
+    in vec3 v_wpos;
+    in vec3 v_wnrm;
+    uniform vec4 u_color;
+    uniform float u_cutY;
+    uniform float u_enableCut;
+    out vec4 fragColor;
+    void main() {
+      if (u_enableCut > 0.5 && v_wpos.y < u_cutY) discard;
+      vec3 N = normalize(v_wnrm);
+      if (!gl_FrontFacing) N = -N;
+      vec3 L1 = normalize(vec3(-0.35, -0.55, 0.76));
+      vec3 L2 = normalize(vec3(0.62, 0.42, 0.66));
+      float diff = 0.30 + 0.54 * max(dot(N, L1), 0.0) + 0.26 * max(dot(N, L2), 0.0);
+      vec3 col = u_color.rgb * diff;
+      if (u_enableCut > 0.5 && !gl_FrontFacing) {
+        float stripe = step(0.0, sin((v_wpos.x + v_wpos.z) * 2.4));
+        col = mix(u_color.rgb * 0.45, u_color.rgb * 0.85, stripe);
+      }
+      fragColor = vec4(col, u_color.a);
+    }`;
+
+    function compileShader(type, src) {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      return s;
+    }
+
+    let prog = null, locs = null, gpuMeshes = {};
+    if (gl) {
+      prog = gl.createProgram();
+      gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, VS));
+      gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, FS));
+      gl.linkProgram(prog);
+      locs = {
+        mvp: gl.getUniformLocation(prog, "u_mvp"),
+        model: gl.getUniformLocation(prog, "u_model"),
+        color: gl.getUniformLocation(prog, "u_color"),
+        cutY: gl.getUniformLocation(prog, "u_cutY"),
+        enableCut: gl.getUniformLocation(prog, "u_enableCut")
+      };
+
+      function uploadMesh(m) {
+        const vboP = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, vboP);
+        gl.bufferData(gl.ARRAY_BUFFER, m.pos, gl.STATIC_DRAW);
+        const vboN = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, vboN);
+        gl.bufferData(gl.ARRAY_BUFFER, m.nrm, gl.STATIC_DRAW);
+        const ibo = gl.createBuffer();
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.idx, gl.STATIC_DRAW);
+        return { vboP: vboP, vboN: vboN, ibo: ibo, count: m.idx.length };
+      }
+
+      gpuMeshes.left = uploadMesh(extractSmoothSdfMesh(sdfLeftHalf, [-29.5, -26.5, -1.2], [1.5, 26.5, 25.2], 1.25));
+      gpuMeshes.rightV125 = uploadMesh(extractSmoothSdfMesh(sdfRightV125, [-2.2, -26.5, -1.2], [65.0, 26.5, 25.2], 1.25));
+      gpuMeshes.rightOld = uploadMesh(extractSmoothSdfMesh(sdfRightOld, [-2.2, -26.5, -1.2], [65.0, 26.5, 25.2], 1.25));
+      gpuMeshes.nut = uploadMesh(buildAnnulusX(-2.6, 2.6, 3.0, 5.77, 6));
+      gpuMeshes.washer = uploadMesh(buildAnnulusX(-0.8, 0.8, 3.2, 6.00, 28));
+      gpuMeshes.screw = uploadMesh(buildButtonScrewX(35.0));
+      gpuMeshes.lkey = uploadMesh(buildAllenLKey());
+    }
+
+    // =========================================================================
+    // 5. MATRIX HELPERS & CAMERA ORBIT
+    // =========================================================================
+    function m4Identity() {
+      return new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);
+    }
+    function m4Mul(a, b) {
+      const o = new Float32Array(16);
+      for (let c = 0; c < 4; c++) {
+        for (let r = 0; r < 4; r++) {
+          o[c * 4 + r] =
+            a[0 * 4 + r] * b[c * 4 + 0] +
+            a[1 * 4 + r] * b[c * 4 + 1] +
+            a[2 * 4 + r] * b[c * 4 + 2] +
+            a[3 * 4 + r] * b[c * 4 + 3];
+        }
+      }
+      return o;
+    }
+    function m4Trans(tx, ty, tz) {
+      return new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, tx,ty,tz,1]);
+    }
+    function m4RotX(rad) {
+      const c = Math.cos(rad), s = Math.sin(rad);
+      return new Float32Array([1,0,0,0, 0,c,s,0, 0,-s,c,0, 0,0,0,1]);
+    }
+    function m4RotY(rad) {
+      const c = Math.cos(rad), s = Math.sin(rad);
+      return new Float32Array([c,0,-s,0, 0,1,0,0, s,0,c,0, 0,0,0,1]);
+    }
+    function m4RotZ(rad) {
+      const c = Math.cos(rad), s = Math.sin(rad);
+      return new Float32Array([c,s,0,0, -s,c,0,0, 0,0,1,0, 0,0,0,1]);
+    }
+    function m4Persp(fovRad, aspect, near, far) {
+      const f = 1.0 / Math.tan(0.5 * fovRad);
+      const nf = 1.0 / (near - far);
+      return new Float32Array([
+        f / aspect, 0, 0, 0,
+        0, f, 0, 0,
+        0, 0, (far + near) * nf, -1,
+        0, 0, 2 * far * near * nf, 0
+      ]);
+    }
+    function m4LookAt(ex, ey, ez, tx, ty, tz) {
+      let fx = tx - ex, fy = ty - ey, fz = tz - ez;
+      let fl = Math.hypot(fx, fy, fz) || 1;
+      fx /= fl; fy /= fl; fz /= fl;
+      // Z-up world!
+      let sx = -fy, sy = fx, sz = 0;
+      let sl = Math.hypot(sx, sy, sz) || 1;
+      sx /= sl; sy /= sl;
+      const ux = sy * fz, uy = -sx * fz, uz = sx * fy - sy * fx;
+      return new Float32Array([
+        sx, ux, -fx, 0,
+        sy, uy, -fy, 0,
+        sz, uz, -fz, 0,
+        -(sx * ex + sy * ey + sz * ez),
+        -(ux * ex + uy * ey + uz * ez),
+        (fx * ex + fy * ey + fz * ez),
+        1
+      ]);
+    }
+
+    // =========================================================================
+    // 6. STATE, CONTROLS & 4-STAGE REAL-WORLD KINEMATIC SOLVER
+    // =========================================================================
+    let playing = true;
+    let isV125 = true;
+    let cutOn = false;
+    let tNorm = 0.0; // 0..1
+    let lastTs = 0;
+
+    let camAz = -1.08, camEl = 0.62, camDist = 112.0;
+    let dragging = false, lastX = 0, lastY = 0;
+
+    const btnPlay = document.getElementById("btnPlay");
+    const scrub = document.getElementById("scrub");
+    const phaseBadge = document.getElementById("phaseBadge");
+    const btnMode = document.getElementById("btnMode");
+    const chkCut = document.getElementById("chkCut");
+
+    btnPlay.addEventListener("click", function () {
+      playing = !playing;
+      btnPlay.textContent = playing ? "⏸ Pause" : "▶ Play";
+    });
+    scrub.addEventListener("input", function () {
+      playing = false;
+      btnPlay.textContent = "▶ Play";
+      tNorm = Number(scrub.value) / 1000.0;
+      renderFrame();
+    });
+    btnMode.addEventListener("click", function () {
+      isV125 = !isV125;
+      btnMode.textContent = isV125
+        ? "Mode: V12.5 (131.6° + 360° Keyway)"
+        : "Mode: Old Photo-1 (53.8° Starved)";
+      renderFrame();
+    });
+    chkCut.addEventListener("change", function () {
+      cutOn = !!chkCut.checked;
+      renderFrame();
+    });
+
+    glCanvas.addEventListener("pointerdown", function (e) {
+      dragging = true; lastX = e.clientX; lastY = e.clientY;
+    });
+    window.addEventListener("pointerup", function () { dragging = false; });
+    window.addEventListener("pointermove", function (e) {
+      if (!dragging) return;
+      camAz -= (e.clientX - lastX) * 0.011;
+      camEl = Math.max(0.12, Math.min(1.38, camEl + (e.clientY - lastY) * 0.011));
+      lastX = e.clientX; lastY = e.clientY;
+      if (!playing) renderFrame();
+    });
+    glCanvas.addEventListener("wheel", function (e) {
+      e.preventDefault();
+      camDist = Math.max(68.0, Math.min(165.0, camDist + e.deltaY * 0.06));
+      if (!playing) renderFrame();
+    }, { passive: false });
+
+    function smoothstep(a, b, x) {
+      const u = Math.max(0, Math.min(1, (x - a) / (b - a)));
+      return u * u * (3 - 2 * u);
+    }
+
+    function solveKinematics(t, v125) {
+      // Returns exact pose of seam gap, nut, washer, screw, and L-key + HUD telemetry
+      let label = "";
+      let seamGap = 1.1;
+      let nutZ = 14.0;
+      let washerX = v125 ? 12.35 : 26.8; // In Old mode Ø12 washer cannot enter Ø11.3 spotface!
+      let washerZ = 14.0;
+      let screwX = 13.15;
+      let screwZ = 14.0;
+      let screwSpin = 0.0;
+      let keyMode = "hidden"; // "speed_long" | "short_torque" | "blocked_long"
+      let keySwingDeg = 0.0;
+      let keySpinRad = 0.0;
+      let keyShiftX = 0.0;
+      let hitWall = false;
+
+      const maxHalfDeg = v125 ? 65.8 : 26.9;
+
+      if (t < 0.18) {
+        label = "1 · 0° Flat Screw & Nut Drop";
+        const u1 = smoothstep(0.00, 0.08, t);
+        const u2 = smoothstep(0.07, 0.18, t);
+        nutZ = 34.0 - 20.0 * u1;
+        washerZ = 34.0 - 20.0 * u1;
+        washerX = v125 ? (36.0 - 23.65 * u2) : 26.8;
+        screwZ = 30.0 - 16.0 * u1;
+        screwX = 55.0 - 35.0 * u2; // slides straight along 0° to X = 20.0
+      } else if (t < 0.56) {
+        const u = smoothstep(0.18, 0.56, t);
+        if (v125) {
+          label = "2 · 360° Axial Speed-Keyway Spin!";
+          keyMode = "speed_long";
+          screwX = 20.0 - (20.0 - 13.15) * u;
+          screwSpin = u * Math.PI * 8.0; // 4 rapid 360° revolutions!
+          keySpinRad = screwSpin;
+          seamGap = 1.1 * (1.0 - 0.75 * u);
+        } else {
+          label = "2 · Closed End Blocks Long Arm!";
+          keyMode = "blocked_long";
+          keyShiftX = 12.0 * (1.0 - Math.sin(u * Math.PI));
+          screwX = 20.0 - (20.0 - 11.55) * u;
+          screwSpin = u * Math.PI * 2.0;
+          seamGap = 1.1 * (1.0 - 0.5 * u);
+        }
+      } else if (t < 0.66) {
+        label = "3 · Seat Short Arm for Final Torque";
+        const u = smoothstep(0.56, 0.66, t);
+        screwX = v125 ? 13.15 : 11.55;
+        seamGap = v125 ? 0.28 : 0.55;
+        keyMode = "short_torque";
+        keyShiftX = (1.0 - u) * 14.0;
+        keySwingDeg = 0.0;
+      } else {
+        const u = (t - 0.66) / 0.34;
+        screwX = v125 ? 13.15 : 11.55;
+        seamGap = v125 ? 0.28 * (1.0 - smoothstep(0.66, 0.88, t)) : 0.35;
+        keyMode = "short_torque";
+        // Triangle/sine sweep across [-maxHalfDeg, +maxHalfDeg]
+        const rawWave = Math.sin(u * Math.PI * 2.0);
+        if (v125) {
+          keySwingDeg = maxHalfDeg * rawWave;
+          label = "4 · 131.6° Swing (2+ Hex Flats!)";
+        } else {
+          const desired = 42.0 * rawWave;
+          if (Math.abs(desired) >= maxHalfDeg) {
+            keySwingDeg = Math.sign(desired) * maxHalfDeg;
+            hitWall = true;
+          } else {
+            keySwingDeg = desired;
+          }
+          label = "4 · JAMMED at 53.8° (< 60° Hex!)";
+        }
+        screwSpin = (keySwingDeg * Math.PI) / 180.0;
+      }
+
+      return {
+        label: label,
+        seamGap: seamGap,
+        nutZ: nutZ,
+        washerX: washerX,
+        washerZ: washerZ,
+        screwX: screwX,
+        screwZ: screwZ,
+        screwSpin: screwSpin,
+        keyMode: keyMode,
+        keySwingDeg: keySwingDeg,
+        keySpinRad: keySpinRad,
+        keyShiftX: keyShiftX,
+        hitWall: hitWall,
+        maxHalfDeg: maxHalfDeg
+      };
+    }
+
+    // =========================================================================
+    // 7. 2D SYNCED PROTRACTOR & UNDER-HEAD SEAT HUD RENDERER
+    // =========================================================================
+    function render2dHud(st) {
+      if (!ctx2d || typeof ctx2d.clearRect !== "function") return;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const cssW = 290, cssH = 350;
+      if (hudCanvas.width !== Math.round(cssW * dpr)) {
+        hudCanvas.width = Math.round(cssW * dpr);
+        hudCanvas.height = Math.round(cssH * dpr);
+      }
+      ctx2d.save();
+      ctx2d.scale(dpr, dpr);
+      const W = cssW, H = cssH;
+      const isLight = document.documentElement.classList.contains("light");
+      const bg = isLight ? "#f8fafc" : "#0f172a";
+      const fg = isLight ? "#0f172a" : "#f1f5f9";
+      const muted = isLight ? "#475569" : "#94a3b8";
+      const border = isLight ? "#cbd5e1" : "#334155";
+
+      ctx2d.clearRect(0, 0, W, H);
+      ctx2d.fillStyle = bg;
+      ctx2d.fillRect(0, 0, W, H);
+
+      // --- TOP PANE (0..208): Live (Y, Z) End-View Wrench Swing Protractor ---
+      ctx2d.fillStyle = fg;
+      ctx2d.font = "bold 12px ui-sans-serif, system-ui, sans-serif";
+      ctx2d.fillText(isV125 ? "END VIEW: 131.6° AMPHITHEATER" : "END VIEW: 53.8° OLD TRENCH", 12, 18);
+
+      const cx = W * 0.5, cy = 148, sc = 3.55;
+      // Draw Mold Flange Cross-Section in (Y, Z)
+      ctx2d.fillStyle = isLight ? "#93c5fd" : "#1e40af";
+      ctx2d.strokeStyle = isLight ? "#1d4ed8" : "#60a5fa";
+      ctx2d.lineWidth = 1.5;
+      ctx2d.beginPath();
+      if (isV125) {
+        // Outer box [-25..+25] x [0..24], with 62° Amphitheater flare above Z=15.2!
+        const pts = [
+          [-25, 0], [25, 0], [25, 24], [23.3, 24], [6.8, 15.2], [6.8, 7.4],
+          [-6.8, 7.4], [-6.8, 15.2], [-23.3, 24], [-25, 24]
+        ];
+        pts.forEach(function (p, i) {
+          const px = cx + p[0] * sc, py = cy - (p[1] - 14.0) * sc;
+          if (i === 0) ctx2d.moveTo(px, py); else ctx2d.lineTo(px, py);
+        });
+      } else {
+        const pts = [
+          [-25, 0], [25, 0], [25, 24], [7.4, 24], [7.4, 8.1],
+          [-7.4, 8.1], [-7.4, 24], [-25, 24]
+        ];
+        pts.forEach(function (p, i) {
+          const px = cx + p[0] * sc, py = cy - (p[1] - 14.0) * sc;
+          if (i === 0) ctx2d.moveTo(px, py); else ctx2d.lineTo(px, py);
+        });
+      }
+      ctx2d.closePath();
+      ctx2d.fill();
+      ctx2d.stroke();
+
+      // Swept Allowed Sector
+      const maxRad = (st.maxHalfDeg * Math.PI) / 180.0;
+      ctx2d.fillStyle = isV125 ? "rgba(16, 185, 129, 0.22)" : "rgba(239, 68, 68, 0.22)";
+      ctx2d.beginPath();
+      ctx2d.moveTo(cx, cy);
+      ctx2d.arc(cx, cy, 86, -Math.PI * 0.5 - maxRad, -Math.PI * 0.5 + maxRad);
+      ctx2d.closePath();
+      ctx2d.fill();
+
+      // Dashed ±30° (60° total) & ±60° (120° = 2 hex flats!) reference ticks
+      ctx2d.save();
+      ctx2d.setLineDash([3, 3]);
+      ctx2d.strokeStyle = muted;
+      [-60, -30, 30, 60].forEach(function (deg) {
+        const r = (deg * Math.PI) / 180.0;
+        ctx2d.beginPath();
+        ctx2d.moveTo(cx, cy);
+        ctx2d.lineTo(cx + 90 * Math.sin(r), cy - 90 * Math.cos(r));
+        ctx2d.stroke();
+      });
+      ctx2d.restore();
+
+      ctx2d.fillStyle = muted;
+      ctx2d.font = "12px ui-monospace, monospace";
+      ctx2d.fillText("-60°", cx - 96, cy - 36);
+      ctx2d.fillText("+60°", cx + 68, cy - 36);
+
+      // Live Allen Handle Ray
+      const curDeg = st.keyMode === "short_torque" ? st.keySwingDeg : 0.0;
+      const curRad = (curDeg * Math.PI) / 180.0;
+      ctx2d.strokeStyle = st.hitWall ? "#ef4444" : "#10b981";
+      ctx2d.lineWidth = 5;
+      ctx2d.lineCap = "round";
+      ctx2d.beginPath();
+      ctx2d.moveTo(cx, cy);
+      ctx2d.lineTo(cx + 84 * Math.sin(curRad), cy - 84 * Math.cos(curRad));
+      ctx2d.stroke();
+
+      ctx2d.fillStyle = "#0f172a";
+      ctx2d.beginPath();
+      ctx2d.arc(cx, cy, 6, 0, Math.PI * 2);
+      ctx2d.fill();
+
+      ctx2d.fillStyle = st.hitWall ? "#ef4444" : (isV125 ? "#10b981" : "#f59e0b");
+      ctx2d.font = "bold 12px ui-monospace, monospace";
+      const arcTxt = isV125
+        ? "Max Arc: 131.6° (2.2 Hex Flats)"
+        : "Max Arc: 53.8° (< 60° Starved!)";
+      ctx2d.fillText(arcTxt, 12, 198);
+
+      // Divider
+      ctx2d.strokeStyle = border;
+      ctx2d.lineWidth = 1;
+      ctx2d.beginPath();
+      ctx2d.moveTo(0, 210);
+      ctx2d.lineTo(W, 210);
+      ctx2d.stroke();
+
+      // --- BOTTOM PANE (212..350): ISO 7380 Button-Head + Ø12mm Washer Seat Detail ---
+      ctx2d.fillStyle = fg;
+      ctx2d.font = "bold 12px ui-sans-serif, system-ui, sans-serif";
+      ctx2d.fillText(isV125 ? "SEAT: Ø13.2 SPOTFACE + Ø12 WASHER" : "OLD SEAT: Ø11.3 BLOCKS Ø12 WASHER", 12, 230);
+
+      // Schematic axial zoom around X = 11.50 clamping wall
+      const bx = 92, by = 292, zsc = 4.2;
+      // Mold wall X in [0..11.5]
+      ctx2d.fillStyle = isLight ? "#93c5fd" : "#1e40af";
+      // Upper & lower walls around r=3.35 bore, showing 0.55mm micro relief vs wide 1.5mm cone
+      const ch = isV125 ? 0.55 : 1.65;
+      const rSf = isV125 ? 6.60 : 5.65;
+      [-1, 1].forEach(function (sgn) {
+        ctx2d.beginPath();
+        ctx2d.moveTo(20, by + sgn * 3.35 * zsc);
+        ctx2d.lineTo(bx - ch * zsc, by + sgn * 3.35 * zsc);
+        ctx2d.lineTo(bx, by + sgn * (3.35 + ch) * zsc);
+        ctx2d.lineTo(bx, by + sgn * rSf * zsc);
+        ctx2d.lineTo(155, by + sgn * rSf * zsc);
+        ctx2d.lineTo(155, by + sgn * 10.5 * zsc);
+        ctx2d.lineTo(20, by + sgn * 10.5 * zsc);
+        ctx2d.closePath();
+        ctx2d.fill();
+      });
+
+      // Ø12.0 mm Flat Washer (amber)
+      const wx = isV125 ? bx + 0.5 : 160;
+      ctx2d.fillStyle = "#f59e0b";
+      [-1, 1].forEach(function (sgn) {
+        ctx2d.fillRect(wx, by + (sgn < 0 ? -6.0 * zsc : 3.2 * zsc), 6.8, 2.8 * zsc);
+      });
+
+      // ISO 7380 Button Head + Shank
+      const sx = isV125 ? (wx + 6.8) : (bx + 1.0);
+      ctx2d.fillStyle = isLight ? "#1e293b" : "#cbd5e1";
+      ctx2d.fillRect(22, by - 2.9 * zsc, sx - 22, 5.8 * zsc);
+      ctx2d.beginPath();
+      ctx2d.ellipse(sx, by, 3.3 * zsc, 5.25 * zsc, 0, -Math.PI * 0.5, Math.PI * 0.5);
+      ctx2d.fill();
+
+      ctx2d.fillStyle = muted;
+      ctx2d.font = "12px ui-sans-serif, system-ui, sans-serif";
+      ctx2d.fillText(
+        isV125 ? "0.55mm fillet relief · 0° PLA wedge" : "Ø12mm washer jammed outside Ø11.3!",
+        12, 342
+      );
+      ctx2d.restore();
+    }
+
+    // =========================================================================
+    // 8. MAIN WEBGL2 + 2D RENDER LOOP
+    // =========================================================================
+    function drawMesh(m, modelMat, vpMat, rgb) {
+      const mvp = m4Mul(vpMat, modelMat);
+      gl.uniformMatrix4fv(locs.mvp, false, mvp);
+      gl.uniformMatrix4fv(locs.model, false, modelMat);
+      gl.uniform4fv(locs.color, new Float32Array([rgb[0], rgb[1], rgb[2], 1.0]));
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, m.vboP);
+      gl.enableVertexAttribArray(0);
+      gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, m.vboN);
+      gl.enableVertexAttribArray(1);
+      gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.ibo);
+      gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_INT, 0);
+    }
+
+    function renderFrame() {
+      const st = solveKinematics(tNorm, isV125);
+      phaseBadge.textContent = st.label;
+      render2dHud(st);
+
+      if (!gl) return;
+      const isLight = document.documentElement.classList.contains("light");
+      gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+      if (isLight) {
+        gl.clearColor(0.955, 0.968, 0.985, 1.0);
+      } else {
+        gl.clearColor(0.065, 0.092, 0.155, 1.0);
+      }
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.enable(gl.DEPTH_TEST);
+      gl.disable(gl.CULL_FACE);
+      gl.useProgram(prog);
+      gl.uniform1f(locs.enableCut, cutOn ? 1.0 : 0.0);
+      gl.uniform1f(locs.cutY, 0.0);
+
+      const tx = 18.0, ty = 0.0, tz = 13.0;
+      const ex = tx + camDist * Math.cos(camEl) * Math.cos(camAz);
+      const ey = ty + camDist * Math.cos(camEl) * Math.sin(camAz);
+      const ez = tz + camDist * Math.sin(camEl);
+
+      const proj = m4Persp(0.62, glCanvas.width / glCanvas.height, 2.0, 420.0);
+      const view = m4LookAt(ex, ey, ez, tx, ty, tz);
+      const vp = m4Mul(proj, view);
+
+      // 1. Left Half (captive V-cradle) + Right Half (V12.5 Amphitheater vs Old)
+      drawMesh(gpuMeshes.left, m4Trans(-st.seamGap, 0, 0), vp, [0.36, 0.56, 0.82]);
+      drawMesh(isV125 ? gpuMeshes.rightV125 : gpuMeshes.rightOld, m4Identity(), vp, isV125 ? [0.28, 0.48, 0.78] : [0.52, 0.57, 0.66]);
+
+      // 2. Gold M6 Hex Nut (at X = -14.4 - seamGap, Y = 0, Z = st.nutZ)
+      const mNut = m4Mul(m4Trans(-14.42 - st.seamGap, 0, st.nutZ), m4RotX(Math.PI / 6.0));
+      drawMesh(gpuMeshes.nut, mNut, vp, [0.92, 0.72, 0.16]);
+
+      // 3. Amber Ø12.0 mm M6 Flat Washer
+      drawMesh(gpuMeshes.washer, m4Trans(st.washerX, 0, st.washerZ), vp, [0.96, 0.62, 0.08]);
+
+      // 4. Gunmetal ISO 7380 M6x35 Button-Head Screw
+      const mScrew = m4Mul(m4Trans(st.screwX, 0, st.screwZ), m4RotX(st.screwSpin));
+      drawMesh(gpuMeshes.screw, mScrew, vp, [0.22, 0.26, 0.32]);
+
+      // 5. 4.0 mm Allen L-Key (Stage 2: Long-Arm 360° Axial Speed-Keyway vs Stage 4: Short-Arm Torque Sweep!)
+      let mKey = null;
+      if (st.keyMode === "speed_long") {
+        // Canonical L-key has long arm along +Z at X=25.0 from Z=4.5..66.0!
+        // Map canonical (+Z -> -X) so tip (25.0, 0, 66.0) sits in screw socket at (screwX + 1.4, 0, 14.0),
+        // and spin 360° around X!
+        const toTipOrigin = m4Trans(-25.0, 0, -66.0);
+        const alignAlongMinusX = m4RotY(-Math.PI * 0.5); // +Z -> -X, -X -> -Z (short arm cranks outside +X!)
+        const spinX = m4RotX(st.keySpinRad);
+        const placeSocket = m4Trans(st.screwX + 1.4, 0, 14.0);
+        mKey = m4Mul(placeSocket, m4Mul(spinX, m4Mul(alignAlongMinusX, toTipOrigin)));
+        drawMesh(gpuMeshes.lkey, mKey, vp, [0.10, 0.74, 0.52]);
+      } else if (st.keyMode === "blocked_long") {
+        const toTipOrigin = m4Trans(-25.0, 0, -66.0);
+        const alignAlongMinusX = m4RotY(-Math.PI * 0.5);
+        const placeBlocked = m4Trans(64.5 + st.keyShiftX, 0, 14.0); // Stops dead against closed X=63.5 wall!
+        mKey = m4Mul(placeBlocked, m4Mul(alignAlongMinusX, toTipOrigin));
+        drawMesh(gpuMeshes.lkey, mKey, vp, [0.90, 0.26, 0.26]);
+      } else if (st.keyMode === "short_torque") {
+        // Canonical short arm tip is at (0,0,0) pointing +X, with long arm rising +Z at X=25.0!
+        // Swing around X axis by st.keySwingDeg!
+        const swingRad = (st.keySwingDeg * Math.PI) / 180.0;
+        mKey = m4Mul(m4Trans(st.screwX + 1.4 + st.keyShiftX, 0, 14.0), m4RotX(swingRad));
+        drawMesh(gpuMeshes.lkey, mKey, vp, st.hitWall ? [0.92, 0.24, 0.24] : [0.10, 0.74, 0.52]);
+      }
+    }
+
+    function tick(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000.0);
+      lastTs = ts;
+      if (playing) {
+        tNorm = (tNorm + dt * 0.115) % 1.0;
+        scrub.value = String(Math.round(tNorm * 1000));
+        renderFrame();
+      }
+      requestAnimationFrame(tick);
+    }
+
+    window.addEventListener("themechange", renderFrame);
+    renderFrame();
+    requestAnimationFrame(tick);
+  })();
+  </script>
+</body>
+</html>

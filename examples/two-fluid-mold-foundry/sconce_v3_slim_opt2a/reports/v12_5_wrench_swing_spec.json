@@ -1,0 +1,25 @@
+{
+  "bolted_joints": [
+    {
+      "joint_id": "V12_5_Amphitheater_M6_ButtonHead_Plus_12mm_Washer",
+      "screw_head_type": "iso7380_button_m6",
+      "recessed_trench": true,
+      "trench_half_width_at_rim_mm": 23.3,
+      "wall_height_above_bolt_mm": 10.0,
+      "hex_key_af_mm": 4.0,
+      "open_end_axial_speed_keyway": true,
+      "spotface_diam_mm": 13.20,
+      "underhead_fillet_chamfer_mm": 0.55,
+      "is_resting_bench_or_wall_face": false
+    },
+    {
+      "joint_id": "V12_5_Baseplate_Z0_SequentialBridge_Flush_Counterbore",
+      "screw_head_type": "iso7380_button_m6",
+      "recessed_trench": false,
+      "spotface_diam_mm": 13.40,
+      "underhead_fillet_chamfer_mm": 0.55,
+      "is_resting_bench_or_wall_face": true,
+      "flush_below_resting_plane": true
+    }
+  ]
+}

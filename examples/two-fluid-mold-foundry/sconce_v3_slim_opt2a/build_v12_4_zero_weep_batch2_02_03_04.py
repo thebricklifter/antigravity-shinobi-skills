@@ -84,7 +84,7 @@ from build_opt2a_v3_batch2_s_rank import (
     sdf_perfected_saddle_hex_garage,
     sdf_perfected_seam_nut_and_allen_bays,
 )
-from rebuild_all_v12_3_stamped_stls import compute_exact_shift_via_coarse_aabb, map_cartouche_bbox
+from build_v12_3_stamped_batch2_and_test_rig import compute_exact_shift_via_coarse_aabb, map_cartouche_bbox
 
 
 def sha256_file(p: Path) -> str:
