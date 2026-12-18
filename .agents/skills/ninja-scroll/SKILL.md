@@ -28,8 +28,8 @@ Group discovered skills into the core operational phases:
 - **⚡ Execution, Swarm, Local Launch & Bug Finishing:** `shadow-clone`, `rasengan`, `kunai`, `summoning-jutsu`
 - **✨ Visual Polish & Competency Trials:** `sexy-jutsu`, `chunin-exam`, `byakugan`
 - **🛡️ Defense, Internal Affairs & Release:** `anbu-black-ops`, `sand-coffin`, `jiraiya`
-- **🎬 PHAC / FFF Cinema, Cel-Shaded Video & Democratic Engines:** `cel-video-engine`, `democratic-ballot-engine`, `cinema-booth-players`, `vision-video-vfx-lab`
-- **🏺 Hardware, 3D Printing, Foundry, Lighting & CAD Studios:** `two-fluid-mold-foundry`, `architectural-solar-lighting`, `webgl-cad-turntable-studio`
+- **🎬 PHAC / FFF Cinema, Cel-Shaded Video & Democratic Engines:** `cel-video-engine`, `democratic-ballot-engine`, `cinema-booth-players`, `vision-video-vfx-lab`, `datamosh-glitch`
+- **🏺 Hardware, 3D Printing, Foundry, Stonework, Lighting & CAD Studios:** `gothic-stereotomy-stonework`, `two-fluid-mold-foundry`, `architectural-solar-lighting`, `webgl-cad-turntable-studio`
 - *(Plus any newly added custom skills discovered in the directory)*
 
 ### Step 3: Unfurl the Output Contract
@@ -101,17 +101,20 @@ Every Ninja Scroll invocation must follow this exact structure:
 | **Democratic Ballot Engine** | `/democratic-ballot-engine` | Fairness Docket, Bipolar Top 5/Bottom 5 & Rolling QR Crowd Ballots | Designing participatory voting, balanced review dockets, surgical unopened rebalancing, 30s HMAC QR crowd ballots, or anti-cheat tallies. |
 | **Cinema Booth Players** | `/cinema-booth-players` | Online Streaming, Dual-Screen HDMI Booth, Dual-Deck IVR & -19 dBFS Trim | Building HTTP 206/S3 video players, Dual-Screen theater booths, interactive branching video menus, top-subtitle sightlines, or offline showtime kits. |
 | **Vision Video VFX Lab** | `/vision-video-vfx-lab` | Non-Destructive Apple Vision Face/Hand VFX & Subtitle OCR | Running APFS-isolated video VFX overlays, 4-point facial/sleeve occlusion mattes, A/B review studios, or burned-in subtitle OCR. |
+| **Datamosh & Bitstream Glitch** | `/datamosh` | Real `PyAV/libavcodec` P-Frame Packet Bloom, Dropped-Keyframe Splice & `HEVC 64->8` Quadtree Waterfalls | Applying non-superficial Acid-Grid/Cyan or Neon-Magenta video-codec bitstream datamoshing to proof plates, renders, or animations. |
 
 ---
 
-### 🏺 VI. Hardware, 3D Printing, Foundry, Lighting & CAD Studios
+### 🏺 VI. Hardware, 3D Printing, Foundry, Stonework, Lighting & CAD Studios
 | Jutsu / Skill | Trigger | Role & Core Superpower | When to Summon |
 | :--- | :--- | :--- | :--- |
-| **Two-Fluid Mold Foundry** | `/two-fluid-mold-foundry` | V12.5 Leak-Stop Silicone + GFRC Mold Foundry (27 Laws), Cascade/Concrete Funnels & Zero-Bend M6 Trenches | Designing 3D-printed mother molds for silicone + concrete casting, unpinched cascade funnels & >=50 mm concrete hoppers, T-junction bead/cove seals, 0-deg bolt-action screw trenches, solid-floor captive M6 V-cradles, retro-fit clamps, or 3D vine-tracery space-frames. |
+| **Gothic Stereotomy & Stonework** | `/gothic-stereotomy-stonework` | V7+V11 4-Epoch Gothic Window & Vault Stereotomy (`9` Laws), `SE(3)` LEGO Autofit, 4-Point DLT Homography & 2D CST FEA | Analyzing Gothic cathedrals/tracery, decomposing windows/vaults into `1U=60 mm` cast-stone blocks (`109` ports, `0`-pin Hexalith `Torx` + `Ø1/4"` V-joggles), rectifying skewed photos via DLT homography, or exporting closed 2-manifold `.STL`s. |
+| **Two-Fluid Mold Foundry** | `/two-fluid-mold-foundry` | V12.5 Leak-Stop Silicone + GFRC Mold Foundry (29 Laws), Cascade/Concrete Funnels & Zero-Bend M6 Trenches | Designing 3D-printed mother molds for silicone + concrete casting, unpinched cascade funnels & >=50 mm concrete hoppers, T-junction bead/cove seals, 0-deg bolt-action screw trenches, solid-floor captive M6 V-cradles, retro-fit clamps, or 3D vine-tracery space-frames. |
 | **Architectural Solar Lighting** | `/architectural-solar-lighting` | 5-Layer Rainwater Shedding, Parabolic White-Reflector Optics & Dusk-to-Dawn Solar Engine | Designing weatherproof outdoor sconces/lanterns (`22°` sills, `360°` drip kerfs, breathable weeps), hidden top-COB white reflectors, zero-waste `2.00"` half-sheet stained-glass cuts, or winter solar Wh budgets. |
-| **WebGL CAD Turntable Studio** | `/webgl-cad-turntable-studio` | Zero-CDN WebGL2 360° Fastener/Seal Turntables, Kinematic Cutaways & Anti-Haplography `.STL` Proofs (9 Laws) | Rendering CSP-safe inline `<=430px` 3D exploded studios with full bead/cove & captive-nut fidelity, cross-section fluid/ejector sliders, headless `jsc` verification, `<45 KB` byte-verified diagrams, or `2×`-SSAA `.stl` macro proofs. |
+| **WebGL CAD Turntable Studio** | `/webgl-cad-turntable-studio` | Zero-CDN WebGL2 360° Fastener/Seal Turntables, Kinematic Cutaways & Anti-Haplography `.STL` Proofs (9 Laws) | Rendering CSP-safe inline `<=430px` 3D exploded studios with full bead/cove, trench & captive-nut fidelity, cross-section fluid/ejector sliders, headless `jsc` verification, `<45 KB` byte-verified diagrams, or `2×`-SSAA `.stl` macro proofs. |
 
 ---
 
 ### 🔄 The S-Rank Mission Lifecycle
 `S Rank Mission` $\rightarrow$ `Genjutsu` *(locks Idea + Local vs. Public Internet + Local vs. GitHub)* $\rightarrow$ `Sharingan` *(if needed)* $\rightarrow$ `Shikamaru` $\rightarrow$ `Shadow Clone` / `Rasengan` / `Kunai` $\rightarrow$ `Byakugan` $\rightarrow$ `Sexy Jutsu` *(if UI)* $\rightarrow$ `Chunin Exam` + `ANBU` $\rightarrow$ `Sand Coffin` *(only if Public Internet)* $\rightarrow$ `Jiraiya` *(only if GitHub)*
+```
