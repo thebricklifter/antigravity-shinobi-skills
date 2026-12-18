@@ -1,0 +1,71 @@
+{
+  "elapsed_sec": 4.54,
+  "block_count": 30,
+  "total_ports": 109,
+  "catalog_kb": 15832.7,
+  "connectivity_and_overlap": {
+    "window_1_7_heart_of_yorkshire": {
+      "blocks": 92,
+      "grounded_blocks": 92,
+      "floating_blocks": [],
+      "all_connected_to_ground": true,
+      "severe_core_overlaps": 0
+    },
+    "window_2_three_light_geometrical": {
+      "blocks": 29,
+      "grounded_blocks": 29,
+      "floating_blocks": [],
+      "all_connected_to_ground": true,
+      "severe_core_overlaps": 0
+    },
+    "window_3_chapter_house_5light": {
+      "blocks": 52,
+      "grounded_blocks": 52,
+      "floating_blocks": [],
+      "all_connected_to_ground": true,
+      "severe_core_overlaps": 0
+    },
+    "window_4_great_east_perpendicular": {
+      "blocks": 124,
+      "grounded_blocks": 124,
+      "floating_blocks": [],
+      "all_connected_to_ground": true,
+      "severe_core_overlaps": 0
+    },
+    "window_5_five_sisters_lancets": {
+      "blocks": 84,
+      "grounded_blocks": 84,
+      "floating_blocks": [],
+      "all_connected_to_ground": true,
+      "severe_core_overlaps": 0
+    },
+    "window_6_south_transept_rose": {
+      "blocks": 74,
+      "grounded_blocks": 74,
+      "floating_blocks": [],
+      "all_connected_to_ground": true,
+      "severe_core_overlaps": 0
+    },
+    "gothic_3d_cage_pavilion": {
+      "blocks": 54,
+      "grounded_blocks": 54,
+      "floating_blocks": [],
+      "all_connected_to_ground": true,
+      "severe_core_overlaps": 0
+    },
+    "chapter_house_vault": {
+      "blocks": 25,
+      "grounded_blocks": 25,
+      "floating_blocks": [],
+      "all_connected_to_ground": true,
+      "severe_core_overlaps": 0
+    },
+    "flying_buttress_gargoyle": {
+      "blocks": 14,
+      "grounded_blocks": 14,
+      "floating_blocks": [],
+      "all_connected_to_ground": true,
+      "severe_core_overlaps": 0
+    }
+  }
+}

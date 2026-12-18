@@ -1,7 +1,7 @@
-# Antigravity Continuation & Foundry Rules (`Option 2A V3 Slim` & Two-Fluid Mold Foundry `V12.5`)
+# Antigravity Continuation & Engineering Rules (`Two-Fluid Mold Foundry V12.5` + `Gothic Stereotomy & York Minster V11`)
 
 > **AUTOMATIC HANDOFF MEMORY FOR ANY NEW DEVICE / CONVERSATION:**
-> Opening this repository in Google Antigravity automatically loads this file so you can **pick up right where we left off** without re-explaining the hardware, printer beds, active print waves, or the 29 Foundry Laws.
+> Opening this repository in Google Antigravity automatically loads this file so you can **pick up right where we left off** across both the **Two-Fluid Concrete Mold Foundry (`V12.5`)** and **Gothic Architecture / Computational Stone Stereotomy (`V11 + V7`)** without re-explaining hardware, printer beds, active print waves, or engineering laws.
 
 ---
 
@@ -10,14 +10,16 @@ If you just cloned this repository onto a new machine, run:
 ```bash
 make setup
 ```
-This installs all **19 Shinobi & Foundry skills** (`.agents/skills/*`) into `~/.gemini/config/skills/` and runs a 5-second verification across `mold_foundry_cli.py`, `cad_studio_cli.py`, and the ready-to-slice `.STL` archives.
-- **Full Operator & Co-Engineering Guide:** [`docs/ANTIGRAVITY_CONCRETE_FOUNDRY_OPERATOR_GUIDE.md`](docs/ANTIGRAVITY_CONCRETE_FOUNDRY_OPERATOR_GUIDE.md)
-- **Master 29-Law Methodology (`V12.5`):** [`docs/TWO_FLUID_MOLD_DESIGN_METHODOLOGY.md`](docs/TWO_FLUID_MOLD_DESIGN_METHODOLOGY.md)
-- **Grand-Scheme Assembly Atlas & All `23` `.STL` Runs:** [`examples/two-fluid-mold-foundry/stl_runs/README.md`](examples/two-fluid-mold-foundry/stl_runs/README.md)
+This installs all **21 Shinobi, Foundry & Stereotomy skills** (`.agents/skills/*`) into `~/.gemini/config/skills/` and runs verification gates across `mold_foundry_cli.py`, `gothic_stereotomy_cli.py`, `cad_studio_cli.py`, and the tracked `.STL` / WebGL2 archives.
+- **Concrete Foundry Quickstart & Prompt Playbook:** [`docs/ANTIGRAVITY_CONCRETE_FOUNDRY_OPERATOR_GUIDE.md`](docs/ANTIGRAVITY_CONCRETE_FOUNDRY_OPERATOR_GUIDE.md)
+- **Gothic Stonework Quickstart & Prompt Playbook:** [`docs/ANTIGRAVITY_GOTHIC_STONEWORK_OPERATOR_GUIDE.md`](docs/ANTIGRAVITY_GOTHIC_STONEWORK_OPERATOR_GUIDE.md)
+- **Master `29`-Law Mold Methodology (`V12.5`):** [`docs/TWO_FLUID_MOLD_DESIGN_METHODOLOGY.md`](docs/TWO_FLUID_MOLD_DESIGN_METHODOLOGY.md)
+- **Master Gothic `V11 + V7` Protocols:** [`docs/YORK_MINSTER_MODULAR_LEGO_AND_HOMOGRAPHY_METHODOLOGY.md`](docs/YORK_MINSTER_MODULAR_LEGO_AND_HOMOGRAPHY_METHODOLOGY.md) · [`docs/NEO_MASONRY_STEREOTOMY_PROTOCOL.md`](docs/NEO_MASONRY_STEREOTOMY_PROTOCOL.md)
+- **All `23` Tracked Sconce `.STL` Runs:** [`examples/two-fluid-mold-foundry/stl_runs/README.md`](examples/two-fluid-mold-foundry/stl_runs/README.md)
 
 ---
 
-## 2. Live Project State — What We Have Built & Printed So Far (`Option 2A V3 Slim` Solar Concrete Sconce)
+## 2. Live Project State — Two-Fluid Mold Foundry (`Option 2A V3 Slim` Solar Concrete Sconce)
 
 ### Target Product
 An outdoor architectural **Matte-Black AR-GFRC Cast-Concrete Stained-Glass Solar Wall Sconce** (`186 × 78 × 168 mm` parallel-offset Gothic vault, `17.2–18.7 mm` uniform stone wall, 5-layer rainwater shedding, indirect Matte-White parabolic COB LED reflector, French-cleat wall mount), cast via **Two-Fluid Tooling** (`3D-Printed PLA → Shore 25A–30A Platinum Silicone Liner & Collapsible Core Boot → w/c = 0.32 AR-GFRC Concrete` so wet concrete touches `100%` silicone and `0%` rigid plastic).
@@ -34,7 +36,7 @@ An outdoor architectural **Matte-Black AR-GFRC Cast-Concrete Stained-Glass Solar
 
 ---
 
-## 3. Shop Printers, Hardware Kit & Mandatory Design Rules (`Laws 1–29`)
+## 3. Shop Printers, Hardware Kit & Mandatory Mold Design Rules (`Laws 1–29`)
 
 Whenever generating or modifying **any** new mold, funnel, clamp, or cast-concrete part in this workspace:
 1. **Printers & Slicing:** Target **Prusa MK4 (`250 × 210 × 220 mm`)** and **Prusa MK3S+ (`250 × 210 × 210 mm`)**, `0.4 mm` nozzle, pre-oriented flat on `Z_bed = 0` with **`Supports: None`** (`verified by stl-audit & slicer-overhang-audit`).
@@ -48,3 +50,15 @@ Whenever generating or modifying **any** new mold, funnel, clamp, or cast-concre
    - **Zero-Weep Multi-Barrier Baseplates (`Law 28` — `baseplate-seal-audit`):** Zero `X = 0` bottom split-chamfer gutter (`sdf_dry_only_split_chamfer`), `3.2 mm` raised inner coining land (`+0.20 mm` flange relief), `45°` Gibbs capillary-break moat + `2.00 mm` uphill bead, `2.15 × 1.35 mm` `Ø1.75 mm` TPU / `Ø2.0 mm` O-ring / Vaseline gasket channel, `360°` `+3.50 mm` corbeled Bathtub containment skirt, and `<= 105 mm` (`88.2 mm`) perimeter bolt spacing.
    - **`131.6°` Allen-Wrench Amphitheater & `Ø13.20 mm` Washer Seat (`Law 29` — `wrench-swing-audit`):** Flare trench side walls `>= 60°` above `Z_bolt + 1.2 mm` (`>= 110°` swing = `2+` hex flats/stroke), cut an open **`7.8 mm` axial speed-keyway** through the outer end wall (`360°` long-arm spin-down), provide **`Ø13.20 mm` flat `180°` washer-ready spotfaces** + **`0.55 mm` micro fillet relief** (`NEVER` wide `45°` cones under button/cap heads!), and sink resting-face bolts inside `Z_bed = 0` sequential-chord-bridged flush counterbores (`sdf_m6_seq_bridge_flush_cbore_z0`).
    - **Visual Verification (`webgl-cad-turntable-studio` + `sexy-jutsu`):** Verify interactive WebGL2 studios via `cad_studio_cli.py jsc-verify` (`full seal/trench/nut fidelity, zero box-proxy omissions`) and inspect every rendered proof plate multimodally before delivery.
+
+---
+
+## 4. Gothic Architecture Analysis, `V7` Pure-Masonry & `V11` York Minster Stonework (`gothic-stereotomy-stonework`)
+
+Whenever analyzing Gothic windows/vaults, decomposing masonry structures into printable blocks, rectifying architectural photos, or extending `examples/neo-masonry-stereotomy/`:
+1. **Skill & CLI Entrypoints:** Invoke `/gothic-stereotomy-stonework` (`.agents/skills/gothic-stereotomy-stonework/SKILL.md`), importing `gothic_filigree_primitives.py` & `sdf_primitives.py` from `resources/` and verifying with `gothic_stereotomy_cli.py` (`catalog-audit`, `autofit-3d-audit`, `joint-prescribe`, `homography-check`, `export-catalog-stls`).
+2. **Modular `1U = 60.0 mm` York Minster `V11` Kit (`30` Blocks, `109` Ports, `9` Verified Presets):**
+   - Strictly clip bay modules against exact mitre planes (`|X| <= 30 / 60 mm`) so `9/9` architectural presets (*Heart of Yorkshire 8L*, *Chapter House 5L*, *Nave Geometrical 3L*, *Great East Perpendicular 9L*, *Five Sisters 5L*, *South Transept Rose*, *3D Glazed Vault Cage*, *Chapter House Vault*, *Flying Buttress + Gargoyle*) and Custom `2–9` Light Windows assemble with **`0` core overlaps**, **`0` floating blocks**, and **`0.0005 mm` arch loop-closure error**.
+3. **`V7` Pure-Masonry Joint Prescription (`Regime 1A / 1B / 2`):**
+   - Compression courses & piers (`>= 46 mm`, inside Middle-Third Kern) use **`0` pins** (`100%` solid `14°` `6-Lobe Hexalith Torx` + `2-Lobe` Cycloidal Shrinkage-Float); glenoid limbs use deep `>= 18 mm` solid `Torx` tenons; slender `< 46 mm` filigree tracery (`4`-order cavetto + roll-bead profiles) uses `Ø1/4"` (`6.35 mm`) V-joggle dowels (`8°` stubby gumdrops `L/D <= 1.2` or `12°` open U-troughs). Avoid `12-lobe` narrow micro-splines (`< 12 mm` fiber starvation) and `5°` wedge tapers (`use 14°–20° flanks + 0.25 mm bed-first stand-off`).
+4. **4-Point DLT Homography & WebGL2 Chiaroscuro:** Validate photo overlays only after exact $3 \times 3$ planar projective homography rectification (`homography-check` residual `< 1e-4 px`) and verify `examples/neo-masonry-stereotomy/studio/york_minster_lego_builder_3d.html` (`2048×2048` PCF shadows) with `jsc-verify --mode standalone` after edits.

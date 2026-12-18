@@ -1,0 +1,262 @@
+{
+  "solver": "2D Plane-Stress Constant-Strain-Triangle (CST) FEA (scipy.sparse.linalg.spsolve) + Hertzian Contact + Coulomb-Morse Wedge Mechanics + 2,000-Trial Monte Carlo",
+  "elapsed_seconds": 0.41,
+  "materials": {
+    "limestone": {
+      "name": "Tadcaster Magnesian Limestone",
+      "E": 28000.0,
+      "nu": 0.24,
+      "fc": 45.0,
+      "ft_lop": 4.2,
+      "ft_ult": 4.2
+    },
+    "gfrc": {
+      "name": "Low-w/c (0.32) 1.5% AR-Glass GFRC",
+      "E": 32000.0,
+      "nu": 0.22,
+      "fc": 62.0,
+      "ft_lop": 6.8,
+      "ft_mor": 15.5,
+      "ft_direct": 8.2,
+      "fiber_len_mm": 12.0
+    }
+  },
+  "rig1_tensile_keys_10kn": [
+    {
+      "id": "swallowtail_60",
+      "label": "1. Ancient Sharp Swallowtail (28\u00b0 Flare, r=1.5mm)",
+      "mesh_triangles": 4776,
+      "socket_peak_s1_mpa_at_10kn": 12.32,
+      "key_neck_s1_mpa_at_10kn": 13.75,
+      "governing_s1_mpa_at_10kn": 13.75,
+      "governing_failure_mode": "Key Waist Snap",
+      "effective_kt": 8.25,
+      "gfrc_first_crack_kn": 4.95,
+      "gfrc_ultimate_mor_kn": 11.27,
+      "unreinforced_limestone_crack_kn": 3.05
+    },
+    {
+      "id": "greek_double_t",
+      "label": "2. Greek Double-T ('H') Socket (0\u00b0 Flare, r=2.0mm)",
+      "mesh_triangles": 4807,
+      "socket_peak_s1_mpa_at_10kn": 15.59,
+      "key_neck_s1_mpa_at_10kn": 21.36,
+      "governing_s1_mpa_at_10kn": 21.36,
+      "governing_failure_mode": "Key Waist Snap",
+      "effective_kt": 12.82,
+      "gfrc_first_crack_kn": 3.18,
+      "gfrc_ultimate_mor_kn": 7.26,
+      "unreinforced_limestone_crack_kn": 1.97
+    },
+    {
+      "id": "hexalith_v1_bone",
+      "label": "3. Hexalith v1 Circular Bone-Cam (36\u00b0 Contact Slope)",
+      "mesh_triangles": 4567,
+      "socket_peak_s1_mpa_at_10kn": 16.82,
+      "key_neck_s1_mpa_at_10kn": 9.08,
+      "governing_s1_mpa_at_10kn": 16.82,
+      "governing_failure_mode": "Socket Cheek Split",
+      "effective_kt": 10.09,
+      "gfrc_first_crack_kn": 4.04,
+      "gfrc_ultimate_mor_kn": 9.22,
+      "unreinforced_limestone_crack_kn": 2.5
+    },
+    {
+      "id": "hexalith_v2_tbone",
+      "label": "4. Hexalith v2 Isostrength 'T-Bone' (0\u00b0 Hook, R=6.5mm)",
+      "mesh_triangles": 4777,
+      "socket_peak_s1_mpa_at_10kn": 12.38,
+      "key_neck_s1_mpa_at_10kn": 8.41,
+      "governing_s1_mpa_at_10kn": 12.38,
+      "governing_failure_mode": "Socket Cheek Split",
+      "effective_kt": 7.43,
+      "gfrc_first_crack_kn": 5.49,
+      "gfrc_ultimate_mor_kn": 12.52,
+      "unreinforced_limestone_crack_kn": 3.39
+    }
+  ],
+  "rig2_boss_torsion_350nm_shear_15kn": [
+    {
+      "id": "cyl_dowel",
+      "label": "1. Smooth Circular Dowel (0 Lobes)",
+      "lobe_min_radius_mm": 32.0,
+      "ar_fiber_bridging_efficiency_pct": 100.0,
+      "effective_tensile_strength_mpa": 15.5,
+      "peak_s1_mpa_at_15kn_350nm": 10.8,
+      "torsion_lock": false,
+      "ultimate_torque_capacity_nm": 108.0,
+      "safety_factor_combined_load": 0.0
+    },
+    {
+      "id": "square_joggle",
+      "label": "2. Ancient Square Joggle (r=2.5mm Corner)",
+      "lobe_min_radius_mm": 2.5,
+      "ar_fiber_bridging_efficiency_pct": 16.7,
+      "effective_tensile_strength_mpa": 8.25,
+      "peak_s1_mpa_at_15kn_350nm": 23.37,
+      "torsion_lock": true,
+      "ultimate_torque_capacity_nm": 123.5,
+      "safety_factor_combined_load": 0.35
+    },
+    {
+      "id": "torx_6_opt",
+      "label": "3. Hexalith 6-Lobe Torx-Boss (a=4.2mm)",
+      "lobe_min_radius_mm": 6.99,
+      "ar_fiber_bridging_efficiency_pct": 100.0,
+      "effective_tensile_strength_mpa": 15.5,
+      "peak_s1_mpa_at_15kn_350nm": 26.1,
+      "torsion_lock": true,
+      "ultimate_torque_capacity_nm": 207.8,
+      "safety_factor_combined_load": 0.59
+    },
+    {
+      "id": "torx_12_micro",
+      "label": "4. 12-Lobe 'Double-Torx' (a=3.2mm \u00b7 Fiber-Starved!)",
+      "lobe_min_radius_mm": 2.5,
+      "ar_fiber_bridging_efficiency_pct": 16.6,
+      "effective_tensile_strength_mpa": 8.25,
+      "peak_s1_mpa_at_15kn_350nm": 27.85,
+      "torsion_lock": true,
+      "ultimate_torque_capacity_nm": 103.6,
+      "safety_factor_combined_load": 0.3
+    },
+    {
+      "id": "torx_8_octa",
+      "label": "5. 8-Lobe Octa-Torx (45\u00b0 Index, a=3.0mm)",
+      "lobe_min_radius_mm": 5.4,
+      "ar_fiber_bridging_efficiency_pct": 85.6,
+      "effective_tensile_strength_mpa": 14.25,
+      "peak_s1_mpa_at_15kn_350nm": 26.19,
+      "torsion_lock": true,
+      "ultimate_torque_capacity_nm": 190.4,
+      "safety_factor_combined_load": 0.54
+    }
+  ],
+  "rig3_lateral_cantilever_and_hertz": {
+    "cantilevers_at_400mm": [
+      {
+        "id": "medieval_light_parapet",
+        "label": "1. Buried 2/3 Tail (Light 65 kg Garden Cap, No Tendon)",
+        "max_tip_load_kn": 0.38,
+        "max_moment_knm": 0.15,
+        "failure_mode": "Rigid-Body Tipping (Needs 1+ Ton Cathedral Parapet!)"
+      },
+      {
+        "id": "plunge_35_flush",
+        "label": "2. Flush 35\u00b0 Plunge-Tenon (No Lower Corbel)",
+        "max_tip_load_kn": 1.47,
+        "max_moment_knm": 0.59,
+        "failure_mode": "Top-Fiber Flexural Crack at Tenon Throat Root"
+      },
+      {
+        "id": "bulbtail_corbel",
+        "label": "3. Top-Down C\u00b2 Bulb-Tail + Integral Corbel",
+        "max_tip_load_kn": 2.88,
+        "max_moment_knm": 1.15,
+        "failure_mode": "Socket Cheek Tension"
+      },
+      {
+        "id": "collar_unreinf_arm",
+        "label": "4. 360\u00b0 Collar-Yoke + 15 kN Column (Plain GFRC Arm)",
+        "max_tip_load_kn": 3.56,
+        "max_moment_knm": 1.43,
+        "failure_mode": "Arm Root Top-Fiber Crack (Collar Intact!)"
+      },
+      {
+        "id": "collar_haunched_316ss",
+        "label": "5. Hexalith v2 Haunched Collar + \u00d810mm 316SS Loop",
+        "max_tip_load_kn": 5.25,
+        "max_moment_knm": 2.1,
+        "failure_mode": "Ductile Tendon Decompression (> 530 kg Tip Load!)"
+      }
+    ],
+    "hertzian_knuckle_25kn": {
+      "bare_concrete_vs_clearance": [
+        {
+          "radial_clearance_mm": 0.15,
+          "contact_band_width_mm": 31.92,
+          "peak_hertz_pressure_mpa": 10.0,
+          "exceeds_62mpa_crushing": false
+        },
+        {
+          "radial_clearance_mm": 0.4,
+          "contact_band_width_mm": 19.49,
+          "peak_hertz_pressure_mpa": 16.3,
+          "exceeds_62mpa_crushing": false
+        },
+        {
+          "radial_clearance_mm": 1.0,
+          "contact_band_width_mm": 12.24,
+          "peak_hertz_pressure_mpa": 26.0,
+          "exceeds_62mpa_crushing": false
+        },
+        {
+          "radial_clearance_mm": 2.0,
+          "contact_band_width_mm": 8.56,
+          "peak_hertz_pressure_mpa": 37.2,
+          "exceeds_62mpa_crushing": false
+        }
+      ],
+      "with_1_5mm_epdm_liner_peak_mpa": 6.58
+    }
+  },
+  "rig4_morse_taper_and_montecarlo": {
+    "morse_taper_preload_analysis": [
+      {
+        "half_angle_deg": 5.0,
+        "morse_dry_seizure": true,
+        "bottomed_out_burst_force_kn": 45.8,
+        "bottomed_out_hoop_stress_mpa": 27.26,
+        "splits_gfrc_socket": true
+      },
+      {
+        "half_angle_deg": 10.0,
+        "morse_dry_seizure": true,
+        "bottomed_out_burst_force_kn": 36.03,
+        "bottomed_out_hoop_stress_mpa": 21.45,
+        "splits_gfrc_socket": true
+      },
+      {
+        "half_angle_deg": 15.0,
+        "morse_dry_seizure": true,
+        "bottomed_out_burst_force_kn": 29.53,
+        "bottomed_out_hoop_stress_mpa": 17.58,
+        "splits_gfrc_socket": true
+      },
+      {
+        "half_angle_deg": 20.0,
+        "morse_dry_seizure": true,
+        "bottomed_out_burst_force_kn": 24.84,
+        "bottomed_out_hoop_stress_mpa": 14.78,
+        "splits_gfrc_socket": true
+      },
+      {
+        "half_angle_deg": 25.0,
+        "morse_dry_seizure": true,
+        "bottomed_out_burst_force_kn": 21.24,
+        "bottomed_out_hoop_stress_mpa": 12.64,
+        "splits_gfrc_socket": true
+      },
+      {
+        "half_angle_deg": 30.0,
+        "morse_dry_seizure": false,
+        "bottomed_out_burst_force_kn": 18.35,
+        "bottomed_out_hoop_stress_mpa": 10.92,
+        "splits_gfrc_socket": true
+      }
+    ],
+    "bed_first_standoff_fix": {
+      "recommended_flank_deg": 20.0,
+      "recommended_taper_z_standoff_mm": 0.3,
+      "resulting_preload_hoop_stress_mpa": 0.0,
+      "shear_engagement_slip_mm": 0.11
+    },
+    "monte_carlo_2000_batch_and_thermal": {
+      "mean_240mm_bridge_mismatch_mm": 0.132,
+      "p99_240mm_bridge_mismatch_mm": 0.424,
+      "dual_rigid_circular_pins_018mm_pass_pct": 71.0,
+      "hexalith_cone_plus_2lobe_slot_pass_pct": 100.0
+    }
+  },
+  "plate_path": "./renders/plate_07_fea_stress_and_failure_simulations.png"
+}

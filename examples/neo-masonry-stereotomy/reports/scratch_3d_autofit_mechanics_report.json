@@ -1,0 +1,20 @@
+{
+  "status": "PASSED",
+  "stones_built_from_scratch": 31,
+  "corner_inward_alignment_dots": [
+    1,
+    1,
+    1,
+    1
+  ],
+  "vault_boss_center_mm": [
+    0,
+    0,
+    278.72
+  ],
+  "vault_boss_simultaneous_rib_locks": 4,
+  "orthogonal_wall_biforas_placed": 2,
+  "flying_buttress_and_gargoyle_braced": true,
+  "mated_joints_detected": 27,
+  "open_branch_ports_remaining": 37
+}

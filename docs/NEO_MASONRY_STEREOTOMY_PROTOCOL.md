@@ -3,6 +3,7 @@
 > **Master-Mason Computational Stereotomy, Mold-Native Cast-Stone Joinery, Pure-Masonry Middle-Third Kern Mechanics, Anatomical Glenoid-Root Mortise-and-Tenons, and Mesh-Agnostic Kinematic/Stereotomy CLI Verification**
 >
 > **Associated Antigravity Skills & Codebase:**
+> - [`gothic-stereotomy-stonework`](../.agents/skills/gothic-stereotomy-stonework/SKILL.md) — Spin-off skill packaging the 9 Gothic Stereotomy Laws, analytical curve primitives (`gothic_filigree_primitives.py`, `sdf_primitives.py`), and CLI (`catalog-audit`, `autofit-3d-audit`, `joint-prescribe`, `homography-check`, `export-catalog-stls`).
 > - [`two-fluid-mold-foundry`](../.agents/skills/two-fluid-mold-foundry/SKILL.md) — `V11D + V7` SDF/Stereotomy primitives (`sdf_hexalith_torx_boss`, `sdf_cycloidal_float_boss`, `sdf_drafted_cone_socket`, `sdf_open_u_trough`, `classify_joint_mechanical_regime`, `compute_min_obb_dims`, `find_anatomical_appendage_neck`, `find_optimal_saddle_cut_z`) & CLI gates (`stl-audit`, `kinematic-audit`, `stereotomy-audit`).
 > - [`webgl-cad-turntable-studio`](../.agents/skills/webgl-cad-turntable-studio/SKILL.md) — Zero-CDN WebGL2 3D exploded/X-ray assembly studios, `kinematic-manifest-check`, `jsc-verify`, and `2×`-SSAA binary `.stl` macro proof rasters.
 > - [`examples/neo-masonry-stereotomy/`](../examples/neo-masonry-stereotomy/README.md) — Portable Python CAD generators (`5` Architectural Cast-Stone Flows + `19`-Block `3`-Foot Prusa MK4 Monument + `12`-Assembly York Minster *L'Art du Trait* Library), verified JSON audit ledgers, and self-contained WebGL2 studios.

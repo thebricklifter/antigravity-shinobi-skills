@@ -1,0 +1,334 @@
+{
+  "elapsed_sec": 96.99,
+  "block_count": 18,
+  "all_18_fit_prusa_mk4_obb": true,
+  "pointed_arch_loop_closure_err_mm": 0.0005,
+  "preset_audits": {
+    "great_west_window": {
+      "block_count": 22,
+      "core_overlap_pairs": 0
+    },
+    "chapter_house_vault": {
+      "block_count": 25,
+      "core_overlap_pairs": 0
+    },
+    "flying_buttress_gargoyle": {
+      "block_count": 14,
+      "core_overlap_pairs": 0
+    },
+    "pointed_arch_loop_closure_err_mm": 0.0005
+  },
+  "catalog_size_kb": 2740.0,
+  "blocks_summary": [
+    {
+      "code": "YM-FDN-01",
+      "name": "Tadcaster Chamfered Plinth Base (`2U\u00d72U`)",
+      "family": "foundations_doors",
+      "ports": 3,
+      "regimes": [
+        "REGIME_1A_PURE_CARVED_COURSE_MASONRY"
+      ],
+      "obb_dims_mm": [
+        97.71,
+        103.83,
+        120.05
+      ],
+      "mass_kg": 0.911,
+      "stl_triangles": 98328,
+      "web_triangles": 14504
+    },
+    {
+      "code": "YM-WAL-01",
+      "name": "Nave Dressed Ashlar Course (`2U\u00d71U`)",
+      "family": "foundations_doors",
+      "ports": 4,
+      "regimes": [
+        "REGIME_1A_PURE_CARVED_COURSE_MASONRY"
+      ],
+      "obb_dims_mm": [
+        60.2,
+        69.06,
+        120.02
+      ],
+      "mass_kg": 0.934,
+      "stl_triangles": 85890,
+      "web_triangles": 13374
+    },
+    {
+      "code": "YM-DOR-01",
+      "name": "Chapter House Molded Door Jamb (`1U\u00d72U`)",
+      "family": "foundations_doors",
+      "ports": 2,
+      "regimes": [
+        "REGIME_1A_PURE_CARVED_COURSE_MASONRY"
+      ],
+      "obb_dims_mm": [
+        60.03,
+        61.54,
+        129.06
+      ],
+      "mass_kg": 0.804,
+      "stl_triangles": 80430,
+      "web_triangles": 11916
+    },
+    {
+      "code": "YM-DOR-02",
+      "name": "Chapter House Trumeau & Twin Springer",
+      "family": "foundations_doors",
+      "ports": 4,
+      "regimes": [
+        "REGIME_1A_PURE_CARVED_COURSE_MASONRY"
+      ],
+      "obb_dims_mm": [
+        62.66,
+        105.01,
+        118.57
+      ],
+      "mass_kg": 0.464,
+      "stl_triangles": 67960,
+      "web_triangles": 9822
+    },
+    {
+      "code": "YM-WIN-01",
+      "name": "22\u00b0 Weathered Window Sill & 3-Light Stools (`4U`)",
+      "family": "window_tracery",
+      "ports": 8,
+      "regimes": [
+        "REGIME_1A_PURE_CARVED_COURSE_MASONRY",
+        "REGIME_2_SLENDER_1_4_TENSION_TIE"
+      ],
+      "obb_dims_mm": [
+        60.05,
+        197.09,
+        223.74
+      ],
+      "mass_kg": 1.792,
+      "stl_triangles": 162512,
+      "web_triangles": 24584
+    },
+    {
+      "code": "YM-WIN-02",
+      "name": "Slender `38\u00d744 mm` Molded Window Mullion (`2U`)",
+      "family": "window_tracery",
+      "ports": 2,
+      "regimes": [
+        "REGIME_2_SLENDER_1_4_TENSION_TIE"
+      ],
+      "obb_dims_mm": [
+        49.26,
+        104.67,
+        116.93
+      ],
+      "mass_kg": 0.363,
+      "stl_triangles": 59562,
+      "web_triangles": 9090
+    },
+    {
+      "code": "YM-WIN-03",
+      "name": "Window Reveal Jamb & Hood-Mold Stop (`2U`)",
+      "family": "window_tracery",
+      "ports": 2,
+      "regimes": [
+        "REGIME_1A_PURE_CARVED_COURSE_MASONRY"
+      ],
+      "obb_dims_mm": [
+        58.76,
+        66.3,
+        129.06
+      ],
+      "mass_kg": 0.696,
+      "stl_triangles": 78862,
+      "web_triangles": 12036
+    },
+    {
+      "code": "YM-WIN-04",
+      "name": "Lancet Y-Branching Tracery Fork (`1\u21923` Branch)",
+      "family": "window_tracery",
+      "ports": 4,
+      "regimes": [
+        "REGIME_2_SLENDER_1_4_TENSION_TIE"
+      ],
+      "obb_dims_mm": [
+        68.73,
+        68.9,
+        80.56
+      ],
+      "mass_kg": 0.238,
+      "stl_triangles": 44328,
+      "web_triangles": 6526
+    },
+    {
+      "code": "YM-WIN-05",
+      "name": "'Heart of Yorkshire' Flowing Ogee S-Bar",
+      "family": "window_tracery",
+      "ports": 2,
+      "regimes": [
+        "REGIME_2_SLENDER_1_4_TENSION_TIE"
+      ],
+      "obb_dims_mm": [
+        59.8,
+        62.53,
+        69.04
+      ],
+      "mass_kg": 0.144,
+      "stl_triangles": 29030,
+      "web_triangles": 4238
+    },
+    {
+      "code": "YM-WIN-06",
+      "name": "Quatrefoil & White Rose Oculus Wheel (`2U`, 4-Port)",
+      "family": "window_tracery",
+      "ports": 4,
+      "regimes": [
+        "REGIME_2_SLENDER_1_4_TENSION_TIE"
+      ],
+      "obb_dims_mm": [
+        111.38,
+        117.13,
+        130.1
+      ],
+      "mass_kg": 0.864,
+      "stl_triangles": 113428,
+      "web_triangles": 16722
+    },
+    {
+      "code": "YM-ARC-01",
+      "name": "Pointed Arch Skewback Springer (`Wall + 30\u00b0 Arch`)",
+      "family": "pointed_arches",
+      "ports": 3,
+      "regimes": [
+        "REGIME_1A_PURE_CARVED_COURSE_MASONRY"
+      ],
+      "obb_dims_mm": [
+        56.06,
+        69.07,
+        69.5
+      ],
+      "mass_kg": 0.395,
+      "stl_triangles": 50248,
+      "web_triangles": 7330
+    },
+    {
+      "code": "YM-ARC-02",
+      "name": "Roll-Molded Pointed Arch Voussoir (`15\u00b0` Wedge)",
+      "family": "pointed_arches",
+      "ports": 2,
+      "regimes": [
+        "REGIME_1A_PURE_CARVED_COURSE_MASONRY"
+      ],
+      "obb_dims_mm": [
+        50.07,
+        56.67,
+        64.7
+      ],
+      "mass_kg": 0.285,
+      "stl_triangles": 42002,
+      "web_triangles": 6166
+    },
+    {
+      "code": "YM-ARC-03",
+      "name": "Self-Wedging Pointed Arch Keystone & Boss",
+      "family": "pointed_arches",
+      "ports": 4,
+      "regimes": [
+        "REGIME_1A_PURE_CARVED_COURSE_MASONRY",
+        "REGIME_2_SLENDER_1_4_TENSION_TIE"
+      ],
+      "obb_dims_mm": [
+        64.65,
+        65.26,
+        77.65
+      ],
+      "mass_kg": 0.231,
+      "stl_triangles": 45614,
+      "web_triangles": 6752
+    },
+    {
+      "code": "YM-VLT-01",
+      "name": "Clustered 4-Shaft Compound Pier Drum (`2U`)",
+      "family": "piers_vaults",
+      "ports": 2,
+      "regimes": [
+        "REGIME_1A_PURE_CARVED_COURSE_MASONRY"
+      ],
+      "obb_dims_mm": [
+        59.65,
+        110.77,
+        125.99
+      ],
+      "mass_kg": 0.501,
+      "stl_triangles": 76672,
+      "web_triangles": 10996
+    },
+    {
+      "code": "YM-VLT-02",
+      "name": "5-Way *Tas-de-Charge* Vault Springer Hub",
+      "family": "piers_vaults",
+      "ports": 5,
+      "regimes": [
+        "REGIME_1A_PURE_CARVED_COURSE_MASONRY"
+      ],
+      "obb_dims_mm": [
+        69.03,
+        76.21,
+        76.21
+      ],
+      "mass_kg": 0.397,
+      "stl_triangles": 57562,
+      "web_triangles": 8204
+    },
+    {
+      "code": "YM-VLT-03",
+      "name": "Cruciform York Rose Roof Vault Boss (`4-Way`)",
+      "family": "piers_vaults",
+      "ports": 5,
+      "regimes": [
+        "REGIME_1A_PURE_CARVED_COURSE_MASONRY"
+      ],
+      "obb_dims_mm": [
+        77.1,
+        80.79,
+        88.1
+      ],
+      "mass_kg": 0.48,
+      "stl_triangles": 64378,
+      "web_triangles": 9070
+    },
+    {
+      "code": "YM-BUT-01",
+      "name": "45\u00b0 Birdsmouth Buttress & Flyer Strut (`2U`)",
+      "family": "buttress_gargoyle",
+      "ports": 3,
+      "regimes": [
+        "REGIME_1A_PURE_CARVED_COURSE_MASONRY",
+        "REGIME_1B_DEEP_GRAVITY_TORX_MORTISE"
+      ],
+      "obb_dims_mm": [
+        117.09,
+        123.64,
+        136.08
+      ],
+      "mass_kg": 0.713,
+      "stl_triangles": 91044,
+      "web_triangles": 13518
+    },
+    {
+      "code": "YM-GAR-01",
+      "name": "Counter-Weighted Wyvern Gargoyle Waterspout",
+      "family": "buttress_gargoyle",
+      "ports": 2,
+      "regimes": [
+        "REGIME_1A_PURE_CARVED_COURSE_MASONRY",
+        "REGIME_1B_DEEP_GRAVITY_TORX_MORTISE"
+      ],
+      "obb_dims_mm": [
+        110.18,
+        116.86,
+        133.34
+      ],
+      "mass_kg": 0.542,
+      "stl_triangles": 81914,
+      "web_triangles": 11886
+    }
+  ]
+}

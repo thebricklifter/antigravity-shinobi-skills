@@ -1,20 +1,22 @@
-# 🍥 Shinobi Arsenal: Antigravity Skills (`20` Jutsus), Two-Fluid Mold Foundry (`V12.5`), York Minster `V11` LEGO Stereotomy & Bitstream Datamosh
+# 🍥 Shinobi Arsenal: Antigravity Skills (`21` Jutsus), Two-Fluid Mold Foundry (`V12.5`), Gothic Stereotomy & York Minster `V11` LEGO (`v12.6.0`)
 
-A complete, end-to-end tactical suite of **20 custom agent skills (Jutsus)** for Google Antigravity—spanning Socratic discovery, Kakashi-style mentorship, multi-agent Shadow Clone swarms, autonomous Rasengan debugging, visual QA, security lockdown, Jiraiya release chronicles, plus **two flagship computational CAD & cast-stone fabrication suites**: **Two-Fluid Mold Foundry (`V12.5`)** and **Mold-Native Pure-Masonry & Non-Coplanar 3D Stereotomy (`V7`)**.
+A complete, end-to-end tactical suite of **21 custom agent skills (Jutsus)** for Google Antigravity—spanning Socratic discovery, Kakashi-style mentorship, multi-agent Shadow Clone swarms, autonomous Rasengan debugging, visual QA, security lockdown, Jiraiya release chronicles, plus **two flagship computational CAD & cast-stone fabrication suites**: **Two-Fluid Mold Foundry (`V12.5`)** and **Gothic Architecture Analysis & Computational Stone Stereotomy (`V7 + V11`)**.
 
 ---
 
 ## 🏺 Featured Engineering Suites
 
-### 1. York Minster `V11` Modular Gothic LEGO, Pure-Masonry Stereotomy (`V7`) & Bitstream Datamosh (`v12.6.0` — Latest)
-- 🏰 **[York Minster `V11` Modular LEGO & Projective Homography Methodology (`docs/YORK_MINSTER_MODULAR_LEGO_AND_HOMOGRAPHY_METHODOLOGY.md`)](docs/YORK_MINSTER_MODULAR_LEGO_AND_HOMOGRAPHY_METHODOLOGY.md):** Universal `30`-block (`107`-port) Gothic window, portal & quadripartite vault grammar spanning all `4` English Gothic epochs (`0` overlaps, `0` floating stones across `9/9` presets + Custom `2–9` Light Compiler), `SE(3)` quaternion port-to-port autofit snapping (`+60°/+90°/180°` branching), 4-point DLT projective homography photo-rectification overlays, and `2048×2048` PCF **Chiaroscuro / Cathedral Sunbeam** WebGL2 shadow mapping.
+### 1. Gothic Architecture, York Minster `V11` Modular LEGO, Pure-Masonry (`V7`) & Bitstream Datamosh (`v12.6.0` — Spin-Off Skill Ready)
+- 🗿 **[Spin-Off Skill: `gothic-stereotomy-stonework` (`.agents/skills/gothic-stereotomy-stonework/SKILL.md`)](.agents/skills/gothic-stereotomy-stonework/SKILL.md):** Reusable Antigravity skill packaging the `9` Gothic Stereotomy Laws (`GOTHIC_STEREOTOMY_LAWS.md`), analytical curve & 4-order limestone cross-section primitives (`gothic_filigree_primitives.py`, `sdf_primitives.py`), and `gothic_stereotomy_cli.py` (`catalog-audit`, `autofit-3d-audit`, `joint-prescribe`, `homography-check`, `export-catalog-stls`).
+- 🚀 **[Gothic Stonework Operator & Continuation Guide (`docs/ANTIGRAVITY_GOTHIC_STONEWORK_OPERATOR_GUIDE.md`)](docs/ANTIGRAVITY_GOTHIC_STONEWORK_OPERATOR_GUIDE.md):** 60-second setup, `.STL` export (`30` blocks), conversational prompt playbook for analyzing new cathedral windows/vaults, and physical casting handoff.
+- 🏰 **[York Minster `V11` Modular LEGO & Projective Homography Methodology (`docs/YORK_MINSTER_MODULAR_LEGO_AND_HOMOGRAPHY_METHODOLOGY.md`)](docs/YORK_MINSTER_MODULAR_LEGO_AND_HOMOGRAPHY_METHODOLOGY.md):** Universal `30`-block (`109`-port) Gothic window, portal & quadripartite vault grammar spanning all `4` English Gothic epochs (`0` overlaps, `0` floating stones across `9/9` presets + Custom `2–9` Light Compiler), `SE(3)` quaternion port-to-port autofit snapping (`+60°/+90°/180°` branching), 4-point DLT projective homography photo-rectification overlays, and `2048×2048` PCF **Chiaroscuro / Cathedral Sunbeam** WebGL2 shadow mapping.
 - 🏛️ **[Master Stereotomy Protocol (`docs/NEO_MASONRY_STEREOTOMY_PROTOCOL.md`)](docs/NEO_MASONRY_STEREOTOMY_PROTOCOL.md):** Complete `V7` Master-Mason cast-stone protocol covering **3-Regime Pure-Masonry Mechanics** (`0` redundant pins via `100%` solid un-cored `14°` `6-Lobe Hexalith ("Torx")` bosses & `21 mm` glenoid tenons; slender `Ø1/4"` tension ties), FEA joint stress simulation, and 3-ladder non-coplanar monument stereotomy.
 - 📺 **[Bitstream Video-Codec Datamoshing & Pixel Forensics (`docs/BITSTREAM_DATAMOSH_AND_CODEC_FORENSICS_METHODOLOGY.md`)](docs/BITSTREAM_DATAMOSH_AND_CODEC_FORENSICS_METHODOLOGY.md):** Quantitative pixel-grid (`0 mod 16`/`32` `1.94×` cliffs) & spatial FFT forensics distinguishing `H.264 / HEVC / MPEG-4` slice/keyframe corruption from reverse-diffusion VAE divergence, paired with genuine `PyAV / libavcodec` compressed `P-frame` packet compounding.
-- 🧱 **[Complete Experimental Codebase, `7` WebGL2/Canvas Studios & `20` Plates (`examples/neo-masonry-stereotomy/`)](examples/neo-masonry-stereotomy/README.md):** `18` sanitized Python CAD, Gothic grammar, FEA, homography & datamosh engines, `7` zero-CDN interactive studios (led by `york_minster_lego_builder_3d.html`), `20` verified JSON audit ledgers, and `Plates 01–20` + progressive `libavcodec` `.mp4` animation.
+- 🧱 **[Complete Codebase, `7` WebGL2/Canvas Studios & `20` Plates (`examples/neo-masonry-stereotomy/`)](examples/neo-masonry-stereotomy/README.md):** `18` portable Python CAD, Gothic grammar, FEA, homography & datamosh engines, `7` zero-CDN interactive studios (led by `york_minster_lego_builder_3d.html`), `20` verified JSON audit ledgers, and `Plates 01–20` + progressive `libavcodec` `.mp4` animation.
 - 📜 **[`v12.6.0` (`V11` York LEGO + Datamosh) Release Notes (`docs/RELEASE_NOTES_YORK_LEGO_AND_DATAMOSH_V11.md`)](docs/RELEASE_NOTES_YORK_LEGO_AND_DATAMOSH_V11.md)** · **[`v11.5.0` (`V7` Neo-Masonry) Release Notes (`docs/RELEASE_NOTES_NEO_MASONRY_V7.md`)](docs/RELEASE_NOTES_NEO_MASONRY_V7.md)**
 
-### 2. Two-Fluid Silicone & Concrete Mold Foundry (`V12.5` — Latest `v12.5.0`, `29` Laws + `23` Ready-to-Slice `.STL`s)
-- 🚀 **[Operator Quickstart & Antigravity Co-Engineering Guide (`docs/ANTIGRAVITY_CONCRETE_FOUNDRY_OPERATOR_GUIDE.md`)](docs/ANTIGRAVITY_CONCRETE_FOUNDRY_OPERATOR_GUIDE.md):** **Start here on a new machine!** 60-second setup, exact prompts to co-engineer molds with Google Antigravity, Dual-Horizon bench iteration without reprinting finished parts, PrusaSlicer settings, and shop-floor silicone + GFRC pouring manual.
+### 2. Two-Fluid Silicone & Concrete Mold Foundry (`V12.5` — `v12.5.0`, `29` Laws + `23` Ready-to-Slice `.STL`s)
+- 🚀 **[Operator Quickstart & Antigravity Co-Engineering Guide (`docs/ANTIGRAVITY_CONCRETE_FOUNDRY_OPERATOR_GUIDE.md`)](docs/ANTIGRAVITY_CONCRETE_FOUNDRY_OPERATOR_GUIDE.md):** **Start here for mold making!** 60-second setup, exact prompts to co-engineer molds with Google Antigravity, Dual-Horizon bench iteration without reprinting finished parts, PrusaSlicer settings, and shop-floor silicone + GFRC pouring manual.
 - 🧱 **[Grand-Scheme Assembly Atlas & All `23` Ready-to-Slice `.STL` Runs (`examples/two-fluid-mold-foundry/stl_runs/`)](examples/two-fluid-mold-foundry/stl_runs/README.md):** Complete pre-oriented (`Supports: None`) `.STL` archives for **Wave 1** (`01–06 + Pass-4 06B` Outer Silicone Mold), **Wave 2** (`01–11_Batch2` with stamped `V12.3` IDs: Inner Core Boot, `20°` Toe-Stop Tilt Wedge, `21.15 mm` Concrete Hopper, `PETG ••` Sconce Hardware & `12`-Jaw Clamp Kit), and **Bench R&D Coupons** (`MK4 M6 vs. Zip-Tie Rig`, `Law 28` Zero-Weep Tub Baseplate & `Law 29` `131.6°` Allen-Wrench Amphitheater).
 - 📘 **[Master 29-Law Methodology (`docs/TWO_FLUID_MOLD_DESIGN_METHODOLOGY.md`)](docs/TWO_FLUID_MOLD_DESIGN_METHODOLOGY.md):** Full physics & CAD specification covering Two-Fluid (`PLA → Shore 25A–30A Platinum Silicone → Matte-Black GFRC`) casting, unpinched cascade funnels & chunky-concrete hoppers, zero-island `45°` Part ID Cartouches (`id-audit`), dynamic `M6` vs. Capstan Zip-Tie selection (`fastener-select`), 4-barrier Zero-Weep Bathtub & TPU/Vaseline Gasket baseplates (`baseplate-seal-audit`), and `131.6°` Allen-Wrench Amphitheaters + `360°` Speed-Keyways + `Ø13.2 mm` `ISO 7380` washer spotfaces (`wrench-swing-audit`).
 - 🧰 **[Portable Reference Codebase & Interactive WebGL2 3D Studios (`examples/two-fluid-mold-foundry/`)](examples/two-fluid-mold-foundry/README.md)**
@@ -22,7 +24,7 @@ A complete, end-to-end tactical suite of **20 custom agent skills (Jutsus)** for
 
 ---
 
-## 📜 The 20-Jutsu Arsenal
+## 📜 The 21-Jutsu Arsenal
 
 ### 🧭 Discovery, Planning, Reconnaissance & Mentorship
 | Skill | Invoke Command | Role & Purpose |
@@ -56,10 +58,11 @@ A complete, end-to-end tactical suite of **20 custom agent skills (Jutsus)** for
 | **[`jiraiya`](.agents/skills/jiraiya/SKILL.md)** | `/jiraiya` | **The Master Author & GitHub Ship:** Sanitizes the workspace, verifies the target GitHub identity (`thebricklifter`), crafts conventional commits, and writes a human-readable Grand Release Chronicle. |
 | **[`ninja-scroll`](.agents/skills/ninja-scroll/SKILL.md)** | `/ninja-scroll` | **Interactive Jutsu Directory:** Scans workspace and global skill directories and presents a categorized tactical command card and pipeline map. |
 
-### 🏺 Hardware, 3D Printing, Two-Fluid Foundry (`V12.5`), Exterior Lighting & WebGL2 CAD Studios
+### 🏺 Hardware, 3D Printing, Foundry, Stonework, Lighting & WebGL2 CAD Studios
 | Skill | Invoke Command | Role & Purpose |
 | :--- | :--- | :--- |
-| **[`two-fluid-mold-foundry`](.agents/skills/two-fluid-mold-foundry/SKILL.md)** | `/two-fluid-mold-foundry` | **V12.5 Bench-Hardened Silicone + GFRC Mold Foundry (29 Laws):** Unpinched insert-deck cascade funnels & `>= 50 mm` chunky-concrete hoppers, T-junction round Bead-and-Cove seals, corner Mouse-Ear anti-lift baseplates, `0°` bolt-action screw trenches, zero-fall solid-floor `120°` captive `M6` V-cradles, cross-batch retro-fit clamps, 3D vine-tracery space-frames, standardized zero-island `45°` Part ID Cartouches (`id-audit`), and dynamic `M6` vs. Capstan Zip-Tie selection (`fastener-select`). |
+| **[`gothic-stereotomy-stonework`](.agents/skills/gothic-stereotomy-stonework/SKILL.md)** | `/gothic-stereotomy-stonework` | **Gothic Architecture Analysis & `V7+V11` Stone Stereotomy (`9` Laws):** 4-epoch York Minster `30`-block/`109`-port modular LEGO decomposition (`1U=60 mm`), `SE(3)` quaternion autofit & `4`-way vault loop closure, `3-Regime` Pure-Masonry joints (`14°` solid `6-Lobe Hexalith Torx`, glenoid tenons, slender `Ø1/4"` V-joggles), 4-point DLT homography photo rectification, & 2D CST FEA joint simulation. |
+| **[`two-fluid-mold-foundry`](.agents/skills/two-fluid-mold-foundry/SKILL.md)** | `/two-fluid-mold-foundry` | **V12.5 Bench-Hardened Silicone + GFRC Mold Foundry (29 Laws):** Unpinched insert-deck cascade funnels & `>= 50 mm` chunky-concrete hoppers, T-junction round Bead-and-Cove seals, corner Mouse-Ear anti-lift baseplates, `0°` bolt-action screw trenches, zero-fall solid-floor `120°` captive `M6` V-cradles, `Law 28` zero-weep tub baseplates, `Law 29` `131.6°` Allen amphitheaters, `45°` Part ID Cartouches (`id-audit`), & dynamic `M6` vs. Capstan Zip-Tie selection (`fastener-select`). |
 | **[`architectural-solar-lighting`](.agents/skills/architectural-solar-lighting/SKILL.md)** | `/architectural-solar-lighting` | **5-Layer Exterior Water Shedding & Indirect Solar Optics:** Weatherproof outdoor cast sconces (`22°` sloped sills, `360°` capillary drip kerfs, internal drainage gutters, breathable rear weeps, `XFasten` cord bay, `Miracle 511`), parabolic Matte-White integrating reflectors with top-baffled COB LEDs, zero-sliver stained-glass sizing, and winter `solar-budget` CLI. |
 | **[`datamosh-glitch`](.agents/skills/datamosh-glitch/SKILL.md)** | `/datamosh` | **Genuine Bitstream Video-Codec Datamosh & `HEVC 64->8` Quadtree Glitch Studio:** Real `PyAV / libavcodec` (`mpeg4` / `h264` / `hevc`) compressed `P-frame` packet-compounding & dropped-keyframe splicing (`Acid-Grid / Cyan` & `Magenta Melt`), high-res `64->8` quadtree + intra-prediction waterfall stills, and codec pixel forensics. |
 | **[`webgl-cad-turntable-studio`](.agents/skills/webgl-cad-turntable-studio/SKILL.md)** | `/webgl-cad-turntable-studio` | **Zero-CDN WebGL2 360° Seal/Fastener Studios & Anti-Haplography `.STL` Proofs (9 Laws):** CSP-safe inline `<=430px` 3D exploded studios with full bead/cove, trench & captive-nut fidelity, cross-section fluid/ejector sliders, headless `jsc-verify`, `< 45 KB` SHA-verified base64 wrappers, and `2×`-SSAA binary `.stl` macro renders. |
@@ -90,7 +93,7 @@ flowchart TD
 
 ## 🚀 Instant Pickup on Any New Device (`make setup` + Automatic `AGENTS.md` Memory)
 
-Clone this repository, run `make setup`, and open the folder in Google Antigravity — root [`AGENTS.md`](AGENTS.md) automatically loads the live build state (`Wave 1`, `Wave 2`, `Bench R&D`), shop hardware specs, and all `29` Foundry Laws:
+Clone this repository, run `make setup`, and open the folder in Google Antigravity — root [`AGENTS.md`](AGENTS.md) automatically loads the live build state across **both** the Two-Fluid Concrete Mold Foundry and Gothic Architecture / Stereotomy suites:
 ```bash
 git clone https://github.com/thebricklifter/antigravity-shinobi-skills.git
 cd antigravity-shinobi-skills
@@ -106,7 +109,7 @@ Place the `.agents/skills/` directory at the root of any Antigravity workspace:
 ```
 
 ### Global Machine-Level Discovery
-Sync all 20 skills to your global Antigravity configuration so they are available across every project on your machine:
+Sync all 21 skills to your global Antigravity configuration so they are available across every project on your machine:
 ```bash
 mkdir -p ~/.gemini/config/skills
 cp -R .agents/skills/* ~/.gemini/config/skills/

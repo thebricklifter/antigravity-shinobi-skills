@@ -1,0 +1,19 @@
+{
+  "chunin_status": "PASSED",
+  "stl_blocks_verified": 30,
+  "window_presets_verified": 6,
+  "total_presets_verified": 9,
+  "total_ports_verified": 109,
+  "regime_port_breakdown": {
+    "REGIME_1A_PURE_CARVED_COURSE_MASONRY": 44,
+    "REGIME_2_SLENDER_1_4_TENSION_TIE": 63,
+    "REGIME_1B_DEEP_GRAVITY_TORX_MORTISE": 2
+  },
+  "y_fork_3way_simultaneous_branch_clear": true,
+  "tas_de_charge_5way_simultaneous_branch_clear": true,
+  "hexalith_60deg_and_90deg_rotations_exact": true,
+  "pointed_arch_loop_closure_err_mm": 0.0005,
+  "standalone_jsc_verify": "PASSED",
+  "inline_jsc_verify": "SKIPPED_STANDALONE_ONLY",
+  "localhost_8472_http_status": "SKIPPED_NO_LOCAL_SERVER"
+}
