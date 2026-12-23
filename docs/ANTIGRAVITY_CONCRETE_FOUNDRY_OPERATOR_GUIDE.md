@@ -126,7 +126,7 @@ Real 3D printing and shop assembly inevitably reveal physical ergonomics insight
      1. Unbolt and pull **`01_Batch2` Rigid Core Plug straight out FIRST** (`its 3° draft vacates the center so the flexible silicone boot collapses inward away from concrete ribs and drip kerfs with ZERO tensile stress on green stone!`).
      2. Gently peel the collapsed Inner Silicone Boot out of the vault.
      3. Unbolt Wave-1 `02`, `03`, and `04`, and peel the Outer Silicone Liner away in open air.
-   - Mist-cure inside a sealed bag for **`48 h`**, air-cure **`72 h`**, apply `2` flooded coats of **Miracle Sealants 511 Impregnator** (breathable silane/siloxane), slide in your stained glass + `08_Batch2` Reflector + `09_Batch2` Keeper Cap (`locked underneath with 1× M6 × 16 mm screw`), and hang on `10_Batch2` Wall French Cleat!
+   - Mist-cure inside a sealed bag for **`48 h`**, air-cure **`72 h`**, apply `2` flooded coats of **Miracle Sealants 511 Impregnator** (breathable silane/siloxane), peel-and-stick your warm-white COB strip onto the rear-facing upper valance of `08_Batch2` (firing backward at the matte-white parabolic reflector), drop in the 3 stained-glass panes + snap on `09_Batch2` White Ceiling Lid & Glass Keeper, slide the `34.2 cm²` compression-saddle `08_Batch2` cartridge into the concrete shell, pre-start `1× M6 × 35 mm` bolt + washer `3` turns from underneath into `08`'s captive nut, hang onto `10_Batch2` Wall French Cleat, and finish tightening the `M6 × 35 mm` bolt so its steel tip fires `8.9 mm` up into `10`'s tamper-proof deadbolt tower!
 
 ---
 
@@ -167,4 +167,16 @@ python3 .agents/skills/two-fluid-mold-foundry/scripts/mold_foundry_cli.py wrench
 python3 .agents/skills/webgl-cad-turntable-studio/scripts/cad_studio_cli.py jsc-verify \
   --html examples/two-fluid-mold-foundry/studio/v12_5_allen_kinematics_widget.html \
   --mode inline --output /tmp/jsc_kinematics.json
+
+# 8. Sliver, Structural Neck, Gravity Load-Path & Indirect Chamber-Optics Audits (Laws 30–34, V12.6–V12.10)
+python3 .agents/skills/two-fluid-mold-foundry/scripts/mold_foundry_cli.py sliver-audit \
+  --stl-dir examples/two-fluid-mold-foundry/stl_runs/02_wave2_batch2_v12_3_stamped_production \
+  --exclude 03_Batch2_Mold2_Core_Boot_Left_Wing_PLA.stl,04_Batch2_Mold2_Core_Boot_Right_Wing_PLA.stl --output /tmp/slv.json
+python3 .agents/skills/two-fluid-mold-foundry/scripts/mold_foundry_cli.py neck-audit \
+  --stl-dir examples/two-fluid-mold-foundry/stl_runs/02_wave2_batch2_v12_3_stamped_production \
+  --exclude 11_Batch2_Printed03_04_Clamp_Upgrade_Kit_PLA.stl --output /tmp/nck.json
+python3 .agents/skills/two-fluid-mold-foundry/scripts/mold_foundry_cli.py load-path-audit \
+  --spec-json examples/two-fluid-mold-foundry/sconce_v3_slim_opt2a/reports/v12_10_stage3_load_and_optics_spec.json --output /tmp/lpa.json
+python3 .agents/skills/two-fluid-mold-foundry/scripts/mold_foundry_cli.py chamber-optics-audit \
+  --spec-json examples/two-fluid-mold-foundry/sconce_v3_slim_opt2a/reports/v12_10_stage3_load_and_optics_spec.json --output /tmp/coa.json
 ```

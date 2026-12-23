@@ -3,8 +3,12 @@
 Two-Fluid Silicone & Concrete Mold Foundry CLI (`mold_foundry_cli.py` — V12 Zero-Fold, Leak-Stop & Ergonomic Edition).
 
 Subcommands (all write structured JSON to `--output`):
-  - `stl-audit`             : Audits binary STLs for closed 2-manifold topology & sorted 3-axis printer bed fit (e.g. Prusa MK3 250,210,210).
+  - `stl-audit`             : Audits binary STLs for closed 2-manifold topology, sorted 3-axis printer bed fit (e.g. Prusa MK3 250,210,210), and optional `--max-triangles` budget (PrusaSlicer `1,000,000`-triangle simplify warning).
   - `slicer-overhang-audit` : Audits pre-oriented (`Z=0`) STLs for first-layer bed contact (`cm^2`) & mid-air horizontal ceilings/slits (`nz < -0.88` above `6.5 mm`) to guarantee `Supports: None`.
+  - `sliver-audit`          : V12.6 slice-based detector for persistent residual Boolean subtraction slivers, pinpoint spikes, and thin attached razor fins (`< 1.40 mm` thick, `>= 1.80 mm` tall).
+  - `feature-audit`         : V12.6 binary-STL vertex presence/emptiness gate (catches sign-inverted deleted features like missing toe-stops and unwanted rim protrusions) with optional Top-Down + Elevation PNG proofs.
+  - `neck-audit`            : V12.7 zero-manifest 3D-EDT structural choke-neck detector (catches starved union corners & hairline fracture bottlenecks splitting load-bearing parts below `min_neck_mm`).
+  - `clamp-audit`           : V12.7 rigid-body statics gate for printed clamps (Work-First gap anti-pry law, anti-twist reaction backstops, Z-layer tension guard, and automatic raw-STL `neck-audit`).
   - `buoyancy`              : Computes Archimedes float & dynamic concrete vibration uplift forces vs. M6 hold-down bolt preload.
   - `mix-recipe`            : Computes exact Shore 25A–30A platinum silicone (Part A + B) & low-w/c GFRC concrete + AR fiber + pigment weights.
   - `kinematic-audit`       : Audits multi-part `.stl` assemblies for 16-pose swept rigid-body insertion collisions & mold-strip demold undercuts.
@@ -146,11 +150,13 @@ def audit_single_stl(path: str, sorted_bed_mm: list) -> dict:
         "closed_2manifold": (deg == 0 and dup_directed == 0 and boundary_he == 0 and vol_cm3 > 0.01),
         "fits_printer_bed_aabb": all(d <= b for d, b in zip(aabb_dims, sorted_bed_mm)),
         "fits_printer_bed": fits_bed,
+        "exceeds_prusaslicer_simplify_limit": bool(n_tris > 1000000),
     }
 
 
 def cmd_stl_audit(args):
     bed_sorted = parse_bed_mm(args.bed_mm)
+    max_tris = int(getattr(args, "max_triangles", 0) or 0)
     files = sorted(glob.glob(os.path.join(args.stl_dir, "*.stl")))
     if not files:
         raise FileNotFoundError(f"No .stl files found in {args.stl_dir}")
@@ -158,23 +164,31 @@ def cmd_stl_audit(args):
     results = [audit_single_stl(p, bed_sorted) for p in files]
     failing_manifold = [r["file"] for r in results if not r["closed_2manifold"]]
     failing_bed = [r["file"] for r in results if not r["fits_printer_bed"]]
+    failing_tris = [r["file"] for r in results if max_tris > 0 and r["triangles"] > max_tris]
 
     payload = {
         "stl_dir": os.path.abspath(args.stl_dir),
         "printer_bed_sorted_mm": bed_sorted,
+        "max_triangles_limit": max_tris if max_tris > 0 else None,
         "total_files": len(results),
         "all_closed_2manifold": len(failing_manifold) == 0,
         "all_fit_printer_bed": len(failing_bed) == 0,
+        "all_within_triangle_budget": len(failing_tris) == 0,
         "failing_manifold_files": failing_manifold,
         "failing_bed_files": failing_bed,
+        "failing_triangle_budget_files": failing_tris,
         "files": results,
     }
     os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
     with open(args.output, "w", encoding="utf-8") as f:
         json.dump(payload, f, indent=2)
 
-    if failing_manifold or failing_bed:
-        print(f"AUDIT FAILED: manifold_failures={failing_manifold}, bed_failures={failing_bed}. Details: {args.output}", file=sys.stderr)
+    if failing_manifold or failing_bed or failing_tris:
+        print(
+            f"AUDIT FAILED: manifold_failures={failing_manifold}, bed_failures={failing_bed}, "
+            f"triangle_budget_failures={failing_tris}. Details: {args.output}",
+            file=sys.stderr,
+        )
         sys.exit(1)
     print(f"Success! All {len(results)} STLs verified closed 2-manifold & fit {bed_sorted} mm bed. Report: {args.output}")
 
@@ -206,12 +220,52 @@ def cmd_slicer_overhang_audit(args):
         tri_z_max = np.maximum(v0[:, 2], np.maximum(v1[:, 2], v2[:, 2]))
         zc = (v0[:, 2] + v1[:, 2] + v2[:, 2]) / 3.0
 
-        bed_cm2 = float(np.sum(areas[(tri_z_max - z_min < 0.7) & (nz < -0.85)]) / 100.0)
+        # True Layer-1 bed contact MUST lie within <= 0.15 mm of z_min (never 0.70 mm, which falsely counts hovering Layer-3 floors!)
+        bed_cm2 = float(np.sum(areas[(tri_z_max - z_min <= 0.15) & (nz < -0.85)]) / 100.0)
         ceil_mask = (zc - z_min > args.min_z_mm) & (nz < -0.88)
         ceil_cm2 = float(np.sum(areas[ceil_mask]) / 100.0)
         z_levels = np.unique(np.round(zc[ceil_mask], 0))[:10].tolist() if np.any(ceil_mask) else []
 
-        ok = (abs(z_min) <= 0.25) and (bed_cm2 >= args.min_bed_cm2) and (ceil_cm2 <= args.max_ceil_cm2)
+        # Layer-by-layer support continuity scan (catches hovering z=0.6mm floors & 90-deg cantilevered prongs with filleted bellies!)
+        from scipy.ndimage import binary_dilation, label as _nd_label
+        vf_all = v.reshape(-1, 3)
+        xmin_s, ymin_s, _ = vf_all.min(axis=0)
+        xmax_s, ymax_s, zmax_s = vf_all.max(axis=0)
+        px_s, dz_s = 0.50, 0.50
+        x0_s, y0_s = float(xmin_s - 1.0), float(ymin_s - 1.0)
+        nx_s = int(math.ceil((float(xmax_s - xmin_s) + 2.0) / px_s)) + 1
+        ny_s = int(math.ceil((float(ymax_s - ymin_s) + 2.0) / px_s)) + 1
+        tzmin_s = np.minimum(v0[:, 2], np.minimum(v1[:, 2], v2[:, 2]))
+        tzmax_s = tri_z_max
+        zs_scan = np.arange(float(z_min + 0.20 + 1.37e-4), float(zmax_s - 0.05), dz_s)
+        disk_sup = np.ones((3, 3), dtype=bool)
+        prev_m = None
+        floating_island_count = 0
+        max_cantilever_mm2 = 0.0
+        worst_cantilever_z = None
+        for idx_z, zk_s in enumerate(zs_scan):
+            cur_m = _slice_stl_mask_at_z(v.astype(np.float64), tzmin_s, tzmax_s, float(zk_s), x0_s, y0_s, nx_s, ny_s, px_s)
+            if idx_z > 0 and prev_m is not None:
+                lbl_c, nc_c = _nd_label(cur_m, structure=disk_sup)
+                for cid_c in range(1, nc_c + 1):
+                    comp_c = lbl_c == cid_c
+                    if (comp_c.sum() * px_s * px_s >= 2.0) and not np.any(comp_c & prev_m):
+                        floating_island_count += 1
+                sup_cone = binary_dilation(prev_m, structure=disk_sup, iterations=2)
+                over_mm2 = float(np.sum(cur_m & (~sup_cone)) * px_s * px_s)
+                if over_mm2 > max_cantilever_mm2:
+                    max_cantilever_mm2 = over_mm2
+                    worst_cantilever_z = round(float(zk_s - z_min), 2)
+            prev_m = cur_m
+
+        # Allow small <= 35 mm^2 bridges (e.g. a 10.5 mm captive nut slot roof ~ 15-25 mm^2 per step), fail hovering floors & prongs!
+        ok = (
+            (abs(z_min) <= 0.25)
+            and (bed_cm2 >= args.min_bed_cm2)
+            and (ceil_cm2 <= args.max_ceil_cm2)
+            and (floating_island_count == 0)
+            and (max_cantilever_mm2 <= 45.0)
+        )
         if not ok:
             failing.append(os.path.basename(path))
         rows.append({
@@ -221,6 +275,9 @@ def cmd_slicer_overhang_audit(args):
             "bed_contact_cm2": round(bed_cm2, 2),
             "flat_ceiling_above_threshold_cm2": round(ceil_cm2, 2),
             "ceiling_z_levels_mm": z_levels,
+            "floating_midair_islands": floating_island_count,
+            "max_unsupported_cantilever_mm2": round(max_cantilever_mm2, 2),
+            "worst_cantilever_z_mm": worst_cantilever_z,
             "zero_support_ready": ok,
         })
 
@@ -1734,13 +1791,1093 @@ def cmd_wrench_swing_audit(args):
     print(f"Success! All {len(rows)} V12.5 Allen-wrench swing (>=110 deg + 360-deg speed keyway) & Ø13.2mm washer spotfaces verified. Report: {args.output}")
 
 
+def _slice_stl_mask_at_z(tris: np.ndarray, tri_zmin: np.ndarray, tri_zmax: np.ndarray, z_k: float, x_origin: float, y_origin: float, nx: int, ny: int, pixel_mm: float):
+    """Exact half-open triangle-plane intersection + scanline even-odd rasterizer returning a bool (ny, nx) solid mask."""
+    hit_t = (tri_zmin <= z_k) & (tri_zmax > z_k)
+    mask = np.zeros((ny, nx), dtype=bool)
+    if not np.any(hit_t):
+        return mask
+
+    t = tris[hit_t]
+    za, zb, zc = t[:, 0, 2], t[:, 1, 2], t[:, 2, 2]
+    ca = za > z_k
+    cb = zb > z_k
+    cc = zc > z_k
+    e01 = ca != cb
+    e12 = cb != cc
+    e20 = cc != ca
+
+    # Every triangle satisfying (tri_zmin <= z_k) & (tri_zmax > z_k) has strictly 2 crossing edges
+    valid = (e01.astype(np.int8) + e12.astype(np.int8) + e20.astype(np.int8)) == 2
+    if not np.any(valid):
+        return mask
+
+    t = t[valid]
+    e01, e12, e20 = e01[valid], e12[valid], e20[valid]
+    n = t.shape[0]
+    p_cross = np.empty((n, 2, 2), dtype=np.float64)
+    filled = np.zeros(n, dtype=np.int8)
+
+    for (i, j), em in (((0, 1), e01), ((1, 2), e12), ((2, 0), e20)):
+        idx = np.nonzero(em)[0]
+        if idx.size == 0:
+            continue
+        p0 = t[idx, i]
+        p1 = t[idx, j]
+        alpha = (z_k - p0[:, 2]) / (p1[:, 2] - p0[:, 2])
+        px = p0[:, 0] + alpha * (p1[:, 0] - p0[:, 0])
+        py = p0[:, 1] + alpha * (p1[:, 1] - p0[:, 1])
+        slot = filled[idx]
+        p_cross[idx, slot, 0] = px
+        p_cross[idx, slot, 1] = py
+        filled[idx] = slot + 1
+
+    # Order segment endpoints so y0 <= y1
+    y0 = p_cross[:, 0, 1]
+    y1 = p_cross[:, 1, 1]
+    swap = y0 > y1
+    if np.any(swap):
+        p_cross[swap] = p_cross[swap, ::-1, :]
+        y0 = p_cross[:, 0, 1]
+        y1 = p_cross[:, 1, 1]
+
+    # Collect scanline crossings per row using irrational sub-pixel Y jitter to dodge horizontal segments
+    y_jitter = 2.9173e-4
+    r0 = np.maximum(0, np.ceil((y0 - y_origin - y_jitter) / pixel_mm).astype(np.int32))
+    r1 = np.minimum(ny - 1, np.floor((y1 - y_origin - y_jitter) / pixel_mm).astype(np.int32))
+    has_rows = (r0 <= r1) & ((y1 - y0) > 1e-12)
+    if not np.any(has_rows):
+        return mask
+
+    p_cross = p_cross[has_rows]
+    r0, r1 = r0[has_rows], r1[has_rows]
+    x0, y0 = p_cross[:, 0, 0], p_cross[:, 0, 1]
+    x1, y1 = p_cross[:, 1, 0], p_cross[:, 1, 1]
+    dx_dy = (x1 - x0) / (y1 - y0)
+
+    row_hits = {}
+    for s_i in range(p_cross.shape[0]):
+        ra, rb = int(r0[s_i]), int(r1[s_i])
+        xs_s = x0[s_i] + ((np.arange(ra, rb + 1, dtype=np.float64) * pixel_mm + y_origin + y_jitter) - y0[s_i]) * dx_dy[s_i]
+        for off, rr in enumerate(range(ra, rb + 1)):
+            lst = row_hits.get(rr)
+            if lst is None:
+                row_hits[rr] = [float(xs_s[off])]
+            else:
+                lst.append(float(xs_s[off]))
+
+    inv_px = 1.0 / pixel_mm
+    for rr, xs_list in row_hits.items():
+        m = len(xs_list)
+        if m < 2:
+            continue
+        xs_list.sort()
+        # Even-odd span fill (preserve sub-pixel slivers >= 0.05 mm so they cannot slip between columns)
+        for k in range(0, m - 1, 2):
+            span_w = xs_list[k + 1] - xs_list[k]
+            if span_w < 0.05:
+                continue
+            ca_i = int(math.ceil((xs_list[k] - x_origin) * inv_px))
+            cb_i = int(math.floor((xs_list[k + 1] - x_origin) * inv_px))
+            if ca_i > cb_i:
+                mid = int(round((0.5 * (xs_list[k] + xs_list[k + 1]) - x_origin) * inv_px))
+                if 0 <= mid < nx:
+                    mask[rr, mid] = True
+                continue
+            if ca_i < 0:
+                ca_i = 0
+            if cb_i >= nx:
+                cb_i = nx - 1
+            if ca_i <= cb_i:
+                mask[rr, ca_i : cb_i + 1] = True
+    return mask
+
+
+def _track_sliver_candidates(slice_items: list, z_gap_tol: float, xy_tol: float, min_height_mm: float, kind: str):
+    """Links per-slice sliver/fin candidates vertically and returns persistent tracks >= min_height_mm tall."""
+    active = []
+    finished = []
+    for item in slice_items:
+        z_k = item["z_mm"]
+        cx, cy = item["cx_mm"], item["cy_mm"]
+        bx0, bx1, by0, by1 = item["bbox_xy"]
+        best_tr = None
+        best_dist = 1e9
+        for tr in active:
+            if (z_k - tr["z_max_mm"]) > z_gap_tol:
+                continue
+            ov_x = max(0.0, min(bx1, tr["bx1"]) - max(bx0, tr["bx0"]))
+            ov_y = max(0.0, min(by1, tr["by1"]) - max(by0, tr["by0"]))
+            cd = math.hypot(cx - tr["last_cx"], cy - tr["last_cy"])
+            if (cd <= xy_tol) or (ov_x > 0.0 and ov_y > 0.0):
+                if cd < best_dist:
+                    best_dist = cd
+                    best_tr = tr
+        if best_tr is None:
+            active.append({
+                "kind": kind,
+                "z_min_mm": z_k,
+                "z_max_mm": z_k,
+                "last_cx": cx,
+                "last_cy": cy,
+                "sum_cx": cx,
+                "sum_cy": cy,
+                "bx0": bx0,
+                "bx1": bx1,
+                "by0": by0,
+                "by1": by1,
+                "slices": 1,
+                "max_thickness_mm": item["thickness_mm"],
+                "max_area_mm2": item["area_mm2"],
+                "max_span_mm": item["span_mm"],
+            })
+        else:
+            best_tr["z_max_mm"] = z_k
+            best_tr["last_cx"] = cx
+            best_tr["last_cy"] = cy
+            best_tr["sum_cx"] += cx
+            best_tr["sum_cy"] += cy
+            best_tr["bx0"] = min(best_tr["bx0"], bx0)
+            best_tr["bx1"] = max(best_tr["bx1"], bx1)
+            best_tr["by0"] = min(best_tr["by0"], by0)
+            best_tr["by1"] = max(best_tr["by1"], by1)
+            best_tr["slices"] += 1
+            best_tr["max_thickness_mm"] = max(best_tr["max_thickness_mm"], item["thickness_mm"])
+            best_tr["max_area_mm2"] = max(best_tr["max_area_mm2"], item["area_mm2"])
+            best_tr["max_span_mm"] = max(best_tr["max_span_mm"], item["span_mm"])
+
+        # Prune expired tracks
+        still = []
+        for tr in active:
+            if (z_k - tr["z_max_mm"]) > z_gap_tol:
+                finished.append(tr)
+            else:
+                still.append(tr)
+        active = still
+
+    finished.extend(active)
+    violations = []
+    for tr in finished:
+        h = tr["z_max_mm"] - tr["z_min_mm"]
+        if h >= min_height_mm - 1e-6 and tr["slices"] >= 3:
+            violations.append({
+                "kind": tr["kind"],
+                "x_mm": round(tr["sum_cx"] / tr["slices"], 2),
+                "y_mm": round(tr["sum_cy"] / tr["slices"], 2),
+                "z_min_mm": round(tr["z_min_mm"], 2),
+                "z_max_mm": round(tr["z_max_mm"], 2),
+                "height_mm": round(h, 2),
+                "slices": tr["slices"],
+                "max_thickness_mm": round(tr["max_thickness_mm"], 2),
+                "max_area_mm2": round(tr["max_area_mm2"], 2),
+                "max_span_mm": round(tr["max_span_mm"], 2),
+            })
+    return violations
+
+
+def audit_stl_slivers(
+    path: str,
+    min_wall_mm: float = 1.40,
+    min_island_area_mm2: float = 4.0,
+    min_sliver_height_mm: float = 1.80,
+    start_z_mm: float = 1.20,
+    slice_dz_mm: float = 0.65,
+    pixel_mm: float = 0.25,
+) -> dict:
+    from scipy.ndimage import binary_dilation, distance_transform_edt, label
+
+    tris = _load_stl_tris(path)
+    vf = tris.reshape(-1, 3)
+    xmin, ymin, zmin = vf.min(axis=0)
+    xmax, ymax, zmax = vf.max(axis=0)
+
+    x_origin = float(xmin - 0.75)
+    y_origin = float(ymin - 0.75)
+    nx = int(math.ceil((float(xmax - xmin) + 1.5) / pixel_mm)) + 1
+    ny = int(math.ceil((float(ymax - ymin) + 1.5) / pixel_mm)) + 1
+
+    tri_zmin = tris[:, :, 2].min(axis=1)
+    tri_zmax = tris[:, :, 2].max(axis=1)
+
+    z_start = float(zmin + start_z_mm + 1.3719e-4)
+    z_end = float(zmax - 0.15)
+    z_levels = np.arange(z_start, z_end, slice_dz_mm) if z_end > z_start else np.array([], dtype=np.float64)
+
+    r_px = int(math.ceil(0.5 * min_wall_mm / pixel_mm))
+    r_dil = r_px + 1
+    yy_d, xx_d = np.ogrid[-r_dil : r_dil + 1, -r_dil : r_dil + 1]
+    disk = (xx_d * xx_d + yy_d * yy_d) <= (r_dil * r_dil)
+    struct8 = np.ones((3, 3), dtype=np.int8)
+
+    island_cands = []
+    fin_cands = []
+    px_area = pixel_mm * pixel_mm
+
+    for z_k in z_levels:
+        zf = float(z_k)
+        mask = _slice_stl_mask_at_z(tris, tri_zmin, tri_zmax, zf, x_origin, y_origin, nx, ny, pixel_mm)
+        if not np.any(mask):
+            continue
+        lbl, n_comp = label(mask, structure=struct8)
+        for cid in range(1, n_comp + 1):
+            ys_c, xs_c = np.nonzero(lbl == cid)
+            n_px = ys_c.size
+            if n_px == 0:
+                continue
+            r0, r1 = int(ys_c.min()), int(ys_c.max())
+            c0, c1 = int(xs_c.min()), int(xs_c.max())
+            area = n_px * px_area
+            sub = np.pad((lbl[r0 : r1 + 1, c0 : c1 + 1] == cid), 1, mode="constant", constant_values=False)
+            edt = distance_transform_edt(sub)
+            max_diam = 2.0 * float(edt.max()) * pixel_mm
+
+            if max_diam < min_wall_mm or area < min_island_area_mm2:
+                cx = x_origin + float(xs_c.mean()) * pixel_mm
+                cy = y_origin + float(ys_c.mean()) * pixel_mm
+                bx0 = x_origin + c0 * pixel_mm
+                bx1 = x_origin + c1 * pixel_mm
+                by0 = y_origin + r0 * pixel_mm
+                by1 = y_origin + r1 * pixel_mm
+                island_cands.append({
+                    "z_mm": zf,
+                    "cx_mm": cx,
+                    "cy_mm": cy,
+                    "bbox_xy": (bx0, bx1, by0, by1),
+                    "thickness_mm": max_diam,
+                    "area_mm2": area,
+                    "span_mm": max(bx1 - bx0, by1 - by0),
+                })
+            elif area >= 25.0:
+                seeds = edt >= (0.5 * min_wall_mm / pixel_mm)
+                if np.any(seeds):
+                    core = binary_dilation(seeds, structure=disk)
+                    fins = sub & (~core)
+                    if np.any(fins):
+                        flbl, fn_comp = label(fins, structure=struct8)
+                        for fid in range(1, fn_comp + 1):
+                            fy, fx = np.nonzero(flbl == fid)
+                            f_area = fy.size * px_area
+                            if f_area < 1.2:
+                                continue
+                            fr0, fr1 = int(fy.min()), int(fy.max())
+                            fc0, fc1 = int(fx.min()), int(fx.max())
+                            f_span = max(fr1 - fr0, fc1 - fc0) * pixel_mm
+                            if f_span < 2.2:
+                                continue
+                            f_edt = edt[flbl == fid]
+                            f_thick = 2.0 * float(f_edt.max()) * pixel_mm
+                            cx = x_origin + (c0 + float(fx.mean()) - 1.0) * pixel_mm
+                            cy = y_origin + (r0 + float(fy.mean()) - 1.0) * pixel_mm
+                            bx0 = x_origin + (c0 + fc0 - 1.0) * pixel_mm
+                            bx1 = x_origin + (c0 + fc1 - 1.0) * pixel_mm
+                            by0 = y_origin + (r0 + fr0 - 1.0) * pixel_mm
+                            by1 = y_origin + (r0 + fr1 - 1.0) * pixel_mm
+                            fin_cands.append({
+                                "z_mm": zf,
+                                "cx_mm": cx,
+                                "cy_mm": cy,
+                                "bbox_xy": (bx0, bx1, by0, by1),
+                                "thickness_mm": f_thick,
+                                "area_mm2": f_area,
+                                "span_mm": f_span,
+                            })
+
+    z_gap_tol = 1.55 * slice_dz_mm
+    v_isl = _track_sliver_candidates(island_cands, z_gap_tol, 2.5, min_sliver_height_mm, "PERSISTENT_BOOLEAN_SLIVER_ISLAND")
+    v_fin = _track_sliver_candidates(fin_cands, z_gap_tol, 2.5, min_sliver_height_mm, "PERSISTENT_ATTACHED_RAZOR_FIN")
+    violations = v_isl + v_fin
+    return {
+        "file": os.path.basename(path),
+        "slices_checked": int(z_levels.size),
+        "grid_xy": [nx, ny],
+        "z_range_checked_mm": [round(float(z_levels[0]), 2), round(float(z_levels[-1]), 2)] if z_levels.size else [],
+        "violation_count": len(violations),
+        "passed": len(violations) == 0,
+        "violations": violations,
+    }
+
+
+def cmd_sliver_audit(args):
+    target = os.path.abspath(args.stl_dir)
+    if os.path.isfile(target) and target.lower().endswith(".stl"):
+        files = [target]
+    else:
+        files = sorted(glob.glob(os.path.join(target, "*.stl")))
+    if not files:
+        raise FileNotFoundError(f"No .stl files found in {args.stl_dir}")
+
+    exclude_set = {x.strip() for x in (getattr(args, "exclude", "") or "").split(",") if x.strip()}
+    excluded_files = [os.path.basename(fp) for fp in files if os.path.basename(fp) in exclude_set]
+    files = [fp for fp in files if os.path.basename(fp) not in exclude_set]
+
+    reports = []
+    failing = []
+    for fp in files:
+        rep = audit_stl_slivers(
+            fp,
+            min_wall_mm=args.min_wall_mm,
+            min_island_area_mm2=args.min_island_area_mm2,
+            min_sliver_height_mm=args.min_sliver_height_mm,
+            start_z_mm=args.start_z_mm,
+            slice_dz_mm=args.slice_dz_mm,
+            pixel_mm=args.pixel_mm,
+        )
+        reports.append(rep)
+        if not rep["passed"]:
+            failing.append(rep["file"])
+
+    payload = {
+        "stl_dir": target,
+        "version": "V12.6",
+        "thresholds": {
+            "min_wall_mm": args.min_wall_mm,
+            "min_island_area_mm2": args.min_island_area_mm2,
+            "min_sliver_height_mm": args.min_sliver_height_mm,
+            "start_z_mm": args.start_z_mm,
+            "slice_dz_mm": args.slice_dz_mm,
+            "pixel_mm": args.pixel_mm,
+        },
+        "excluded_files": excluded_files,
+        "total_files": len(reports),
+        "all_sliver_free": len(failing) == 0,
+        "failing_files": failing,
+        "files": reports,
+    }
+    os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
+    with open(args.output, "w", encoding="utf-8") as f:
+        json.dump(payload, f, indent=2)
+
+    if failing:
+        print(f"SLIVER AUDIT FAILED: {failing} contain persistent Boolean slivers/razor fins! Details: {args.output}", file=sys.stderr)
+        sys.exit(1)
+    print(f"Success! All {len(reports)} STLs passed V12.6 sliver-audit (0 persistent Boolean slivers/razor fins). Report: {args.output}")
+
+
+def _render_feature_proof_png(stl_path: str, verts: np.ndarray, check_entry: dict, out_png: str) -> None:
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Rectangle
+
+    xmin, ymin, zmin = verts.min(axis=0)
+    xmax, ymax, zmax = verts.max(axis=0)
+    fig, axes = plt.subplots(1, 2, figsize=(15, 6), dpi=140)
+
+    nx = 320
+    ny = max(120, int(round(320 * (ymax - ymin) / max(xmax - xmin, 1.0))))
+    gx = np.linspace(xmin, xmax, nx + 1)
+    gy = np.linspace(ymin, ymax, ny + 1)
+    ix = np.clip(np.searchsorted(gx, verts[:, 0]) - 1, 0, nx - 1)
+    iy = np.clip(np.searchsorted(gy, verts[:, 1]) - 1, 0, ny - 1)
+    zgrid = np.full((ny, nx), -1e9, dtype=np.float64)
+    np.maximum.at(zgrid, (iy, ix), verts[:, 2])
+    zgrid[zgrid < -1e8] = np.nan
+
+    im = axes[0].imshow(zgrid, origin="lower", extent=[xmin, xmax, ymin, ymax], cmap="turbo", vmin=zmin, vmax=zmax, aspect="equal")
+    plt.colorbar(im, ax=axes[0], label="Z_slicer (mm)")
+    axes[0].set_title(f"{os.path.basename(stl_path)}\nTop-Down Max-Z Heightmap")
+    axes[0].set_xlabel("X (mm)")
+    axes[0].set_ylabel("Y (mm)")
+    axes[0].grid(True, alpha=0.25)
+
+    # Panel 2: Front (X vs Z) or Side (Y vs Z) Elevation choosing the wider axis
+    elev_axis = str(check_entry.get("elevation_axis", "auto")).lower()
+    use_y = (elev_axis == "y") or (elev_axis == "auto" and (ymax - ymin) > 1.2 * (xmax - xmin))
+    step = max(1, verts.shape[0] // 80000)
+    vs = verts[::step]
+    if use_y:
+        axes[1].scatter(vs[:, 1], vs[:, 2], c=vs[:, 0], cmap="viridis", s=0.8, alpha=0.45)
+        axes[1].set_xlabel("Y (mm)")
+        axes[1].set_title("Side Elevation (Y vs Z)")
+    else:
+        axes[1].scatter(vs[:, 0], vs[:, 2], c=vs[:, 1], cmap="viridis", s=0.8, alpha=0.45)
+        axes[1].set_xlabel("X (mm)")
+        axes[1].set_title("Front Elevation (X vs Z)")
+    axes[1].set_ylabel("Z (mm)")
+    axes[1].grid(True, alpha=0.25)
+
+    for grp, color in (("must_exist", "#00e676"), ("must_be_empty", "#ff1744")):
+        for box in check_entry.get(grp, []):
+            (bx0, bx1), (by0, by1), (bz0, bz1) = box["bbox_mm"]
+            axes[0].add_patch(Rectangle((bx0, by0), bx1 - bx0, by1 - by0, fill=False, edgecolor=color, lw=1.6, ls="-" if grp == "must_exist" else "--"))
+            if use_y:
+                axes[1].add_patch(Rectangle((by0, bz0), by1 - by0, bz1 - bz0, fill=False, edgecolor=color, lw=1.6, ls="-" if grp == "must_exist" else "--"))
+            else:
+                axes[1].add_patch(Rectangle((bx0, bz0), bx1 - bx0, bz1 - bz0, fill=False, edgecolor=color, lw=1.6, ls="-" if grp == "must_exist" else "--"))
+
+    plt.tight_layout()
+    plt.savefig(out_png, dpi=140)
+    plt.close(fig)
+
+
+def cmd_feature_audit(args):
+    spec_path = os.path.abspath(args.spec_json)
+    spec_dir = os.path.dirname(spec_path)
+    spec = json.load(open(spec_path, "r", encoding="utf-8"))
+    checks = spec.get("checks", [])
+    if not checks:
+        raise ValueError(f"No 'checks' entries found in {spec_path}")
+
+    render_dir = os.path.abspath(args.render_proof_dir) if args.render_proof_dir else ""
+    if render_dir:
+        os.makedirs(render_dir, exist_ok=True)
+
+    rows = []
+    failing = []
+    for entry in checks:
+        sp = entry["stl"]
+        if not os.path.isabs(sp):
+            sp = os.path.join(spec_dir, sp)
+        tris = _load_stl_tris(sp)
+        verts = tris.reshape(-1, 3)
+
+        item_results = []
+        ok_file = True
+        for box in entry.get("must_exist", []):
+            name = box["name"]
+            (x0, x1), (y0, y1), (z0, z1) = box["bbox_mm"]
+            m = (
+                (verts[:, 0] >= x0) & (verts[:, 0] <= x1)
+                & (verts[:, 1] >= y0) & (verts[:, 1] <= y1)
+                & (verts[:, 2] >= z0) & (verts[:, 2] <= z1)
+            )
+            cnt = int(np.sum(m))
+            z_max_obs = float(verts[m, 2].max()) if cnt > 0 else None
+            z_min_obs = float(verts[m, 2].min()) if cnt > 0 else None
+            min_v = int(box.get("min_vertices", 20))
+            min_z_max = box.get("min_z_max_mm")
+            max_z_min = box.get("max_z_min_mm")
+            errs = []
+            if cnt < min_v:
+                errs.append(f"vertex_count={cnt} < min_vertices={min_v}")
+            if min_z_max is not None and (z_max_obs is None or z_max_obs < float(min_z_max)):
+                errs.append(f"z_max={z_max_obs} < min_z_max_mm={min_z_max}")
+            if max_z_min is not None and (z_min_obs is None or z_min_obs > float(max_z_min)):
+                errs.append(f"z_min={z_min_obs} > max_z_min_mm={max_z_min}")
+            passed_b = len(errs) == 0
+            if not passed_b:
+                ok_file = False
+            item_results.append({
+                "type": "must_exist",
+                "name": name,
+                "vertex_count": cnt,
+                "z_min_mm": round(z_min_obs, 3) if z_min_obs is not None else None,
+                "z_max_mm": round(z_max_obs, 3) if z_max_obs is not None else None,
+                "passed": passed_b,
+                "violations": errs,
+            })
+
+        for box in entry.get("must_be_empty", []):
+            name = box["name"]
+            (x0, x1), (y0, y1), (z0, z1) = box["bbox_mm"]
+            m = (
+                (verts[:, 0] >= x0) & (verts[:, 0] <= x1)
+                & (verts[:, 1] >= y0) & (verts[:, 1] <= y1)
+                & (verts[:, 2] >= z0) & (verts[:, 2] <= z1)
+            )
+            cnt = int(np.sum(m))
+            max_v = int(box.get("max_allowed_vertices", 0))
+            passed_b = cnt <= max_v
+            if not passed_b:
+                ok_file = False
+            item_results.append({
+                "type": "must_be_empty",
+                "name": name,
+                "vertex_count": cnt,
+                "max_allowed_vertices": max_v,
+                "z_max_mm": round(float(verts[m, 2].max()), 3) if cnt > 0 else None,
+                "passed": passed_b,
+                "violations": [] if passed_b else [f"intruding_vertex_count={cnt} > max_allowed_vertices={max_v}"],
+            })
+
+        proof_png = None
+        if render_dir:
+            base = os.path.splitext(os.path.basename(sp))[0]
+            proof_png = os.path.join(render_dir, f"{base}_feature_proof.png")
+            _render_feature_proof_png(sp, verts, entry, proof_png)
+
+        if not ok_file:
+            failing.append(os.path.basename(sp))
+        rows.append({
+            "file": os.path.basename(sp),
+            "passed": ok_file,
+            "proof_png": proof_png,
+            "checks": item_results,
+        })
+
+    payload = {
+        "spec_json": spec_path,
+        "version": "V12.6",
+        "total_files": len(rows),
+        "all_passed": len(failing) == 0,
+        "failing_files": failing,
+        "files": rows,
+    }
+    os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
+    with open(args.output, "w", encoding="utf-8") as f:
+        json.dump(payload, f, indent=2)
+
+    if failing:
+        print(f"FEATURE AUDIT FAILED: {failing} failed presence/emptiness checks! Details: {args.output}", file=sys.stderr)
+        sys.exit(1)
+    print(f"Success! All {len(rows)} STLs passed V12.6 feature-audit. Report: {args.output}")
+
+
+def audit_stl_necks(
+    path: str,
+    min_neck_mm: float = 2.40,
+    min_part_vol_mm3: float = 250.0,
+    min_lobe_mm3: float = 150.0,
+    min_vox_mm: float = 0.45,
+) -> dict:
+    """
+    Zero-manifest 3D Euclidean Distance Transform (EDT) structural choke-neck detector:
+      - Voxelizes every closed 2-manifold binary STL at adaptive isotropic pitch `vox = max(min_vox_mm, max_span / 320.0)`
+        reusing `_slice_stl_mask_at_z`.
+      - Labels each 3D solid component >= `min_part_vol_mm3` and checks whether thresholding `edt_mm >= 0.5 * min_neck_mm`
+        splits the part into >= 2 substantial lobes (`>= min_lobe_mm3` each).
+      - Runs an 8-iteration binary search on failing parts only to report the exact `bottleneck_diam_mm`.
+    """
+    from scipy.ndimage import distance_transform_edt, label
+
+    tris = _load_stl_tris(path)
+    vf = tris.reshape(-1, 3)
+    xmin, ymin, zmin = vf.min(axis=0)
+    xmax, ymax, zmax = vf.max(axis=0)
+
+    max_span = float(max(xmax - xmin, ymax - ymin, zmax - zmin))
+    vox = max(float(min_vox_mm), max_span / 320.0)
+    x0 = float(xmin - 2.0 * vox)
+    y0 = float(ymin - 2.0 * vox)
+    z0 = float(zmin - 2.0 * vox)
+    nx = int(math.ceil((float(xmax - xmin) + 4.0 * vox) / vox)) + 1
+    ny = int(math.ceil((float(ymax - ymin) + 4.0 * vox) / vox)) + 1
+    nz = int(math.ceil((float(zmax - zmin) + 4.0 * vox) / vox)) + 1
+
+    tzmin = tris[:, :, 2].min(axis=1)
+    tzmax = tris[:, :, 2].max(axis=1)
+    V = np.zeros((nz, ny, nx), dtype=bool)
+    for k in range(nz):
+        zk = z0 + k * vox + 1.3719e-4
+        if zk <= zmin or zk >= zmax:
+            continue
+        V[k] = _slice_stl_mask_at_z(tris, tzmin, tzmax, zk, x0, y0, nx, ny, vox)
+
+    lbl, n_parts = label(V)
+    vox_vol = vox ** 3
+    violations = []
+    parts_checked = 0
+
+    for pid in range(1, n_parts + 1):
+        zs, ys, xs = np.nonzero(lbl == pid)
+        part_vol = float(zs.size * vox_vol)
+        if part_vol < min_part_vol_mm3:
+            continue
+        parts_checked += 1
+        k0, k1 = int(zs.min()), int(zs.max())
+        j0, j1 = int(ys.min()), int(ys.max())
+        i0, i1 = int(xs.min()), int(xs.max())
+        sub = np.pad(lbl[k0 : k1 + 1, j0 : j1 + 1, i0 : i1 + 1] == pid, 1, mode="constant", constant_values=False)
+        edt_mm = distance_transform_edt(sub) * vox
+
+        clbl, n_cores = label(edt_mm >= 0.5 * min_neck_mm)
+        lobe_vols = []
+        for cid in range(1, n_cores + 1):
+            cvol = float(np.sum(clbl == cid) * vox_vol)
+            if cvol >= min_lobe_mm3:
+                lobe_vols.append(round(cvol, 1))
+
+        if len(lobe_vols) >= 2:
+            lo, hi = 0.0, float(min_neck_mm)
+            for _ in range(8):
+                mid = 0.5 * (lo + hi)
+                mlbl, m_cores = label(edt_mm >= 0.5 * mid)
+                big_m = sum(1 for c in range(1, m_cores + 1) if float(np.sum(mlbl == c) * vox_vol) >= min_lobe_mm3)
+                if big_m >= 2:
+                    hi = mid
+                else:
+                    lo = mid
+            cx = x0 + float(xs.mean()) * vox
+            cy = y0 + float(ys.mean()) * vox
+            violations.append({
+                "kind": "STRUCTURAL_CHOKE_NECK",
+                "part_id": int(pid),
+                "part_centroid_xy_mm": [round(cx, 2), round(cy, 2)],
+                "part_vol_mm3": round(part_vol, 1),
+                "bottleneck_diam_mm": round(hi, 2),
+                "min_neck_mm": round(float(min_neck_mm), 2),
+                "lobe_volumes_mm3": sorted(lobe_vols, reverse=True),
+            })
+
+    return {
+        "file": os.path.basename(path),
+        "voxel_mm": round(vox, 3),
+        "grid_zyx": [nz, ny, nx],
+        "solid_parts_total": int(n_parts),
+        "parts_checked": int(parts_checked),
+        "violation_count": len(violations),
+        "passed": len(violations) == 0,
+        "violations": violations,
+    }
+
+
+def cmd_neck_audit(args):
+    target = os.path.abspath(args.stl_dir)
+    if os.path.isfile(target) and target.lower().endswith(".stl"):
+        files = [target]
+    else:
+        files = sorted(glob.glob(os.path.join(target, "*.stl")))
+    if not files:
+        raise FileNotFoundError(f"No .stl files found in {args.stl_dir}")
+
+    exclude_set = {x.strip() for x in (getattr(args, "exclude", "") or "").split(",") if x.strip()}
+    excluded_files = [os.path.basename(fp) for fp in files if os.path.basename(fp) in exclude_set]
+    files = [fp for fp in files if os.path.basename(fp) not in exclude_set]
+
+    reports = []
+    failing = []
+    for fp in files:
+        rep = audit_stl_necks(
+            fp,
+            min_neck_mm=args.min_neck_mm,
+            min_part_vol_mm3=args.min_part_vol_mm3,
+            min_lobe_mm3=args.min_lobe_mm3,
+            min_vox_mm=args.min_vox_mm,
+        )
+        reports.append(rep)
+        if not rep["passed"]:
+            failing.append(rep["file"])
+
+    payload = {
+        "stl_dir": target,
+        "version": "V12.7",
+        "thresholds": {
+            "min_neck_mm": args.min_neck_mm,
+            "min_part_vol_mm3": args.min_part_vol_mm3,
+            "min_lobe_mm3": args.min_lobe_mm3,
+            "min_vox_mm": args.min_vox_mm,
+        },
+        "excluded_files": excluded_files,
+        "total_files": len(reports),
+        "all_neck_sound": len(failing) == 0,
+        "failing_files": failing,
+        "files": reports,
+    }
+    os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
+    with open(args.output, "w", encoding="utf-8") as f:
+        json.dump(payload, f, indent=2)
+
+    if failing:
+        print(f"NECK AUDIT FAILED: {failing} contain structural choke necks < {args.min_neck_mm} mm! Details: {args.output}", file=sys.stderr)
+        sys.exit(1)
+    print(f"Success! All {len(reports)} STLs passed V12.7 neck-audit (0 structural choke necks < {args.min_neck_mm} mm). Report: {args.output}")
+
+
+def cmd_clamp_audit(args):
+    """
+    V12.7 Rigid-Body Statics, Heel-First Anti-Pry, Anti-Twist Backstop & Raw-STL Neck Gate (Law 31).
+    """
+    spec_path = os.path.abspath(args.spec_json)
+    spec_dir = os.path.dirname(spec_path)
+    spec = json.load(open(spec_path, "r", encoding="utf-8"))
+    clamps = spec.get("clamps", [])
+    if not clamps:
+        raise ValueError(f"No 'clamps' entries found in {spec_path}")
+
+    rows = []
+    failing = []
+    eps = 1e-6
+
+    for cl in clamps:
+        cid = cl.get("id", cl.get("name", "clamp"))
+        ctype = str(cl.get("clamp_type", "")).strip().lower()
+        mat = str(cl.get("material", "PLA")).strip().upper()
+        min_req_neck = 3.2 if mat in ("PETG", "ABS", "ASA", "PC", "PA", "NYLON") else 4.0
+        declared_neck = float(cl.get("min_structural_neck_mm", 0.0))
+        z_tension = bool(cl.get("tension_across_z_layers", False))
+        violations = []
+
+        if declared_neck < min_req_neck - eps:
+            violations.append(f"min_structural_neck_mm={declared_neck:.2f} < {min_req_neck:.2f} mm required for {mat}")
+        if z_tension:
+            violations.append("tension_across_z_layers=true (clamp load must follow continuous XY perimeters, never pull Z layers apart)")
+
+        if ctype == "dual_jaw_pinch":
+            heel_mode = str(cl.get("heel_contact_mode", "opposed")).strip().lower()
+            g_heel = float(cl.get("heel_initial_gap_mm", 0.0))
+            g_work = float(cl.get("working_jaw_initial_clearance_mm", 0.0))
+            if heel_mode != "in_plane_or_absent" and g_heel < g_work + 1.50 - eps:
+                violations.append(
+                    f"heel_initial_gap_mm={g_heel:.2f} < working_jaw_initial_clearance_mm + 1.50 ({g_work + 1.50:.2f} mm) — heel-first see-saw prying risk!"
+                )
+            wraps_full = bool(cl.get("wraps_full_flange", False))
+            host_tab = float(cl.get("host_tab_thickness_mm", 0.0))
+            if not wraps_full and host_tab < 3.50 - eps:
+                violations.append(f"host_tab_thickness_mm={host_tab:.2f} < 3.50 mm (and wraps_full_flange=false)")
+        elif ctype == "cantilever_hook":
+            preload_n = float(cl.get("bolt_preload_n", 400.0))
+            offset_mm = float(cl.get("bolt_offset_mm", 0.0))
+            overturning_nm = (preload_n * offset_mm) / 1000.0
+            if offset_mm > 1.50 + eps:
+                has_bs = bool(cl.get("has_anti_twist_backstop", False))
+                bs_gap = float(cl.get("backstop_gap_mm", 999.0))
+                bs_lever = float(cl.get("backstop_lever_height_mm", 0.0))
+                clr_mm = float(cl.get("body_to_mating_part_clearance_mm", 0.0))
+                if not has_bs:
+                    violations.append(
+                        f"bolt_offset_mm={offset_mm:.2f} > 1.50 mm (overturning={overturning_nm:.2f} N·m) but has_anti_twist_backstop=false"
+                    )
+                if bs_gap > 0.20 + eps:
+                    violations.append(f"backstop_gap_mm={bs_gap:.2f} > 0.20 mm (unbraced air gap allows hook twist)")
+                if bs_lever < 1.50 * offset_mm - eps:
+                    violations.append(
+                        f"backstop_lever_height_mm={bs_lever:.2f} < 1.5 * bolt_offset_mm ({1.5 * offset_mm:.2f} mm; reaction_force_ratio > 0.67)"
+                    )
+                if clr_mm < 1.20 - eps:
+                    violations.append(f"body_to_mating_part_clearance_mm={clr_mm:.2f} < 1.20 mm (deflection bind risk under preload)")
+        else:
+            violations.append(f"Unknown clamp_type='{ctype}' (expected 'dual_jaw_pinch' or 'cantilever_hook')")
+
+        stl_neck_rep = None
+        stl_path_raw = str(cl.get("stl_path", "") or "").strip()
+        if stl_path_raw:
+            sp = stl_path_raw if os.path.isabs(stl_path_raw) else os.path.join(spec_dir, stl_path_raw)
+            if os.path.isfile(sp):
+                stl_neck_check_mm = max(3.0, min_req_neck - 0.8)
+                stl_neck_rep = audit_stl_necks(sp, min_neck_mm=stl_neck_check_mm)
+                if not stl_neck_rep["passed"]:
+                    violations.append(
+                        f"raw STL neck-audit FAILED ({stl_neck_rep['violation_count']} choke necks < {stl_neck_check_mm:.2f} mm in {os.path.basename(sp)})"
+                    )
+            elif getattr(args, "require_stl", False):
+                violations.append(f"Missing required stl_path: {sp}")
+
+        ok = len(violations) == 0
+        row = {
+            "id": cid,
+            "clamp_type": ctype,
+            "material": mat,
+            "passed": ok,
+            "violations": violations,
+            "stl_neck_audit": stl_neck_rep,
+        }
+        rows.append(row)
+        if not ok:
+            failing.append(cid)
+
+    payload = {
+        "spec_json": spec_path,
+        "version": "V12.7",
+        "checked_count": len(rows),
+        "failing_count": len(failing),
+        "all_passed": len(failing) == 0,
+        "failing_clamps": failing,
+        "clamps": rows,
+    }
+    os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
+    with open(args.output, "w", encoding="utf-8") as f:
+        json.dump(payload, f, indent=2)
+
+    if failing:
+        print(f"CLAMP AUDIT FAILED: {failing} violated V12.7 Law 31 statics/neck rules! Details: {args.output}", file=sys.stderr)
+        sys.exit(1)
+    print(f"Success! All {len(rows)} clamps passed V12.7 clamp-audit (Law 31). Report: {args.output}")
+
+
+def cmd_load_path_audit(args):
+    """
+    V12.10 Static Free-Body Gravity Saddle, Anti-Cocking Clamp Seat & Cleat Header Shear Gate (Law 33):
+    Evaluates real 3D SDF assembly callables (`shell`, `insert`, `cleat`) to prove:
+      1. Broad Upper Vault Compression Saddle (`saddle_area_cm2 >= min_saddle_area_cm2` within `max_saddle_gap_mm`)
+      2. Lateral Load-Centroid Symmetry (`|X_saddle - X_cleat| <= max_centroid_eccentricity_mm`)
+      3. Snug Anti-Cocking Clamp Floor Gap (`floor_gap_mm <= max_floor_gap_mm`) & Nut Boss (`>= min_nut_boss_mm`)
+      4. Reinforced Cleat/Hook Header Section (`header_z_mm >= min_cleat_header_z_mm`)
+    """
+    import importlib.util
+
+    spec_path = os.path.abspath(args.spec_json)
+    spec = json.load(open(spec_path, "r", encoding="utf-8"))
+    mod_path = os.path.abspath(spec["python_module"])
+    mod_spec = importlib.util.spec_from_file_location("stage3_load_mod", mod_path)
+    mod = importlib.util.module_from_spec(mod_spec)
+    mod_spec.loader.exec_module(mod)
+    fns = getattr(mod, spec["factory_fn"])()
+
+    sh_fn = fns[spec["shell_key"]]
+    in_fn = fns[spec["insert_key"]]
+    cl_fn = fns[spec["cleat_key"]]
+    lp = spec["load_path"]
+
+    # 1. Measure Upper Vault Compression Saddle Bearing Area & Centroid
+    xs = np.linspace(float(lp["x_range_mm"][0]), float(lp["x_range_mm"][1]), 151)
+    ys = np.linspace(float(lp["y_saddle_range_mm"][0]), float(lp["y_saddle_range_mm"][1]), 47)
+    zs = np.linspace(float(lp["z_saddle_search_mm"][0]), float(lp["z_saddle_search_mm"][1]), 125)
+    dx = float(xs[1] - xs[0])
+    dy = float(ys[1] - ys[0])
+    X, Y, Z = np.meshgrid(xs, ys, zs, indexing="ij")
+
+    m_sh = sh_fn(X, Y, Z) <= 0.0
+    m_in = in_fn(X, Y, Z) <= 0.0
+    overlap_vox = int(np.sum(m_sh & m_in))
+
+    # Lowest shell ceiling Z and highest insert crown Z at each (X, Y)
+    has_sh = m_sh.any(axis=2)
+    has_in = m_in.any(axis=2)
+    idx_sh = np.argmax(m_sh, axis=2)
+    # Highest true index along axis 2 for m_in:
+    idx_in = m_in.shape[2] - 1 - np.argmax(m_in[:, :, ::-1], axis=2)
+
+    z_sh_ceil = np.where(has_sh, zs[idx_sh], np.nan)
+    z_in_top = np.where(has_in, zs[idx_in], np.nan)
+    gap_xy = z_sh_ceil - z_in_top
+    bearing_mask = np.isfinite(gap_xy) & (gap_xy >= -0.05) & (gap_xy <= float(lp["max_saddle_gap_mm"]))
+    saddle_area_cm2 = float(np.sum(bearing_mask) * dx * dy / 100.0)
+    min_gap_mm = float(np.nanmin(gap_xy)) if np.isfinite(gap_xy).any() else 999.0
+
+    X2d = xs[:, None] * np.ones((1, len(ys)))
+    x_saddle_centroid = float(np.mean(X2d[bearing_mask])) if np.any(bearing_mask) else 999.0
+
+    # Cleat X centroid
+    Xc, Yc, Zc = np.meshgrid(xs, np.linspace(-0.5, 7.0, 16), np.linspace(60.0, 106.0, 47), indexing="ij")
+    m_cl = cl_fn(Xc, Yc, Zc) <= 0.0
+    x_cleat_centroid = float(np.mean(np.broadcast_to(xs[:, None, None], m_cl.shape)[m_cl])) if np.any(m_cl) else 0.0
+    eccentricity_mm = abs(x_saddle_centroid - x_cleat_centroid)
+
+    # 2. Measure Load-Bearing Cleat Header Solid Section
+    px, py = float(lp["cleat_apex_probe_xy_mm"][0]), float(lp["cleat_apex_probe_xy_mm"][1])
+    zh = np.linspace(float(lp["cleat_apex_z_mm"]), 155.0, 473)
+    m_hdr = in_fn(np.full_like(zh, px), np.full_like(zh, py), zh) <= 0.0
+    header_z_mm = float(np.sum(m_hdr) * (zh[1] - zh[0]))
+
+    # 3. Measure Anti-Cocking Floor Clamp Gap & Solid Nut-Boss Floor Thickness
+    fs = lp["fastener_seat"]
+    zf = np.linspace(10.0, 32.0, 441)
+    dzf = float(zf[1] - zf[0])
+    m_sh_flr = sh_fn(np.full_like(zf, float(fs["x_mm"])), np.full_like(zf, float(fs["y_mm"])), zf) <= 0.0
+    m_in_flr = in_fn(np.full_like(zf, float(fs["x_mm"])), np.full_like(zf, float(fs["y_mm"])), zf) <= 0.0
+    z_conc_flr = float(zf[m_sh_flr].max()) if np.any(m_sh_flr) else 0.0
+    z_ins_bot = float(zf[m_in_flr].min()) if np.any(m_in_flr) else 99.0
+    floor_gap_mm = z_ins_bot - z_conc_flr
+
+    # Solid nut boss directly beneath nut flat (`nut_x_mm + 4.75 mm` off bolt hole center, `nut_y_mm`)
+    m_boss = in_fn(np.full_like(zf, float(fs["nut_x_mm"]) + 4.75), np.full_like(zf, float(fs["nut_y_mm"])), zf) <= 0.0
+    # Count contiguous solid bottom slab before nut pocket void
+    boss_indices = np.nonzero(m_boss)[0]
+    nut_boss_mm = 0.0
+    if len(boss_indices) > 0:
+        run_len = 1
+        for k in range(1, len(boss_indices)):
+            if boss_indices[k] == boss_indices[k - 1] + 1:
+                run_len += 1
+            else:
+                break
+        nut_boss_mm = float(run_len * dzf)
+
+    violations = []
+    if overlap_vox > 0:
+        violations.append(f"shell & insert overlap ({overlap_vox} voxels) in upper crown")
+    if saddle_area_cm2 < float(lp["min_saddle_area_cm2"]):
+        violations.append(
+            f"saddle_area_cm2={saddle_area_cm2:.2f} < {lp['min_saddle_area_cm2']:.2f} cm² (concrete shell would hang off bolt!)"
+        )
+    if eccentricity_mm > float(lp["max_centroid_eccentricity_mm"]):
+        violations.append(
+            f"centroid_eccentricity_mm={eccentricity_mm:.2f} > {lp['max_centroid_eccentricity_mm']:.2f} mm (roll/tilt hazard)"
+        )
+    if header_z_mm < float(lp["min_cleat_header_z_mm"]):
+        violations.append(
+            f"cleat_header_z_mm={header_z_mm:.2f} < {lp['min_cleat_header_z_mm']:.2f} mm (thin shear/delamination neck above cleat)"
+        )
+    if floor_gap_mm > float(fs["max_floor_gap_mm"]) + 1e-4 or floor_gap_mm < 0.10 - 1e-4:
+        violations.append(
+            f"floor_gap_mm={floor_gap_mm:.2f} outside [0.10, {fs['max_floor_gap_mm']:.2f}] mm (cocking/binding risk under bolt clamp)"
+        )
+    if nut_boss_mm < float(fs["min_nut_boss_mm"]):
+        violations.append(f"nut_boss_mm={nut_boss_mm:.2f} < {fs['min_nut_boss_mm']:.2f} mm (thin floor flexes under M6 preload)")
+
+    passed = len(violations) == 0
+    payload = {
+        "spec_json": spec_path,
+        "version": "V12.10",
+        "law": "Law 33",
+        "saddle_area_cm2": round(saddle_area_cm2, 2),
+        "min_saddle_gap_mm": round(min_gap_mm, 2),
+        "saddle_x_centroid_mm": round(x_saddle_centroid, 2),
+        "cleat_x_centroid_mm": round(x_cleat_centroid, 2),
+        "centroid_eccentricity_mm": round(eccentricity_mm, 2),
+        "cleat_header_z_mm": round(header_z_mm, 2),
+        "floor_clamp_gap_mm": round(floor_gap_mm, 2),
+        "nut_boss_thickness_mm": round(nut_boss_mm, 2),
+        "passed": passed,
+        "violations": violations,
+    }
+    os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
+    with open(args.output, "w", encoding="utf-8") as f:
+        json.dump(payload, f, indent=2)
+
+    if not passed:
+        print(f"LOAD-PATH AUDIT FAILED (Law 33): {violations}! Details: {args.output}", file=sys.stderr)
+        sys.exit(1)
+    print(
+        f"Success! V12.10 load-path-audit passed (saddle={saddle_area_cm2:.1f} cm², header={header_z_mm:.1f} mm, "
+        f"floor_gap={floor_gap_mm:.2f} mm, boss={nut_boss_mm:.2f} mm). Report: {args.output}"
+    )
+
+
+def cmd_chamber_optics_audit(args):
+    """
+    V12.10 Indirect Integrating Chamber Optics & Left-Right Shroud Symmetry Gate (Law 34):
+    Runs a deterministic 30,000-ray vectorized Lambertian Monte-Carlo radiosity trace + optional binary-STL
+    left/right optical-zone volume symmetry check to guarantee <= 5% direct unbounced LED glare & smooth window glow.
+    """
+    spec_path = os.path.abspath(args.spec_json)
+    spec = json.load(open(spec_path, "r", encoding="utf-8"))
+    op = spec["chamber_optics"]
+
+    rng = np.random.default_rng(42)
+    n_rays = 30000
+    y_back, y_glass = float(op["chamber_y_range_mm"][0]), float(op["chamber_y_range_mm"][1])
+    z_flr, z_ceil = float(op["chamber_z_range_mm"][0]), float(op["chamber_z_range_mm"][1])
+    w_zlo, w_zhi = float(op["window_z_range_mm"][0]), float(op["window_z_range_mm"][1])
+    val_zmin = float(op["valance_shield_z_min_mm"])
+    val_y = float(op["valance_shield_y_mm"])
+    (cy0, cz0), (cy1, cz1) = op["cob_segment_yz_mm"]
+    ny, nz = float(op["cob_normal_yz"][0]), float(op["cob_normal_yz"][1])
+    n_norm = math.hypot(ny, nz)
+    ny, nz = ny / n_norm, nz / n_norm
+    albedo = float(op.get("wall_reflectance", 0.88))
+
+    z_bins = np.linspace(w_zlo, w_zhi, 32)
+    direct_hist = np.zeros(len(z_bins) - 1, dtype=np.float64)
+    diffuse_hist = np.zeros(len(z_bins) - 1, dtype=np.float64)
+
+    t = rng.uniform(0.0, 1.0, n_rays)
+    py = cy0 + (cy1 - cy0) * t + 0.12 * ny
+    pz = cz0 + (cz1 - cz0) * t + 0.12 * nz
+    base_ang = math.atan2(nz, ny)
+    ang = base_ang + np.arcsin(rng.uniform(-0.995, 0.995, n_rays))
+    dy, dz = np.cos(ang), np.sin(ang)
+    weight = np.ones(n_rays, dtype=np.float64)
+
+    for bounce in range(6):
+        act = weight > 0.02
+        if not act.any():
+            break
+        idx = np.nonzero(act)[0]
+        y0, z0, vy, vz, w0 = py[idx], pz[idx], dy[idx], dz[idx], weight[idx]
+        INF = 1e9
+        t_b = np.where(vy < -1e-6, (y_back - y0) / vy, INF)
+        t_c = np.where(vz > 1e-6, (z_ceil - z0) / vz, INF)
+        t_f = np.where(vz < -1e-6, (z_flr - z0) / vz, INF)
+        t_v = np.where(vy > 1e-6, (val_y - y0) / vy, INF)
+        t_v = np.where((t_v > 1e-4) & ((z0 + t_v * vz) >= val_zmin), t_v, INF)
+        t_g = np.where(vy > 1e-6, (y_glass - y0) / vy, INF)
+        t_b = np.where(t_b > 1e-4, t_b, INF)
+        t_c = np.where(t_c > 1e-4, t_c, INF)
+        t_f = np.where(t_f > 1e-4, t_f, INF)
+        t_g = np.where(t_g > 1e-4, t_g, INF)
+
+        t_min = np.minimum(np.minimum(t_b, t_c), np.minimum(np.minimum(t_f, t_v), t_g))
+        valid = t_min < 1e8
+        yh, zh = y0 + t_min * vy, z0 + t_min * vz
+
+        hit_win = valid & (np.abs(t_min - t_g) < 1e-5) & (zh >= w_zlo) & (zh <= w_zhi)
+        if hit_win.any():
+            h, _ = np.histogram(zh[hit_win], bins=z_bins, weights=w0[hit_win])
+            if bounce == 0:
+                direct_hist += h
+            else:
+                diffuse_hist += h
+        weight[idx[hit_win]] = 0.0
+        weight[idx[~valid]] = 0.0
+
+        cont = valid & (~hit_win)
+        if not cont.any():
+            break
+        ic = idx[cont]
+        py[ic] = np.clip(yh[cont], y_back + 0.05, y_glass - 0.05)
+        pz[ic] = np.clip(zh[cont], z_flr + 0.05, z_ceil - 0.05)
+        weight[ic] *= albedo
+        tm_c = t_min[cont]
+        n_a = np.full(len(ic), math.pi, dtype=np.float64)
+        n_a[np.abs(tm_c - t_b[cont]) < 1e-4] = 0.0
+        n_a[np.abs(tm_c - t_c[cont]) < 1e-4] = -0.5 * math.pi
+        n_a[np.abs(tm_c - t_f[cont]) < 1e-4] = +0.5 * math.pi
+        new_a = n_a + np.arcsin(rng.uniform(-0.995, 0.995, len(ic)))
+        dy[ic], dz[ic] = np.cos(new_a), np.sin(new_a)
+
+    tot = direct_hist + diffuse_hist
+    direct_pct = float(100.0 * direct_hist.sum() / max(tot.sum(), 1e-9))
+    unif_ratio = float(tot.max() / max(tot.min(), 1e-6))
+
+    # Optional binary-STL optical-zone left/right shroud symmetry check
+    lr_asym_pct = 0.0
+    stl_p = str(spec.get("insert_stl", "") or "").strip()
+    if stl_p and os.path.isfile(stl_p):
+        raw = open(stl_p, "rb").read()
+        nt = struct.unpack("<I", raw[80:84])[0]
+        dt = np.dtype([("n", "<f4", (3,)), ("v", "<f4", (3, 3)), ("a", "<u2")])
+        tris = np.frombuffer(raw, dtype=dt, offset=84, count=nt)["v"]
+        cent = tris.mean(axis=1)
+        cross = np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0])
+        areas = 0.5 * np.linalg.norm(cross, axis=1)
+        fn_y = cross[:, 1] / np.maximum(2.0 * areas, 1e-9)
+        ymin_s, ymax_s = float(cent[:, 1].min()), float(cent[:, 1].max())
+        # Actual interior forward-reflecting optical surfaces (`fn_y > 0.15`, `|X| in [20..69.5]`, `z_bed in [6..55]`)
+        opt_m = (
+            (fn_y > 0.15)
+            & (cent[:, 1] > (ymin_s + 0.35 * (ymax_s - ymin_s)))
+            & (cent[:, 1] < (ymax_s - 7.0))
+            & (cent[:, 2] >= 6.0)
+            & (cent[:, 2] <= 55.0)
+            & (np.abs(cent[:, 0]) < 69.5)
+        )
+        a_neg = float(areas[opt_m & (cent[:, 0] < -20.0)].sum())
+        a_pos = float(areas[opt_m & (cent[:, 0] > +20.0)].sum())
+        lr_asym_pct = 100.0 * abs(a_neg - a_pos) / max(0.5 * (a_neg + a_pos), 1e-6)
+
+    violations = []
+    if direct_pct > float(op["max_direct_glare_pct"]):
+        violations.append(
+            f"direct_unbounced_glare_pct={direct_pct:.2f}% > {op['max_direct_glare_pct']:.2f}% (COB aims directly at glass!)"
+        )
+    if unif_ratio > float(op["max_uniformity_ratio"]):
+        violations.append(f"uniformity_max_min_ratio={unif_ratio:.2f} > {op['max_uniformity_ratio']:.2f} (hotspot falloff)")
+    if lr_asym_pct > float(op.get("max_lr_shroud_asymmetry_pct", 5.0)):
+        violations.append(f"lr_shroud_asymmetry_pct={lr_asym_pct:.2f}% > {op.get('max_lr_shroud_asymmetry_pct', 5.0):.2f}%")
+
+    passed = len(violations) == 0
+    payload = {
+        "spec_json": spec_path,
+        "version": "V12.10",
+        "law": "Law 34",
+        "direct_unbounced_glare_pct": round(direct_pct, 2),
+        "uniformity_max_min_ratio": round(unif_ratio, 2),
+        "lr_shroud_asymmetry_pct": round(lr_asym_pct, 2),
+        "passed": passed,
+        "violations": violations,
+    }
+    os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
+    with open(args.output, "w", encoding="utf-8") as f:
+        json.dump(payload, f, indent=2)
+
+    if not passed:
+        print(f"CHAMBER-OPTICS AUDIT FAILED (Law 34): {violations}! Details: {args.output}", file=sys.stderr)
+        sys.exit(1)
+    print(
+        f"Success! V12.10 chamber-optics-audit passed (direct_glare={direct_pct:.1f}%, "
+        f"uniformity={unif_ratio:.2f}:1, lr_asym={lr_asym_pct:.2f}%). Report: {args.output}"
+    )
+
+
 def main():
     p = argparse.ArgumentParser(description="Two-Fluid Silicone & Concrete Mold Foundry CLI (V12.5)")
     sub = p.add_subparsers(dest="cmd", required=True)
 
-    p_aud = sub.add_parser("stl-audit", help="Audit binary STLs for 2-manifold topology & 3-axis printer bed fit")
+    p_aud = sub.add_parser("stl-audit", help="Audit binary STLs for 2-manifold topology, 3-axis printer bed fit & triangle budget")
     p_aud.add_argument("--stl-dir", required=True)
     p_aud.add_argument("--bed-mm", required=True, help="Comma-separated 3D printer build volume, e.g. 250,210,210 for Prusa MK3")
+    p_aud.add_argument("--max-triangles", type=int, default=0, help="Optional cap (e.g. 950000 to avoid PrusaSlicer 1M auto-simplify warning)")
     p_aud.add_argument("--output", required=True)
     p_aud.set_defaults(func=cmd_stl_audit)
 
@@ -1853,6 +2990,50 @@ def main():
     p_wsa.add_argument("--spec-json", required=True, help="Path to JSON containing bolted_joints list")
     p_wsa.add_argument("--output", required=True, help="Output JSON report path")
     p_wsa.set_defaults(func=cmd_wrench_swing_audit)
+
+    p_slv = sub.add_parser("sliver-audit", help="V12.6 slice-based detector for residual Boolean slivers, spikes & thin razor fins (Law 30)")
+    p_slv.add_argument("--stl-dir", required=True, help="Directory of .stl files (or single .stl file path)")
+    p_slv.add_argument("--min-wall-mm", type=float, default=1.40, help="Minimum wall thickness in mm (default 1.40)")
+    p_slv.add_argument("--min-island-area-mm2", type=float, default=4.0, help="Minimum detached slice island area in mm^2 (default 4.0)")
+    p_slv.add_argument("--min-sliver-height-mm", type=float, default=1.80, help="Minimum vertical persistence to flag (default 1.80)")
+    p_slv.add_argument("--start-z-mm", type=float, default=1.20, help="Skip bottom mouse-ear layers below this Z in mm (default 1.20)")
+    p_slv.add_argument("--slice-dz-mm", type=float, default=0.65, help="Vertical slice spacing in mm (default 0.65)")
+    p_slv.add_argument("--pixel-mm", type=float, default=0.25, help="2D raster resolution in mm (default 0.25)")
+    p_slv.add_argument("--exclude", default="", help="Comma-separated STL basenames to skip (logged under excluded_files)")
+    p_slv.add_argument("--output", required=True, help="Output JSON report path")
+    p_slv.set_defaults(func=cmd_sliver_audit)
+
+    p_fea = sub.add_parser("feature-audit", help="V12.6 binary-STL vertex presence/emptiness gate + optional heightmap/elevation PNG proofs (Law 30)")
+    p_fea.add_argument("--spec-json", required=True, help="Path to JSON containing checks list (must_exist / must_be_empty boxes)")
+    p_fea.add_argument("--render-proof-dir", default="", help="Optional directory to render 2-panel Top-Down + Elevation proof PNGs")
+    p_fea.add_argument("--output", required=True, help="Output JSON report path")
+    p_fea.set_defaults(func=cmd_feature_audit)
+
+    p_nck = sub.add_parser("neck-audit", help="V12.7 zero-manifest 3D-EDT structural choke-neck detector (Law 31)")
+    p_nck.add_argument("--stl-dir", required=True, help="Directory of .stl files (or single .stl file path)")
+    p_nck.add_argument("--min-neck-mm", type=float, default=2.40, help="Minimum structural neck diameter in mm (default 2.40; 3.20 for clamps)")
+    p_nck.add_argument("--min-part-vol-mm3", type=float, default=250.0, help="Ignore solid specks below this volume in mm^3 (default 250.0)")
+    p_nck.add_argument("--min-lobe-mm3", type=float, default=150.0, help="Minimum lobe volume on each side of a choke neck (default 150.0)")
+    p_nck.add_argument("--min-vox-mm", type=float, default=0.45, help="Minimum adaptive isotropic voxel size in mm (default 0.45)")
+    p_nck.add_argument("--exclude", default="", help="Comma-separated STL basenames to skip (logged under excluded_files)")
+    p_nck.add_argument("--output", required=True, help="Output JSON report path")
+    p_nck.set_defaults(func=cmd_neck_audit)
+
+    p_clp = sub.add_parser("clamp-audit", help="V12.7 rigid-body statics, anti-pry heel gap, anti-twist backstop & STL neck gate (Law 31)")
+    p_clp.add_argument("--spec-json", required=True, help="Path to JSON containing clamps list")
+    p_clp.add_argument("--require-stl", action="store_true", help="Fail if any clamp entry stl_path is missing on disk")
+    p_clp.add_argument("--output", required=True, help="Output JSON report path")
+    p_clp.set_defaults(func=cmd_clamp_audit)
+
+    p_lpa = sub.add_parser("load-path-audit", help="V12.10 gravity vault compression saddle, anti-cocking clamp seat & cleat header shear gate (Law 33)")
+    p_lpa.add_argument("--spec-json", required=True, help="Path to load-path & chamber-optics JSON spec")
+    p_lpa.add_argument("--output", required=True, help="Output JSON report path")
+    p_lpa.set_defaults(func=cmd_load_path_audit)
+
+    p_coa = sub.add_parser("chamber-optics-audit", help="V12.10 Monte-Carlo indirect chamber glare, window uniformity & L/R shroud symmetry gate (Law 34)")
+    p_coa.add_argument("--spec-json", required=True, help="Path to load-path & chamber-optics JSON spec")
+    p_coa.add_argument("--output", required=True, help="Output JSON report path")
+    p_coa.set_defaults(func=cmd_chamber_optics_audit)
 
     args = p.parse_args()
     args.func(args)

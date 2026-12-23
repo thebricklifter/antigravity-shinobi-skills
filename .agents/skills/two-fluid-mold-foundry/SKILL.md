@@ -15,7 +15,7 @@ description: >-
   and PLA corner warp.
 ---
 
-# Two-Fluid Silicone & Concrete Mold Foundry Engine (V12.5 Zero-Fold, Leak-Stop & Bench-Hardened Foundry)
+# Two-Fluid Silicone & Concrete Mold Foundry Engine (V12.7 Zero-Fold, Leak-Stop & Bench-Hardened Foundry)
 
 ## Overview
 
@@ -83,12 +83,39 @@ python3 ~/.gemini/config/skills/two-fluid-mold-foundry/scripts/mold_foundry_cli.
 python3 ~/.gemini/config/skills/two-fluid-mold-foundry/scripts/mold_foundry_cli.py ergonomics-audit \
   --spec-json ./v12_ergonomics_manifest.json \
   --output /tmp/v12_ergonomics_audit.json
+
+# 9. V12.6: Detect residual Boolean slivers/spikes & thin razor fins (<1.40 mm, >=1.80 mm tall)
+python3 ~/.gemini/config/skills/two-fluid-mold-foundry/scripts/mold_foundry_cli.py sliver-audit \
+  --stl-dir ./slicer_ready_opt2a \
+  --min-wall-mm 1.40 --min-sliver-height-mm 1.80 \
+  --output /tmp/sliver_audit.json
+
+# 10. V12.6: Verify exported binary-STL positive features & empty clearance zones + render visual proof PNGs
+python3 ~/.gemini/config/skills/two-fluid-mold-foundry/scripts/mold_foundry_cli.py feature-audit \
+  --spec-json ./v12_6_feature_checks.json \
+  --render-proof-dir /tmp/feature_proofs \
+  --output /tmp/feature_audit.json
+
+# 11. V12.7: Zero-manifest 3D-EDT structural choke-neck detector (catches hairline union corners <2.4 mm / <3.2 mm clamps)
+python3 ~/.gemini/config/skills/two-fluid-mold-foundry/scripts/mold_foundry_cli.py neck-audit \
+  --stl-dir ./slicer_ready_opt2a \
+  --min-neck-mm 2.40 \
+  --output /tmp/neck_audit.json
+
+# 12. V12.7: Audit printed clamps for Work-First anti-pry heel gap, anti-twist backstop & raw-STL choke necks
+python3 ~/.gemini/config/skills/two-fluid-mold-foundry/scripts/mold_foundry_cli.py clamp-audit \
+  --spec-json ./v12_7_clamp_spec.json --require-stl \
+  --output /tmp/clamp_audit.json
 ```
 
 ## Utility Scripts ([mold_foundry_cli.py](./scripts/mold_foundry_cli.py) & [cad_engine.py](./resources/cad_engine.py))
 
 Every CLI subcommand requires `--output <path.json>` and writes structured JSON to disk:
-- **`stl-audit`**: Verifies binary STL byte count (`84 + 50*N`), `0` boundary edges, `0` non-manifold edges, `0` degenerate faces, positive volume, and exact SO(3) **3D Print-Bed Oriented Bounding Box (`obb_sorted_dims_mm <= sorted(bed_mm)`)** as well as `aabb_sorted_dims_mm`.
+- **`stl-audit`**: Verifies binary STL byte count (`84 + 50*N`), `0` boundary edges, `0` non-manifold edges, `0` degenerate faces, positive volume, exact SO(3) **3D Print-Bed Oriented Bounding Box (`obb_sorted_dims_mm <= sorted(bed_mm)`)**, `aabb_sorted_dims_mm`, `exceeds_prusaslicer_simplify_limit` (`> 1,000,000` tris), and optional `--max-triangles` budget gate (recommended `--max-triangles 950000`).
+- **`sliver-audit` (`V12.6`)**: Slices exported binary `.stl` meshes horizontally (`start_z_mm = 1.20`, `slice_dz_mm = 0.65`, `pixel_mm = 0.25`) using exact half-open triangle-plane scanline parity and flags any persistent `< 1.40 mm`-thick detached sliver island (`area < 4.0 mm²` or `EDT diam < 1.40 mm`) or attached razor fin (`span >= 2.2 mm`, `area >= 1.2 mm²`) spanning `>= 1.80 mm` vertically — catching residual Boolean subtraction spikes before slicing.
+- **`feature-audit` (`V12.6`)**: Evaluates `must_exist` (`min_vertices`, `min_z_max_mm`, `max_z_min_mm`) and `must_be_empty` (`max_allowed_vertices`) bounding-box assertions directly against exported binary `.stl` vertices (never trusting SDF source code alone!) and optionally renders 2-panel `Top-Down Heightmap + Front/Side Elevation` proof PNGs (`--render-proof-dir`).
+- **`neck-audit` (`V12.7`)**: Zero-manifest 3D Euclidean Distance Transform (EDT) structural choke-neck detector. Voxelizes every closed 2-manifold `.stl` at adaptive isotropic pitch (`max(0.45, max_span/320)`), erodes each 3D solid by `0.5 * min_neck_mm`, and flags any part that splits into `>= 2` substantial lobes (`>= 150 mm³`), binary-searching the exact `bottleneck_diam_mm` — catching starved CSG union corners (`11_Batch2` `jaw_R`'s `0.85 mm` corner neck & `jaw_L`'s thin pocket bridge) with zero caller hints!
+- **`clamp-audit` (`V12.7`)**: Rigid-body statics gate for printed clamps enforcing the Work-First Gap anti-pry law on dual-jaw pinch clamps (`g_heel >= g_work + 1.50 mm`), anti-twist reaction backstops on cantilevered hook jaws (`bolt_offset_mm > 1.5 mm` requires `backstop_gap_mm <= 0.20 mm`, `backstop_lever_height_mm >= 1.5 * bolt_offset_mm`, `body_to_mating_part_clearance_mm >= 1.20 mm`), continuous XY perimeter load paths (`tension_across_z_layers == false`), and automatic raw-STL `neck-audit`.
 - **`slicer-overhang-audit`**: Verifies `z_min == 0`, first-layer bed contact `>= min_bed_cm2`, and horizontal mid-air ceiling area (`nz < -0.88` above `min_z_mm`) `<= max_ceil_cm2`—catching `+0.55 mm` boolean offset slits and flat wrench-pocket ceilings before overnight `Supports: None` printing.
 - **`buoyancy`**: Computes net Archimedes float ($F_{\text{up}} = k_{\text{vib}}\rho_{\text{fluid}}gV_{\text{sub}} - W_{\text{self}}$) across Fluid #1A, Fluid #1B, and vibrated Fluid #2 (`1.35×` dynamic concrete surge).
 - **`mix-recipe`**: Calculates 1:1 platinum silicone weights (`+8%` margin) and `w/c = 0.32` GFRC premix, iron oxide pigment, water, and `1.5%` chopped AR fiberglass weights (`+15%` margin).
@@ -102,9 +129,9 @@ Every CLI subcommand requires `--output <path.json>` and writes structured JSON 
       4. **Zero-Force Gravity-Cradled Captive `M6` Nut & Bolt-Action Screw Trench Gate (`captive_nuts`, `V12.5`):** Verifies every `M6` station (`saddle_x4`, `base_flange_x4`, `wing_seam_x4`, `cartridge_lock_x1`) has `10.30 <= across_flats_mm <= 10.65` (`10.42–10.55 mm` snug finger drop, `< 11.10 mm` hex anti-spin), `5.50 <= slot_thickness_mm <= 6.60`, `entry_funnel_chamfer_mm >= 1.5`, `finger_reach_depth_mm <= 14.0`, `closed_bottom_floor == true` (and `axial_push_bearing_floor == true` directly opposing screw push so the nut can never fall in!), `backstop_eccentricity_mm <= 0.35` (positive V-cradle/shoulder stop preventing inward push-past), `bolt_passthrough_headroom_mm >= 6.0`, self-piloting bolt bores (`6.50 <= bolt_bore_diam_mm <= 6.90`, `bolt_lead_in_chamfer_mm >= 1.2`), AND whenever a screw enters via a recessed wall/seam pocket (`screw_entry_mode == "recessed_trench"`), enforces **`screw_loading_trench_length_mm >= bolt_length_mm + bolt_head_height_mm + 4.0`** (`0°` straight drop-in bolt-action loading with zero screw bending!).
 - **`id-audit` (`V12.5`)**: Enforces **Law 26** on every exported `.stl` part: verifies a standardized `[FAMILY TOTEM] [STENCIL DIGITS] [DIRECTION ARROW]` `45°` V-chisel Cartouche is placed on a dry exterior face (`z_bed_min >= 2.5 mm`, `wetted_cavity_contact == false`, `seal_land_contact == false`, `zero_enclosed_islands == true`, `stroke_width_mm >= 1.20`), and physically inspects the binary `.stl` triangles inside `slicer_bbox_mm` to verify sloped `45°` V-groove facets exist on the mesh with `<= 0.08 cm²` ceiling overhang!
 - **`fastener-select` (`V12.5`)**: Deterministic **Law 27** physics engine evaluating `fluid_type`, `vibrated`, `head_height_mm`, `buoyancy_uplift_n`, `available_flange_runway_mm`, `seam_span_mm`, and `expected_cycles` to choose automatically between `M6_BOLT_TRENCH_V_CRADLE`, `CAPSTAN_ZIP_TIE_SADDLE`, `OUTBOARD_PARALLEL_PINCH_CLAMP`, and `HYBRID_M6_ENDS_PLUS_ZIP_STITCH`.
-- **`scaffold`**: Scaffolds a new project bundling [cad_engine.py](./resources/cad_engine.py) (`sdf_callable_to_smooth_mesh`, `sdf_mouse_ear_disc_y`, `sdf_captive_hex_nut_pocket`, `sdf_quadratic_bezier_rib`, `sdf_smooth_vine_blend`, `detect_trapped_air_maxima_3d`, `sdf_drafted_cone_socket`, `sdf_open_u_trough`, `sdf_hexalith_torx_boss`, `sdf_cycloidal_float_boss`, `sdf_stepped_cremaillere_bed`, `compute_min_obb_dims`, `find_anatomical_appendage_neck`, `find_optimal_saddle_cut_z`, `classify_joint_mechanical_regime`, `audit_sculptural_split_methodology`, `swept_undercut_count`, `check_pairwise_disjoint`, `verify_swept_assembly_trajectory`).
+- **`scaffold`**: Scaffolds a new project bundling [cad_engine.py](./resources/cad_engine.py) (`sdf_callable_to_smooth_mesh`, `decimate_planar_manifold_mesh`, `sdf_mouse_ear_disc_y`, `sdf_captive_hex_nut_pocket`, `sdf_quadratic_bezier_rib`, `sdf_smooth_vine_blend`, `detect_trapped_air_maxima_3d`, `sdf_drafted_cone_socket`, `sdf_open_u_trough`, `sdf_hexalith_torx_boss`, `sdf_cycloidal_float_boss`, `sdf_stepped_cremaillere_bed`, `compute_min_obb_dims`, `find_anatomical_appendage_neck`, `find_optimal_saddle_cut_z`, `classify_joint_mechanical_regime`, `audit_sculptural_split_methodology`, `swept_undercut_count`, `check_pairwise_disjoint`, `verify_swept_assembly_trajectory`).
 
-## The 27 Non-Negotiable Two-Fluid Mold & Mold-Native Neo-Masonry Laws
+## The 31 Non-Negotiable Two-Fluid Mold & Mold-Native Neo-Masonry Laws
 
 See [TWO_FLUID_MOLD_LAWS.md](./references/TWO_FLUID_MOLD_LAWS.md) for full mathematical proofs:
 
@@ -181,6 +208,8 @@ See [TWO_FLUID_MOLD_LAWS.md](./references/TWO_FLUID_MOLD_LAWS.md) for full mathe
 - **Adding a Stiffening Rib Between Ejector Pistons Above the Base Slab:** Blocks `02_Mother_Baseplate` mid-stroke! Keep the space between twin ejector pistons strictly clear down to the base slab so `stroke >= 2 × t_base` completes cleanly.
 - **Putting Gothic Wrench-Pocket Roofs on the `-Z_bed` Floor Instead of `+Z_bed` Ceiling:** Always trace `R_bed` (`Z_bed = ±X_cad` or `±Y_cad`) first so the `45°` gable closes toward `+Z_bed`.
 - **Short `< 25 mm` Recessed Screw Pockets or Un-Spotfaced Trench Shoulders:** Once a `Ø6 mm` screw enters a `Ø6.8 mm` hole by `3.5 mm`, max tilt is `< 13°`, jamming any `41 mm` (`M6 × 35` + head) screw inside a short cutout. Always size recessed bolt-action trenches to `>= L_bolt + H_head + 4.0 mm` with a coaxial `Ø11.3 mm` flat cap-head spotface and verify `0` overlap voxels via a 3D rigid screw+head sweep.
+- **SDF Sign-Inversion Deletions, Residual Boolean Subtraction Slivers & `> 1M`-Triangle Flat Meshes (`V12.6`):** Flipping a sign on a CSG offset plane (`d_above_ramp + 9.0` instead of `d_above_ramp - 9.0`) silently deletes positive features like bumper lips/toe-stops; subtracting a wider chute through a thin rail (`liner_lip` carved by `inner_c`) leaves `< 1.4 mm` floating corner spikes on the exit rim; and shipping raw Marching-Cubes flat slabs exceeds PrusaSlicer's `1,000,000`-triangle auto-simplify limit. Always run `decimate_planar_manifold_mesh`, `stl-audit --max-triangles 950000`, `sliver-audit`, and `feature-audit --render-proof-dir` (plus visually inspect every proof PNG) before copying any `.stl` to Desktop.
+- **Starved Clamp Union Necks, Heel-First See-Saw Prying & Unbraced Cantilever Hooks (`V12.7`):** Overlapping two CSG clamp sub-boxes by `< 1 mm` (like `11_Batch2`'s `jaw_R` `0.85 × 0.35 mm` hairline neck) produces a closed 2-manifold `.stl` that passes `stl-audit`, `sliver-audit`, and `0`-voxel collision checks yet snaps instantly under bolt preload; opposed rear heels meeting at `0.05 mm` gap collide before the seam closes and pry molds open; and unbraced outboard hook bolts twist sideways. Always verify every printed part with `neck-audit` and every printed clamp with `clamp-audit --require-stl` (or prefer shop bar clamps / direct in-line `M6` bolts for legacy retrofits).
 - **Floorless Nut Slots Opening Into the Mold Cavity or `45°` Roofs Closer Than `5.77 mm`:** Letting a side-loaded nut hover over an open cutout drops the nut straight into the mold under top-down screw push, while a `45°` roof at `5.0 mm` clips the `5.774 mm` hex corner and pushes the nut off-center. Always put a solid PLA bearing floor directly beneath the nut opposing screw push and a `120°` hex V-cradle (`<= 0.35 mm` eccentricity) with the retention sill `+1.2–1.6 mm` outside the `5.774 mm` corner.
 
 ### Law 28 — Zero-Weep Multi-Barrier Baseplate Cup, Coining Land & Elastomer/TPU Gasket Seal (`baseplate-seal-audit` — V12.5)
@@ -200,3 +229,28 @@ Bench testing on `ISO 7380 M6` black-oxide button-head screws (`d_k = 10.50 mm`,
 2. **Exact `M6` Bolt-Head & Washer Counterbore / Countersink Geometry:**
    - **Flat-Bearing Screws (`ISO 7380` Button Head `Ø10.50 mm` & `DIN 912` Cap Head `Ø10.00 mm` + `ISO 7089` Flat Washer `Ø12.00 mm`):** ALWAYS provide a **`Ø13.20 mm` (`>= 13.0 mm`) flat `180°` cylindrical spotface / counterbore** (`so Ø12.0 mm flat washers seat dead-flat without riding up on steps!`) paired with a **micro `0.55 mm × 45°` under-head fillet-relief chamfer (`0.40–0.85 mm`)** on the `Ø6.70 mm` bore. **NEVER** put a wide (`> 1.2 mm`) `45°` conical countersink under a flat-bearing button or cap head — a wide cone starves flat bearing area and wedges/splits PLA!
    - **Resting Bench / Wall Faces (`Baseplates, Tilt Wedges, French Cleats`):** Sink `M6` button heads + washers `100%` sub-flush inside a **`Ø13.40 × 5.20 mm` flat-bottomed counterbore** (`using the 2-stage 0.40 mm Prusa Sequential-Chord Bridge sdf_m6_seq_bridge_flush_cbore_z0 when on Z_bed = 0 -> Supports: None!`) so molds never rock on protruding screw heads. Reserve `90°` conical countersinks (`Ø12.60 mm` mouth) strictly for `ISO 10642` flat-head screws on walls with `>= 3.5 mm` solid backing.
+
+### Law 30 — Zero Boolean Slivers, Positive Feature-Presence Proof, Visual Elevation Gate & `< 950k` Planar Decimation (`sliver-audit` + `feature-audit` + `decimate_planar_manifold_mesh` — V12.6)
+Three real Batch-2 failure classes (`06_Batch2` silently deleted downhill bumper lip from an SDF sign inversion, `07_Batch2` leftover `0.5 mm` `liner_lip` Boolean subtraction spikes protruding `+4.3 mm` on the concrete exit rim, and `02_Batch2`/`06_Batch2` exceeding PrusaSlicer's `1,000,000`-triangle auto-simplify limit) slip past pure `stl-audit` + `slicer-overhang-audit` because the resulting meshes remain closed 2-manifold with `0.0 cm²` ceilings. Every exported `.stl` kit MUST clear all three gates before deployment to Desktop:
+1. **Zero Persistent Boolean Slivers & Razor Fins (`mold_foundry_cli.py sliver-audit`):** Slice every exported binary `.stl` horizontally above Layer 1–3 (`start_z_mm = 1.20`, `slice_dz_mm = 0.65`, `pixel_mm = 0.25`) and require **`0` detached sliver islands** (`EDT diam < 1.40 mm` or `area < 4.0 mm²`) and **`0` attached thin razor fins** (`span >= 2.2 mm`, `area >= 1.2 mm²`) persisting `>= 1.80 mm` vertically.
+2. **Binary-STL Feature-Presence & Emptiness Proof + Visual Elevation Check (`mold_foundry_cli.py feature-audit --render-proof-dir`):** Never trust SDF equations alone! Assert `must_exist` bounding boxes (positive toe-stops, bumper lips, clip-on hooks, beads, nut sills) AND `must_be_empty` clearance zones (open exit rims, bolt lanes, sliding tracks) directly on exported binary `.stl` vertices, **and** visually inspect every rendered `Top-Down Heightmap + Front/Side Elevation` proof PNG via `read_file` before copying `.stl` files to Desktop.
+3. **Zero-Curvature-Loss Planar Decimation & Triangle Budget (`decimate_planar_manifold_mesh` + `stl-audit --max-triangles 950000`):** Run `decimate_planar_manifold_mesh(verts, faces, planar_cos_tol=0.99985)` (coplanar interior vertex collapse with exact topological link guard -> `0` boundary/non-manifold/degenerate edges, `0.000 µm` error on curves/beads/stamps) on every exported mesh and enforce `--max-triangles 950000` so PrusaSlicer never triggers its `1,000,000`-triangle auto-simplify prompt.
+
+### Law 31 — Structural Bottleneck-Free Necks, Work-First Clamp Statics & Anti-Twist Backstops (`neck-audit` + `clamp-audit` — V12.7)
+The `11_Batch2` clamp audit proved that closed 2-manifold `.stl`s with `0` collision voxels can still fail immediately in the shop via three distinct mechanics: (a) starved CSG union corners (`jaw_R`'s `0.85 × 0.35 mm` hairline neck and `jaw_L`'s thin nut-pocket bridge), (b) inverted heel-first see-saw prying (left/right heels meeting at `X = ±0.05 mm` before the working seam closes), and (c) unbraced cantilevered hook bolts twisting sideways under preload. Every printed clamp and load-bearing fixture MUST satisfy:
+1. **Zero 3D Structural Choke Necks (`mold_foundry_cli.py neck-audit`):** Every general printed mold part must stay single-core under 3D-EDT erosion at `min_neck_mm >= 2.40 mm` (`>= 3.20 mm` for load-bearing PLA clamps, `>= 3.00 mm` for PETG/ABS) with `0` substantial lobe splits (`>= 150 mm³`).
+2. **Work-First Gap Anti-Pry Law (`mold_foundry_cli.py clamp-audit`):** On any `dual_jaw_pinch` clamp with opposed rear heels, enforce `heel_initial_gap_mm >= working_jaw_initial_clearance_mm + 1.50 mm` (unless `heel_contact_mode == "in_plane_or_absent"`), `host_tab_thickness_mm >= 3.5 mm` (or `wraps_full_flange == true`), and continuous XY perimeter load paths (`tension_across_z_layers == false`).
+3. **Anti-Twist Reaction Backstops on Cantilever Hooks:** Whenever a `cantilever_hook` clamp places the bolt axis `bolt_offset_mm > 1.50 mm` outboard of the hook lip, require `has_anti_twist_backstop == true`, `backstop_gap_mm <= 0.20 mm`, `backstop_lever_height_mm >= 1.50 * bolt_offset_mm` (`reaction_force_ratio <= 0.67`), and `body_to_mating_part_clearance_mm >= 1.20 mm`.
+4. **Shop-Clamp-First Rule for Legacy Retrofits:** Prefer off-the-shelf bar clamps, C-clamps, ratchet straps, or direct in-line `M6` bolts over complex multi-piece printed cantilever clips when retrofitting already-printed legacy molds unless the printed clamp passes both `neck-audit` and `clamp-audit --require-stl`.
+
+### Law 32 — True Layer-1 (`<= 0.15 mm`) Bed Seating, `0` Cantilever Tabs & `0.50 mm` Support Continuity (`slicer-overhang-audit` — V12.10)
+Never count `z < 0.70 mm` as "bed contact" (a `2.5°` cavity draft taper or `r = 2.0 mm` bottom fillet lifts `90%` of a floor to `z = 0.70 mm`, extruding in mid-air on Layer 4!), and never leave vestigial `90°` alignment prongs/tabs on vertical walls. `slicer-overhang-audit` enforces true `z_tri_max - z_min <= 0.15 mm` Layer-1 contact, `floating_midair_islands == 0`, and `max_unsupported_cantilever_mm2 <= 45.0` across `0.50 mm` Z slices.
+
+### Law 33 — Static Free-Body Gravity Saddle Bearing, Anti-Cocking Clamp Seat & Reinforced Cleat Header (`load-path-audit` — V12.10)
+Kinematic disjointness (`A ∩ B == 0`) does NOT prove structural load sharing! Every cast-shell + insert + wall-cleat assembly MUST pass `mold_foundry_cli.py load-path-audit`:
+1. **Broad Symmetric Upper Vault Compression Saddle (`>= 12–34 cm²`, `gap <= 1.0 mm`, `|X_saddle - X_cleat| <= 10 mm`):** Carry `100%` of heavy cast-shell gravity in symmetric pure compression over the wall cleat—never hanging off an off-center retention bolt.
+2. **Snug Anti-Cocking Clamp Seat (`floor_gap <= 0.85 mm`) + Solid Nut Boss (`>= 3.5 mm`):** Prevent bolt tightening from tilting the insert across a floor void or flexing a thin nut floor; load retention bolts strictly in axial snugging + anti-lift deadbolting.
+3. **Reinforced Hook/Cleat Header (`>= 12.0 mm`, Target `20–40 mm`):** Never leave a `< 2 mm` thin skin above an upward-facing French cleat pocket.
+
+### Law 34 — Indirect Integrating Chamber Optics: Zero Direct Emitter Glare & Symmetric Shrouds (`chamber-optics-audit` — V12.10)
+An upright-printable `45°` ceiling corbel growing forward (`+Y`) toward glass has normal `(+Y, -Z)`—firing `~80%` of a COB strip's light directly out the upper window! Every lit chamber MUST pass `mold_foundry_cli.py chamber-optics-audit`: mount the COB strip behind an upper spandrel valance (`supported by 45° Gothic corbel arches outside window daylight`) aiming **backward (`-Y`)** at a matte-white diffuse reflector + white chamber lid (`direct_unbounced_glare_pct <= 5.0%`, `uniformity <= 4.0:1`, `lr_shroud_asymmetry_pct <= 5.0%`).

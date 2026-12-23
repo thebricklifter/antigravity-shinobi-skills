@@ -311,6 +311,8 @@ def make_printed03_04_clamp_kit_sdfs():
 def make_batch2_sdf_factories():
     v3_fns, v3_tb = make_opt2a_v3_sdf_factories()
     r2_fns, r2_tb = make_opt2a_v3_r2_sdf_factories()
+    from stage3_v12_8_internals import make_stage3_v12_8_sdfs
+    s3_v12_8 = make_stage3_v12_8_sdfs()
 
     hw, depth, z_sp, height, cav_d = 93.0, 78.0, 110.0, 168.0, 60.0
     j_wall_x_b1 = hw + 14.5    # 107.50 mm (EXACT match to printed Batch-1 `01, 03 & 04`!)
@@ -658,14 +660,13 @@ def make_batch2_sdf_factories():
             d_above_ramp,
             1.2,
         )
-        # Perpendicular 9.0 mm Anti-Slide Toe-Stop Ledge at downhill end (`Z in [44.0, 56.5]`):
+        # Perpendicular full-width 9.0 mm Anti-Slide Toe-Stop Ledge at downhill end (`Z in [44.0, 56.5]`):
         u_along = c20 * (Z - 56.5) - s20 * (Y - 139.7)
-        toe_raw = _chamf_pair(
-            _chamf_pair(sdf_box(X, Y, Z, -(hw + 11.0), hw + 11.0, 128.0, 144.5, 44.0, 60.0, r=2.2), d_above_ramp + 9.0, 1.0),
+        toe_stop = _chamf_pair(
+            _chamf_pair(sdf_box(X, Y, Z, -(hw + 11.0), hw + 11.0, 126.0, 144.5, 44.0, 62.0, r=2.4), d_above_ramp - 9.0, 1.0),
             u_along,
-            1.0,
+            0.9,
         )
-        toe_stop = sdf_diff(toe_raw, sdf_box(X, Y, Z, -20.0, +20.0, 126.0, 140.5, 42.0, 62.0, r=2.0))
 
         # Weight-saving open-top pockets on uphill thick end (`45°`-walled so `0.00 cm²` overhang!):
         d_pkt_floor = (144.5 - 6.5) - Y   # keeps >= 6.5 mm solid bench base!
@@ -679,9 +680,9 @@ def make_batch2_sdf_factories():
             Y - 137.5,
         )
         bench_kerfs = sdf_union(
-            *[sdf_box(X, Y, Z, -110.0, +110.0, 141.2, 148.0, zk - 1.5, zk + 1.5, r=0.5) for zk in (78.0, 116.0, 152.0)],
-            sdf_box(X, Y, Z, -36.0, -33.0, 141.2, 148.0, 42.0, 182.0, r=0.5),
-            sdf_box(X, Y, Z, +33.0, +36.0, 141.2, 148.0, 42.0, 182.0, r=0.5),
+            *[sdf_box(X, Y, Z, -96.0, +96.0, 141.5, 148.0, zk - 1.5, zk + 1.5, r=0.5) for zk in (82.0, 118.0, 152.0)],
+            sdf_box(X, Y, Z, -36.0, -33.0, 141.5, 148.0, 58.0, 170.0, r=0.5),
+            sdf_box(X, Y, Z, +33.0, +36.0, 141.5, 148.0, 58.0, 170.0, r=0.5),
         )
         return sdf_diff(sdf_union(main_ramp, toe_stop), pockets, bench_kerfs)
 
@@ -711,11 +712,8 @@ def make_batch2_sdf_factories():
         hook_c_lead = np.maximum(0.0, Y - (-6.8)) * 0.95
         outer_hook_c = sdf_box(X, Y, Z, -58.0, +58.0, -18.5, -4.5, 188.25 + hook_c_lead, 194.80, r=1.2)
 
-        lip_lead = np.maximum(0.0, Y - (-13.0)) * 0.65
-        liner_lip = sdf_box(X, Y, Z, -61.5, +61.5, -18.0, -11.80, 166.80, 167.95 - lip_lead, r=0.5)
-
         outer_c = np.maximum(
-            sdf_union(front_deck_pad, front_boot_shield, grips_c, rear_liner_seat, side_c_L, side_c_R, outer_hook_c, liner_lip),
+            sdf_union(front_deck_pad, front_boot_shield, grips_c, rear_liner_seat, side_c_L, side_c_R, outer_hook_c),
             -62.0 - Y,
         )
         front_rel_c = np.maximum(0.0, Y - (-19.60)) * 1.35
@@ -738,9 +736,9 @@ def make_batch2_sdf_factories():
         "mold2_silicone_funnel_b2": mold2_silicone_funnel_b2,
         "tilt_wedge_b2": tilt_wedge_b2,
         "concrete_wide_hopper_b2": concrete_wide_hopper_b2,
-        "cartridge_b2": r2_fns["cartridge_r2"],
-        "keeper_cap_b2": r2_fns["keeper_cap_r2"],
-        "french_cleat_b2": r2_fns["french_cleat_r2"],
+        "cartridge_b2": s3_v12_8["cartridge_v12_8"],
+        "keeper_cap_b2": s3_v12_8["keeper_cap_v12_8"],
+        "french_cleat_b2": s3_v12_8["french_cleat_v12_8"],
         "printed03_04_clamp_kit_b2": clamp_kit_plate_fn,
         "_sad_jaw_installed": sad_jaw_fn,
         "_seam_pinch_installed": seam_pinch_fn,
@@ -753,9 +751,9 @@ def make_batch2_sdf_factories():
         "mold2_silicone_funnel_b2": ((-66.5, 66.5), (-58, -6), (126, 193)),
         "tilt_wedge_b2": ((-106.5, 106.5), (86, 147), (42, 181)),
         "concrete_wide_hopper_b2": ((-81.0, 81.0), (-64, -3), (116, 216)),
-        "cartridge_b2": r2_tb["cartridge_r2"],
-        "keeper_cap_b2": r2_tb["keeper_cap_r2"],
-        "french_cleat_b2": r2_tb["french_cleat_r2"],
+        "cartridge_b2": ((-80.5, 80.5), (-2.0, 60.5), (16.0, 137.5)),
+        "keeper_cap_b2": ((-75.5, 75.5), (34.0, 60.5), (104.5, 117.0)),
+        "french_cleat_b2": ((-58.0, 48.0), (-2.0, 35.0), (32.5, 107.5)),
         "printed03_04_clamp_kit_b2": ((-82.0, 82.0), (-58.0, 52.0), (-1.5, 23.5)),
     }
     return fns, bounds
@@ -1013,9 +1011,9 @@ def main():
         ("printed03_04_clamp_kit_b2", "11_Batch2_Printed03_04_Clamp_Upgrade_Kit_PLA.stl", np.eye(3), 0.45),
     ]
     petg_jobs = [
-        ("cartridge_b2", "08_Batch2_Stage3_White_Reflector_Cartridge_PETG.stl", R_bridge_down, 0.52),
-        ("keeper_cap_b2", "09_Batch2_Stage3_Glass_Keeper_Cap_PETG.stl", make_rot(rx_deg=180.0), 0.48),
-        ("french_cleat_b2", "10_Batch2_Stage3_Wall_French_Cleat_PETG.stl", R_bridge_down, 0.48),
+        ("cartridge_b2", "08_Batch2_Stage3_White_Reflector_Cartridge_PETG.stl", np.eye(3), 0.48),
+        ("keeper_cap_b2", "09_Batch2_Stage3_Glass_Keeper_Cap_PETG.stl", make_rot(rx_deg=180.0), 0.44),
+        ("french_cleat_b2", "10_Batch2_Stage3_Wall_French_Cleat_PETG.stl", R_bridge_down, 0.44),
     ]
 
     ledger = {}

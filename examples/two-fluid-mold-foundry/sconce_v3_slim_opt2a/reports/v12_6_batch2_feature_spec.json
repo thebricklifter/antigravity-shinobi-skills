@@ -1,0 +1,36 @@
+{
+  "checks": [
+    {
+      "stl": "../../stl_runs/02_wave2_batch2_v12_3_stamped_production/06_Batch2_Concrete_20deg_Tilt_Wedge_PLA.stl",
+      "elevation_axis": "y",
+      "must_exist": [
+        {
+          "name": "downhill_9mm_bumper_lip",
+          "bbox_mm": [[-102.0, 102.0], [-69.0, -54.0], [8.5, 16.0]],
+          "min_vertices": 100,
+          "min_z_max_mm": 12.0
+        }
+      ],
+      "must_be_empty": []
+    },
+    {
+      "stl": "../../stl_runs/02_wave2_batch2_v12_3_stamped_production/07_Batch2_Concrete_Wide_Hopper_Funnel_PLA.stl",
+      "elevation_axis": "x",
+      "must_exist": [
+        {
+          "name": "rear_clip_on_hook",
+          "bbox_mm": [[-58.0, 58.0], [-30.0, -21.0], [54.0, 58.0]],
+          "min_vertices": 100,
+          "min_z_max_mm": 57.0
+        }
+      ],
+      "must_be_empty": [
+        {
+          "name": "concrete_exit_rim_above_seat",
+          "bbox_mm": [[-68.0, 68.0], [-5.0, 20.0], [46.0, 55.0]],
+          "max_allowed_vertices": 0
+        }
+      ]
+    }
+  ]
+}
