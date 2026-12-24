@@ -16,10 +16,10 @@ Package, chronicle, and ship the application with pride. Writing code is only ha
    - Debug log dumps (`npm-debug.log`, `*.log`, temporary trace files).
    - Ensure uncommitted `.env` or credential files are properly shielded by `.gitignore`.
 3. **Structured & Conventional Commits:** Group changes into clean, atomic logical units with descriptive conventional commit messages (`feat:`, `fix:`, `refactor:`, `docs:`, `perf:`).
-4. **GitHub Destination & Identity Gate (`thebricklifter` vs. `haydenamaro-ai`):** Before configuring a remote or pushing to GitHub, explicitly designate and verify the target GitHub account:
-   - **Personal GitHub (`thebricklifter`):** Personal builds, custom agent skills, side projects, and experiments.
-   - **Work GitHub (`haydenamaro-ai`):** Work-related repositories and organization deliverables.
-   - **Cross-Contamination Guard:** Never push work code to `thebricklifter` or personal projects to `haydenamaro-ai`. Always verify the git remote URL (`github.com/thebricklifter/...` vs. `github.com/haydenamaro-ai/...`) and active `gh auth status` account before pushing.
+4. **GitHub Destination, Auto-Push Policy & Identity Gate (`thebricklifter` vs. `haydenamaro-ai`):** Before configuring a remote or pushing to GitHub, explicitly designate and verify the target GitHub account:
+   - **Personal GitHub (`thebricklifter` — Auto-Push Enabled for Meaningful Personal Improvements):** Personal tools, custom agent skills (`antigravity-shinobi-skills`), CAD/mold/stereotomy frameworks, art projects, and non-consulting experiments. Whenever we meaningfully improve these personal/non-consulting tools, skills, or art projects, sync global skills and push cleanly to `thebricklifter` automatically without waiting to be prompted.
+   - **Work GitHub (`haydenamaro-ai` — Manual Confirmation Only):** Work-related / consulting repositories and organization deliverables. Never auto-push consulting or work repos.
+   - **Cross-Contamination Guard:** Never push work/consulting code to `thebricklifter` or personal projects to `haydenamaro-ai`. Always verify the git remote URL (`github.com/thebricklifter/...` vs. `github.com/haydenamaro-ai/...`) and active `gh auth status` account before pushing.
 5. **Pre-Flight Safety Gate:** Before issuing a push to GitHub, run three mandatory safety checks:
    - **Branch Verification:** Confirm current branch identity (warn before pushing directly to `main` or `production` on shared repos).
    - **Uncommitted Status:** Check for untracked files that should be saved or ignored.
