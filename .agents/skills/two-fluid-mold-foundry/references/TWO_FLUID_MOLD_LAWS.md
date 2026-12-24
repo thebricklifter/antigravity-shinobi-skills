@@ -193,9 +193,10 @@ Closed 2-manifold `.stl` checks and `0`-voxel collision sweeps do **not** catch 
 
 ---
 
-## Law 32 — True Layer-1 (`<= 0.15 mm`) Bed Seating, `0` Cantilever Tabs & `0.50 mm` Support Continuity (`slicer-overhang-audit` — V12.10)
-1. **True Layer-1 Bed Contact (`z_tri_max - z_min <= 0.15 mm`):** Never count triangles up to `0.70 mm` as "bed contact"—a `2.5°` cavity draft taper or `r = 2.0 mm` bottom corner fillet can lift `90%` of a part's floor to `z = 0.65–0.85 mm` (extruding `50+ cm²` in mid-air on Layer 4!). Always clip the print-bed plane dead-flat *after* intersecting any drafted cavity envelope (`np.maximum(sdf_intersect(part, allow_with_deep_z_lo), z_bed0 - Z)`).
-2. **Zero Vestigial Mid-Air Alignment Tabs & Layer-by-Layer Support Scan:** Delete redundant `90°` guide prongs/tabs on vertical walls and scan every `0.50 mm` slice from `Z_bed = 0` upward (`floating_midair_islands == 0`, `max_unsupported_cantilever_mm2 <= 45.0` outside a `45°` support cone).
+## Law 32 — True Layer-1 (`<= 0.15 mm`) Bed Seating, Cumulative Grounded Support Cone & Zero Downward Cleat Hooks (`slicer-overhang-audit` — V13.0)
+1. **True Layer-1 Bed Contact (`z_tri_max - z_min <= 0.15 mm`) & Pre-Clipped Bed Radii:** Never count triangles up to `0.70 mm` as "bed contact"—a `2.5°` cavity draft taper or `r = 1.0–2.0 mm` box fillet at the bed plane lifts `90%` of a floor or outer rim to `z = 0.65 mm`. Always extend `sdf_box` `2 mm` *past* the bed plane before clipping razor-flat with `np.maximum(part, z_bed0 - Z)`.
+2. **Cumulative Grounded-From-Bed Support Propagation (`max_ungrounded_bridge_span_mm <= 16.0`, `max_unsupported_cantilever_mm2 <= 45.0`):** Never compare Layer `k` only to raw Layer `k-1` (which treats sagged mid-air strings from Layer `k-1` as "solid ground" for Layer `k`!). Propagate `grounded[k] = cur_m & dilate_45deg(grounded[k-1])` strictly from `grounded[0] = Layer 1`.
+3. **A-Frame Vertical Dovetails Instead of Downward `-Z` French Cleat Lips on Upright Prints:** A classic downward-pointing `-Z` French cleat lip on an upright print starts extruding in thin air across `80–105 mm` and strings badly in PETG. Move `+Y` pull-off undercut into **A-frame tapered vertical dovetail flanks (`0°–24°` from vertical in `Z`)** so the top gravity saddle can corbel **upward-and-outward at `45°`** (`0.00 mm²` mid-air bridge!).
 
 ---
 

@@ -237,34 +237,52 @@ def cmd_slicer_overhang_audit(args):
         ny_s = int(math.ceil((float(ymax_s - ymin_s) + 2.0) / px_s)) + 1
         tzmin_s = np.minimum(v0[:, 2], np.minimum(v1[:, 2], v2[:, 2]))
         tzmax_s = tri_z_max
-        zs_scan = np.arange(float(z_min + 0.20 + 1.37e-4), float(zmax_s - 0.05), dz_s)
+        zs_scan = np.arange(float(z_min + 0.12 + 1.37e-4), float(zmax_s - 0.05), dz_s)
         disk_sup = np.ones((3, 3), dtype=bool)
         prev_m = None
+        grounded_m = None
         floating_island_count = 0
         max_cantilever_mm2 = 0.0
+        max_bridge_span_mm = 0.0
         worst_cantilever_z = None
         for idx_z, zk_s in enumerate(zs_scan):
             cur_m = _slice_stl_mask_at_z(v.astype(np.float64), tzmin_s, tzmax_s, float(zk_s), x0_s, y0_s, nx_s, ny_s, px_s)
-            if idx_z > 0 and prev_m is not None:
+            if idx_z == 0:
+                grounded_m = cur_m.copy()
+            elif prev_m is not None and grounded_m is not None:
                 lbl_c, nc_c = _nd_label(cur_m, structure=disk_sup)
                 for cid_c in range(1, nc_c + 1):
                     comp_c = lbl_c == cid_c
                     if (comp_c.sum() * px_s * px_s >= 2.0) and not np.any(comp_c & prev_m):
                         floating_island_count += 1
-                sup_cone = binary_dilation(prev_m, structure=disk_sup, iterations=2)
-                over_mm2 = float(np.sum(cur_m & (~sup_cone)) * px_s * px_s)
+                # Cumulative 45-53 deg grounded support cone from Layer-1 bed (never treat sagged mid-air strings as ground!)
+                # Alternate 1 and 2 px dilation (~0.65 mm per 0.50 mm Z = 52 deg max overhang tolerance for rasterized 45 deg slopes)
+                n_dil = 1 if (idx_z % 2 == 1) else 2
+                sup_cone = binary_dilation(grounded_m, structure=disk_sup, iterations=n_dil)
+                ungrounded = cur_m & (~sup_cone)
+                over_mm2 = float(np.sum(ungrounded) * px_s * px_s)
                 if over_mm2 > max_cantilever_mm2:
                     max_cantilever_mm2 = over_mm2
                     worst_cantilever_z = round(float(zk_s - z_min), 2)
+                if np.any(ungrounded):
+                    lu, ncu = _nd_label(ungrounded, structure=disk_sup)
+                    for cu_id in range(1, ncu + 1):
+                        ux, uy = np.nonzero(lu == cu_id)
+                        if len(ux) * px_s * px_s >= 3.0:
+                            sp_mm = float(np.hypot((ux.max() - ux.min() + 1) * px_s, (uy.max() - uy.min() + 1) * px_s))
+                            if sp_mm > max_bridge_span_mm:
+                                max_bridge_span_mm = sp_mm
+                grounded_m = cur_m & sup_cone
             prev_m = cur_m
 
-        # Allow small <= 35 mm^2 bridges (e.g. a 10.5 mm captive nut slot roof ~ 15-25 mm^2 per step), fail hovering floors & prongs!
+        # Fail any hovering floor, >16 mm mid-air PETG bridge/downward cleat hook, or >45 mm^2 ungrounded overhang!
         ok = (
             (abs(z_min) <= 0.25)
             and (bed_cm2 >= args.min_bed_cm2)
             and (ceil_cm2 <= args.max_ceil_cm2)
             and (floating_island_count == 0)
             and (max_cantilever_mm2 <= 45.0)
+            and (max_bridge_span_mm <= 16.0)
         )
         if not ok:
             failing.append(os.path.basename(path))
@@ -277,6 +295,7 @@ def cmd_slicer_overhang_audit(args):
             "ceiling_z_levels_mm": z_levels,
             "floating_midair_islands": floating_island_count,
             "max_unsupported_cantilever_mm2": round(max_cantilever_mm2, 2),
+            "max_ungrounded_bridge_span_mm": round(max_bridge_span_mm, 2),
             "worst_cantilever_z_mm": worst_cantilever_z,
             "zero_support_ready": ok,
         })
@@ -2823,12 +2842,12 @@ def cmd_chamber_optics_audit(args):
         areas = 0.5 * np.linalg.norm(cross, axis=1)
         fn_y = cross[:, 1] / np.maximum(2.0 * areas, 1e-9)
         ymin_s, ymax_s = float(cent[:, 1].min()), float(cent[:, 1].max())
-        # Actual interior forward-reflecting optical surfaces (`fn_y > 0.15`, `|X| in [20..69.5]`, `z_bed in [6..55]`)
+        # Actual window-visible interior forward-reflecting optical surfaces (`Y_cad >= 35 mm`, `z_bed >= 12 mm` above lower sill!)
         opt_m = (
             (fn_y > 0.15)
-            & (cent[:, 1] > (ymin_s + 0.35 * (ymax_s - ymin_s)))
-            & (cent[:, 1] < (ymax_s - 7.0))
-            & (cent[:, 2] >= 6.0)
+            & (cent[:, 1] > (ymin_s + 0.60 * (ymax_s - ymin_s)))
+            & (cent[:, 1] < (ymax_s - 6.5))
+            & (cent[:, 2] >= 12.0)
             & (cent[:, 2] <= 55.0)
             & (np.abs(cent[:, 0]) < 69.5)
         )
