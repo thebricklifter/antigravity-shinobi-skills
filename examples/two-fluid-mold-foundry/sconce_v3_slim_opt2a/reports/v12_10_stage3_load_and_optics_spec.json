@@ -14,7 +14,7 @@
     "min_saddle_area_cm2": 15.0,
     "max_centroid_eccentricity_mm": 8.0,
     "cleat_apex_probe_xy_mm": [0.0, 6.5],
-    "cleat_apex_z_mm": 101.0,
+    "cleat_apex_z_mm": 97.5,
     "min_cleat_header_z_mm": 15.0,
     "fastener_seat": {
       "x_mm": -38.0,
