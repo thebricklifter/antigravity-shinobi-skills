@@ -2678,9 +2678,11 @@ def cmd_load_path_audit(args):
     z_ins_bot = float(zf[m_in_flr].min()) if np.any(m_in_flr) else 99.0
     floor_gap_mm = z_ins_bot - z_conc_flr
 
-    # Solid nut boss directly beneath nut flat (`nut_x_mm + 4.75 mm` off bolt hole center, `nut_y_mm`)
-    m_boss = in_fn(np.full_like(zf, float(fs["nut_x_mm"]) + 4.75), np.full_like(zf, float(fs["nut_y_mm"])), zf) <= 0.0
-    # Count contiguous solid bottom slab before nut pocket void
+    # Solid nut boss directly beneath nut flat (`nut_x_mm + 4.75 mm` off bolt hole center, `nut_y_mm`; supports floor or upper-clevis nuts)
+    zf_boss = np.linspace(10.0, 52.0, 841)
+    dzf_boss = float(zf_boss[1] - zf_boss[0])
+    m_boss = in_fn(np.full_like(zf_boss, float(fs["nut_x_mm"]) + 4.75), np.full_like(zf_boss, float(fs["nut_y_mm"])), zf_boss) <= 0.0
+    # Count first contiguous solid slab beneath nut pocket void
     boss_indices = np.nonzero(m_boss)[0]
     nut_boss_mm = 0.0
     if len(boss_indices) > 0:
@@ -2690,7 +2692,7 @@ def cmd_load_path_audit(args):
                 run_len += 1
             else:
                 break
-        nut_boss_mm = float(run_len * dzf)
+        nut_boss_mm = float(run_len * dzf_boss)
 
     violations = []
     if overlap_vox > 0:

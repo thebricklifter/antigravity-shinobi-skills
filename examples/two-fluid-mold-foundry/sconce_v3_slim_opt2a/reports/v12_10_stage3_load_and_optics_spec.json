@@ -1,5 +1,5 @@
 {
-  "assembly_id": "opt2a_v3_stage3_v12_9_1_sconce",
+  "assembly_id": "opt2a_v3_stage3_v14_1_sconce",
   "python_module": "/Users/hayden/Documents/antigravity/lively-chandrasekhar/examples/two-fluid-mold-foundry/sconce_v3_slim_opt2a/stage3_v12_8_internals.py",
   "factory_fn": "make_stage3_v12_8_sdfs",
   "shell_key": "concrete_shell",
@@ -14,7 +14,7 @@
     "min_saddle_area_cm2": 15.0,
     "max_centroid_eccentricity_mm": 8.0,
     "cleat_apex_probe_xy_mm": [0.0, 6.5],
-    "cleat_apex_z_mm": 97.5,
+    "cleat_apex_z_mm": 98.0,
     "min_cleat_header_z_mm": 15.0,
     "fastener_seat": {
       "x_mm": -38.0,
@@ -26,13 +26,13 @@
     }
   },
   "chamber_optics": {
-    "chamber_y_range_mm": [23.8, 53.2],
-    "chamber_z_range_mm": [22.5, 120.5],
+    "chamber_y_range_mm": [27.4, 53.2],
+    "chamber_z_range_mm": [22.5, 120.2],
     "window_z_range_mm": [26.0, 103.0],
-    "valance_shield_z_min_mm": 103.5,
+    "valance_shield_z_min_mm": 104.0,
     "valance_shield_y_mm": 41.2,
-    "cob_segment_yz_mm": [[40.6, 110.5], [42.4, 119.5]],
-    "cob_normal_yz": [-0.976, -0.216],
+    "cob_segment_yz_mm": [[41.5, 111.5], [45.2, 119.2]],
+    "cob_normal_yz": [-0.906, -0.423],
     "wall_reflectance": 0.88,
     "max_direct_glare_pct": 5.0,
     "max_uniformity_ratio": 4.0,
