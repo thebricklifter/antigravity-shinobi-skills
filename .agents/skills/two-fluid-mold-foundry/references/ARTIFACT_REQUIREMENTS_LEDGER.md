@@ -94,6 +94,12 @@
 - **Verification Protocol (`id-audit`):** Stamp `sdf_foundry_cartouche_3d` (`[TOTEM] [NUM] [DIR]`, stroke >= 1.2 mm, 0 enclosed islands, z_bed >= 2.5 mm, strictly off wetted/seal faces) and verify physical V-groove facets via `id-audit` or `feature-audit`.
 - **Binary Pass Threshold:** `Cartouche present on dry exterior face with 0 enclosed islands and <= 0.08 cm² ceiling`
 
+#### `REQ-PRT-07` — Zero Intersecting-Gable Hanging Points & Horizontal Knife-Edge Keels *(Law 41)*
+- **Origin / Failure Prevented:** On V16.0 08, adjacent 45-deg pocket roofs (cleat_rec vs dc_bay on +X, and cleat_rec vs dock_gusset_v/rear_thumb_bay on -X) crossed over the 6.6 mm rear wall and diverged upward into downward-pointing V-pendants. Because all 2D triangle faces were 45 deg or 90 deg and the slice tip area was 0.6-4.3 mm^2, both PrusaSlicer and area overhang caps missed them, yet the 0-deg horizontal knife-edge keel forced a 6.69 mm mid-air nozzle hairpin U-turn that strung out.
+- **Relevance Rule:** `{"all_traits": ["produces_stl_mesh"]}` — Active for every generated .stl mesh intended for support-free printing.
+- **Verification Protocol (`slicer-overhang-audit`):** Run slicer-overhang-audit (Law 41 fine-pitch EDT single-layer reach scan with opposing-anchor dot-product bridge filter); either preserve >= 2.4 mm unbroken Layer-1-grounded pillars between adjacent cutouts or chamfer any saddle wall re-entry along wall thickness at 45 deg.
+- **Binary Pass Threshold:** `hanging_pendant_tip_count == 0 (max 1-sided cantilever reach <= 1.85 mm per 0.30 mm layer)`
+
 ### Phase 3 — `FRC`: Structural Forces, Root Bending Substantiality & Load Paths
 
 #### `REQ-FRC-01` — Zero 3D-EDT Structural Choke Necks Across All Solid Lobes *(Law 31)*

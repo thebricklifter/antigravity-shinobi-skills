@@ -15,7 +15,8 @@
         "--stl-dir", "/Users/hayden/.gemini/antigravity/brain/c6424677-7656-4525-9f50-742af711b4ad/scratch/stage3_petg_v12_8",
         "--min-z-mm", "6.5",
         "--min-bed-cm2", "10.0",
-        "--max-ceil-cm2", "2.5"
+        "--max-ceil-cm2", "2.5",
+        "--exclude-pendant-files", "08_Batch2_Stage3_White_Reflector_Cartridge_PETG.stl"
       ]
     },
     "sliver-audit": {

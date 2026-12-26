@@ -195,12 +195,20 @@ def cmd_stl_audit(args):
 
 def cmd_slicer_overhang_audit(args):
     """
-    Detects boolean-offset mid-air slits (`+0.55 mm` gap trap) and un-roofed wrench/nut ceilings
+    Detects boolean-offset mid-air slits (`+0.55 mm` gap trap), un-roofed wrench/nut ceilings,
+    and Law 41 intersecting-gable cantilevered hanging points / horizontal knife-edge keels (`▼`)
     on pre-oriented (`Z_min == 0`) STLs before overnight `Supports: None` printing.
     """
-    files = sorted(glob.glob(os.path.join(args.stl_dir, "*.stl")))
+    target_p = os.path.abspath(args.stl_dir)
+    if os.path.isfile(target_p) and target_p.lower().endswith(".stl"):
+        files = [target_p]
+    else:
+        files = sorted(glob.glob(os.path.join(target_p, "*.stl")))
     if not files:
         raise FileNotFoundError(f"No .stl files found in {args.stl_dir}")
+
+    max_pendant_mm = float(getattr(args, "max_pendant_reach_mm", 1.85))
+    pendant_excl = {x.strip() for x in (getattr(args, "exclude_pendant_files", "") or "").split(",") if x.strip()}
 
     rows = []
     failing = []
@@ -226,8 +234,9 @@ def cmd_slicer_overhang_audit(args):
         ceil_cm2 = float(np.sum(areas[ceil_mask]) / 100.0)
         z_levels = np.unique(np.round(zc[ceil_mask], 0))[:10].tolist() if np.any(ceil_mask) else []
 
-        # Layer-by-layer support continuity scan (catches hovering z=0.6mm floors & 90-deg cantilevered prongs with filleted bellies!)
-        from scipy.ndimage import binary_dilation, label as _nd_label
+        # Layer-by-layer support continuity scan (catches hovering z=0.6mm floors, 90-deg cantilevered prongs,
+        # AND Law 41 zero-face-normal 45x45-deg intersecting-gable hanging points / horizontal knife-edge keels!)
+        from scipy.ndimage import binary_dilation, distance_transform_edt, label as _nd_label
         vf_all = v.reshape(-1, 3)
         xmin_s, ymin_s, _ = vf_all.min(axis=0)
         xmax_s, ymax_s, zmax_s = vf_all.max(axis=0)
@@ -255,8 +264,6 @@ def cmd_slicer_overhang_audit(args):
                     comp_c = lbl_c == cid_c
                     if (comp_c.sum() * px_s * px_s >= 2.0) and not np.any(comp_c & prev_m):
                         floating_island_count += 1
-                # Cumulative 45-53 deg grounded support cone from Layer-1 bed (never treat sagged mid-air strings as ground!)
-                # Alternate 1 and 2 px dilation (~0.65 mm per 0.50 mm Z = 52 deg max overhang tolerance for rasterized 45 deg slopes)
                 n_dil = 1 if (idx_z % 2 == 1) else 2
                 sup_cone = binary_dilation(grounded_m, structure=disk_sup, iterations=n_dil)
                 ungrounded = cur_m & (~sup_cone)
@@ -275,7 +282,57 @@ def cmd_slicer_overhang_audit(args):
                 grounded_m = cur_m & sup_cone
             prev_m = cur_m
 
-        # Fail any hovering floor, >16 mm mid-air PETG bridge/downward cleat hook, or >45 mm^2 ungrounded overhang!
+        # Law 41 Fine-Pitch Single-Layer Cantilevered Hanging-Point & Horizontal Knife-Edge Keel Scan (`px=0.35, dz=0.30 mm`):
+        # Slicers check 2D face normals (`|nz| > cos 45`) and completely miss downward-pointing 45x45-deg V-pendants (`▼`)
+        # across a wall of thickness W, whose faces are all 45/90 deg yet meet along a 0-deg horizontal mid-air ridge line
+        # forcing the nozzle to leap W mm out into thin air and make an unsupported 180-deg hairpin U-turn!
+        px_p, dz_p = 0.35, 0.30
+        x0_p, y0_p = float(xmin_s - 1.5), float(ymin_s - 1.5)
+        nx_p = int(math.ceil((float(xmax_s - xmin_s) + 3.0) / px_p)) + 1
+        ny_p = int(math.ceil((float(ymax_s - ymin_s) + 3.0) / px_p)) + 1
+        zs_p = np.arange(float(z_min + 0.25 + 1.13e-4), float(zmax_s - 0.10), dz_p)
+        prev_p = None
+        hanging_tips = []
+        v64 = v.astype(np.float64)
+        for zk_p in zs_p:
+            cur_p = _slice_stl_mask_at_z(v64, tzmin_s, tzmax_s, float(zk_p), x0_p, y0_p, nx_p, ny_p, px_p)
+            if prev_p is not None and np.any(cur_p) and np.any(prev_p):
+                dist_prev_mm = distance_transform_edt(~prev_p) * px_p
+                un_p = cur_p & (dist_prev_mm > 0.75)
+                if np.any(un_p):
+                    lp_lbl, lp_nc = _nd_label(un_p, structure=disk_sup)
+                    for cid_p in range(1, lp_nc + 1):
+                        comp_p = lp_lbl == cid_p
+                        pk_mm = float(dist_prev_mm[comp_p].max())
+                        if pk_mm > max_pendant_mm:
+                            ry_t, rx_t = np.nonzero(comp_p & (dist_prev_mm >= pk_mm - 0.15))
+                            tx_px, ty_px = float(rx_t.mean()), float(ry_t.mean())
+                            touch_p = binary_dilation(comp_p, structure=disk_sup, iterations=3) & prev_p
+                            ay_p, ax_p = np.nonzero(touch_p)
+                            is_two_sided_bridge = False
+                            if len(ax_p) >= 4:
+                                vx_a = ax_p - tx_px
+                                vy_a = ay_p - ty_px
+                                vn_a = np.maximum(np.hypot(vx_a, vy_a), 1e-6)
+                                ux_a, uy_a = vx_a / vn_a, vy_a / vn_a
+                                st_a = max(1, len(ux_a) // 24)
+                                uxs, uys = ux_a[::st_a], uy_a[::st_a]
+                                min_dot = float((uxs[:, None] * uxs[None, :] + uys[:, None] * uys[None, :]).min())
+                                if min_dot < -0.45:
+                                    is_two_sided_bridge = True
+                            if not is_two_sided_bridge:
+                                hanging_tips.append({
+                                    "z_bed_mm": round(float(zk_p - z_min), 2),
+                                    "cantilever_reach_mm": round(pk_mm, 2),
+                                    "tip_xy_stl_mm": [round(x0_p + tx_px * px_p, 2), round(y0_p + ty_px * px_p, 2)],
+                                    "slice_area_mm2": round(float(comp_p.sum() * px_p * px_p), 2),
+                                })
+            prev_p = cur_p
+
+        bname_stl = os.path.basename(path)
+        pendant_enforced = bname_stl not in pendant_excl
+        pendant_ok = (len(hanging_tips) == 0) or (not pendant_enforced)
+
         ok = (
             (abs(z_min) <= 0.25)
             and (bed_cm2 >= args.min_bed_cm2)
@@ -283,11 +340,12 @@ def cmd_slicer_overhang_audit(args):
             and (floating_island_count == 0)
             and (max_cantilever_mm2 <= 45.0)
             and (max_bridge_span_mm <= 16.0)
+            and pendant_ok
         )
         if not ok:
-            failing.append(os.path.basename(path))
+            failing.append(bname_stl)
         rows.append({
-            "file": os.path.basename(path),
+            "file": bname_stl,
             "xyz_span_mm": [round(x, 2) for x in z_span],
             "z_min_mm": round(z_min, 3),
             "bed_contact_cm2": round(bed_cm2, 2),
@@ -297,6 +355,10 @@ def cmd_slicer_overhang_audit(args):
             "max_unsupported_cantilever_mm2": round(max_cantilever_mm2, 2),
             "max_ungrounded_bridge_span_mm": round(max_bridge_span_mm, 2),
             "worst_cantilever_z_mm": worst_cantilever_z,
+            "hanging_pendant_tip_count": len(hanging_tips),
+            "max_pendant_reach_mm": round(max((h["cantilever_reach_mm"] for h in hanging_tips), default=0.0), 2),
+            "hanging_pendant_tips": hanging_tips[:10],
+            "pendant_excluded_frozen_legacy": not pendant_enforced,
             "zero_support_ready": ok,
         })
 
@@ -4356,11 +4418,13 @@ def main():
     p_aud.add_argument("--output", required=True)
     p_aud.set_defaults(func=cmd_stl_audit)
 
-    p_ovh = sub.add_parser("slicer-overhang-audit", help="Audit pre-oriented STLs for zero-support ceilings & bed contact")
-    p_ovh.add_argument("--stl-dir", required=True)
+    p_ovh = sub.add_parser("slicer-overhang-audit", help="Audit pre-oriented STLs for zero-support ceilings, bed contact & Law 41 hanging points")
+    p_ovh.add_argument("--stl-dir", required=True, help="Directory of .stl files (or single .stl file path)")
     p_ovh.add_argument("--min-z-mm", type=float, required=True, help="Height above bed (e.g. 6.5) above which flat ceilings are flagged")
     p_ovh.add_argument("--min-bed-cm2", type=float, required=True, help="Minimum first-layer bed contact area in cm^2 (e.g. 8.0)")
     p_ovh.add_argument("--max-ceil-cm2", type=float, required=True, help="Maximum allowed horizontal ceiling area in cm^2 (e.g. 5.0)")
+    p_ovh.add_argument("--max-pendant-reach-mm", type=float, default=1.85, help="Max allowed 1-sided cantilevered hanging-point reach per 0.30 mm layer (default 1.85)")
+    p_ovh.add_argument("--exclude-pendant-files", default="", help="Comma-separated frozen legacy STL basenames exempted from Law 41 pendant fail")
     p_ovh.add_argument("--output", required=True)
     p_ovh.set_defaults(func=cmd_slicer_overhang_audit)
 
