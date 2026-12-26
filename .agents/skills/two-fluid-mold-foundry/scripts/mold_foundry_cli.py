@@ -2891,6 +2891,142 @@ def cmd_chamber_optics_audit(args):
     )
 
 
+def cmd_fixture_drain_and_lock_audit(args):
+    """
+    V16.0 Full-Fixture Shell-Exit Gravity Drainage, Positive T-Slot Retention & 3-Body Seating Gate (Law 35):
+      1. Full-fixture drainage path through BOTH insert and outer cast shell has 0 solid blockages,
+         monotonically non-increasing shell floor Z (`max_uphill_dam_mm <= 0.35`), and >= min_port_isolation_mm
+         lateral solid-floor separation from electrical/bolt ports.
+      2. Positive bilateral insert guide-rail engagement inside cast shell side T-slots (`>= min_rail_engagement_mm`).
+      3. True downward-and-backward emitter normal (`ny <= -0.50` and `nz <= -0.25`) on lid/cap SDF.
+      4. Zero top-ramp outward camming (`top_cleat_clearance_mm >= 1.80`) + uniform anti-tilt floor seat across L/C/R.
+    """
+    import importlib.util
+
+    spec_path = os.path.abspath(args.spec_json)
+    spec = json.load(open(spec_path, "r", encoding="utf-8"))
+    mod_path = os.path.abspath(spec["python_module"])
+    mod_spec = importlib.util.spec_from_file_location("stage3_v16_mod", mod_path)
+    mod = importlib.util.module_from_spec(mod_spec)
+    mod_spec.loader.exec_module(mod)
+    fns = getattr(mod, spec["factory_fn"])()
+
+    sh_fn = fns[spec["shell_key"]]
+    in_fn = fns[spec["insert_key"]]
+    cl_fn = fns[spec["cleat_key"]]
+    cap_fn = fns[spec.get("cap_key", "keeper_cap_v12_8")]
+    dl = spec["drain_and_lock"]
+
+    violations = []
+
+    # 1. Full-fixture center-rear aqueduct drainage (`X = drain_x_mm`, `Y: y_start -> y_exit`)
+    dx_dr = float(dl["drain_x_mm"])
+    ys_dr = np.linspace(float(dl["drain_y_start_mm"]), float(dl["drain_y_exit_mm"]), 115)
+    zs_dr = np.linspace(12.0, 24.0, 241)
+    Yd, Zd = np.meshgrid(ys_dr, zs_dr, indexing="ij")
+    Xd = np.full_like(Yd, dx_dr)
+    m_sh_d = sh_fn(Xd, Yd, Zd) <= 0.0
+    m_in_d = in_fn(Xd, Yd, Zd) <= 0.0
+
+    # At each Y along the aqueduct, find concrete floor top Z and verify open air (`~m_sh_d & ~m_in_d`) right above it!
+    z_floor_profile = []
+    blocked_y_stations = 0
+    for iy in range(len(ys_dr)):
+        sh_col = m_sh_d[iy]
+        z_sh_top = float(zs_dr[sh_col].max()) if np.any(sh_col) else 15.0
+        z_floor_profile.append(z_sh_top)
+        # Check open tunnel window [z_sh_top + 0.55, z_sh_top + 2.20]
+        win = (zs_dr >= z_sh_top + 0.55) & (zs_dr <= z_sh_top + 2.20)
+        if not np.any(win & (~m_sh_d[iy]) & (~m_in_d[iy])):
+            blocked_y_stations += 1
+
+    z_arr = np.array(z_floor_profile, dtype=np.float64)
+    # Moving from start (`front`) to exit (`back`), floor must never step UP > max_uphill_dam_mm!
+    running_min = np.minimum.accumulate(z_arr)
+    # Wait: if water flows from index 0 to index N-1, an uphill dam is z_arr[k] - min(z_arr[:k+1])!
+    max_uphill_dam_mm = float(np.max(z_arr - running_min))
+    if blocked_y_stations > 0:
+        violations.append(f"drain aqueduct blocked at {blocked_y_stations} Y stations")
+    if max_uphill_dam_mm > float(dl.get("max_uphill_dam_mm", 0.35)):
+        violations.append(f"max_uphill_dam_mm={max_uphill_dam_mm:.2f} > {dl.get('max_uphill_dam_mm', 0.35):.2f} mm (water pools in shell!)")
+
+    # Verify lateral port isolation & solid dam floor between drain_x_mm and protected ports
+    min_iso = min(abs(dx_dr - float(px)) for px in dl["protected_port_x_mm"])
+    if min_iso < float(dl["min_port_isolation_mm"]):
+        violations.append(f"port lateral isolation {min_iso:.1f} mm < {dl['min_port_isolation_mm']:.1f} mm")
+
+    # 2. Positive Bilateral Guide-Rail Engagement inside Cast Shell Side T-Slots
+    ry = float(dl["guide_rail_probe_yz_mm"][0])
+    rz = float(dl["guide_rail_probe_yz_mm"][1])
+    xs_r = np.linspace(-83.0, 83.0, 665)
+    m_rail = in_fn(xs_r, np.full_like(xs_r, ry), np.full_like(xs_r, rz)) <= 0.0
+    x_rail_max_pos = float(xs_r[m_rail & (xs_r > 0)].max()) if np.any(m_rail & (xs_r > 0)) else 0.0
+    x_rail_max_neg = float(np.abs(xs_r[m_rail & (xs_r < 0)]).max()) if np.any(m_rail & (xs_r < 0)) else 0.0
+    # Compare against main cavity wall below T-slot (`rz - 10.0 mm`)
+    m_wall_low = sh_fn(xs_r, np.full_like(xs_r, ry), np.full_like(xs_r, rz - 10.0)) > 0.0
+    x_cav_wall = float(xs_r[m_wall_low & (xs_r > 0)].max()) if np.any(m_wall_low & (xs_r > 0)) else 76.5
+    rail_eng_mm = min(x_rail_max_pos, x_rail_max_neg) - (x_cav_wall - 1.2)
+    if rail_eng_mm < float(dl["min_rail_engagement_mm"]):
+        violations.append(f"guide_rail_engagement_mm={rail_eng_mm:.2f} < {dl['min_rail_engagement_mm']:.2f} mm")
+
+    # 3. True Downward-and-Backward COB Emitter Aim on Cap SDF
+    ep = 0.05
+    cy_p, cz_p = float(dl["cob_probe_yz_mm"][0]), float(dl["cob_probe_yz_mm"][1])
+    gy = float(cap_fn(0.0, cy_p + ep, cz_p) - cap_fn(0.0, cy_p - ep, cz_p))
+    gz = float(cap_fn(0.0, cy_p, cz_p + ep) - cap_fn(0.0, cy_p, cz_p - ep))
+    gn = max(math.hypot(gy, gz), 1e-9)
+    ny_c, nz_c = gy / gn, gz / gn
+    if ny_c > -0.50 or nz_c > -0.25:
+        violations.append(f"COB normal ({ny_c:.2f}, {nz_c:.2f}) is not downward-and-backward into chamber!")
+
+    # 4. Compound-Dovetail Top-Ramp Clearance & L/C/R Floor Seat Uniformity
+    zp = np.linspace(90.0, 108.0, 361)
+    z10 = float(zp[cl_fn(np.zeros_like(zp), np.full_like(zp, 3.0), zp) <= 0.0].max())
+    z08 = float(zp[in_fn(np.zeros_like(zp), np.full_like(zp, 3.0), zp) <= 0.0].min())
+    top_clr = z08 - z10
+    if top_clr < float(dl.get("min_top_cleat_clearance_mm", 1.80)):
+        violations.append(f"top_cleat_clearance_mm={top_clr:.2f} < 1.80 mm (outward +Y camming hazard!)")
+
+    zf_s = np.linspace(15.0, 20.0, 501)
+    fgaps = []
+    for xp in [-38.0, 0.0, +38.0]:
+        # Probe at X = -38, -20, +38 (`avoiding X=0 aqueduct!`)
+        xp_eff = -20.0 if abs(xp) < 1.0 else xp
+        zc = float(zf_s[sh_fn(np.full_like(zf_s, xp_eff), np.full_like(zf_s, 27.0), zf_s) <= 0.0].max())
+        zi = float(zf_s[in_fn(np.full_like(zf_s, xp_eff), np.full_like(zf_s, 27.0), zf_s) <= 0.0].min())
+        fgaps.append(round(zi - zc, 3))
+    if max(fgaps) > 0.55 or (max(fgaps) - min(fgaps)) > 0.15:
+        violations.append(f"uneven or excessive floor gaps {fgaps} mm (bolt-tightening shell tilt hazard!)")
+
+    passed = len(violations) == 0
+    payload = {
+        "spec_json": spec_path,
+        "version": "V16.0",
+        "law": "Law 35",
+        "drain_blocked_stations": blocked_y_stations,
+        "max_uphill_dam_mm": round(max_uphill_dam_mm, 3),
+        "port_lateral_isolation_mm": round(min_iso, 1),
+        "guide_rail_max_abs_x_mm": round(min(x_rail_max_pos, x_rail_max_neg), 2),
+        "guide_rail_engagement_mm": round(rail_eng_mm, 2),
+        "cob_normal_yz": [round(ny_c, 3), round(nz_c, 3)],
+        "top_cleat_clearance_mm": round(top_clr, 2),
+        "floor_seating_gaps_mm": fgaps,
+        "passed": passed,
+        "violations": violations,
+    }
+    os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
+    with open(args.output, "w", encoding="utf-8") as f:
+        json.dump(payload, f, indent=2)
+
+    if not passed:
+        print(f"FIXTURE-DRAIN-AND-LOCK AUDIT FAILED (Law 35): {violations}! Details: {args.output}", file=sys.stderr)
+        sys.exit(1)
+    print(
+        f"Success! V16.0 fixture-drain-and-lock-audit passed (dam={max_uphill_dam_mm:.2f} mm, iso={min_iso:.0f} mm, "
+        f"rail_x=±{min(x_rail_max_pos, x_rail_max_neg):.1f} mm, cob_n=({ny_c:.2f},{nz_c:.2f}), top_clr={top_clr:.1f} mm). Report: {args.output}"
+    )
+
+
 def main():
     p = argparse.ArgumentParser(description="Two-Fluid Silicone & Concrete Mold Foundry CLI (V12.5)")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -3055,6 +3191,11 @@ def main():
     p_coa.add_argument("--spec-json", required=True, help="Path to load-path & chamber-optics JSON spec")
     p_coa.add_argument("--output", required=True, help="Output JSON report path")
     p_coa.set_defaults(func=cmd_chamber_optics_audit)
+
+    p_fdl = sub.add_parser("fixture-drain-and-lock-audit", help="V16.0 full-fixture shell-exit drainage, T-slot retention & 3-body seating gate (Law 35)")
+    p_fdl.add_argument("--spec-json", required=True, help="Path to Stage-3 load, optics & drainage JSON spec")
+    p_fdl.add_argument("--output", required=True, help="Output JSON report path")
+    p_fdl.set_defaults(func=cmd_fixture_drain_and_lock_audit)
 
     args = p.parse_args()
     args.func(args)

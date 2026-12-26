@@ -1,10 +1,11 @@
 {
-  "assembly_id": "opt2a_v3_stage3_v15_0_sconce",
+  "assembly_id": "opt2a_v3_stage3_v16_0_sconce",
   "python_module": "/Users/hayden/Documents/antigravity/lively-chandrasekhar/examples/two-fluid-mold-foundry/sconce_v3_slim_opt2a/stage3_v12_8_internals.py",
   "factory_fn": "make_stage3_v12_8_sdfs",
   "shell_key": "concrete_shell",
   "insert_key": "cartridge_v12_8",
   "cleat_key": "french_cleat_v12_8",
+  "cap_key": "keeper_cap_v12_8",
   "insert_stl": "/Users/hayden/Documents/antigravity/lively-chandrasekhar/examples/two-fluid-mold-foundry/stl_runs/02_wave2_batch2_v12_3_stamped_production/08_Batch2_Stage3_White_Reflector_Cartridge_PETG.stl",
   "load_path": {
     "x_range_mm": [-75.0, 75.0],
@@ -37,5 +38,17 @@
     "max_direct_glare_pct": 5.0,
     "max_uniformity_ratio": 4.0,
     "max_lr_shroud_asymmetry_pct": 5.0
+  },
+  "drain_and_lock": {
+    "drain_x_mm": 0.0,
+    "drain_y_start_mm": 54.5,
+    "drain_y_exit_mm": -0.3,
+    "max_uphill_dam_mm": 0.25,
+    "protected_port_x_mm": [-48.0, 48.0],
+    "min_port_isolation_mm": 40.0,
+    "guide_rail_probe_yz_mm": [28.0, 119.5],
+    "min_rail_engagement_mm": 3.0,
+    "cob_probe_yz_mm": [44.8, 116.5],
+    "min_top_cleat_clearance_mm": 2.2
   }
 }
