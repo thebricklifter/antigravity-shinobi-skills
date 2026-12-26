@@ -179,4 +179,19 @@ python3 .agents/skills/two-fluid-mold-foundry/scripts/mold_foundry_cli.py load-p
   --spec-json examples/two-fluid-mold-foundry/sconce_v3_slim_opt2a/reports/v12_10_stage3_load_and_optics_spec.json --output /tmp/lpa.json
 python3 .agents/skills/two-fluid-mold-foundry/scripts/mold_foundry_cli.py chamber-optics-audit \
   --spec-json examples/two-fluid-mold-foundry/sconce_v3_slim_opt2a/reports/v12_10_stage3_load_and_optics_spec.json --output /tmp/coa.json
+
+# 9. V16.1 Pre-Delivery Expanding Requirements Ledger, PLA-Default Material Gate, Structural Force & System Check (Laws 36–39)
+python3 .agents/skills/two-fluid-mold-foundry/scripts/mold_foundry_cli.py requirements-scope \
+  --profile-json examples/two-fluid-mold-foundry/sconce_v3_slim_opt2a/reports/v16_1_stage3_artifact_profile.json \
+  --output /tmp/stage3_scoped_plan.json
+python3 .agents/skills/two-fluid-mold-foundry/scripts/mold_foundry_cli.py requirements-verify \
+  --plan-json /tmp/stage3_scoped_plan.json \
+  --bindings-json examples/two-fluid-mold-foundry/sconce_v3_slim_opt2a/reports/v16_1_stage3_gate_bindings.json \
+  --output /tmp/stage3_verification_receipt.json
+python3 .agents/skills/two-fluid-mold-foundry/scripts/mold_foundry_cli.py material-audit \
+  --spec-json examples/two-fluid-mold-foundry/sconce_v3_slim_opt2a/reports/v16_1_stage3_material_and_force_spec.json --output /tmp/mat.json
+python3 .agents/skills/two-fluid-mold-foundry/scripts/mold_foundry_cli.py structural-force-audit \
+  --spec-json examples/two-fluid-mold-foundry/sconce_v3_slim_opt2a/reports/v16_1_stage3_material_and_force_spec.json --output /tmp/frc.json
+python3 .agents/skills/two-fluid-mold-foundry/scripts/mold_foundry_cli.py system-integration-audit \
+  --spec-json examples/two-fluid-mold-foundry/sconce_v3_slim_opt2a/reports/v16_1_stage3_system_integration_spec.json --output /tmp/sys.json
 ```

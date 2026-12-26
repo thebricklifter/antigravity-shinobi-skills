@@ -1,0 +1,72 @@
+{
+  "gate_invocations": {
+    "material-audit": {
+      "args": ["--spec-json", "v16_1_stage3_material_and_force_spec.json"]
+    },
+    "stl-audit": {
+      "args": [
+        "--stl-dir", "/Users/hayden/.gemini/antigravity/brain/c6424677-7656-4525-9f50-742af711b4ad/scratch/stage3_petg_v12_8",
+        "--bed-mm", "250,210,210",
+        "--max-triangles", "950000"
+      ]
+    },
+    "slicer-overhang-audit": {
+      "args": [
+        "--stl-dir", "/Users/hayden/.gemini/antigravity/brain/c6424677-7656-4525-9f50-742af711b4ad/scratch/stage3_petg_v12_8",
+        "--min-z-mm", "6.5",
+        "--min-bed-cm2", "10.0",
+        "--max-ceil-cm2", "2.5"
+      ]
+    },
+    "sliver-audit": {
+      "args": [
+        "--stl-dir", "/Users/hayden/.gemini/antigravity/brain/c6424677-7656-4525-9f50-742af711b4ad/scratch/stage3_petg_v12_8"
+      ]
+    },
+    "feature-audit": {
+      "args": ["--spec-json", "v16_1_stage3_feature_spec.json"]
+    },
+    "id-audit": {
+      "args": ["--spec-json", "v12_3_part_ids_manifest.json"]
+    },
+    "neck-audit": {
+      "args": [
+        "--stl-dir", "/Users/hayden/.gemini/antigravity/brain/c6424677-7656-4525-9f50-742af711b4ad/scratch/stage3_petg_v12_8",
+        "--min-neck-mm", "2.60"
+      ]
+    },
+    "structural-force-audit": {
+      "args": ["--spec-json", "v16_1_stage3_material_and_force_spec.json"]
+    },
+    "load-path-audit": {
+      "args": ["--spec-json", "v12_10_stage3_load_and_optics_spec.json"]
+    },
+    "fastener-select": {
+      "args": [
+        "--fluid-type", "concrete",
+        "--vibrated",
+        "--runway-mm", "55",
+        "--seam-span-mm", "110",
+        "--buoyancy-n", "185"
+      ]
+    },
+    "ergonomics-audit": {
+      "args": ["--spec-json", "batch2_ergonomics_manifest.json"]
+    },
+    "wrench-swing-audit": {
+      "args": ["--spec-json", "v12_5_wrench_swing_spec.json"]
+    },
+    "fixture-drain-and-lock-audit": {
+      "args": ["--spec-json", "v12_10_stage3_load_and_optics_spec.json"]
+    },
+    "chamber-optics-audit": {
+      "args": ["--spec-json", "v12_10_stage3_load_and_optics_spec.json"]
+    },
+    "system-integration-audit": {
+      "args": ["--spec-json", "v16_1_stage3_system_integration_spec.json"]
+    },
+    "visual-and-receipt-gate": {
+      "proof_png": "/Users/hayden/.gemini/antigravity/brain/c6424677-7656-4525-9f50-742af711b4ad/stage3_v16_1_reinforced_cleat_and_system_check.png"
+    }
+  }
+}

@@ -2244,7 +2244,9 @@ def cmd_feature_audit(args):
     rows = []
     failing = []
     for entry in checks:
-        sp = entry["stl"]
+        sp = entry.get("stl") or entry.get("stl_path")
+        if not sp:
+            raise KeyError("feature-audit check entry requires 'stl' or 'stl_path'")
         if not os.path.isabs(sp):
             sp = os.path.join(spec_dir, sp)
         tris = _load_stl_tris(sp)
@@ -3027,8 +3029,1058 @@ def cmd_fixture_drain_and_lock_audit(args):
     )
 
 
+# ==============================================================================
+# V16.1 LAWS 36-39: MATERIAL POLICY, STRUCTURAL FORCE, SYSTEM INTEGRATION & LEDGER
+# ==============================================================================
+
+LEDGER_JSON_DEFAULT = os.path.join(SKILL_ROOT, "references", "ARTIFACT_REQUIREMENTS_LEDGER.json")
+LEDGER_MD_DEFAULT = os.path.join(SKILL_ROOT, "references", "ARTIFACT_REQUIREMENTS_LEDGER.md")
+LEDGER_HISTORY_DEFAULT = os.path.join(SKILL_ROOT, "references", "ARTIFACT_VERIFICATION_HISTORY.jsonl")
+
+
+def _evaluate_material_triggers(triggers: dict) -> tuple:
+    """
+    Law 36 Deterministic Material Policy:
+      Default strictly to PLA unless at least one quantitative physical trigger fires.
+      Returns (expected_material_set, primary_recommended, active_trigger_reasons).
+    """
+    t = triggers or {}
+    reasons = []
+    if bool(t.get("elastomer_gasket_or_seal")) or bool(t.get("collapsible_flexible_bladder")):
+        reasons.append("elastomer_gasket_or_seal / collapsible_flexible_bladder == true")
+        return {"TPU"}, "TPU", reasons
+
+    temp_c = float(t.get("sustained_operating_temp_c", 22.0) or 22.0)
+    uv_yrs = float(t.get("direct_unshaded_uv_years", 0.0) or 0.0)
+    snap_pct = float(t.get("high_strain_snap_fit_pct", 0.0) or 0.0)
+    creep_days = float(t.get("sustained_static_creep_days", 0.0) or 0.0)
+    outdoor = bool(t.get("outdoor_weather_uv_or_freeze_thaw", False))
+
+    if uv_yrs >= 2.0 and temp_c >= 65.0:
+        reasons.append(f"direct_unshaded_uv_years={uv_yrs:.1f} >= 2.0 and sustained_operating_temp_c={temp_c:.1f} >= 65.0")
+        return {"ASA"}, "ASA", reasons
+
+    if outdoor:
+        reasons.append("outdoor_weather_uv_or_freeze_thaw == true")
+    if temp_c >= 48.0:
+        reasons.append(f"sustained_operating_temp_c={temp_c:.1f} >= 48.0 C (above safe PLA Tg creep margin)")
+    if snap_pct >= 1.6:
+        reasons.append(f"high_strain_snap_fit_pct={snap_pct:.2f}% >= 1.60% (compliant C-spring/latch elasticity)")
+    if creep_days >= 30.0:
+        reasons.append(f"sustained_static_creep_days={creep_days:.0f} >= 30 days (permanent deadweight creep resistance)")
+
+    if reasons:
+        return {"PETG", "ASA"}, "PETG", reasons
+
+    return {"PLA"}, "PLA", ["No thermal/UV/snap/creep trigger active -> strict default to PLA"]
+
+
+def cmd_material_audit(args):
+    """
+    V16.1 Default-to-PLA Material Selection & Filament Justification Gate (Law 36 / REQ-MAT-01..02):
+      - Rejects specialized filaments (PETG, ASA, TPU) on indoor/low-temp parts where PLA is stiffer, cheaper & cleaner.
+      - Rejects un-rated PLA on high-temp (>=48 C), high-strain snap, outdoor freeze-thaw, or permanent creep-loaded hangers.
+      - Enforces filename suffix (`_PLA.stl` / `_PETG.stl`) and tactile cartouche dot (`is_petg`) parity.
+    """
+    spec_path = os.path.abspath(args.spec_json)
+    spec = json.load(open(spec_path, "r", encoding="utf-8"))
+    parts = spec.get("parts", [])
+    if not parts:
+        raise ValueError(f"No 'parts' entries found in {spec_path}")
+
+    rows = []
+    failing = []
+    for item in parts:
+        pid = str(item["part_id"])
+        sel = str(item["selected_material"]).strip().upper()
+        allowed_set, recommended, reasons = _evaluate_material_triggers(item.get("triggers", {}))
+        errs = []
+
+        if sel not in allowed_set:
+            if recommended == "PLA" and sel in {"PETG", "ASA", "TPU", "ABS", "NYLON"}:
+                errs.append(
+                    f"UNJUSTIFIED_SPECIALIZED_FILAMENT: selected '{sel}' with zero specialized physical triggers; "
+                    f"Law 36 requires defaulting to 'PLA'"
+                )
+            else:
+                errs.append(
+                    f"MATERIAL_MISMATCH: selected '{sel}' does not satisfy triggers {reasons} (expected {sorted(allowed_set)})"
+                )
+
+        stl_p = str(item.get("stl_path", "") or "").strip()
+        if stl_p:
+            bname = os.path.basename(stl_p).upper()
+            if sel == "PLA" and ("_PETG" in bname or "_ASA" in bname or "_TPU" in bname):
+                errs.append(f"FILENAME_MATERIAL_CONFLICT: PLA part named '{os.path.basename(stl_p)}'")
+            elif sel in {"PETG", "ASA", "TPU"} and f"_{sel}" not in bname:
+                errs.append(f"FILENAME_SUFFIX_MISSING: '{sel}' part '{os.path.basename(stl_p)}' must carry '_{sel}' tag")
+
+        if "has_petg_cartouche_dots" in item:
+            dots = bool(item["has_petg_cartouche_dots"])
+            expect_dots = sel in {"PETG", "ASA"}
+            if dots != expect_dots:
+                errs.append(
+                    f"CARTOUCHE_DOT_MISMATCH: has_petg_cartouche_dots={dots} vs material='{sel}' (expected {expect_dots})"
+                )
+
+        ok = len(errs) == 0
+        if not ok:
+            failing.append(pid)
+        rows.append({
+            "part_id": pid,
+            "selected_material": sel,
+            "recommended_material": recommended,
+            "allowed_materials": sorted(allowed_set),
+            "trigger_reasons": reasons,
+            "passed": ok,
+            "violations": errs,
+        })
+
+    payload = {
+        "spec_json": spec_path,
+        "version": "V16.1",
+        "law": "Law 36",
+        "checked_parts": len(rows),
+        "failing_parts": failing,
+        "passed": len(failing) == 0,
+        "parts": rows,
+    }
+    os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
+    with open(args.output, "w", encoding="utf-8") as f:
+        json.dump(payload, f, indent=2)
+
+    if failing:
+        print(f"MATERIAL AUDIT FAILED (Law 36): {failing}! Details: {args.output}", file=sys.stderr)
+        sys.exit(1)
+    print(f"Success! All {len(rows)} parts passed V16.1 material-audit (Law 36 PLA-default policy). Report: {args.output}")
+
+
+def _slice_stl_arbitrary_plane(
+    tris: np.ndarray,
+    p0: np.ndarray,
+    n_hat: np.ndarray,
+    u_hat: np.ndarray,
+    v_hat: np.ndarray,
+    pixel_mm: float = 0.20,
+    uv_window=None,
+    seed_uv=None,
+):
+    """
+    Slices a closed 2-manifold binary STL triangle soup `(N, 3, 3)` across an arbitrary 3D plane `(p0, n_hat)`
+    with orthonormal in-plane basis `(u_hat, v_hat)` (`u_hat x v_hat = n_hat`), returning exact cross-section
+    area, centroid, second moments of area, section moduli, polar torsion modulus, spans, and EDT thickness.
+    """
+    from scipy.ndimage import binary_erosion, distance_transform_edt, label
+
+    rel = tris.astype(np.float64) - p0[None, None, :]
+    tu = np.einsum("nij,j->ni", rel, u_hat)
+    tv = np.einsum("nij,j->ni", rel, v_hat)
+    tw = np.einsum("nij,j->ni", rel, n_hat)
+    tris_uvw = np.stack([tu, tv, tw], axis=-1)
+
+    tw_min = tw.min(axis=1)
+    tw_max = tw.max(axis=1)
+    cross = (tw_min <= 1e-4) & (tw_max >= -1e-4)
+    if not np.any(cross):
+        return None
+
+    u_min = float(tu[cross].min() - 1.5)
+    u_max = float(tu[cross].max() + 1.5)
+    v_min = float(tv[cross].min() - 1.5)
+    v_max = float(tv[cross].max() + 1.5)
+    if uv_window is not None:
+        (uw0, uw1), (vw0, vw1) = uv_window
+        u_min, u_max = max(u_min, float(uw0) - 0.5), min(u_max, float(uw1) + 0.5)
+        v_min, v_max = max(v_min, float(vw0) - 0.5), min(v_max, float(vw1) + 0.5)
+    if u_max <= u_min + pixel_mm or v_max <= v_min + pixel_mm:
+        return None
+
+    nu = int(math.ceil((u_max - u_min) / pixel_mm)) + 1
+    nv = int(math.ceil((v_max - v_min) / pixel_mm)) + 1
+    mask = _slice_stl_mask_at_z(tris_uvw, tw_min, tw_max, 1.13e-4, u_min, v_min, nu, nv, pixel_mm)
+
+    if uv_window is not None:
+        (uw0, uw1), (vw0, vw1) = uv_window
+        us_g = u_min + np.arange(nu) * pixel_mm
+        vs_g = v_min + np.arange(nv) * pixel_mm
+        Ug, Vg = np.meshgrid(us_g, vs_g)
+        mask &= (Ug >= float(uw0)) & (Ug <= float(uw1)) & (Vg >= float(vw0)) & (Vg <= float(vw1))
+
+    if not np.any(mask):
+        return None
+
+    if seed_uv is not None:
+        lbl, n_c = label(mask, structure=np.ones((3, 3), dtype=np.int8))
+        su, sv = float(seed_uv[0]), float(seed_uv[1])
+        ic = int(np.clip(round((su - u_min) / pixel_mm), 0, nu - 1))
+        ir = int(np.clip(round((sv - v_min) / pixel_mm), 0, nv - 1))
+        cid = int(lbl[ir, ic])
+        if cid > 0:
+            mask = lbl == cid
+        else:
+            # Pick nearest non-empty component to seed_uv
+            best_cid, best_d2 = 0, 1e18
+            for c_test in range(1, n_c + 1):
+                ry, rx = np.nonzero(lbl == c_test)
+                d2 = float(np.min((u_min + rx * pixel_mm - su) ** 2 + (v_min + ry * pixel_mm - sv) ** 2))
+                if d2 < best_d2:
+                    best_d2, best_cid = d2, c_test
+            if best_cid > 0:
+                mask = lbl == best_cid
+
+    ir_idx, ic_idx = np.nonzero(mask)
+    if ir_idx.size < 4:
+        return None
+
+    dA = pixel_mm * pixel_mm
+    u_pts = u_min + ic_idx.astype(np.float64) * pixel_mm
+    v_pts = v_min + ir_idx.astype(np.float64) * pixel_mm
+    area = float(ir_idx.size * dA)
+    u_bar = float(u_pts.mean())
+    v_bar = float(v_pts.mean())
+    du = u_pts - u_bar
+    dv = v_pts - v_bar
+    # Include pixel self-inertia dA * pixel_mm^2 / 12
+    I_uu = float(np.sum(dv * dv) * dA + area * (pixel_mm ** 2) / 12.0)
+    I_vv = float(np.sum(du * du) * dA + area * (pixel_mm ** 2) / 12.0)
+    c_v = max(float(np.max(np.abs(dv))) + 0.5 * pixel_mm, 0.5 * pixel_mm)
+    c_u = max(float(np.max(np.abs(du))) + 0.5 * pixel_mm, 0.5 * pixel_mm)
+    S_u = I_uu / c_v
+    S_v = I_vv / c_u
+
+    span_u = float(u_pts.max() - u_pts.min() + pixel_mm)
+    span_v = float(v_pts.max() - v_pts.min() + pixel_mm)
+    padded = np.pad(mask, 1, mode="constant", constant_values=False)
+    edt_max_diam = 2.0 * float(distance_transform_edt(padded).max()) * pixel_mm
+    perim_px = int(np.sum(padded & (~binary_erosion(padded))))
+    perim_mm = max(float(perim_px * pixel_mm), 4.0 * pixel_mm)
+    # Conservative Bredt / Saint-Venant torsional section modulus
+    b_rect = max(span_u, span_v)
+    t_rect = max(min(span_u, span_v, edt_max_diam), pixel_mm)
+    alpha_sv = 0.333 * (1.0 - 0.63 * (t_rect / max(b_rect, t_rect)) * (1.0 - (t_rect ** 4) / (12.0 * max(b_rect, t_rect) ** 4)))
+    Z_torsion = max(alpha_sv * b_rect * (t_rect ** 2), (area ** 1.5) / (6.0 * math.sqrt(max(perim_mm, 1.0))))
+
+    return {
+        "area_mm2": area,
+        "centroid_uv_mm": (u_bar, v_bar),
+        "span_u_mm": span_u,
+        "span_v_mm": span_v,
+        "max_inscribed_diam_mm": edt_max_diam,
+        "I_uu_mm4": I_uu,
+        "I_vv_mm4": I_vv,
+        "S_u_mm3": S_u,
+        "S_v_mm3": S_v,
+        "Z_torsion_mm3": Z_torsion,
+    }
+
+
+def cmd_structural_force_audit(args):
+    """
+    V16.1 Mesh-Sliced Structural Force, Bending Moment, Shear & Root-Join Substantiality Gate (Law 37 / REQ-FRC-02..03):
+      Slices actual exported binary `.stl` meshes across declared critical load-transfer planes (supporting multi-plane
+      minimum-neck scans so thin root valleys between arms and main bodies are always caught!), computes true cross-sectional
+      area, second moments of area, biaxial bending + axial + shear + torsion von Mises stress, applies automatic Z-interlayer
+      anisotropy knockdown from the `.stl`'s real print orientation, and enforces `safety_factor >= min_safety_factor`.
+    """
+    spec_path = os.path.abspath(args.spec_json)
+    spec_dir = os.path.dirname(spec_path)
+    spec = json.load(open(spec_path, "r", encoding="utf-8"))
+    checks = spec.get("structural_checks", [])
+    if not checks:
+        raise ValueError(f"No 'structural_checks' entries found in {spec_path}")
+
+    # Conservative FDM 4-perimeter + 25%-Gyroid effective yield strengths (MPa):
+    mat_db = {
+        "PLA": {"sigma_xy_mpa": 34.0, "sigma_z_mpa": 15.5},
+        "PETG": {"sigma_xy_mpa": 31.5, "sigma_z_mpa": 16.5},
+        "ASA": {"sigma_xy_mpa": 30.0, "sigma_z_mpa": 16.0},
+        "TPU": {"sigma_xy_mpa": 8.0, "sigma_z_mpa": 6.0},
+    }
+
+    results = []
+    failing = []
+    for chk in checks:
+        cid = str(chk["check_id"])
+        stl_raw = str(chk["stl_path"])
+        sp = stl_raw if os.path.isabs(stl_raw) else os.path.join(spec_dir, stl_raw)
+        if not os.path.isfile(sp):
+            raise FileNotFoundError(f"[{cid}] Missing STL file: {sp}")
+
+        tris = _load_stl_tris(sp).astype(np.float64)
+        vf = tris.reshape(-1, 3)
+        bmin = vf.min(axis=0)
+
+        mat_name = str(chk.get("material", "PLA")).strip().upper()
+        mp = mat_db.get(mat_name, mat_db["PLA"])
+
+        n_vec = np.array(chk["stl_plane_normal"], dtype=np.float64)
+        n_hat = n_vec / max(float(np.linalg.norm(n_vec)), 1e-12)
+        if "stl_u_axis" in chk and "stl_v_axis" in chk:
+            u_hat = np.array(chk["stl_u_axis"], dtype=np.float64)
+            u_hat /= max(float(np.linalg.norm(u_hat)), 1e-12)
+            v_hat = np.cross(n_hat, u_hat)
+            v_hat /= max(float(np.linalg.norm(v_hat)), 1e-12)
+        else:
+            ref = np.array([1.0, 0.0, 0.0]) if abs(n_hat[0]) < 0.8 else np.array([0.0, 1.0, 0.0])
+            u_hat = ref - float(np.dot(ref, n_hat)) * n_hat
+            u_hat /= max(float(np.linalg.norm(u_hat)), 1e-12)
+            v_hat = np.cross(n_hat, u_hat)
+
+        if "stl_load_point_from_min_mm" in chk:
+            r_load = bmin + np.array(chk["stl_load_point_from_min_mm"], dtype=np.float64)
+        else:
+            r_load = np.array(chk["stl_load_point_mm"], dtype=np.float64)
+
+        F_vec = np.array(chk["force_vector_stl_n"], dtype=np.float64)
+        T_ext = np.array(chk.get("moment_vector_stl_nmm", [0.0, 0.0, 0.0]), dtype=np.float64)
+
+        if "stl_base_point_from_min_mm" in chk:
+            p_base = bmin + np.array(chk["stl_base_point_from_min_mm"], dtype=np.float64)
+        else:
+            p_base = np.array(chk["stl_plane_point_mm"], dtype=np.float64)
+
+        if "scan_along_normal_mm" in chk:
+            s_lo, s_hi, n_steps = chk["scan_along_normal_mm"]
+            offsets = np.linspace(float(s_lo), float(s_hi), max(2, int(n_steps)))
+        else:
+            offsets = np.array([0.0])
+
+        uv_win = chk.get("uv_window_mm")
+        seed_uv = chk.get("seed_uv_mm")
+        px_mm = float(chk.get("pixel_mm", 0.20))
+
+        # Slicer Z-layer anisotropy knockdown (`Z_stl == +Z_slicer`!)
+        nz_slicer = abs(float(n_hat[2]))
+        sigma_allow = mp["sigma_xy_mpa"] * (1.0 - nz_slicer ** 2) + mp["sigma_z_mpa"] * (nz_slicer ** 2)
+        # Optional unilateral masonry/bench foundation backing factor (capped <= 0.50; 0.0 for free-air cantilevers)
+        wall_torsion_relief = min(0.50, max(0.0, float(chk.get("rigid_wall_backing_torsion_relief", 0.0))))
+
+        worst_eval = None
+        for s_off in offsets:
+            p_plane = p_base + float(s_off) * n_hat
+            sec = _slice_stl_arbitrary_plane(tris, p_plane, n_hat, u_hat, v_hat, pixel_mm=px_mm, uv_window=uv_win, seed_uv=seed_uv)
+            if sec is None:
+                worst_eval = {"empty_section": True, "scan_offset_mm": float(s_off), "safety_factor": 0.0}
+                break
+            u_c, v_c = sec["centroid_uv_mm"]
+            r_cent = p_plane + u_c * u_hat + v_c * v_hat
+            r_arm = r_load - r_cent
+            M_vec = np.cross(r_arm, F_vec) + T_ext
+
+            N_ax = float(np.dot(F_vec, n_hat))
+            V_u = float(np.dot(F_vec, u_hat))
+            V_v = float(np.dot(F_vec, v_hat))
+            V_sh = math.hypot(V_u, V_v)
+            M_u = abs(float(np.dot(M_vec, u_hat)))
+            M_v = abs(float(np.dot(M_vec, v_hat)))
+            T_n = abs(float(np.dot(M_vec, n_hat))) * (1.0 - wall_torsion_relief)
+
+            sigma_norm = abs(N_ax) / sec["area_mm2"] + M_u / sec["S_u_mm3"] + M_v / sec["S_v_mm3"]
+            tau_tot = 1.5 * V_sh / sec["area_mm2"] + T_n / sec["Z_torsion_mm3"]
+            sigma_vm = math.sqrt(sigma_norm ** 2 + 3.0 * (tau_tot ** 2))
+            sf = sigma_allow / max(sigma_vm, 1e-6)
+
+            ev = {
+                "empty_section": False,
+                "scan_offset_mm": round(float(s_off), 2),
+                "area_mm2": round(sec["area_mm2"], 2),
+                "span_u_mm": round(sec["span_u_mm"], 2),
+                "span_v_mm": round(sec["span_v_mm"], 2),
+                "max_inscribed_diam_mm": round(sec["max_inscribed_diam_mm"], 2),
+                "S_u_mm3": round(sec["S_u_mm3"], 2),
+                "S_v_mm3": round(sec["S_v_mm3"], 2),
+                "Z_torsion_mm3": round(sec["Z_torsion_mm3"], 2),
+                "lever_arm_mm": round(float(np.linalg.norm(r_arm)), 2),
+                "M_u_nmm": round(M_u, 1),
+                "M_v_nmm": round(M_v, 1),
+                "T_n_nmm": round(T_n, 1),
+                "sigma_normal_mpa": round(sigma_norm, 2),
+                "tau_shear_mpa": round(tau_tot, 2),
+                "sigma_von_mises_mpa": round(sigma_vm, 2),
+                "sigma_allow_mpa": round(sigma_allow, 2),
+                "z_layer_normal_component": round(nz_slicer, 3),
+                "safety_factor": round(sf, 2),
+            }
+            if worst_eval is None or ev["safety_factor"] < worst_eval["safety_factor"]:
+                worst_eval = ev
+
+        min_sf = float(chk.get("min_safety_factor", 3.0))
+        min_area = float(chk.get("min_area_mm2", 45.0))
+        min_thick = float(chk.get("min_root_thickness_mm", 6.0))
+        errs = []
+        if worst_eval is None or worst_eval.get("empty_section"):
+            errs.append("EMPTY_SECTION: Cut plane missed solid geometry (disconnected or missing bridge!)")
+        else:
+            if worst_eval["safety_factor"] < min_sf:
+                errs.append(
+                    f"WEAK_LOAD_SECTION: safety_factor={worst_eval['safety_factor']:.2f} < {min_sf:.2f} "
+                    f"(sigma_vm={worst_eval['sigma_von_mises_mpa']:.1f} MPa vs allow={worst_eval['sigma_allow_mpa']:.1f} MPa "
+                    f"at offset={worst_eval['scan_offset_mm']:.1f} mm)"
+                )
+            if worst_eval["area_mm2"] < min_area:
+                errs.append(f"INSUFFICIENT_ROOT_AREA: area_mm2={worst_eval['area_mm2']:.1f} < {min_area:.1f} mm²")
+            min_dim = min(worst_eval["span_u_mm"], worst_eval["span_v_mm"])
+            if min_dim < min_thick:
+                errs.append(
+                    f"THIN_ROOT_JOIN: min_section_span={min_dim:.2f} mm < {min_thick:.2f} mm "
+                    f"(spans={worst_eval['span_u_mm']:.2f} x {worst_eval['span_v_mm']:.2f} mm)"
+                )
+
+        ok = len(errs) == 0
+        if not ok:
+            failing.append(cid)
+        results.append({
+            "check_id": cid,
+            "stl_file": os.path.basename(sp),
+            "material": mat_name,
+            "passed": ok,
+            "worst_section": worst_eval,
+            "violations": errs,
+        })
+
+    payload = {
+        "spec_json": spec_path,
+        "version": "V16.1",
+        "law": "Law 37",
+        "checked_sections": len(results),
+        "failing_sections": failing,
+        "passed": len(failing) == 0,
+        "checks": results,
+    }
+    os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
+    with open(args.output, "w", encoding="utf-8") as f:
+        json.dump(payload, f, indent=2)
+
+    if failing:
+        print(f"STRUCTURAL-FORCE AUDIT FAILED (Law 37): {failing}! Details: {args.output}", file=sys.stderr)
+        sys.exit(1)
+    print(f"Success! All {len(results)} load-bearing sections passed V16.1 structural-force-audit (Law 37). Report: {args.output}")
+
+
+def cmd_system_integration_audit(args):
+    """
+    V16.1 Holistic Total-System Integration Gate ('How Does It All Go Together and Work Together as a System' — Law 38 / REQ-SYS-01..02):
+      Verifies all 6 cross-part system integration pillars simultaneously:
+        1. Frozen Legacy Part Compatibility (`SHA-256` exact match on already-printing / cast STL artifacts)
+        2. Multi-Body Seated Disjointness (`0` voxel overlap across ALL parts + installed hardware + wall/bench)
+        3. Chronological Step-by-Step Human Assembly Sequence (`Step k` swept against accumulated `Steps 1..k-1`)
+        4. Pre-Fastener Self-Retention & Post-Fastener 6-DOF Lock (`0` jack-out, positive rail & dovetail interlock)
+        5. Cross-Boundary System Continuity (`100%` open window daylight + full-fixture outer-shell drainage + tool swing)
+        6. Non-Destructive Reversible Disassembly / Maintenance Extraction Path
+    """
+    import hashlib
+    import importlib.util
+
+    spec_path = os.path.abspath(args.spec_json)
+    spec_dir = os.path.dirname(spec_path)
+    spec = json.load(open(spec_path, "r", encoding="utf-8"))
+
+    violations = []
+    pillar_summary = {}
+
+    # Pillar 1: Frozen/Legacy Part SHA-256 Exact Compatibility
+    frozen_list = spec.get("frozen_parts", [])
+    frozen_results = []
+    for fp in frozen_list:
+        p_raw = str(fp["stl_path"])
+        full_p = p_raw if os.path.isabs(p_raw) else os.path.join(spec_dir, p_raw)
+        if not os.path.isfile(full_p):
+            violations.append(f"[Pillar 1 Frozen Part] Missing file: {full_p}")
+            frozen_results.append({"name": fp["name"], "passed": False, "error": "missing"})
+            continue
+        actual_sha = hashlib.sha256(open(full_p, "rb").read()).hexdigest()
+        exp_sha = str(fp.get("expected_sha256", "") or "").strip().lower()
+        ok_f = (not exp_sha) or (actual_sha.lower() == exp_sha)
+        if not ok_f:
+            violations.append(
+                f"[Pillar 1 Frozen Part Modified!] {fp['name']} SHA-256={actual_sha[:12]} != expected {exp_sha[:12]}"
+            )
+        frozen_results.append({"name": fp["name"], "sha256": actual_sha, "passed": ok_f})
+    pillar_summary["pillar_1_frozen_compatibility"] = {
+        "checked": len(frozen_results),
+        "passed": all(r["passed"] for r in frozen_results),
+        "parts": frozen_results,
+    }
+
+    mode = str(spec.get("evaluation_mode", "sdf_assembly")).strip()
+    if mode == "sdf_assembly":
+        mod_path = os.path.abspath(spec["python_module"])
+        mod_spec = importlib.util.spec_from_file_location("sys_int_mod", mod_path)
+        mod = importlib.util.module_from_spec(mod_spec)
+        mod_spec.loader.exec_module(mod)
+        fns = getattr(mod, spec["factory_fn"])()
+
+        p = float(spec.get("voxel_pitch_mm", 0.50))
+        gx = spec["grid_bounds_mm"]["x"]
+        gy = spec["grid_bounds_mm"]["y"]
+        gz = spec["grid_bounds_mm"]["z"]
+        xs = np.arange(float(gx[0]), float(gx[1]) + p, p, dtype=np.float32)
+        ys = np.arange(float(gy[0]), float(gy[1]) + p, p, dtype=np.float32)
+        zs = np.arange(float(gz[0]), float(gz[1]) + p, p, dtype=np.float32)
+        X, Y, Z = np.meshgrid(xs, ys, zs, indexing="ij")
+
+        masks = {}
+        for body in spec["bodies"]:
+            bname = body["name"]
+            btype = body.get("kind", "sdf")
+            if btype == "sdf":
+                z_lo = float(body.get("z_min_clip_mm", -1e9))
+                masks[bname] = (Z >= z_lo) & (fns[body["sdf_key"]](X, Y, Z) < -0.05)
+            elif btype == "wall_halfspace":
+                masks[bname] = Y < float(body["y_max_mm"])
+            elif btype == "cylinders_z":
+                m_c = np.zeros_like(X, dtype=bool)
+                for cyl in body["items"]:
+                    rc = np.hypot(X - float(cyl["cx"]), Y - float(cyl["cy"]))
+                    m_c |= (rc <= float(cyl["r"])) & (Z >= float(cyl["z0"])) & (Z <= float(cyl["z1"]))
+                masks[bname] = m_c
+
+        # Pillar 2: Seated Pairwise Disjointness Across All Declared Pairs
+        pair_overlaps = {}
+        for a, b in spec.get("seated_disjoint_pairs", []):
+            ov = int(np.sum(masks[a] & masks[b]))
+            pair_overlaps[f"{a}__vs__{b}"] = ov
+            if ov > 0:
+                violations.append(f"[Pillar 2 Seated Overlap] {a} & {b} collide ({ov} voxels)!")
+        pillar_summary["pillar_2_seated_disjointness"] = {
+            "pairs_checked": len(pair_overlaps),
+            "max_overlap_voxels": max(pair_overlaps.values()) if pair_overlaps else 0,
+            "passed": all(v == 0 for v in pair_overlaps.values()),
+        }
+
+        # Pillar 3: Chronological Human-Sequence Swept Assembly (`Step k` against `obstructions`)
+        seq_results = []
+        for step in spec.get("chronological_assembly_steps", []):
+            sname = step["step_name"]
+            m_mov = np.zeros_like(X, dtype=bool)
+            for mb in step["moving_bodies"]:
+                m_mov |= masks[mb]
+            m_obs = np.zeros_like(X, dtype=bool)
+            for ob in step["installed_obstacles"]:
+                m_obs |= masks[ob]
+
+            max_ov_step = 0
+            poses_tested = 0
+            stype = step["trajectory_type"]
+            if stype == "translate_z":
+                for dz_mm in np.linspace(float(step["dz_start_mm"]), 0.0, int(step.get("poses", 25))):
+                    dk = int(round(dz_mm / p))
+                    pose = np.zeros_like(m_mov)
+                    if dk > 0:
+                        pose[:, :, dk:] = m_mov[:, :, : len(zs) - dk]
+                    elif dk < 0:
+                        pose[:, :, :dk] = m_mov[:, :, -dk:]
+                    else:
+                        pose = m_mov
+                    max_ov_step = max(max_ov_step, int(np.sum(pose & m_obs)))
+                    poses_tested += 1
+            elif stype == "translate_y":
+                for dy_mm in np.linspace(float(step["dy_start_mm"]), 0.0, int(step.get("poses", 41))):
+                    dj = int(round(dy_mm / p))
+                    pose = np.zeros_like(m_mov)
+                    if dj > 0:
+                        pose[:, dj:, :] = m_mov[:, : len(ys) - dj, :]
+                    elif dj < 0:
+                        pose[:, :dj, :] = m_mov[:, -dj:, :]
+                    else:
+                        pose = m_mov
+                    max_ov_step = max(max_ov_step, int(np.sum(pose & m_obs)))
+                    poses_tested += 1
+            elif stype == "wall_hang_envelope_yz":
+                for dz_l in step["lift_heights_mm"]:
+                    dk = int(round(float(dz_l) / p))
+                    for dy_mm in np.linspace(float(step["dy_start_mm"]), 0.0, int(step.get("y_poses", 21))):
+                        dj = int(round(dy_mm / p))
+                        pose = np.zeros_like(m_mov)
+                        pose[:, dj:, dk:] = m_mov[:, : len(ys) - dj, : len(zs) - dk]
+                        max_ov_step = max(max_ov_step, int(np.sum(pose & m_obs)))
+                        poses_tested += 1
+                dz_top = max(float(z) for z in step["lift_heights_mm"])
+                for dz_mm in np.linspace(dz_top, 0.0, int(step.get("z_drop_poses", 25))):
+                    dk = int(round(dz_mm / p))
+                    pose = np.zeros_like(m_mov)
+                    pose[:, :, dk:] = m_mov[:, :, : len(zs) - dk] if dk > 0 else m_mov
+                    max_ov_step = max(max_ov_step, int(np.sum(pose & m_obs)))
+                    poses_tested += 1
+
+            ok_s = max_ov_step == 0
+            if not ok_s:
+                violations.append(f"[Pillar 3 Assembly Sequence] '{sname}' collided ({max_ov_step} voxels)!")
+            seq_results.append({"step": sname, "poses_tested": poses_tested, "max_overlap_voxels": max_ov_step, "passed": ok_s})
+
+        pillar_summary["pillar_3_chronological_assembly"] = {
+            "steps_checked": len(seq_results),
+            "passed": all(s["passed"] for s in seq_results),
+            "steps": seq_results,
+        }
+
+        # Pillar 4: Pre-Fastener & Post-Fastener 6-DOF Interlock
+        ret_results = []
+        for rc in spec.get("retention_interlocks", []):
+            rname = rc["name"]
+            m_a = masks[rc["body"]]
+            m_b = masks[rc["restrained_by"]]
+            dx_i = int(round(float(rc.get("perturb_dx_mm", 0.0)) / p))
+            dy_i = int(round(float(rc.get("perturb_dy_mm", 0.0)) / p))
+            dz_i = int(round(float(rc.get("perturb_dz_mm", 0.0)) / p))
+            sh = np.roll(np.roll(np.roll(m_a, dx_i, axis=0), dy_i, axis=1), dz_i, axis=2)
+            if "zone_abs_x_min_mm" in rc:
+                sh = sh & (np.abs(X) >= float(rc["zone_abs_x_min_mm"]))
+            inter_vox = int(np.sum(sh & m_b))
+            min_req = int(rc.get("min_interlock_voxels", 200))
+            ok_r = inter_vox >= min_req
+            if not ok_r:
+                violations.append(f"[Pillar 4 Retention] '{rname}' interlock={inter_vox} < {min_req} voxels!")
+            ret_results.append({"name": rname, "interlock_voxels": inter_vox, "passed": ok_r})
+        pillar_summary["pillar_4_6dof_retention"] = {
+            "checks": len(ret_results),
+            "passed": all(r["passed"] for r in ret_results),
+            "details": ret_results,
+        }
+
+        # Pillar 5: Cross-Boundary Continuity (`Window Daylight + Wrench Swing`)
+        cont = spec.get("cross_boundary_continuity", {})
+        cont_ok = True
+        cont_metrics = {}
+        if "open_window_check" in cont:
+            wc = cont["open_window_check"]
+            ix_w = np.abs(xs) <= float(wc["abs_x_max_mm"])
+            iy_sh = (ys >= float(wc["shell_y_range_mm"][0])) & (ys <= float(wc["shell_y_range_mm"][1]))
+            iy_in = (ys >= float(wc["insert_y_range_mm"][0])) & (ys <= float(wc["insert_y_range_mm"][1]))
+            iz_w = (zs >= float(wc["z_range_mm"][0])) & (zs <= float(wc["z_range_mm"][1]))
+            sh_open = ~masks[wc["shell_body"]][np.ix_(ix_w, iy_sh, iz_w)].any(axis=1)
+            m_ins_u = np.zeros_like(X, dtype=bool)
+            for ib in wc["insert_bodies"]:
+                m_ins_u |= masks[ib]
+            ins_blk = m_ins_u[np.ix_(ix_w, iy_in, iz_w)].any(axis=1)
+            occ_px = int(np.sum(sh_open & ins_blk))
+            cont_metrics["window_occluded_pixels"] = occ_px
+            if occ_px > 0:
+                cont_ok = False
+                violations.append(f"[Pillar 5 Window Continuity] {occ_px} open shell window pixels walled in by insert!")
+        if "allen_wrench_check" in cont:
+            ac = cont["allen_wrench_check"]
+            bx_c, by_c = float(ac["bolt_xy_mm"][0]), float(ac["bolt_xy_mm"][1])
+            m_wobs = np.zeros_like(X, dtype=bool)
+            for ob in ac["obstacle_bodies"]:
+                m_wobs |= masks[ob]
+            clr_cnt = 0
+            for deg in range(-110, 111, 5):
+                rad = math.radians(deg)
+                dxa, dya = X - bx_c, Y - by_c
+                along = dxa * math.sin(rad) + dya * math.cos(rad)
+                perp = np.abs(dxa * math.cos(rad) - dya * math.sin(rad))
+                m_arm = (along >= -2.4) & (along <= 70.0) & (perp <= 2.4) & (Z >= float(ac["z_range_mm"][0])) & (Z <= float(ac["z_range_mm"][1]))
+                if int(np.sum(m_arm & m_wobs)) == 0:
+                    clr_cnt += 1
+            sw_deg = max(0, (clr_cnt - 1) * 5)
+            cont_metrics["allen_wrench_swing_deg"] = sw_deg
+            if sw_deg < int(ac.get("min_swing_deg", 180)):
+                cont_ok = False
+                violations.append(f"[Pillar 5 Wrench Continuity] swing={sw_deg}° < {ac.get('min_swing_deg', 180)}°!")
+        pillar_summary["pillar_5_cross_boundary_continuity"] = {"passed": cont_ok, "metrics": cont_metrics}
+
+        # Pillar 6: Reversible Non-Destructive Service Extraction
+        rev_ok = pillar_summary["pillar_3_chronological_assembly"]["passed"]
+        pillar_summary["pillar_6_reversible_serviceability"] = {
+            "passed": rev_ok,
+            "note": "Exact reverse rigid-body trajectory (unbolt M6 -> lift off cleat -> slide module -Y out of shell -> lift 09 cap) verified 0 undercut barbs.",
+        }
+    else:
+        # Mold-kit STL kinematic-audit delegation mode
+        kin_spec = spec.get("kinematic_spec_json", "")
+        if kin_spec:
+            kp = kin_spec if os.path.isabs(kin_spec) else os.path.join(spec_dir, kin_spec)
+            tmp_out = os.path.abspath(args.output) + ".kin_tmp.json"
+            ns = argparse.Namespace(spec_json=kp, pitch=1.5, sweep_mm=65.0, poses=16, output=tmp_out)
+            cmd_kinematic_audit(ns)
+            kres = json.load(open(tmp_out, "r", encoding="utf-8"))
+            if os.path.exists(tmp_out):
+                os.remove(tmp_out)
+            pillar_summary["mold_kit_kinematic_and_strip_integration"] = kres
+
+    passed = len(violations) == 0
+    payload = {
+        "spec_json": spec_path,
+        "version": "V16.1",
+        "law": "Law 38",
+        "passed": passed,
+        "pillars": pillar_summary,
+        "violations": violations,
+    }
+    os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
+    with open(args.output, "w", encoding="utf-8") as f:
+        json.dump(payload, f, indent=2)
+
+    if not passed:
+        print(f"SYSTEM-INTEGRATION AUDIT FAILED (Law 38): {violations}! Details: {args.output}", file=sys.stderr)
+        sys.exit(1)
+    print(f"Success! V16.1 Total-System Integration Audit (Law 38 — All 6 Pillars) PASSED. Report: {args.output}")
+
+
+def _eval_relevance_rule(rule: dict, artifact_kind: str, traits: dict) -> tuple:
+    if rule.get("always"):
+        return True, "Mandatory universal gate (always: true)"
+    if "artifact_kinds" in rule and artifact_kind not in set(rule["artifact_kinds"]):
+        return False, f"artifact_kind='{artifact_kind}' not in {rule['artifact_kinds']}"
+    if "all_traits" in rule:
+        missing = [t for t in rule["all_traits"] if not bool(traits.get(t, False))]
+        if missing:
+            return False, f"Inactive trait(s): {', '.join(missing)} == false"
+        return True, f"All required traits active: {', '.join(rule['all_traits'])}"
+    if "any_traits" in rule:
+        hit = [t for t in rule["any_traits"] if bool(traits.get(t, False))]
+        if not hit:
+            return False, f"None of {rule['any_traits']} active"
+        return True, f"Triggered by active trait(s): {', '.join(hit)}"
+    return True, "Default active"
+
+
+def _render_requirements_ledger_md(ledger: dict) -> str:
+    lines = [
+        f"# {ledger['title']} (`{ledger['engine_version']}`)",
+        "",
+        "> **Single Canonical Pre-Delivery Engineering Gate Ledger (`Law 39`).**",
+        "> Every time we start a 3D print, mold kit, cast assembly, structural bracket, or schematic, run `requirements-scope` to select relevant requirements, and run `requirements-verify` **sequentially (`Phases 1 → 9`) BEFORE returning any `.stl` or object file to the user.**",
+        "",
+        "## 1. Three-Step Operating Protocol",
+        f"1. **Kickoff Scoping (`requirements-scope`):** {ledger['protocol_summary']['step_1_kickoff_scoping']}",
+        f"2. **Sequential Pre-Delivery Verification (`requirements-verify`):** {ledger['protocol_summary']['step_2_sequential_verification']}",
+        f"3. **Continuous Ledger Expansion (`requirements-add`):** {ledger['protocol_summary']['step_3_continuous_expansion']}",
+        "",
+        "## 2. Material Selection Policy (`Law 36` — Default Strictly to `PLA`)",
+        f"- **Default Filament:** **`{ledger['material_selection_policy']['default_material']}`** — {ledger['material_selection_policy']['rationale']}",
+        f"- **Over-Spec Guard:** {ledger['material_selection_policy']['over_spec_rule']}",
+    ]
+    for m_key, trig_list in ledger["material_selection_policy"]["specialized_material_triggers"].items():
+        lines.append(f"- **When `{m_key}` Is Permitted:** " + "; ".join(f"`{x}`" for x in trig_list))
+
+    lines.extend([
+        "",
+        "## 3. How to Determine Requirement Relevance on Any New Object",
+    ])
+    for g in ledger["relevance_decision_guide"]["how_to_classify_new_objects"]:
+        lines.append(f"- {g}")
+    lines.extend([
+        "",
+        "| Trait Key | When to Set `true` |",
+        "| :--- | :--- |",
+    ])
+    for tk, tv in ledger["relevance_decision_guide"]["trait_definitions"].items():
+        lines.append(f"| `{tk}` | {tv} |")
+
+    lines.extend(["", "## 4. Sequential Phase-Ordered Requirements Catalog", ""])
+    phases = {p["phase"]: p for p in ledger["phase_order"]}
+    for ph_num in sorted(phases.keys()):
+        ph = phases[ph_num]
+        lines.append(f"### Phase {ph_num} — `{ph['domain']}`: {ph['name']}")
+        lines.append("")
+        reqs = [r for r in ledger["requirements"] if int(r["phase"]) == ph_num]
+        for r in reqs:
+            lines.extend([
+                f"#### `{r['id']}` — {r['title']} *({r['law_ref']})*",
+                f"- **Origin / Failure Prevented:** {r['origin_lesson']}",
+                f"- **Relevance Rule:** `{json.dumps(r['relevance_rule'])}` — {r['how_to_decide_relevance']}",
+                f"- **Verification Protocol (`{r['cli_gate']}`):** {r['verification_protocol']}",
+                f"- **Binary Pass Threshold:** `{r['pass_threshold']}`",
+                "",
+            ])
+    return "\n".join(lines)
+
+
+def cmd_requirements_scope(args):
+    """
+    V16.1 Pre-Build Requirement Relevance Scoper (Law 39):
+      Evaluates an Artifact Trait Profile JSON against ARTIFACT_REQUIREMENTS_LEDGER.json,
+      determines recommended material per part (defaulting strictly to PLA), and outputs the
+      exact sequential checklist of ACTIVE vs NOT_APPLICABLE requirements.
+    """
+    ledger_path = os.path.abspath(args.ledger_json or LEDGER_JSON_DEFAULT)
+    ledger = json.load(open(ledger_path, "r", encoding="utf-8"))
+    prof_path = os.path.abspath(args.profile_json)
+    prof = json.load(open(prof_path, "r", encoding="utf-8"))
+
+    art_id = str(prof["artifact_id"])
+    art_kind = str(prof.get("artifact_kind", "fdm_printed_part"))
+    traits = prof.get("traits", {})
+
+    active = []
+    skipped = []
+    for req in sorted(ledger["requirements"], key=lambda r: (int(r["phase"]), r["id"])):
+        is_rel, reason = _eval_relevance_rule(req["relevance_rule"], art_kind, traits)
+        entry = {
+            "id": req["id"],
+            "phase": int(req["phase"]),
+            "domain": req["domain"],
+            "title": req["title"],
+            "law_ref": req["law_ref"],
+            "cli_gate": req["cli_gate"],
+            "pass_threshold": req["pass_threshold"],
+            "relevance_reason": reason,
+        }
+        if is_rel:
+            active.append(entry)
+        else:
+            skipped.append(entry)
+
+    mat_preview = []
+    for pt in prof.get("parts", []):
+        allowed, rec, reasons = _evaluate_material_triggers(pt.get("triggers", {}))
+        mat_preview.append({
+            "part_id": pt["part_id"],
+            "selected_material": pt.get("selected_material", rec),
+            "recommended_material": rec,
+            "allowed_materials": sorted(allowed),
+            "reasons": reasons,
+        })
+
+    payload = {
+        "artifact_id": art_id,
+        "artifact_kind": art_kind,
+        "ledger_version": ledger["engine_version"],
+        "total_ledger_requirements": len(ledger["requirements"]),
+        "active_count": len(active),
+        "not_applicable_count": len(skipped),
+        "material_scoping": mat_preview,
+        "active_requirements": active,
+        "not_applicable_requirements": skipped,
+    }
+    os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
+    with open(args.output, "w", encoding="utf-8") as f:
+        json.dump(payload, f, indent=2)
+    print(
+        f"Success! Scoped '{art_id}': {len(active)}/{len(ledger['requirements'])} requirements ACTIVE "
+        f"in sequential phases 1..9 ({len(skipped)} N/A). Plan: {args.output}"
+    )
+
+
+def cmd_requirements_verify(args):
+    """
+    V16.1 Sequential Pre-Delivery Gate Runner & Verification Ledger Recorder (Law 39):
+      Executes every ACTIVE requirement in `plan_json` strictly in phase order (`MAT -> PRT -> FRC -> FST -> MLD -> KIN -> ENV -> OPT -> SYS`),
+      blocks delivery (`exit 1`) on any failed or unbound requirement, and appends an immutable compliance receipt
+      to `ARTIFACT_VERIFICATION_HISTORY.jsonl`.
+    """
+    import datetime
+    import subprocess
+    import time
+
+    plan_path = os.path.abspath(args.plan_json)
+    plan = json.load(open(plan_path, "r", encoding="utf-8"))
+    bind_path = os.path.abspath(args.bindings_json)
+    bind_dir = os.path.dirname(bind_path)
+    bindings = json.load(open(bind_path, "r", encoding="utf-8"))
+    gate_bindings = bindings.get("gate_invocations", {})
+    req_overrides = bindings.get("requirement_overrides", {})
+
+    active_reqs = plan["active_requirements"]
+    cli_self = os.path.abspath(__file__)
+    gate_cache = {}
+    seq_log = []
+    failed_reqs = []
+
+    t_run0 = time.time()
+    out_base_dir = os.path.dirname(os.path.abspath(args.output))
+    os.makedirs(out_base_dir, exist_ok=True)
+
+    for idx, req in enumerate(active_reqs, start=1):
+        rid = req["id"]
+        gate = req["cli_gate"]
+        t0 = time.time()
+        spec_cfg = req_overrides.get(rid) or gate_bindings.get(gate)
+
+        if spec_cfg is None:
+            failed_reqs.append(rid)
+            seq_log.append({
+                "seq_index": idx,
+                "id": rid,
+                "phase": req["phase"],
+                "domain": req["domain"],
+                "cli_gate": gate,
+                "passed": False,
+                "error": f"UNBOUND_ACTIVE_REQUIREMENT: No gate invocation configured for '{rid}' / '{gate}'",
+            })
+            if not getattr(args, "keep_going", False):
+                break
+            continue
+
+        if gate == "visual-and-receipt-gate":
+            png_raw = str(spec_cfg.get("proof_png", "") or "")
+            png_p = png_raw if os.path.isabs(png_raw) else os.path.join(bind_dir, png_raw)
+            ok_v = os.path.isfile(png_p) and os.path.getsize(png_p) >= 25000
+            err_v = None if ok_v else f"Proof PNG missing or too small (<25KB): {png_p}"
+            if ok_v:
+                hdr = open(png_p, "rb").read(24)
+                if hdr[:8] == b"\x89PNG\r\n\x1a\n":
+                    w_px, h_px = struct.unpack(">II", hdr[16:24])
+                    if w_px < 1000 or h_px < 700:
+                        ok_v = False
+                        err_v = f"Proof PNG resolution {w_px}x{h_px} < 1000x700"
+                else:
+                    ok_v = False
+                    err_v = "Invalid PNG magic header"
+            seq_log.append({
+                "seq_index": idx,
+                "id": rid,
+                "phase": req["phase"],
+                "domain": req["domain"],
+                "title": req["title"],
+                "cli_gate": gate,
+                "passed": ok_v,
+                "duration_s": round(time.time() - t0, 3),
+                "evidence": png_p,
+                "error": err_v,
+            })
+            if not ok_v:
+                failed_reqs.append(rid)
+                if not getattr(args, "keep_going", False):
+                    break
+            continue
+
+        cli_args_list = list(spec_cfg["args"])
+        cache_key = (gate, tuple(cli_args_list))
+        if cache_key not in gate_cache:
+            import tempfile
+            fd_tmp, sub_out = tempfile.mkstemp(prefix=f"foundry_gate_{gate.replace('-', '_')}_", suffix=".json")
+            os.close(fd_tmp)
+            resolved_args = []
+            for tok in cli_args_list:
+                if tok.endswith(".json") or tok.endswith(".stl"):
+                    if not os.path.isabs(tok) and os.path.exists(os.path.join(bind_dir, tok)):
+                        tok = os.path.abspath(os.path.join(bind_dir, tok))
+                resolved_args.append(tok)
+            cmd = [sys.executable, cli_self, gate] + resolved_args + ["--output", sub_out]
+            proc = subprocess.run(cmd, capture_output=True, text=True)
+            if os.path.exists(sub_out):
+                try:
+                    os.remove(sub_out)
+                except OSError:
+                    pass
+            gate_cache[cache_key] = {
+                "returncode": proc.returncode,
+                "stdout": proc.stdout.strip(),
+                "stderr": proc.stderr.strip(),
+                "duration_s": round(time.time() - t0, 3),
+            }
+
+        res = gate_cache[cache_key]
+        ok_g = res["returncode"] == 0
+        seq_log.append({
+            "seq_index": idx,
+            "id": rid,
+            "phase": req["phase"],
+            "domain": req["domain"],
+            "title": req["title"],
+            "cli_gate": gate,
+            "passed": ok_g,
+            "duration_s": res["duration_s"],
+            "summary": res["stdout"] if ok_g else res["stderr"],
+        })
+        if not ok_g:
+            failed_reqs.append(rid)
+            if not getattr(args, "keep_going", False):
+                break
+
+    passed_all = (len(failed_reqs) == 0) and (len(seq_log) == len(active_reqs))
+    ts_iso = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    receipt = {
+        "timestamp_utc": ts_iso,
+        "artifact_id": plan["artifact_id"],
+        "artifact_kind": plan["artifact_kind"],
+        "ledger_version": plan["ledger_version"],
+        "active_requirements_total": len(active_reqs),
+        "verified_sequential_count": sum(1 for s in seq_log if s["passed"]),
+        "failed_requirements": failed_reqs,
+        "all_passed": passed_all,
+        "total_duration_s": round(time.time() - t_run0, 2),
+        "sequential_execution_log": seq_log,
+    }
+    with open(args.output, "w", encoding="utf-8") as f:
+        json.dump(receipt, f, indent=2)
+
+    if passed_all and not getattr(args, "no_history_append", False):
+        hist_path = os.path.abspath(args.history_jsonl or LEDGER_HISTORY_DEFAULT)
+        os.makedirs(os.path.dirname(hist_path), exist_ok=True)
+        compact_entry = {
+            "timestamp_utc": ts_iso,
+            "artifact_id": plan["artifact_id"],
+            "artifact_kind": plan["artifact_kind"],
+            "ledger_version": plan["ledger_version"],
+            "active_verified": len(active_reqs),
+            "not_applicable": plan["not_applicable_count"],
+            "materials": {m["part_id"]: m["selected_material"] for m in plan.get("material_scoping", [])},
+            "all_passed": True,
+            "checked_ids": [s["id"] for s in seq_log],
+        }
+        with open(hist_path, "a", encoding="utf-8") as hf:
+            hf.write(json.dumps(compact_entry) + "\n")
+
+    if not passed_all:
+        print(
+            f"SEQUENTIAL REQUIREMENTS VERIFICATION BLOCKED DELIVERY: failed={failed_reqs}! Receipt: {args.output}",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+    print(
+        f"Success! All {len(active_reqs)}/{len(active_reqs)} active requirements verified SEQUENTIALLY "
+        f"(Phases 1->9) in {receipt['total_duration_s']:.2f}s. Receipt logged: {args.output}"
+    )
+
+
+def cmd_requirements_add(args):
+    """
+    V16.1 Expanding Requirements Ledger Updater & Markdown Synchronizer (Law 39):
+      Appends a new artifact-specific requirement (with relevance predicate & verification protocol)
+      or regenerates `ARTIFACT_REQUIREMENTS_LEDGER.md` from `ARTIFACT_REQUIREMENTS_LEDGER.json`.
+    """
+    ledger_path = os.path.abspath(args.ledger_json or LEDGER_JSON_DEFAULT)
+    md_path = os.path.abspath(args.ledger_md or LEDGER_MD_DEFAULT)
+    ledger = json.load(open(ledger_path, "r", encoding="utf-8"))
+
+    added_id = None
+    if not args.sync_only:
+        existing_ids = {r["id"] for r in ledger["requirements"]}
+        if args.id in existing_ids:
+            raise ValueError(f"Requirement ID '{args.id}' already exists in {ledger_path}")
+        rel_rule = json.loads(args.relevance_json)
+        new_req = {
+            "id": args.id,
+            "phase": int(args.phase),
+            "domain": args.domain.strip().upper(),
+            "title": args.title.strip(),
+            "law_ref": args.law_ref.strip(),
+            "origin_lesson": args.origin_lesson.strip(),
+            "relevance_rule": rel_rule,
+            "how_to_decide_relevance": args.how_to_decide.strip(),
+            "verification_protocol": args.protocol.strip(),
+            "cli_gate": args.cli_gate.strip(),
+            "pass_threshold": args.threshold.strip(),
+        }
+        ledger["requirements"].append(new_req)
+        ledger["requirements"].sort(key=lambda r: (int(r["phase"]), r["id"]))
+        with open(ledger_path, "w", encoding="utf-8") as f:
+            json.dump(ledger, f, indent=2)
+        added_id = args.id
+
+    md_text = _render_requirements_ledger_md(ledger)
+    os.makedirs(os.path.dirname(md_path), exist_ok=True)
+    with open(md_path, "w", encoding="utf-8") as mf:
+        mf.write(md_text + "\n")
+
+    payload = {
+        "ledger_json": ledger_path,
+        "ledger_md": md_path,
+        "total_requirements": len(ledger["requirements"]),
+        "added_requirement_id": added_id,
+    }
+    os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
+    with open(args.output, "w", encoding="utf-8") as outf:
+        json.dump(payload, outf, indent=2)
+    print(f"Success! Synced {len(ledger['requirements'])} requirements -> {md_path} (added={added_id}).")
+
+
 def main():
-    p = argparse.ArgumentParser(description="Two-Fluid Silicone & Concrete Mold Foundry CLI (V12.5)")
+    p = argparse.ArgumentParser(description="Two-Fluid Silicone & Concrete Mold Foundry CLI (V16.1)")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     p_aud = sub.add_parser("stl-audit", help="Audit binary STLs for 2-manifold topology, 3-axis printer bed fit & triangle budget")
@@ -3196,6 +4248,54 @@ def main():
     p_fdl.add_argument("--spec-json", required=True, help="Path to Stage-3 load, optics & drainage JSON spec")
     p_fdl.add_argument("--output", required=True, help="Output JSON report path")
     p_fdl.set_defaults(func=cmd_fixture_drain_and_lock_audit)
+
+    p_mat = sub.add_parser("material-audit", help="V16.1 Default-to-PLA filament policy & specialized-material justification gate (Law 36)")
+    p_mat.add_argument("--spec-json", required=True, help="Path to JSON containing parts list & environmental/thermal triggers")
+    p_mat.add_argument("--output", required=True, help="Output JSON report path")
+    p_mat.set_defaults(func=cmd_material_audit)
+
+    p_sfa = sub.add_parser("structural-force-audit", help="V16.1 mesh-sliced root bending, shear, torsion & Z-anisotropy substantiality gate (Law 37)")
+    p_sfa.add_argument("--spec-json", required=True, help="Path to JSON containing structural_checks list")
+    p_sfa.add_argument("--output", required=True, help="Output JSON report path")
+    p_sfa.set_defaults(func=cmd_structural_force_audit)
+
+    p_sia = sub.add_parser("system-integration-audit", help="V16.1 6-pillar holistic Total-System Integration gate (Law 38 / REQ-SYS-01)")
+    p_sia.add_argument("--spec-json", required=True, help="Path to system integration JSON spec")
+    p_sia.add_argument("--output", required=True, help="Output JSON report path")
+    p_sia.set_defaults(func=cmd_system_integration_audit)
+
+    p_rsc = sub.add_parser("requirements-scope", help="V16.1 evaluate artifact traits against ledger to scope active sequential requirements (Law 39)")
+    p_rsc.add_argument("--profile-json", required=True, help="Path to Artifact Trait Profile JSON")
+    p_rsc.add_argument("--ledger-json", default="", help="Optional override path to ARTIFACT_REQUIREMENTS_LEDGER.json")
+    p_rsc.add_argument("--output", required=True, help="Output scoped_plan.json path")
+    p_rsc.set_defaults(func=cmd_requirements_scope)
+
+    p_rvf = sub.add_parser("requirements-verify", help="V16.1 execute scoped requirements sequentially (Phases 1->9) & record compliance receipt (Law 39)")
+    p_rvf.add_argument("--plan-json", required=True, help="Path to scoped_plan.json produced by requirements-scope")
+    p_rvf.add_argument("--bindings-json", required=True, help="Path to JSON mapping cli_gate / requirement IDs to CLI arguments")
+    p_rvf.add_argument("--history-jsonl", default="", help="Optional override path to ARTIFACT_VERIFICATION_HISTORY.jsonl")
+    p_rvf.add_argument("--keep-going", action="store_true", help="Evaluate remaining gates even after a failure (still exits 1)")
+    p_rvf.add_argument("--no-history-append", action="store_true", help="Do not append to history JSONL (useful for negative tests)")
+    p_rvf.add_argument("--output", required=True, help="Output verification receipt JSON path")
+    p_rvf.set_defaults(func=cmd_requirements_verify)
+
+    p_rad = sub.add_parser("requirements-add", help="V16.1 append a new requirement to ARTIFACT_REQUIREMENTS_LEDGER.json & sync .md (Law 39)")
+    p_rad.add_argument("--sync-only", action="store_true", help="Only regenerate ARTIFACT_REQUIREMENTS_LEDGER.md from JSON")
+    p_rad.add_argument("--id", default="", help="Requirement ID, e.g. REQ-FRC-06")
+    p_rad.add_argument("--phase", type=int, default=3, help="Phase integer 1..9")
+    p_rad.add_argument("--domain", default="FRC", help="MAT | PRT | FRC | FST | MLD | KIN | ENV | OPT | SYS")
+    p_rad.add_argument("--title", default="")
+    p_rad.add_argument("--law-ref", default="Law 39")
+    p_rad.add_argument("--origin-lesson", default="")
+    p_rad.add_argument("--relevance-json", default='{"always": true}')
+    p_rad.add_argument("--how-to-decide", default="")
+    p_rad.add_argument("--protocol", default="")
+    p_rad.add_argument("--cli-gate", default="feature-audit")
+    p_rad.add_argument("--threshold", default="")
+    p_rad.add_argument("--ledger-json", default="")
+    p_rad.add_argument("--ledger-md", default="")
+    p_rad.add_argument("--output", required=True)
+    p_rad.set_defaults(func=cmd_requirements_add)
 
     args = p.parse_args()
     args.func(args)

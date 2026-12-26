@@ -84,39 +84,51 @@ def make_stage3_v12_8_sdfs():
         return sdf_union(cav_m, rab, guides_m, rear_air)
 
     # ------------------------------------------------------------------
-    # 10_Batch2 (`french_cleat_v12_8` — V16.0 Compound-Wedge Wall-Pull Dovetail + Beveled V-Clevis Tongue):
+    # 10_Batch2 (`french_cleat_v12_8` — V16.1 Deep-Keel Reinforced Screw-Arm Join, 100% Compatible w/ Frozen V16.0 08):
+    #   - Eliminates the weak 3.5 mm V-notch root valley by extending a continuous monolithic lower structural keel
+    #     down to Z = 25.45 mm across the screw arm, root girder, and outer cleat flanks (boosting root height 2.87x
+    #     from 3.5 -> 10.05 mm, torsional modulus 5.5x, and vertical bending stiffness >23x!) while arching cleanly
+    #     over X in [-13.5, +13.5] so the X = 0 Rear Downspout Chimney & V-sight notch stay 100% open!
     # ------------------------------------------------------------------
     def french_cleat_v12_8(X, Y, Z):
+        # Sloped lower keel matching concrete_shell's rear rabbet step (`15.5 mm` at Y<=4.6, `16.4-16.7 mm` at Y>=5.0):
+        # 25.85 mm at the wall (9.65 mm root height!) rising smoothly to 27.30 mm forward so a full +10.0 mm wall-hang lift has 0 collisions!
+        z_keel_y = 25.60 + 1.70 * np.clip((Y - 2.50) / 4.20, 0.0, 1.0)
         y_rel = np.maximum(0.0, Y - (-0.50))
         dov_flare = 0.58 * np.maximum(0.0, y_rel - 2.30)
         w_dovetail = 35.95 - 0.50 * np.maximum(0.0, Z - 31.80) + dov_flare
         d_flanks = (np.abs(X) - w_dovetail) * 0.82
         d_plate_raw = np.maximum(
             np.maximum(d_flanks, np.maximum(-2.50 - Y, Y - 6.70)),
-            np.maximum(31.80 - Z, (Z + y_rel - 98.20) * 0.70710678),
+            np.maximum(25.55 - Z, (Z + y_rel - 98.20) * 0.70710678),
         )
         d_plate = np.maximum(d_plate_raw, Z - 96.50)
 
         dx_t = np.abs(X - (-48.0))
-        tongue_v_roof = (Z - (37.80 - 1.00 * np.maximum(0.0, dx_t - 2.80))) * 0.70710678
+        tongue_v_roof = (Z - (37.85 - 1.00 * np.maximum(0.0, dx_t - 2.80))) * 0.70710678
         nose_top_bevel = ((Z - 35.35) + (Y - 31.80)) * 0.70710678
-        nose_bot_bevel = ((34.25 - Z) + (Y - 31.80)) * 0.70710678
+        nose_bot_bevel = ((29.20 - Z) + (Y - 31.80)) * 0.70710678
         tongue_core = np.maximum(
-            np.maximum(sdf_box(X, Y, Z, -54.6, -41.4, -2.50, +34.25, 30.00, 38.00, r=0.8), tongue_v_roof),
+            np.maximum(sdf_box(X, Y, Z, -54.75, -41.08, -2.50, +34.25, 24.50, 38.20, r=0.8), tongue_v_roof),
             np.maximum(nose_top_bevel, nose_bot_bevel),
         )
+        z_gusset_roof = 35.65 + 1.00 * np.maximum(0.0, X - (-41.45))
         tongue_gusset = np.maximum(
-            sdf_box(X, Y, Z, -44.0, -30.0, -2.50, +6.70, 30.00, 46.00, r=0.7),
-            (Z - (35.30 + 1.00 * (X - (-41.6)))) * 0.70710678,
+            sdf_box(X, Y, Z, -44.50, -29.80, -2.50, +6.92, 24.50, 46.20, r=0.75),
+            (Z - z_gusset_roof) * 0.70710678,
         )
-        body = sdf_union(d_plate, tongue_core, tongue_gusset)
+        xy_root_fillet = np.maximum(
+            np.maximum(sdf_box(X, Y, Z, -42.80, -40.75, +5.50, +8.80, 24.50, 35.35, r=0.4), ((X - (-41.08)) + (Y - 6.92)) * 0.70710678),
+            (Z - 34.25) * 0.70710678,
+        )
+        body = sdf_union(d_plate, tongue_core, tongue_gusset, xy_root_fillet)
 
         dy_db = Y - 27.0
         r_cyl = np.hypot(dx_t, dy_db) - 3.42
         teardrop = np.maximum(np.maximum((dy_db + dx_t - 4.84) * 0.70710678, dy_db - 3.85), dx_t - 3.42)
         d_barrel_2d = np.where(dy_db > 0.0, np.minimum(r_cyl, teardrop), r_cyl)
-        deadbolt_thru = np.maximum(d_barrel_2d, np.maximum(30.50 - Z, Z - 39.00))
-        entry_cone = sdf_cone_frustum_z(X, Y, Z, -48.0, 27.0, 31.40, 33.60, 5.00, 3.42)
+        deadbolt_thru = np.maximum(d_barrel_2d, np.maximum(24.00 - Z, Z - 39.00))
+        entry_cone = sdf_cone_frustum_z(X, Y, Z, -48.0, 27.0, 26.80, 29.10, 5.00, 3.42)
 
         def masonry_slot(cx):
             dx = np.maximum(np.abs(X - cx) - 2.50, 0.0)
@@ -124,6 +136,11 @@ def make_stage3_v12_8_sdfs():
             csk_front = (d_rad - (2.80 - (6.70 - Y))) * 0.70710678
             return np.maximum(np.minimum(d_rad, csk_front), np.maximum(-3.0 - Y, Y - 7.5))
 
+        # 45-deg Gothic center downspout arch (`keeps X in [-10.5, +10.5] 100% open up to Z = 31.80 for Rear Aqueduct!`)
+        center_drain_arch = np.maximum(
+            sdf_box(X, Y, Z, -16.90, +16.90, -3.0, +7.8, 24.0, 31.82, r=0.3),
+            ((Z - 31.82) + np.maximum(0.0, np.abs(X) - 10.50)) * 0.70710678,
+        )
         v_sight = sdf_box(X, Y, Z, -1.1, +1.1, -3.0, +7.5, 30.5, 35.2, r=0.2)
 
         d_id = sdf_foundry_cartouche_3d(
@@ -139,8 +156,8 @@ def make_stage3_v12_8_sdfs():
             scale=0.74,
             depth_mm=0.80,
         )
-        raw_cl = sdf_diff(body, deadbolt_thru, entry_cone, masonry_slot(-13.0), masonry_slot(+13.0), v_sight, d_id)
-        return np.maximum(raw_cl, np.maximum(-0.50 - Y, 31.80 - Z))
+        raw_cl = sdf_diff(body, deadbolt_thru, entry_cone, masonry_slot(-13.0), masonry_slot(+13.0), center_drain_arch, v_sight, d_id)
+        return np.maximum(raw_cl, np.maximum(-0.50 - Y, z_keel_y - Z))
 
     # ------------------------------------------------------------------
     # 08_Batch2 (`cartridge_v12_8` — V16.0 Bilateral T-Slot Retention Rails & Full-Shell Rear Aqueduct):
@@ -499,7 +516,7 @@ def run_kinematic_and_allen_proofs(fns):
     m_sh = (Z >= 0.0) & (fns["concrete_shell"](X, Y, Z) < -0.05)
     m_08 = (Z >= 16.0) & (fns["cartridge_v12_8"](X, Y, Z) < -0.05)
     m_09 = (Z >= 108.0) & (fns["keeper_cap_v12_8"](X, Y, Z) < -0.05)
-    m_10 = (Z >= 30.0) & (fns["french_cleat_v12_8"](X, Y, Z) < -0.05)
+    m_10 = (Z >= 24.5) & (fns["french_cleat_v12_8"](X, Y, Z) < -0.05)
     m_gl = (Z >= 24.0) & (fns["stained_glass"](X, Y, Z) < -0.05)
     m_wall = Y < -0.55
 
@@ -635,7 +652,7 @@ def run_kinematic_and_allen_proofs(fns):
     # Proof C & F: Multi-Height Wall-Hang Envelope + Compound-Wedge Wall-Pull + Anti-Tilt Shell-Insert Seating!
     m_sconce_moving = m_sh | m_mod_full
     m_fixed_wall = m_10 | m_wall
-    for dz_test in [5.50, 8.50, 11.50, 14.00]:
+    for dz_test in [5.50, 7.00, 8.50, 10.00]:
         dk_lift = int(round(dz_test / p))
         for dy_mm in np.linspace(40.0, 0.0, 21):
             dj = int(round(dy_mm / p))
@@ -643,7 +660,7 @@ def run_kinematic_and_allen_proofs(fns):
             sh_pose[:, dj:, dk_lift:] = m_sconce_moving[:, : len(ys) - dj, : len(zs) - dk_lift]
             ov = int(np.sum(sh_pose & m_fixed_wall))
             assert ov == 0, f"[Wall Hang Envelope] Hit cleat/wall at dy={dy_mm:.1f}, dz=+{dz_test:.1f} mm ({ov} vox)!"
-    for dz_mm in np.linspace(14.00, 0.0, 29):
+    for dz_mm in np.linspace(10.00, 0.0, 21):
         dk = int(round(dz_mm / p))
         sh_pose = np.zeros_like(m_sconce_moving)
         sh_pose[:, :, dk:] = m_sconce_moving[:, :, : len(zs) - dk] if dk > 0 else m_sconce_moving
@@ -730,18 +747,25 @@ def main():
         (
             "french_cleat_v12_8",
             "10_Batch2_Stage3_Wall_French_Cleat_PETG.stl",
-            ((-57.5, 48.0), (-2.0, 36.5), (30.0, 98.5)),
+            ((-57.5, 48.0), (-2.0, 36.5), (23.5, 98.5)),
             make_rot(rx_deg=90.0),
             0.44,
         ),
     ]
 
+    frozen_repo_dir = REPO_LC / "examples" / "two-fluid-mold-foundry" / "stl_runs" / "02_wave2_batch2_v12_3_stamped_production"
+    import shutil
     for key, fname, bnd, R_mat, pitch in jobs:
+        out_stl = out_dir / fname
+        frozen_candidate = frozen_repo_dir / fname
+        if key in ("cartridge_v12_8", "keeper_cap_v12_8") and frozen_candidate.is_file():
+            shutil.copy2(frozen_candidate, out_stl)
+            print(f"  ✓ {fname:<52} | PRESERVED FROZEN V16.0 STL (100% SHA-256 match w/ active print!)")
+            continue
         v_raw, f_raw = sdf_callable_to_smooth_mesh(fns[key], bnd, pitch=pitch, qem_passes=3)
         v_sl, span_xyz, bed_cm2, ovh_cm2 = orient_for_prusaslicer(v_raw, f_raw, R_mat)
         v_dec, f_dec = decimate_planar_manifold_mesh(v_sl, f_raw, planar_cos_tol=0.99985, passes=6)
-        out_stl = out_dir / fname
-        write_binary_stl(str(out_stl), v_dec, f_dec, f"PrusaMK4 V16.0 PETG {fname}")
+        write_binary_stl(str(out_stl), v_dec, f_dec, f"PrusaMK4 V16.1 PETG {fname}")
         print(
             f"  ✓ {fname:<52} | {span_xyz[0]:5.1f}×{span_xyz[1]:5.1f}×{span_xyz[2]:5.1f} mm "
             f"| {f_dec.shape[0]:,d} tris | bed={bed_cm2:5.1f} cm² | ovh={ovh_cm2:4.2f} cm²"

@@ -1,0 +1,56 @@
+{
+  "artifact_id": "opt2a_v3_stage3_v16_1_outdoor_sconce_internals",
+  "artifact_kind": "cast_fixture_assembly",
+  "description": "Stage-3 outdoor brownstone sconce internals (frozen V16.0 08 Reflector Cartridge + frozen V16.0 09 Downward-COB Glass Keeper Cap + reinforced V16.1 10 Deep-Keel Wall French Cleat) mating with cast Rockite concrete_shell.",
+  "traits": {
+    "produces_stl_mesh": true,
+    "wide_flat_bed_footprint": false,
+    "experiences_structural_forces": true,
+    "has_cantilever_or_bolted_arm": true,
+    "mates_with_heavy_cast_shell": true,
+    "is_clamp_or_hook": false,
+    "has_threaded_fasteners": true,
+    "has_recessed_allen_bolt": false,
+    "contains_liquid_pour": false,
+    "has_removable_baseplate_seam": false,
+    "has_submerged_core": false,
+    "is_multi_part_assembly": true,
+    "has_frozen_legacy_parts": true,
+    "outdoor_or_wet_environment": true,
+    "has_electrical_wiring": true,
+    "has_optical_window_or_emitter": true,
+    "is_stereotomy_masonry": false
+  },
+  "parts": [
+    {
+      "part_id": "08_Batch2_Stage3_White_Reflector_Cartridge_PETG",
+      "selected_material": "PETG",
+      "triggers": {
+        "outdoor_weather_uv_or_freeze_thaw": true,
+        "sustained_operating_temp_c": 52.0,
+        "high_strain_snap_fit_pct": 1.85,
+        "sustained_static_creep_days": 3650
+      }
+    },
+    {
+      "part_id": "09_Batch2_Stage3_Glass_Keeper_Cap_PETG",
+      "selected_material": "PETG",
+      "triggers": {
+        "outdoor_weather_uv_or_freeze_thaw": true,
+        "sustained_operating_temp_c": 56.0,
+        "high_strain_snap_fit_pct": 0.0,
+        "sustained_static_creep_days": 3650
+      }
+    },
+    {
+      "part_id": "10_Batch2_Stage3_Wall_French_Cleat_PETG",
+      "selected_material": "PETG",
+      "triggers": {
+        "outdoor_weather_uv_or_freeze_thaw": true,
+        "sustained_operating_temp_c": 45.0,
+        "high_strain_snap_fit_pct": 0.0,
+        "sustained_static_creep_days": 3650
+      }
+    }
+  ]
+}

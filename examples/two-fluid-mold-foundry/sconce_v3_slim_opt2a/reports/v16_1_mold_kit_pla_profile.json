@@ -1,0 +1,51 @@
+{
+  "artifact_id": "opt2a_v3_batch2_mold_and_pour_tooling_pla",
+  "artifact_kind": "mold_kit",
+  "description": "Batch-2 silicone core boot mold, cascade funnel, 20-deg vibration tilt wedge, and chunky-concrete hopper (indoor room-temperature tooling -> strict PLA default).",
+  "traits": {
+    "produces_stl_mesh": true,
+    "wide_flat_bed_footprint": true,
+    "experiences_structural_forces": true,
+    "has_cantilever_or_bolted_arm": false,
+    "mates_with_heavy_cast_shell": false,
+    "is_clamp_or_hook": false,
+    "has_threaded_fasteners": true,
+    "has_recessed_allen_bolt": true,
+    "contains_liquid_pour": true,
+    "has_removable_baseplate_seam": true,
+    "has_submerged_core": true,
+    "is_multi_part_assembly": true,
+    "has_frozen_legacy_parts": true,
+    "outdoor_or_wet_environment": false,
+    "has_electrical_wiring": false,
+    "has_optical_window_or_emitter": false,
+    "is_stereotomy_masonry": false
+  },
+  "parts": [
+    {
+      "part_id": "01_Batch2_Core_Skeleton_Plug_PLA",
+      "selected_material": "PLA",
+      "triggers": {"sustained_operating_temp_c": 24.0}
+    },
+    {
+      "part_id": "02_Batch2_Mold2_Core_Boot_Baseplate_PLA",
+      "selected_material": "PLA",
+      "triggers": {"sustained_operating_temp_c": 24.0}
+    },
+    {
+      "part_id": "05_Batch2_Mold2_Silicone_Cascade_Funnel_PLA",
+      "selected_material": "PLA",
+      "triggers": {"sustained_operating_temp_c": 24.0}
+    },
+    {
+      "part_id": "06_Batch2_20Deg_Concrete_Pour_Tilt_Ramp_PLA",
+      "selected_material": "PLA",
+      "triggers": {"sustained_operating_temp_c": 24.0}
+    },
+    {
+      "part_id": "07_Batch2_Wide_Chunky_Concrete_Hopper_Funnel_PLA",
+      "selected_material": "PLA",
+      "triggers": {"sustained_operating_temp_c": 28.0}
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "checks": [
+    {
+      "stl": "../../stl_runs/02_wave2_batch2_v12_3_stamped_production/10_Batch2_Stage3_Wall_French_Cleat_PETG.stl",
+      "must_exist": [
+        {
+          "name": "deep_keel_reinforced_screw_arm_root_bridge",
+          "bbox_mm": [[-36.5, -26.0], [23.0, 35.6], [0.0, 7.6]],
+          "min_vertices": 20,
+          "min_z_max_mm": 6.8
+        },
+        {
+          "name": "forward_v_clevis_deadbolt_arm",
+          "bbox_mm": [[-47.0, -32.5], [22.0, 35.6], [18.0, 34.9]],
+          "min_vertices": 40,
+          "min_z_max_mm": 31.5
+        }
+      ],
+      "must_be_empty": [
+        {
+          "name": "center_rear_aqueduct_downspout_clearance_arch",
+          "bbox_mm": [[3.0, 14.0], [31.2, 35.4], [0.5, 6.5]],
+          "max_allowed_vertices": 0
+        }
+      ]
+    },
+    {
+      "stl": "../../stl_runs/02_wave2_batch2_v12_3_stamped_production/08_Batch2_Stage3_White_Reflector_Cartridge_PETG.stl",
+      "must_exist": [
+        {
+          "name": "left_bilateral_tslot_guide_rail",
+          "bbox_mm": [[77.2, 81.0], [-28.0, 14.0], [95.0, 108.5]],
+          "min_vertices": 20
+        },
+        {
+          "name": "right_bilateral_tslot_guide_rail",
+          "bbox_mm": [[-81.0, -77.2], [-28.0, 14.0], [95.0, 108.5]],
+          "min_vertices": 20
+        }
+      ],
+      "must_be_empty": []
+    }
+  ]
+}
