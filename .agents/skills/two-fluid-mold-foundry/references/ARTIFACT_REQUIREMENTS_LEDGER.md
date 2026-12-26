@@ -288,3 +288,9 @@
 - **Verification Protocol (`visual-and-receipt-gate`):** Render multi-angle / cross-section visual proof plates from the actual exported `.stl` meshes + analytical assembly, inspect the PNG directly via `read_file` to confirm structural proportions, clean chambers, and zero visual artifacts, and record the completed sequential run in `ARTIFACT_VERIFICATION_HISTORY.jsonl` via `requirements-verify`.
 - **Binary Pass Threshold:** `Proof PNG rendered & visually verified + sequential compliance receipt appended to ledger history`
 
+#### `REQ-SYS-04` — Design Feature Intent, Anti-Deterioration & Anti-Duplication Registry *(Law 40)*
+- **Origin / Failure Prevented:** Unlabeled CAD features cause silent regressions (erased bumper lips, walled-in windows), vestigial leftover pockets, or accidental doubling-up of competing channels/clips across iterations.
+- **Relevance Rule:** `{"all_traits": ["produces_stl_mesh"]}` — Active for every CAD/SDF part build producing .stl meshes.
+- **Verification Protocol (`feature-ledger-audit`):** Maintain a `feature_intent_registry.json` mapping 100% of CSG `sdf_union`/`sdf_diff` operands to unique `functional_slot` roles, plain-English purposes, and `REQ-*` links, plus retired-feature quarantine; verify via `mold_foundry_cli.py feature-ledger-audit --require-stl`.
+- **Binary Pass Threshold:** `0 unregistered mystery CSG ops, 0 missing/deteriorated features, 0 duplicate functional slots, 0 vestigial regressions`
+

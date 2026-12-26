@@ -4079,8 +4079,274 @@ def cmd_requirements_add(args):
     print(f"Success! Synced {len(ledger['requirements'])} requirements -> {md_path} (added={added_id}).")
 
 
+def _extract_part_fn_csg_symbols(py_path: str, fn_name: str) -> dict:
+    """
+    Parses `py_path` via Python's `ast` module, locates `def <fn_name>(...)`, and extracts:
+      - `defined_symbols`: all assigned local variables and nested function names inside `<fn_name>`
+      - `csg_operands`: all named variables (`ast.Name`) and local helper calls (`ast.Call`) passed as direct
+        arguments into `sdf_union(...)` or `sdf_diff(...)` inside `<fn_name>`.
+    """
+    import ast
+
+    src = open(py_path, "r", encoding="utf-8").read()
+    tree = ast.parse(src, filename=py_path)
+    target_fn = None
+    for node in ast.walk(tree):
+        if isinstance(node, ast.FunctionDef) and node.name == fn_name:
+            target_fn = node
+            break
+    if target_fn is None:
+        raise ValueError(f"Function '{fn_name}' not found in {py_path}")
+
+    defined = set()
+    used_anywhere = set()
+    csg_operands = set()
+
+    for sub in ast.walk(target_fn):
+        if isinstance(sub, ast.Assign):
+            for t in sub.targets:
+                if isinstance(t, ast.Name):
+                    defined.add(t.id)
+                elif isinstance(t, ast.Tuple):
+                    for elt in t.elts:
+                        if isinstance(elt, ast.Name):
+                            defined.add(elt.id)
+        elif isinstance(sub, ast.FunctionDef) and sub is not target_fn:
+            defined.add(sub.name)
+        elif isinstance(sub, ast.Name) and isinstance(sub.ctx, ast.Load):
+            used_anywhere.add(sub.id)
+
+        if isinstance(sub, ast.Call) and isinstance(sub.func, ast.Name) and sub.func.id in ("sdf_union", "sdf_diff"):
+            for arg in sub.args:
+                if isinstance(arg, ast.Name):
+                    csg_operands.add(arg.id)
+                elif isinstance(arg, ast.Call) and isinstance(arg.func, ast.Name):
+                    if arg.func.id in defined:
+                        csg_operands.add(arg.func.id)
+
+    return {
+        "defined_symbols": defined,
+        "used_symbols": used_anywhere,
+        "csg_operands": csg_operands,
+    }
+
+
+def _render_feature_atlas_md(spec: dict) -> str:
+    lines = [
+        f"# {spec.get('title', 'Design Feature Intent & Anti-Drift Atlas')} (`{spec.get('version', 'V16.2')}`)",
+        "",
+        "> **Canonical Feature Intent, Anti-Deterioration & Anti-Duplication Ledger (`Law 40` / `REQ-SYS-04`).**",
+        "> Every geometric feature (additive boss/wall/rail and subtractive pocket/bore/aqueduct/cartouche) is labeled with its exact CAD symbol, single-owner `functional_slot`, plain-English purpose, and linked `REQ-*` IDs so future edits never erase load-bearing features, leave vestigial pockets, or double up on redundant mechanisms.",
+        "",
+    ]
+    for part in spec.get("parts", []):
+        lines.extend([
+            f"## Part `{part['part_id']}` — `{part['cad_function']}()`",
+            f"- **Role:** {part['part_summary']}",
+            f"- **Exported STL:** `{os.path.basename(part.get('stl_path', ''))}`",
+            "",
+            "| Feature ID | CAD Symbol | Polarity | Functional Slot | What It Is For (Why It Exists & What Breaks Without It) | Linked Requirements |",
+            "| :--- | :--- | :--- | :--- | :--- | :--- |",
+        ])
+        for f in part.get("features", []):
+            reqs = ", ".join(f"`{r}`" for r in f.get("satisfies_requirements", []))
+            slot_str = f"`{f['functional_slot']}`"
+            if f.get("slot_subtag"):
+                slot_str += f" *({f['slot_subtag']})*"
+            lines.append(
+                f"| `{f['feature_id']}` | `{f['sdf_symbol']}` | `{f['polarity']}` | {slot_str} | {f['purpose']} | {reqs} |"
+            )
+        lines.append("")
+
+    retired = spec.get("retired_features", [])
+    if retired:
+        lines.extend([
+            "## Retired / Superseded Features *(Anti-Vestigial Regression Quarantine)*",
+            "",
+            "| Retired ID | Part | Former Symbol | Why It Was Retired | Replaced By |",
+            "| :--- | :--- | :--- | :--- | :--- |",
+        ])
+        for rf in retired:
+            lines.append(
+                f"| `{rf['retired_id']}` | `{rf['part_id']}` | `{rf['forbidden_symbol']}` | {rf['retirement_reason']} | `{rf['replaced_by_feature_id']}` |"
+            )
+        lines.append("")
+    return "\n".join(lines)
+
+
+def cmd_feature_ledger_audit(args):
+    """
+    V16.2 Design Feature Intent, Anti-Deterioration & Anti-Duplication Gate (Law 40 / REQ-SYS-04):
+      1. Forward Anti-Deterioration Check: Every registered feature has a clear purpose, valid REQ-* links,
+         exists in the Python CAD AST (`defined` + `used` in CSG tree), and passes optional binary `.stl` probes.
+      2. Reverse Anti-Mystery Check: Every named CSG operand in `sdf_union` / `sdf_diff` (excluding declared
+         composite `carrier_intermediates`) MUST be registered in `features` (`0` undocumented mystery pockets/ribs!).
+      3. Anti-Duplication Slot Check: Enforces 1-to-1 ownership of `(functional_slot, slot_subtag)` across the
+         entire assembly so competing weep holes, duplicate clips, or redundant bosses cannot be added by accident.
+      4. Anti-Vestigial Ghost Check: Asserts retired features do not reappear in CAD source or `.stl` clearance boxes.
+    """
+    spec_path = os.path.abspath(args.spec_json)
+    spec_dir = os.path.dirname(spec_path)
+    spec = json.load(open(spec_path, "r", encoding="utf-8"))
+
+    ledger_path = os.path.abspath(args.ledger_json or LEDGER_JSON_DEFAULT)
+    ledger = json.load(open(ledger_path, "r", encoding="utf-8"))
+    valid_req_ids = {r["id"] for r in ledger["requirements"]}
+
+    py_raw = str(spec["python_module"])
+    py_path = py_raw if os.path.isabs(py_raw) else os.path.join(spec_dir, py_raw)
+    if not os.path.isfile(py_path):
+        raise FileNotFoundError(f"CAD source module not found: {py_path}")
+
+    violations = []
+    seen_feature_ids = set()
+    slot_owners = {}
+    active_feature_ids = set()
+    part_summaries = []
+
+    for part in spec.get("parts", []):
+        pid = part["part_id"]
+        fn_name = part["cad_function"]
+        carriers = set(part.get("carrier_intermediates", []))
+        ast_info = _extract_part_fn_csg_symbols(py_path, fn_name)
+        defined = ast_info["defined_symbols"]
+        used = ast_info["used_symbols"]
+        csg_ops = ast_info["csg_operands"]
+
+        stl_verts = None
+        stl_raw = str(part.get("stl_path", "") or "").strip()
+        if stl_raw:
+            sp = stl_raw if os.path.isabs(stl_raw) else os.path.join(spec_dir, stl_raw)
+            if os.path.isfile(sp):
+                stl_verts = _load_stl_tris(sp).reshape(-1, 3)
+            elif getattr(args, "require_stl", False):
+                violations.append(f"[{pid}] Missing STL file: {sp}")
+
+        registered_syms = set()
+        for feat in part.get("features", []):
+            fid = str(feat["feature_id"])
+            sym = str(feat["sdf_symbol"])
+            pol = str(feat["polarity"])
+            slot = str(feat["functional_slot"]).strip()
+            subtag = str(feat.get("slot_subtag", "") or "").strip()
+            purp = str(feat.get("purpose", "") or "").strip()
+            reqs = feat.get("satisfies_requirements", [])
+
+            if fid in seen_feature_ids:
+                violations.append(f"DUPLICATE_FEATURE_ID: '{fid}' appears multiple times")
+            seen_feature_ids.add(fid)
+            active_feature_ids.add(fid)
+            registered_syms.add(sym)
+
+            if pol not in ("additive_solid", "subtractive_void"):
+                violations.append(f"[{fid}] Invalid polarity='{pol}' (expected additive_solid | subtractive_void)")
+            if len(purp) < 15:
+                violations.append(f"[{fid}] Purpose description too short (<15 chars): '{purp}'")
+            if not reqs:
+                violations.append(f"[{fid}] Missing satisfies_requirements links")
+            for r_id in reqs:
+                if r_id not in valid_req_ids:
+                    violations.append(f"[{fid}] Unknown requirement ID '{r_id}' not in ARTIFACT_REQUIREMENTS_LEDGER.json")
+
+            slot_key = (slot, subtag)
+            if slot_key in slot_owners:
+                violations.append(
+                    f"DUPLICATE_FUNCTIONAL_FEATURE: '{fid}' ({sym}) duplicates functional_slot='{slot}'"
+                    + (f" [{subtag}]" if subtag else "")
+                    + f" already owned by '{slot_owners[slot_key]}'!"
+                )
+            else:
+                slot_owners[slot_key] = f"{fid}:{sym}"
+
+            if sym not in defined:
+                violations.append(f"DETERIORATED_MISSING_FEATURE: [{fid}] symbol '{sym}' missing from {fn_name}()!")
+            elif sym not in used:
+                violations.append(f"DISCONNECTED_DEAD_FEATURE: [{fid}] symbol '{sym}' defined in {fn_name}() but never wired into output!")
+
+            if stl_verts is not None and "stl_bbox_probe" in feat:
+                prb = feat["stl_bbox_probe"]
+                (x0, x1), (y0, y1), (z0, z1) = prb["bbox_mm"]
+                m_v = (
+                    (stl_verts[:, 0] >= x0) & (stl_verts[:, 0] <= x1)
+                    & (stl_verts[:, 1] >= y0) & (stl_verts[:, 1] <= y1)
+                    & (stl_verts[:, 2] >= z0) & (stl_verts[:, 2] <= z1)
+                )
+                cnt_v = int(np.sum(m_v))
+                mode_p = prb.get("mode", "must_exist")
+                if mode_p == "must_exist" and cnt_v < int(prb.get("min_vertices", 15)):
+                    violations.append(f"STL_FEATURE_MISSING: [{fid}] '{sym}' had {cnt_v} STL vertices in probe bbox!")
+                elif mode_p == "must_be_empty" and cnt_v > int(prb.get("max_vertices", 0)):
+                    violations.append(f"STL_VOID_BLOCKED: [{fid}] '{sym}' void had {cnt_v} intruding STL vertices!")
+
+        unregistered = sorted(csg_ops - registered_syms - carriers)
+        if unregistered:
+            violations.append(
+                f"UNREGISTERED_MYSTERY_FEATURES in {fn_name}(): {unregistered} are in sdf_union/sdf_diff without a feature ledger entry!"
+            )
+
+        part_summaries.append({
+            "part_id": pid,
+            "cad_function": fn_name,
+            "registered_features": len(part.get("features", [])),
+            "csg_operands_verified": len(csg_ops - carriers),
+            "unregistered_operands": unregistered,
+        })
+
+    # Verify Retired / Superseded Features Stay Permanently Gone
+    all_fn_defs = {}
+    for part in spec.get("parts", []):
+        all_fn_defs[part["part_id"]] = _extract_part_fn_csg_symbols(py_path, part["cad_function"])["defined_symbols"]
+
+    retired_checked = 0
+    for rf in spec.get("retired_features", []):
+        retired_checked += 1
+        rid = rf["retired_id"]
+        f_sym = rf["forbidden_symbol"]
+        rep_id = rf.get("replaced_by_feature_id", "")
+        p_defs = all_fn_defs.get(rf["part_id"], set())
+        if f_sym in p_defs:
+            violations.append(
+                f"VESTIGIAL_FEATURE_REGRESSION: Retired feature '{rid}' ('{f_sym}') reappeared in {rf['part_id']}!"
+            )
+        if rep_id and rep_id != "NONE" and rep_id not in active_feature_ids:
+            violations.append(f"[{rid}] Replacement feature_id '{rep_id}' is not an active feature!")
+
+    md_out = getattr(args, "markdown_out", "") or spec.get("markdown_atlas_out", "")
+    resolved_md = None
+    if md_out:
+        resolved_md = md_out if os.path.isabs(md_out) else os.path.join(spec_dir, md_out)
+        os.makedirs(os.path.dirname(os.path.abspath(resolved_md)), exist_ok=True)
+        with open(resolved_md, "w", encoding="utf-8") as mf:
+            mf.write(_render_feature_atlas_md(spec) + "\n")
+
+    passed = len(violations) == 0
+    payload = {
+        "spec_json": spec_path,
+        "version": "V16.2",
+        "law": "Law 40",
+        "total_active_features": len(active_feature_ids),
+        "unique_functional_slots": len(slot_owners),
+        "retired_features_quarantined": retired_checked,
+        "markdown_atlas": resolved_md,
+        "parts": part_summaries,
+        "passed": passed,
+        "violations": violations,
+    }
+    os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
+    with open(args.output, "w", encoding="utf-8") as f:
+        json.dump(payload, f, indent=2)
+
+    if not passed:
+        print(f"FEATURE-LEDGER AUDIT FAILED (Law 40): {violations}! Details: {args.output}", file=sys.stderr)
+        sys.exit(1)
+    print(
+        f"Success! V16.2 feature-ledger-audit passed ({len(active_feature_ids)} active features, "
+        f"0 mystery CSG ops, 0 duplicate slots, {retired_checked} retired ghosts quarantined). Report: {args.output}"
+    )
+
+
 def main():
-    p = argparse.ArgumentParser(description="Two-Fluid Silicone & Concrete Mold Foundry CLI (V16.1)")
+    p = argparse.ArgumentParser(description="Two-Fluid Silicone & Concrete Mold Foundry CLI (V16.2)")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     p_aud = sub.add_parser("stl-audit", help="Audit binary STLs for 2-manifold topology, 3-axis printer bed fit & triangle budget")
@@ -4296,6 +4562,17 @@ def main():
     p_rad.add_argument("--ledger-md", default="")
     p_rad.add_argument("--output", required=True)
     p_rad.set_defaults(func=cmd_requirements_add)
+
+    p_fla = sub.add_parser(
+        "feature-ledger-audit",
+        help="V16.2 AST + STL Design Feature Intent, Anti-Deterioration & Anti-Duplication Registry gate (Law 40)",
+    )
+    p_fla.add_argument("--spec-json", required=True, help="Path to feature intent registry JSON")
+    p_fla.add_argument("--ledger-json", default="", help="Optional override path to ARTIFACT_REQUIREMENTS_LEDGER.json")
+    p_fla.add_argument("--markdown-out", default="", help="Optional output path to render human-readable Feature Atlas .md")
+    p_fla.add_argument("--require-stl", action="store_true", help="Require all part stl_path files to exist on disk")
+    p_fla.add_argument("--output", required=True, help="Output JSON report path")
+    p_fla.set_defaults(func=cmd_feature_ledger_audit)
 
     args = p.parse_args()
     args.func(args)

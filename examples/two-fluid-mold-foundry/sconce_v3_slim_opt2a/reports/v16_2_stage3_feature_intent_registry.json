@@ -1,0 +1,525 @@
+{
+  "title": "Option 2A V3 Stage-3 Outdoor Sconce — Complete Design Feature Intent & Anti-Drift Registry",
+  "version": "V16.2",
+  "python_module": "../stage3_v12_8_internals.py",
+  "markdown_atlas_out": "../../../../docs/STAGE3_SCONCE_FEATURE_INTENT_ATLAS.md",
+  "parts": [
+    {
+      "part_id": "08_Batch2_Stage3_White_Reflector_Cartridge_PETG",
+      "cad_function": "cartridge_v12_8",
+      "stl_path": "../../stl_runs/02_wave2_batch2_v12_3_stamped_production/08_Batch2_Stage3_White_Reflector_Cartridge_PETG.stl",
+      "part_summary": "Removable matte-white indirect integrating optical chamber, stained-glass cradle, bilateral T-slot retention chassis, dry DC connector bay, and rear-center sub-floor drainage aqueduct.",
+      "carrier_intermediates": [
+        "raw_outer",
+        "body_solid",
+        "valance_slab",
+        "front_valance_and_mullions",
+        "deadbolt_clevis_all",
+        "cap_lock_stations",
+        "exterior_cap_nut_station",
+        "isolated_drainage"
+      ],
+      "features": [
+        {
+          "feature_id": "F-08-01",
+          "sdf_symbol": "floor_slab",
+          "polarity": "additive_solid",
+          "functional_slot": "structural.insert_floor_seat",
+          "purpose": "Forms the flat Layer-1 print base (Z=17.08 mm) and uniform 0.41 mm anti-cocking clamp seat against the concrete shell floor while pitching inner moisture toward X=0.",
+          "satisfies_requirements": ["REQ-PRT-02", "REQ-FRC-04", "REQ-ENV-01"]
+        },
+        {
+          "feature_id": "F-08-02",
+          "sdf_symbol": "bp",
+          "polarity": "additive_solid",
+          "functional_slot": "structural.rear_dovetail_spine_wall",
+          "purpose": "Rear structural spine wall housing the compound French-cleat receiver and bridging vertical gravity load up into the upper vault saddle.",
+          "satisfies_requirements": ["REQ-FRC-04", "REQ-KIN-02"]
+        },
+        {
+          "feature_id": "F-08-03",
+          "sdf_symbol": "plumb_pads",
+          "polarity": "additive_solid",
+          "functional_slot": "mounting.lower_wall_plumb_pads",
+          "purpose": "Bilateral lower-rear bearing pads (|X|=60..72.5 mm, Y=-0.50 mm) that rest flush against the masonry brownstone so the hung sconce hangs dead-plumb without pitching.",
+          "satisfies_requirements": ["REQ-FRC-04", "REQ-SYS-01"]
+        },
+        {
+          "feature_id": "F-08-04",
+          "sdf_symbol": "scoop_wall",
+          "polarity": "additive_solid",
+          "functional_slot": "optics.curved_cyclorama_reflector",
+          "purpose": "100% X-invariant curved matte-white integrating cyclorama wall behind the stained glass; hides all rear mechanical/wire pockets so zero internal silhouettes show through the windows.",
+          "satisfies_requirements": ["REQ-OPT-02", "REQ-OPT-03"]
+        },
+        {
+          "feature_id": "F-08-05",
+          "sdf_symbol": "cleat_header_beam",
+          "polarity": "additive_solid",
+          "functional_slot": "structural.upper_vault_compression_saddle",
+          "purpose": "49.3 mm-thick upper arch header & 21.3 cm² compression saddle bearing directly under the concrete shell's inner crown so concrete deadweight transfers in pure symmetric compression over the cleat.",
+          "satisfies_requirements": ["REQ-FRC-04", "REQ-SYS-01"]
+        },
+        {
+          "feature_id": "F-08-06",
+          "sdf_symbol": "side_walls_main",
+          "polarity": "additive_solid",
+          "functional_slot": "structural.lateral_chassis_cheeks",
+          "purpose": "Left and right structural side walls stiffening the optical box, housing the top M6 keeper-cap nut stations, and carrying the bilateral T-slot rails.",
+          "satisfies_requirements": ["REQ-FRC-01", "REQ-FST-02"]
+        },
+        {
+          "feature_id": "F-08-07",
+          "sdf_symbol": "guide_rails",
+          "polarity": "additive_solid",
+          "functional_slot": "retention.shell_tslot_guide_rails",
+          "purpose": "45-deg self-supporting bilateral T-slot corbel rails (|X|->80.65 mm) engaging the cast concrete shell's side guide_channels so 08 locks inside the shell on the bench BEFORE bolting.",
+          "satisfies_requirements": ["REQ-PRT-02", "REQ-KIN-03", "REQ-SYS-01"],
+          "stl_bbox_probe": {"mode": "must_exist", "bbox_mm": [[77.2, 81.0], [-28.0, 14.0], [95.0, 108.5]], "min_vertices": 20}
+        },
+        {
+          "feature_id": "F-08-08",
+          "sdf_symbol": "sill_rear",
+          "polarity": "additive_solid",
+          "functional_slot": "glazing.rear_bottom_sill_curb",
+          "purpose": "Rear lower curb supporting the bottom of the stained-glass channel and damming the reflecting chamber floor.",
+          "satisfies_requirements": ["REQ-ENV-01", "REQ-SYS-01"]
+        },
+        {
+          "feature_id": "F-08-09",
+          "sdf_symbol": "sill_front",
+          "polarity": "additive_solid",
+          "functional_slot": "drainage.front_window_sill_dam",
+          "purpose": "Unbroken front bottom dam across X=-73.8..+73.8 mm that blocks internal condensation/rain from flowing forward into the concrete shell's raised Z=25.1 mm window-sill trap.",
+          "satisfies_requirements": ["REQ-ENV-01"]
+        },
+        {
+          "feature_id": "F-08-10",
+          "sdf_symbol": "glass_dry_pads",
+          "polarity": "additive_solid",
+          "functional_slot": "glazing.dry_pane_setting_blocks",
+          "purpose": "6x raised bottom setting pads supporting the 3 stained-glass panes above the cross-sill drainage trough so glass edges never sit in standing water.",
+          "satisfies_requirements": ["REQ-ENV-01", "REQ-SYS-01"]
+        },
+        {
+          "feature_id": "F-08-11",
+          "sdf_symbol": "front_lips",
+          "polarity": "additive_solid",
+          "functional_slot": "glazing.front_pane_retainer_mullions",
+          "purpose": "Front mullion and outer jamb keeper lips registering behind the concrete Gothic mullions to hold the 3 stained-glass panes forward-flush without occluding window daylight.",
+          "satisfies_requirements": ["REQ-KIN-01", "REQ-OPT-01"]
+        },
+        {
+          "feature_id": "F-08-12",
+          "sdf_symbol": "glass_cushion_ribs",
+          "polarity": "additive_solid",
+          "functional_slot": "glazing.rear_pane_backing_ribs",
+          "purpose": "4x narrow vertical rear backing ribs behind the mullion zones that sandwich the 3.0 mm stained-glass panes rattle-free between Y=53.05 and Y=56.85 mm.",
+          "satisfies_requirements": ["REQ-KIN-01", "REQ-OPT-01"]
+        },
+        {
+          "feature_id": "F-08-13",
+          "sdf_symbol": "dc_dry_pedestal",
+          "polarity": "additive_solid",
+          "functional_slot": "electrical.elevated_dry_jack_boss",
+          "purpose": "Raised Z=25.3 mm solid boss at X=+48 mm elevating the DC barrel-jack receptacle +4 mm above the floor and 42+ mm laterally away from the X=0 drainage aqueduct.",
+          "satisfies_requirements": ["REQ-ENV-02", "REQ-ENV-03"]
+        },
+        {
+          "feature_id": "F-08-14",
+          "sdf_symbol": "gothic_bay_cut",
+          "polarity": "subtractive_void",
+          "functional_slot": "optics.front_gothic_window_apertures",
+          "purpose": "3x pointed-arch window cutouts (X=-48, 0, +48 mm) oversized outside the concrete shell's window reveals so 0% of translucent PETG walls-in the stained glass.",
+          "satisfies_requirements": ["REQ-PRT-02", "REQ-OPT-01"]
+        },
+        {
+          "feature_id": "F-08-15",
+          "sdf_symbol": "cleat_rec",
+          "polarity": "subtractive_void",
+          "functional_slot": "mounting.compound_dovetail_receiver_pocket",
+          "purpose": "Rear compound-wedge A-frame dovetail socket with +3.0 mm top ceiling clearance so gravity seating wedges 08 backward (-Y) tight against the brownstone wall.",
+          "satisfies_requirements": ["REQ-PRT-02", "REQ-FST-05", "REQ-KIN-02"]
+        },
+        {
+          "feature_id": "F-08-16",
+          "sdf_symbol": "dock_clevis_v",
+          "polarity": "subtractive_void",
+          "functional_slot": "mounting.clevis_arm_saddle_pocket",
+          "purpose": "45-deg self-supporting V-clevis pocket at X=-48 mm receiving 10's forward deadbolt arm with 0.50 mm preload headroom.",
+          "satisfies_requirements": ["REQ-PRT-02", "REQ-FST-05", "REQ-KIN-02"]
+        },
+        {
+          "feature_id": "F-08-17",
+          "sdf_symbol": "dock_gusset_v",
+          "polarity": "subtractive_void",
+          "functional_slot": "mounting.cleat_root_girder_pocket",
+          "purpose": "45-deg vaulted bridge recess between X=-43.5 and -29.0 mm accommodating 10's reinforced deep-keel screw-arm root girder with 0 overhang.",
+          "satisfies_requirements": ["REQ-PRT-02", "REQ-FRC-02", "REQ-KIN-02"]
+        },
+        {
+          "feature_id": "F-08-18",
+          "sdf_symbol": "rear_nut_pkt",
+          "polarity": "subtractive_void",
+          "functional_slot": "fastener.security_bolt_captive_nut_pocket",
+          "purpose": "10.5 mm hex V-cradle with 0.65 mm retention lip and 3.95 mm solid bearing boss holding the M6 security nut concentric over X=-48, Y=27 mm.",
+          "satisfies_requirements": ["REQ-FRC-04", "REQ-FST-02", "REQ-FST-05"]
+        },
+        {
+          "feature_id": "F-08-19",
+          "sdf_symbol": "rear_thumb_bay",
+          "polarity": "subtractive_void",
+          "functional_slot": "fastener.rear_nut_thumb_access_bay",
+          "purpose": "25.5 mm-wide 45-deg-gabled rear thumb bay allowing effortless one-handed insertion of the M6 hex nut into rear_nut_pkt on the bench.",
+          "satisfies_requirements": ["REQ-PRT-02", "REQ-FST-02"]
+        },
+        {
+          "feature_id": "F-08-20",
+          "sdf_symbol": "bolt_thru_up",
+          "polarity": "subtractive_void",
+          "functional_slot": "fastener.security_bolt_clearance_bore",
+          "purpose": "Vertical Ø6.9 mm clearance bore guiding the M6x35/40 security bolt upward from 10's clevis barrel into 08's captive M6 nut.",
+          "satisfies_requirements": ["REQ-FST-02", "REQ-FST-05"]
+        },
+        {
+          "feature_id": "F-08-21",
+          "sdf_symbol": "bolt_headroom_cone",
+          "polarity": "subtractive_void",
+          "functional_slot": "fastener.security_bolt_tip_headroom",
+          "purpose": "Conical 45-deg bolt-tip headroom vault above Z=51.4 mm so an M6x40 bolt never bottoms out before clamping tight (completely enclosed behind the cyclorama!).",
+          "satisfies_requirements": ["REQ-PRT-02", "REQ-FST-02", "REQ-OPT-03"]
+        },
+        {
+          "feature_id": "F-08-22A",
+          "sdf_symbol": "nut_pkt",
+          "polarity": "subtractive_void",
+          "functional_slot": "fastener.keeper_cap_side_nut_pocket",
+          "purpose": "Bilateral exterior side-entry 10.5 mm captive M6 hex nut garages (with 0.70 mm outer retention lip) at X=±65.5, Y=45.5 mm.",
+          "satisfies_requirements": ["REQ-FST-02"]
+        },
+        {
+          "feature_id": "F-08-22B",
+          "sdf_symbol": "screw_hole",
+          "polarity": "subtractive_void",
+          "functional_slot": "fastener.keeper_cap_m6_shank_bore",
+          "purpose": "Ø6.9 mm vertical shank bores guiding 09's two M6x16 clamping screws down into 08's side-entry captive hex nuts.",
+          "satisfies_requirements": ["REQ-FST-01", "REQ-FST-02"]
+        },
+        {
+          "feature_id": "F-08-22C",
+          "sdf_symbol": "screw_tip_cone",
+          "polarity": "subtractive_void",
+          "functional_slot": "fastener.keeper_cap_screw_tip_overtravel",
+          "purpose": "45-deg self-supporting conical tip relief below Z=103.6 mm so M6x16 or M6x20 cap screws never bottom out before clamping 09 tight.",
+          "satisfies_requirements": ["REQ-PRT-02", "REQ-FST-02"]
+        },
+        {
+          "feature_id": "F-08-22D",
+          "sdf_symbol": "align_cb",
+          "polarity": "subtractive_void",
+          "functional_slot": "fastener.keeper_cap_alignment_socket",
+          "purpose": "Ø9.9 mm x 2.4 mm top counterbores receiving 09's tapered frustum align_bosses to register X/Y shear before screws thread in.",
+          "satisfies_requirements": ["REQ-KIN-01", "REQ-KIN-02"]
+        },
+        {
+          "feature_id": "F-08-23",
+          "sdf_symbol": "rail_spring_slots",
+          "polarity": "subtractive_void",
+          "functional_slot": "retention.tslot_rail_compliance_slots",
+          "purpose": "Internal air-relief flex slots behind the bilateral T-slot guide rails turning the outer rail cheeks into 1.85%-strain compliant PETG C-springs for snug pre-bolt friction.",
+          "satisfies_requirements": ["REQ-MAT-01", "REQ-KIN-03"]
+        },
+        {
+          "feature_id": "F-08-24",
+          "sdf_symbol": "cross_sill_collector",
+          "polarity": "subtractive_void",
+          "functional_slot": "drainage.sill_inward_collector_gutter",
+          "purpose": "Pitched transverse gutter beneath the stained-glass setting blocks that gathers window-edge rainwater inward from ±62.5 mm to dead-center X=0.",
+          "satisfies_requirements": ["REQ-ENV-01"]
+        },
+        {
+          "feature_id": "F-08-25",
+          "sdf_symbol": "aqueduct_intake",
+          "polarity": "subtractive_void",
+          "functional_slot": "drainage.below_window_aqueduct_intake",
+          "purpose": "Hidden below-sill intake throat at X=0 (Z<=24.8 mm, unseen through windows) merging water from both the inner reflecting chamber and glass sill into the sub-floor aqueduct.",
+          "satisfies_requirements": ["REQ-ENV-01", "REQ-OPT-03"]
+        },
+        {
+          "feature_id": "F-08-26",
+          "sdf_symbol": "central_subfloor_aqueduct",
+          "polarity": "subtractive_void",
+          "functional_slot": "drainage.subfloor_rear_exit_conduit",
+          "purpose": "45-deg Gothic-vaulted sub-floor tunnel along X=0 (Y=+56.6 -> -2.0 mm) riding the concrete shell's 17.0->15.5 mm backward floor slope out the back, 48 mm clear of bolt & DC ports.",
+          "satisfies_requirements": ["REQ-PRT-02", "REQ-ENV-01", "REQ-ENV-02"]
+        },
+        {
+          "feature_id": "F-08-27",
+          "sdf_symbol": "rear_downspout_chimney",
+          "polarity": "subtractive_void",
+          "functional_slot": "drainage.rear_wall_discharge_chimney",
+          "purpose": "Open 18 x 2.8 mm rear discharge relief at X=0, Y=0..2.3 mm allowing aqueduct water to exit freely down the wall/shell weep notch without capillary trapping.",
+          "satisfies_requirements": ["REQ-ENV-01"]
+        },
+        {
+          "feature_id": "F-08-28",
+          "sdf_symbol": "dc_bay",
+          "polarity": "subtractive_void",
+          "functional_slot": "electrical.dc_jack_nut_wrench_vault",
+          "purpose": "30 mm-wide 45-deg-gabled interior clearance bay above the dry pedestal giving finger/spanner room around the panel-mount DC barrel jack nut and solder lugs.",
+          "satisfies_requirements": ["REQ-PRT-02", "REQ-ENV-03"]
+        },
+        {
+          "feature_id": "F-08-29",
+          "sdf_symbol": "dc_rear_entry",
+          "polarity": "subtractive_void",
+          "functional_slot": "electrical.dc_jack_rear_slide_corridor",
+          "purpose": "20 mm-wide open rear pass-through allowing a pre-wired DC barrel jack + cable harness to slide straight forward from the back on the workbench.",
+          "satisfies_requirements": ["REQ-ENV-03", "REQ-KIN-01"]
+        },
+        {
+          "feature_id": "F-08-30",
+          "sdf_symbol": "dc_ufork_slot",
+          "polarity": "subtractive_void",
+          "functional_slot": "electrical.dc_jack_ufork_collar_mount",
+          "purpose": "Open-rear U-fork slot + recessed underside flange pocket at X=+48, Y=27 mm so the DC jack nut can be pre-tightened in open air and slid horizontally into positive Z capture.",
+          "satisfies_requirements": ["REQ-ENV-03", "REQ-KIN-01"]
+        },
+        {
+          "feature_id": "F-08-31",
+          "sdf_symbol": "wire_ch_vert",
+          "polarity": "subtractive_void",
+          "functional_slot": "electrical.rear_vertical_wire_chase",
+          "purpose": "12 x 10.5 mm 45-deg-roofed vertical cable chase up the dry rear face of 08 (X=+52 mm), completely hidden behind the cyclorama wall.",
+          "satisfies_requirements": ["REQ-PRT-02", "REQ-ENV-03", "REQ-OPT-03"]
+        },
+        {
+          "feature_id": "F-08-32",
+          "sdf_symbol": "wire_top_slot",
+          "polarity": "subtractive_void",
+          "functional_slot": "electrical.upper_cob_wire_pass_through",
+          "purpose": "11 mm-wide top horizontal pass-through channel routing the 2-conductor LED lead forward from wire_ch_vert to 09's COB strip without pinching under the lid.",
+          "satisfies_requirements": ["REQ-ENV-03", "REQ-SYS-01"]
+        },
+        {
+          "feature_id": "F-08-33",
+          "sdf_symbol": "d_id_08",
+          "polarity": "subtractive_void",
+          "functional_slot": "identification.part_08_cartouche",
+          "purpose": "Zero-island 45-deg V-chisel ID cartouche (`✦•• 08 ^`) on the dry +X exterior wall identifying Sconce family, Part 08, PETG (`••`), and upright orientation.",
+          "satisfies_requirements": ["REQ-MAT-02", "REQ-PRT-06"]
+        }
+      ]
+    },
+    {
+      "part_id": "09_Batch2_Stage3_Glass_Keeper_Cap_PETG",
+      "cad_function": "keeper_cap_v12_8",
+      "stl_path": "../../stl_runs/02_wave2_batch2_v12_3_stamped_production/09_Batch2_Stage3_Glass_Keeper_Cap_PETG.stl",
+      "part_summary": "Top vault-sealing stained-glass keeper lid and downward-and-backward (27.5-deg down, 62.5-deg back) indirect COB LED emitter mount, printed upside-down on Z_top=125 mm with 0.00 cm² overhang.",
+      "carrier_intermediates": ["solid_09"],
+      "features": [
+        {
+          "feature_id": "F-09-01",
+          "sdf_symbol": "lid_plate",
+          "polarity": "additive_solid",
+          "functional_slot": "enclosure.top_chamber_ceiling_plate",
+          "purpose": "3.85 mm-thick flat-top ceiling lid sealing the top of the optical integrating chamber and providing the 30+ cm² Layer-1 bed face when printed upside-down.",
+          "satisfies_requirements": ["REQ-PRT-02", "REQ-OPT-02"]
+        },
+        {
+          "feature_id": "F-09-02",
+          "sdf_symbol": "cob_wedge",
+          "polarity": "additive_solid",
+          "functional_slot": "optics.downward_cob_emitter_wedge",
+          "purpose": "Monolithic angled emitter prism on the underside of 09 aiming the COB LED strip 27.5-deg DOWN and 62.5-deg BACK into 08's curved white cyclorama (3.8% direct glare, 0 overhang upside-down).",
+          "satisfies_requirements": ["REQ-PRT-02", "REQ-OPT-02"]
+        },
+        {
+          "feature_id": "F-09-03",
+          "sdf_symbol": "front_crown",
+          "polarity": "additive_solid",
+          "functional_slot": "glazing.top_pane_keeper_clamp_bar",
+          "purpose": "Upper front clamping crown spanning X=-73.4..+73.4 mm over the stained-glass channel so tightening 09 locks all 3 glass panes vertically against 08's dry pads.",
+          "satisfies_requirements": ["REQ-KIN-01", "REQ-KIN-04"]
+        },
+        {
+          "feature_id": "F-09-04",
+          "sdf_symbol": "front_skirt",
+          "polarity": "additive_solid",
+          "functional_slot": "optics.upper_window_light_baffle_lip",
+          "purpose": "Downward front valance lip (Z=109.75..112.4 mm, above Z=103.5 window crown) trapping top-edge glass light bleed and capturing the upper front face of the glass panes.",
+          "satisfies_requirements": ["REQ-OPT-01", "REQ-OPT-02"]
+        },
+        {
+          "feature_id": "F-09-05",
+          "sdf_symbol": "align_bosses",
+          "polarity": "additive_solid",
+          "functional_slot": "fastener.cap_frustum_alignment_pins",
+          "purpose": "2x inward-tapered conical frustum pins (r=4.50->3.90 mm, zero mushroom undercut!) at X=±65.5 mm self-piloting 09 into 08's top counterbores.",
+          "satisfies_requirements": ["REQ-PRT-02", "REQ-KIN-01", "REQ-KIN-02"]
+        },
+        {
+          "feature_id": "F-09-06",
+          "sdf_symbol": "cob_recess",
+          "polarity": "subtractive_void",
+          "functional_slot": "optics.cob_strip_adhesive_trough",
+          "purpose": "Shallow registration channel along cob_wedge's angled face that indexes peel-and-stick 8-10 mm COB LED tape straight and flush without blocking its 180-deg emission cone.",
+          "satisfies_requirements": ["REQ-OPT-02"]
+        },
+        {
+          "feature_id": "F-09-07",
+          "sdf_symbol": "wire_relief_09",
+          "polarity": "subtractive_void",
+          "functional_slot": "electrical.cob_lead_relief_pocket",
+          "purpose": "45-deg-beveled wire relief notch at X=+47..+57.8 mm mating directly with 08's wire_top_slot so the COB solder tail exits stress-free.",
+          "satisfies_requirements": ["REQ-ENV-03", "REQ-SYS-01"]
+        },
+        {
+          "feature_id": "F-09-08",
+          "sdf_symbol": "screw_bores_09",
+          "polarity": "subtractive_void",
+          "functional_slot": "fastener.keeper_cap_screw_bores",
+          "purpose": "2x Ø6.7 mm through-bores at X=±65.5, Y=45.5 mm for the two M6x16 button-head screws + washers clamping 09 onto 08.",
+          "satisfies_requirements": ["REQ-FST-01", "REQ-KIN-04"]
+        },
+        {
+          "feature_id": "F-09-09",
+          "sdf_symbol": "d_id_09",
+          "polarity": "subtractive_void",
+          "functional_slot": "identification.part_09_cartouche",
+          "purpose": "Zero-island 45-deg V-chisel ID cartouche (`✦•• 09 ^`) on 09's dry underside rear deck.",
+          "satisfies_requirements": ["REQ-MAT-02", "REQ-PRT-06"]
+        }
+      ]
+    },
+    {
+      "part_id": "10_Batch2_Stage3_Wall_French_Cleat_PETG",
+      "cad_function": "french_cleat_v12_8",
+      "stl_path": "../../stl_runs/02_wave2_batch2_v12_3_stamped_production/10_Batch2_Stage3_Wall_French_Cleat_PETG.stl",
+      "part_summary": "Masonry-mounted compound-wedge A-frame French cleat with V16.1 deep-keel reinforced clevis deadbolt arm (SF=3.11), printed back-flat on Y=-0.50 mm so continuous XY perimeters wrap anchors and bolt boss.",
+      "carrier_intermediates": ["body"],
+      "features": [
+        {
+          "feature_id": "F-10-01",
+          "sdf_symbol": "d_plate",
+          "polarity": "additive_solid",
+          "functional_slot": "mounting.compound_dovetail_wall_plate",
+          "purpose": "72 x 71 mm compound-tapered A-frame dovetail plate bolted to the brownstone wall; carries 100% of sconce gravity deadweight (SF=8.38) while camming the sconce -Y tight against masonry.",
+          "satisfies_requirements": ["REQ-FRC-02", "REQ-FRC-03", "REQ-FST-05"]
+        },
+        {
+          "feature_id": "F-10-02",
+          "sdf_symbol": "tongue_core",
+          "polarity": "additive_solid",
+          "functional_slot": "fastener.clevis_deadbolt_shear_arm",
+          "purpose": "12.2 mm-thick forward-projecting V-clevis deadbolt arm at X=-48, Y=-0.5..+34.25 mm; receives the bottom M6x35/40 bolt to pin Concrete Shell + 10 Cleat + 08 Cartridge in solid steel shear.",
+          "satisfies_requirements": ["REQ-FRC-02", "REQ-FST-05", "REQ-KIN-02"],
+          "stl_bbox_probe": {"mode": "must_exist", "bbox_mm": [[-47.0, -32.5], [22.0, 35.6], [18.0, 34.9]], "min_vertices": 40}
+        },
+        {
+          "feature_id": "F-10-03",
+          "sdf_symbol": "tongue_gusset",
+          "polarity": "additive_solid",
+          "functional_slot": "structural.deep_keel_arm_root_girder",
+          "purpose": "V16.1 monolithic deep-keel root girder (Z=25.6..35.6+ mm, 10.6 x 7.4 mm = 74.8 mm²) eliminating the former 4.0 mm V-notch valley and boosting root bending 6.1x & torsion 4.4x (SF=3.11).",
+          "satisfies_requirements": ["REQ-FRC-01", "REQ-FRC-02", "REQ-FRC-03", "REQ-SYS-02"],
+          "stl_bbox_probe": {"mode": "must_exist", "bbox_mm": [[-36.5, -26.0], [23.0, 35.6], [0.0, 7.6]], "min_vertices": 20}
+        },
+        {
+          "feature_id": "F-10-04",
+          "sdf_symbol": "xy_root_fillet",
+          "polarity": "additive_solid",
+          "functional_slot": "structural.arm_to_girder_xy_fillet",
+          "purpose": "45-deg horizontal XY corner fillet at (X=-41.08, Y=+6.92 mm) smoothing the in-plane perimeter transition from tongue_gusset into tongue_core to eliminate re-entrant corner stress concentration.",
+          "satisfies_requirements": ["REQ-FRC-02", "REQ-FRC-03"]
+        },
+        {
+          "feature_id": "F-10-05",
+          "sdf_symbol": "deadbolt_thru",
+          "polarity": "subtractive_void",
+          "functional_slot": "fastener.clevis_teardrop_bolt_barrel",
+          "purpose": "Ø6.84 mm vertical security-bolt shear barrel with +Y teardrop crown so the horizontal hole inrx=90-deg print orientation prints cleanly with zero sagged top fibers.",
+          "satisfies_requirements": ["REQ-PRT-02", "REQ-FST-05"]
+        },
+        {
+          "feature_id": "F-10-06",
+          "sdf_symbol": "entry_cone",
+          "polarity": "subtractive_void",
+          "functional_slot": "fastener.bottom_bolt_lead_in_cone",
+          "purpose": "Ø10.0 -> Ø6.84 mm conical bottom lead-in funnel at Z=26.8..29.1 mm self-piloting the blind upward M6 security bolt into deadbolt_thru.",
+          "satisfies_requirements": ["REQ-KIN-02", "REQ-FST-05"]
+        },
+        {
+          "feature_id": "F-10-07",
+          "sdf_symbol": "masonry_slot",
+          "polarity": "subtractive_void",
+          "functional_slot": "mounting.slotted_masonry_anchor_holes",
+          "purpose": "2x horizontal leveling slots (±2.5 mm X-adjustability + flush front countersink) at X=±13.0, Z=65.0 mm for Tapcon/sleeve brownstone anchors.",
+          "satisfies_requirements": ["REQ-FST-01", "REQ-FST-04"]
+        },
+        {
+          "feature_id": "F-10-08",
+          "sdf_symbol": "center_drain_arch",
+          "polarity": "subtractive_void",
+          "functional_slot": "drainage.cleat_rear_aqueduct_arch",
+          "purpose": "45-deg Gothic bottom arch cutout keeping X in [-10.5, +10.5 mm] 100% open up to Z=31.82 mm so 10's deepened keel never obstructs 08's X=0 Rear Downspout Chimney.",
+          "satisfies_requirements": ["REQ-ENV-01", "REQ-SYS-01"],
+          "stl_bbox_probe": {"mode": "must_be_empty", "bbox_mm": [[3.0, 14.0], [31.2, 35.4], [0.5, 6.5]], "max_vertices": 0}
+        },
+        {
+          "feature_id": "F-10-09",
+          "sdf_symbol": "v_sight",
+          "polarity": "subtractive_void",
+          "functional_slot": "mounting.centerline_sight_notch",
+          "purpose": "Bottom-center X=0 V-sighting notch for aligning the cleat dead-on a vertical plumb/mortar chalk line before tightening masonry screws.",
+          "satisfies_requirements": ["REQ-KIN-02"]
+        },
+        {
+          "feature_id": "F-10-10",
+          "sdf_symbol": "d_id",
+          "polarity": "subtractive_void",
+          "functional_slot": "identification.part_10_cartouche",
+          "purpose": "Zero-island 45-deg V-chisel ID cartouche (`✦•• 10 ^`) on the front wall-away face with `^` pointing UP on the brownstone wall so 10 can never be mounted upside-down.",
+          "satisfies_requirements": ["REQ-MAT-02", "REQ-PRT-06"]
+        }
+      ]
+    }
+  ],
+  "retired_features": [
+    {
+      "retired_id": "RET-08-01",
+      "part_id": "08_Batch2_Stage3_White_Reflector_Cartridge_PETG",
+      "forbidden_symbol": "top_snap_prongs",
+      "retirement_reason": "Two horizontal prongs sticking out from the top vertical face required mid-air slicer supports and failed in printing.",
+      "replaced_by_feature_id": "F-08-07"
+    },
+    {
+      "retired_id": "RET-08-02",
+      "part_id": "08_Batch2_Stage3_White_Reflector_Cartridge_PETG",
+      "forbidden_symbol": "side_light_pockets",
+      "retirement_reason": "Vestigial mid-height left/right rear pockets served no active fastener role and thinned the rear cyclorama backing.",
+      "replaced_by_feature_id": "F-08-04"
+    },
+    {
+      "retired_id": "RET-08-03",
+      "part_id": "08_Batch2_Stage3_White_Reflector_Cartridge_PETG",
+      "forbidden_symbol": "set_bolt_inner_tunnel",
+      "retirement_reason": "Vestigial channel connecting the X=-48 set-bolt pocket into the inner reflecting chamber allowed moisture/light bleed and marred cyclorama uniformity.",
+      "replaced_by_feature_id": "F-08-04"
+    },
+    {
+      "retired_id": "RET-08-04",
+      "part_id": "08_Batch2_Stage3_White_Reflector_Cartridge_PETG",
+      "forbidden_symbol": "front_sill_weep_slots",
+      "retirement_reason": "Forward drainage weeps dumped water onto the concrete shell's raised Z=25.1 mm front window sills, creating a trapped water pool inside the concrete shell.",
+      "replaced_by_feature_id": "F-08-26"
+    },
+    {
+      "retired_id": "RET-08-05",
+      "part_id": "08_Batch2_Stage3_White_Reflector_Cartridge_PETG",
+      "forbidden_symbol": "valance_cob_corbel",
+      "retirement_reason": "Mounting COB tape on an upright-printable 45-deg front corbel aimed light either straight out the glass (~80% glare) or upward at the lid instead of down into the chamber.",
+      "replaced_by_feature_id": "F-09-02"
+    }
+  ]
+}

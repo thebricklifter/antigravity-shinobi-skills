@@ -65,6 +65,9 @@
     "system-integration-audit": {
       "args": ["--spec-json", "v16_1_stage3_system_integration_spec.json"]
     },
+    "feature-ledger-audit": {
+      "args": ["--spec-json", "v16_2_stage3_feature_intent_registry.json", "--require-stl"]
+    },
     "visual-and-receipt-gate": {
       "proof_png": "/Users/hayden/.gemini/antigravity/brain/c6424677-7656-4525-9f50-742af711b4ad/stage3_v16_1_reinforced_cleat_and_system_check.png"
     }
