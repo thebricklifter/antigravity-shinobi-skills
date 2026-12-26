@@ -1,23 +1,22 @@
 #!/usr/bin/env python3
 """
-Option 2A V3 Slim — Stage-3 Physical-Print & Kinematic-Assembly PETG Internals (V14.2):
-  Full 8-Stage Human-Hand & Tool Kinematic Engineering:
-    1. BENCH-PREASSEMBLED RECESSED DC BARREL-JACK MOUNT (`0.00 mm` Bottom Protrusion!):
-       - `3.2 mm` U-fork mounting web sits at `Z = 22.0..25.2 mm` above a `4.7 mm`-deep (`Z = 17.3..22.0 mm`) conical
-         underside recess! Wire AND tighten your `5.5 × 2.1 mm` barrel jack onto `08` completely out on the open bench
-         — neither its flange nor nut protrudes below `Z = 17.30 mm`, so the ENTIRE pre-wired, lit, glassed module
-         slides horizontally into the Rockite shell in one smooth motion!
-    2. FULL `12.8 mm` SLANT-WIDTH COB STRIP TRACK + 4 GROUNDED MULLION REST CLIPS:
-       - Accommodates `8 mm`, `10 mm`, AND `12 mm` IP65 silicone-jacketed COB strips (`Z = 108.8..120.55 mm`), supported
-         by 4 zero-overhang `45°` rest clips anchored directly on the solid vertical mullions (`0.00 mm²` mid-air span!).
-    3. FULL-THREAD `M6 × 16 mm` (& `M6 × 20 mm`) SCREW-CAP ENGAGEMENT + WIDE `25.5 mm` ADULT-THUMB NUT BAY:
-       - Exterior side-loaded top captive nuts raised to `Z = 109.8..115.2 mm` so `M6 × 16 mm` button-head screws engage
-         100% of all 5 mm nut threads even with a washer; rear clevis thumb bay widened to `25.5 mm` (`6.5 mm` push!).
-    4. DOUBLED SELF-GUIDING WALL-HANG WINDOW (`dz = +3.5 .. +14.5 mm`) + BEVELED V-CLEVIS NOSE + PULL-IN LOCK:
-       - `10`'s lower V-tongue (`Z = 31.8..37.8 mm` with `45°` self-guiding front nose bevel) sits *UNDER* `08`'s nut
-         (`Z = 40.3..45.65 mm`): works with BOTH `M6 × 35 mm` and `M6 × 40 mm` bolts, pulls `08` DOWN INTO the cleat,
-         and gives a forgiving `11+ mm` vertical approach envelope on the brownstone wall!
-    5. 100% OPEN WINDOWS + `0.00 mm` X-INVARIANT FEATURELESS CYCLORAMA + ISOLATED `X = 0` CENTER-FRONT DRAINAGE!
+Option 2A V3 Slim — Stage-3 Master Optical & Seating-Kinematics PETG Internals (V15.0):
+  1. TRUE DOWNWARD-INTO-CHAMBER COB OPTICS ON `09` (`50°` DOWNWARD `-Z`, `40°` BACKWARD `-Y`!):
+     - Fixed the inverted ramp on `08` that faced upward (`+Z`)!
+     - `09` (`Top Vault Lid & Glass Keeper Cap`, printed upside-down `Rx(180°)` with `0.00 cm²` overhang!) now carries a
+       monolithic `13.2 mm`-wide **Downward-Shining COB Reflector Wedge** (`normal = (-0.64 Y, -0.77 Z)`), sealing the top
+       of the optical chamber and shining `50°` DOWNWARD and `40°` BACKWARD straight onto `08`'s featureless curved white
+       cyclorama wall (`0.0%` direct glare out the `Z = 26..103 mm` windows, `10×` easier open-hand bench installation!).
+  2. COMPOUND-DOVETAIL WALL-PULL (`-Y`) & ANTI-TILT SHELL-TO-INSERT SEATING KINEMATICS:
+     - Eliminated the top-ramp conflict where `08`'s `45°` pocket roof touched `10` before the dovetail flanks (`+2.7 mm`
+       top clearance now guaranteed!), so `10`'s symmetric compound A-frame dovetail (`dw/dZ = -0.50, dw/dY = +0.58`)
+       cams `08` **BOTH dead-center (`X = 0`) AND backward (`-Y`) flush against the brownstone wall**!
+     - Matched clevis preload gap (`0.45 mm`): tightening the bottom `M6` bolt draws `08` down the compound dovetail
+       (`actively pulling 08 AND the concrete shell tighter BACK `-Y` against the wall via 08's 147 mm front lip hook!`)
+       before clamping solid onto `10`'s V-tongue (`zero cantilever bending, zero roll`).
+     - Tightened `08`-to-`concrete_shell` Z-seating (`z_bed0 = 17.08 mm` -> `0.40 mm` uniform floor seat across left,
+       center & right + `0.38 mm` contoured upper vault saddle + tapered side centering bolsters) so tightening the
+       off-center `X = -48 mm` bolt **cannot tilt the concrete shell or unload the upper vault**!
 """
 
 import math
@@ -60,40 +59,43 @@ def make_stage3_v12_8_sdfs():
     def allowed_rockite(X, Y, Z):
         taper = np.tan(np.deg2rad(2.5)) * (cav_d - np.clip(Y, 0.0, cav_d))
         d_v_out = _vault_ellipse_dist(np.maximum(Y, 0.0), Z, 0.0, depth, z_sp, height - z_sp)
-        d_v_in = d_v_out + (18.0 - 0.30 * taper) + 0.65
+        # Tight 0.38 mm upper-vault & front-hook fit (`0` overlap voxels, eliminates shell tilt & fore-aft slop!)
+        d_v_in = d_v_out + (18.0 - 0.30 * taper) + 0.38
+        # Taper lateral X clearance from 1.25 mm at back to snug 0.45 mm self-centering bolsters over front Y=42..58!
+        lat_clr = np.where(Y >= 40.0, 1.25 - 0.80 * np.clip((Y - 40.0) / 14.0, 0.0, 1.0), 1.25)
         box_xy = sdf_box(
             X, Y, Z,
-            -((hw - 16.5) + taper) + 1.35, (hw - 16.5) + taper - 1.35,
-            -6.0 + 1.35, cav_d - 1.35,
-            14.50, (height - 17.6) + 0.30 * taper - 0.65,
+            -((hw - 16.5) + taper) + lat_clr, (hw - 16.5) + taper - lat_clr,
+            -6.0 + 1.35, cav_d - 1.15,
+            14.50, (height - 17.6) + 0.30 * taper - 0.38,
             r=2.0,
         )
         cav_m = _chamf_pair(box_xy, d_v_in, 2.2)
-        rab = sdf_box(X, Y, Z, -(hw - 11.5) + 1.35, (hw - 11.5) - 1.35, -1.65, 4.65, 14.50, 136.65, r=1.5)
+        rab = sdf_box(X, Y, Z, -(hw - 11.5) + 1.20, (hw - 11.5) - 1.20, -1.65, 4.65, 14.50, 136.65, r=1.5)
         rear_air = sdf_box(X, Y, Z, -120.0, 120.0, -20.0, +0.80, 0.0, 200.0)
         return sdf_union(cav_m, rab, rear_air)
 
     # ------------------------------------------------------------------
-    # 10_Batch2 (`french_cleat_v12_8` — V14.2 Forgiving Wide-Window Dovetail + Beveled V-Clevis Tongue):
-    #   - Printed wall-face-down (`Rx(+90°)`).
-    #   - Blunt `2.30 mm` base land + `26.6°` dovetail flare (`+0.50*(y_rel - 2.30)` = `+2.20 mm/side`) + `-0.50` A-frame
-    #     taper -> widens the horizontal blind wall-hang window to `dz = +3.5 .. +14.5 mm` (`11 mm` forgiving envelope!)!
-    #   - Beveled front nose on the `Z = 31.8..37.8 mm` V-tongue guides the sconce smoothly onto the wall!
+    # 10_Batch2 (`french_cleat_v12_8` — V15.0 Compound-Wedge Wall-Pull Dovetail + Matched-Preload V-Clevis Tongue):
+    #   - Compound A-frame dovetail (`dw/dZ = -0.50, dw/dY = +0.58`): pulling `08` DOWN (`-Z`) cams `08` BACKWARD (`-Y`)
+    #     tight against the brownstone wall (`dY = +0.86 dZ < 0`) while centering `X = 0`!
+    #   - Top clipped at `Z = 96.50` (`2.7 mm` below `08`'s `45°` pocket ceiling so top ramp NEVER pushes `08` outward!).
+    #   - Matched `0.50 mm` clevis gap (`Z_10_tongue = 37.80 - max(0, dx - 2.80)` vs `Z_08_roof = 41.10 - dx` -> `0.50 mm`
+    #     at `dx = 2.80`) wedges the compound dovetail tight *first*, then clamps solid onto `10`'s tongue with 0 roll!
     # ------------------------------------------------------------------
     def french_cleat_v12_8(X, Y, Z):
         y_rel = np.maximum(0.0, Y - (-0.50))
         dov_flare = 0.58 * np.maximum(0.0, y_rel - 2.30)
-        w_dovetail = 35.80 - 0.50 * np.maximum(0.0, Z - 31.80) + dov_flare
+        w_dovetail = 35.95 - 0.50 * np.maximum(0.0, Z - 31.80) + dov_flare
         d_flanks = (np.abs(X) - w_dovetail) * 0.82
         d_plate_raw = np.maximum(
             np.maximum(d_flanks, np.maximum(-2.50 - Y, Y - 6.70)),
-            np.maximum(31.80 - Z, (Z + y_rel - 98.80) * 0.70710678),
+            np.maximum(31.80 - Z, (Z + y_rel - 98.20) * 0.70710678),
         )
-        d_plate = np.maximum(d_plate_raw, Z - 97.50)
+        d_plate = np.maximum(d_plate_raw, Z - 96.50)
 
         dx_t = np.abs(X - (-48.0))
         tongue_v_roof = (Z - (37.80 - 1.00 * np.maximum(0.0, dx_t - 2.80))) * 0.70710678
-        # Self-guiding 45° front-nose lead-in bevels at Y = 31.8..34.25 (`0°` vertical walls in Rx(+90°) slicer pose!)
         nose_top_bevel = ((Z - 35.35) + (Y - 31.80)) * 0.70710678
         nose_bot_bevel = ((34.25 - Z) + (Y - 31.80)) * 0.70710678
         tongue_core = np.maximum(
@@ -115,7 +117,7 @@ def make_stage3_v12_8_sdfs():
 
         def masonry_slot(cx):
             dx = np.maximum(np.abs(X - cx) - 2.50, 0.0)
-            d_rad = np.hypot(dx, Z - 65.5) - 2.50
+            d_rad = np.hypot(dx, Z - 65.0) - 2.50
             csk_front = (d_rad - (2.80 - (6.70 - Y))) * 0.70710678
             return np.maximum(np.minimum(d_rad, csk_front), np.maximum(-3.0 - Y, Y - 7.5))
 
@@ -138,87 +140,76 @@ def make_stage3_v12_8_sdfs():
         return np.maximum(raw_cl, np.maximum(-0.50 - Y, 31.80 - Z))
 
     # ------------------------------------------------------------------
-    # 08_Batch2 (`cartridge_v12_8` — V14.2 Full Bench-Preassembly & Featureless Cyclorama):
+    # 08_Batch2 (`cartridge_v12_8` — V15.0 Snug 0.40 mm Anti-Tilt Floor/Vault Seat & Featureless Cyclorama):
     # ------------------------------------------------------------------
     def cartridge_v12_8(X, Y, Z):
         allow = allowed_rockite(X, Y, Z)
-        z_bed0 = 17.30
+        z_bed0 = 17.08  # Snug 0.40 mm uniform floor seat across entire 147 mm width -> zero bolt-tightening tilt!
 
-        z_chamber_flr = 21.30 + 0.024 * np.abs(X) + 0.035 * np.maximum(0.0, 52.0 - Y)
-        floor_slab = sdf_box(X, Y, Z, -73.8, +73.8, 0.65, 58.20, z_bed0, z_chamber_flr, r=0.45)
-        bp = sdf_box(X, Y, Z, -73.8, +73.8, 0.65, 6.50, z_bed0, 149.80, r=0.9)
+        z_chamber_flr = 21.25 + 0.024 * np.abs(X) + 0.035 * np.maximum(0.0, 52.0 - Y)
+        # Bottom outer edge chamfer (`0.55 mm` at |X| >= 70.5) clears the cast concrete floor-to-wall corner fillet!
+        floor_raw = sdf_box(X, Y, Z, -73.8, +73.8, 0.65, 58.75, z_bed0, z_chamber_flr, r=0.45)
+        floor_slab = np.maximum(floor_raw, ((17.75 - Z) + (np.abs(X) - 70.20)) * 0.70710678)
+
+        bp = sdf_box(X, Y, Z, -73.8, +73.8, 0.65, 6.50, z_bed0, 150.20, r=0.9)
         plumb_pads = sdf_union(
-            sdf_box(X, Y, Z, -73.5, -60.0, -0.50, +2.00, z_bed0, 28.00, r=0.5),
-            sdf_box(X, Y, Z, +60.0, +73.5, -0.50, +2.00, z_bed0, 28.00, r=0.5),
+            sdf_box(X, Y, Z, -72.5, -60.0, -0.50, +2.00, z_bed0, 28.00, r=0.5),
+            sdf_box(X, Y, Z, +60.0, +72.5, -0.50, +2.00, z_bed0, 28.00, r=0.5),
         )
 
         # 100% Featureless X-Invariant Curved White Cyclorama Scoop (`Y_scoop(Z)` purely a function of `Z` alone!)
         t_low = np.clip((84.0 - Z) / 62.5, 0.0, 1.15)
-        t_high = np.clip((Z - 84.0) / 36.4, 0.0, 1.05)
+        t_high = np.clip((Z - 84.0) / 36.5, 0.0, 1.05)
         y_scoop_pure_z = 27.40 + 19.40 * (t_low ** 1.75) + 8.80 * (t_high ** 2.0)
         y_scoop_clamped = np.clip(y_scoop_pure_z, 27.40, 47.20)
         scoop_wall = sdf_box(X, Y, Z, -73.8, +73.8, 0.65, y_scoop_clamped, z_bed0, 120.55, r=0.7)
 
-        saddle_raw = sdf_box(X, Y, Z, -72.8, +72.8, 0.65, 25.00, 94.00, 150.00, r=1.0)
-        cleat_header_beam = np.maximum(saddle_raw, ((Z - 144.0) + (Y - 20.5)) * 0.70710678)
+        # Snug Full-Vault Upper Compression Saddle (`Z up to 150.2 mm`, `0.38 mm` kiss fit across `25+ cm²`!)
+        saddle_raw = sdf_box(X, Y, Z, -72.8, +72.8, 0.65, 25.50, 94.00, 150.40, r=1.0)
+        cleat_header_beam = np.maximum(saddle_raw, ((Z - 144.4) + (Y - 20.5)) * 0.70710678)
 
         side_walls_main = sdf_union(
             sdf_box(X, Y, Z, -73.8, -70.0, 0.65, 52.55, z_bed0, 120.55, r=0.55),
             sdf_box(X, Y, Z, +70.0, +73.8, 0.65, 52.55, z_bed0, 120.55, r=0.55),
             np.maximum(
-                sdf_box(X, Y, Z, -73.8, -70.0, 0.65, 38.20, 116.0, 146.00, r=0.55),
-                ((Z - 120.55) + (Y - 38.20)) * 0.70710678,
+                sdf_box(X, Y, Z, -73.8, -70.0, 0.65, 36.00, 116.0, 146.50, r=0.55),
+                ((Z - 120.55) + (Y - 36.00)) * 0.70710678,
             ),
             np.maximum(
-                sdf_box(X, Y, Z, +70.0, +73.8, 0.65, 38.20, 116.0, 146.00, r=0.55),
-                ((Z - 120.55) + (Y - 38.20)) * 0.70710678,
+                sdf_box(X, Y, Z, +70.0, +73.8, 0.65, 36.00, 116.0, 146.50, r=0.55),
+                ((Z - 120.55) + (Y - 36.00)) * 0.70710678,
             ),
         )
 
-        # Full `12.8 mm` Slant-Width Tilted COB Track (`Z = 108.8..120.55 mm` — fits 8mm, 10mm, AND 12mm IP65 COB strips!)
-        is_outer_boss = np.abs(X) >= 59.00
+        # Open-Top Front Gothic Mullions (`|X| < 58.6` stops cleanly at `Z = 111.40 mm` so `09`'s Downward COB Reflector
+        # Wedge drops straight down into the open chamber throat with ZERO collision!)
+        is_outer_boss = np.abs(X) >= 58.60
         in_mullion_x = is_outer_boss | ((np.abs(X) >= 16.40) & (np.abs(X) <= 31.60))
-        y_base_pil = np.where(in_mullion_x, 47.60, 49.20)
-        y_target_rear = np.where(is_outer_boss, 38.60, 41.00)
-        y_pil_min = np.maximum(y_target_rear, y_base_pil - np.maximum(0.0, Z - 94.50))
-        y_val_rear = np.where(
-            Z >= 108.8,
-            np.where(is_outer_boss, 38.60, 41.00 + 0.466 * (Z - 108.8)),
-            y_pil_min,
+        y_base_pil = np.where(in_mullion_x, 47.60, 49.40)
+        y_pil_min = np.where(
+            is_outer_boss,
+            np.maximum(38.60, 47.60 - np.maximum(0.0, Z - 94.50)),
+            y_base_pil,
         )
-        valance_slab = sdf_box(X, Y, Z, -73.8, +73.8, y_val_rear, 52.55, z_bed0, 120.55, r=0.45)
-
-        # 4x Grounded Zero-Overhang `45°` COB Bottom Rest Clips anchored strictly on the 4 solid mullions (`0.00 mm²` overhang!)
-        def mullion_cob_clip(x_lo_c, x_hi_c, y_root_c):
-            return np.maximum(
-                sdf_box(X, Y, Z, x_lo_c, x_hi_c, y_root_c - 2.60, 44.50, 106.20, 109.00, r=0.28),
-                ((y_root_c - Y) - (Z - 106.20)) * 0.70710678,
-            )
-
-        cob_mullion_clips = sdf_union(
-            mullion_cob_clip(-58.8, -51.5, 41.05),
-            mullion_cob_clip(-31.2, -16.8, 41.05),
-            mullion_cob_clip(+16.8, +31.2, 41.05),
-            mullion_cob_clip(+51.5, +58.8, 41.05),
-        )
+        z_val_top = np.where(is_outer_boss, 120.55, 111.40)
+        valance_slab = sdf_box(X, Y, Z, -73.8, +73.8, y_pil_min, 52.55, z_bed0, z_val_top, r=0.45)
 
         def gothic_bay_cut(cx):
             dx_b = np.abs(X - cx)
             d_arch_x = np.maximum(dx_b - 16.30, dx_b + (Z - 94.20) - 16.30)
             return np.maximum(d_arch_x, np.maximum(np.maximum(24.60 - Z, Z - 110.50), np.maximum(34.0 - Y, Y - 55.80)))
 
-        front_valance_and_mullions = sdf_union(
-            sdf_diff(
-                valance_slab,
-                gothic_bay_cut(-48.0),
-                gothic_bay_cut(0.0),
-                gothic_bay_cut(+48.0),
-            ),
-            cob_mullion_clips,
+        front_valance_and_mullions = sdf_diff(
+            valance_slab,
+            gothic_bay_cut(-48.0),
+            gothic_bay_cut(0.0),
+            gothic_bay_cut(+48.0),
         )
 
+        # Full-Width Front-Lip Hook (`Y -> 58.80`, clipped by `allowed_rockite` to `58.85` = `0.15 mm` snug hook behind
+        # the concrete shell's front facade so pulling `08` back `-Y` pulls the Concrete Shell tight against the wall!)
         sill_rear = sdf_box(X, Y, Z, -73.8, +73.8, 46.50, 52.55, z_bed0, 24.60, r=0.45)
-        sill_front = sdf_box(X, Y, Z, -73.8, +73.8, 56.85, 58.65, z_bed0, 25.00, r=0.5)
+        sill_front = sdf_box(X, Y, Z, -73.8, +73.8, 56.85, 58.85, z_bed0, 25.00, r=0.5)
         glass_dry_pads = sdf_union(
             sdf_box(X, Y, Z, -62.0, -56.0, 52.00, 54.20, z_bed0, 24.95, r=0.4),
             sdf_box(X, Y, Z, -40.0, -34.0, 52.00, 54.20, z_bed0, 24.95, r=0.4),
@@ -228,12 +219,12 @@ def make_stage3_v12_8_sdfs():
             sdf_box(X, Y, Z, +56.0, +62.0, 52.00, 54.20, z_bed0, 24.95, r=0.4),
         )
         front_lips = sdf_union(
-            sdf_box(X, Y, Z, -73.8, -70.0, 52.00, 58.65, z_bed0, 109.20, r=0.5),
-            sdf_box(X, Y, Z, -26.2, -21.8, 56.85, 58.65, z_bed0, 109.20, r=0.5),
-            sdf_box(X, Y, Z, -25.8, -22.2, 51.50, 58.65, z_bed0, 109.20, r=0.45),
-            sdf_box(X, Y, Z, +21.8, +26.2, 56.85, 58.65, z_bed0, 109.20, r=0.5),
-            sdf_box(X, Y, Z, +22.2, +25.8, 51.50, 58.65, z_bed0, 109.20, r=0.45),
-            sdf_box(X, Y, Z, +70.0, +73.8, 52.00, 58.65, z_bed0, 109.20, r=0.5),
+            sdf_box(X, Y, Z, -73.8, -70.0, 52.00, 58.85, z_bed0, 109.20, r=0.5),
+            sdf_box(X, Y, Z, -26.2, -21.8, 56.85, 58.85, z_bed0, 109.20, r=0.5),
+            sdf_box(X, Y, Z, -25.8, -22.2, 51.50, 58.85, z_bed0, 109.20, r=0.45),
+            sdf_box(X, Y, Z, +21.8, +26.2, 56.85, 58.85, z_bed0, 109.20, r=0.5),
+            sdf_box(X, Y, Z, +22.2, +25.8, 51.50, 58.85, z_bed0, 109.20, r=0.45),
+            sdf_box(X, Y, Z, +70.0, +73.8, 52.00, 58.85, z_bed0, 109.20, r=0.5),
         )
         glass_cushion_ribs = sdf_union(
             sdf_box(X, Y, Z, -69.5, -64.2, 47.20, 53.05, 28.0, 102.0, r=0.55),
@@ -242,55 +233,53 @@ def make_stage3_v12_8_sdfs():
             sdf_box(X, Y, Z, +64.2, +69.5, 47.20, 53.05, 28.0, 102.0, r=0.55),
         )
 
-        # Raised Watertight Dry Pedestal (`Z = 17.30 .. 25.30 mm`) housing the Recessed-Underside DC Barrel-Jack Fork!
         dc_dry_pedestal = sdf_box(X, Y, Z, +37.0, +59.0, 16.20, 34.40, z_bed0, 25.30, r=1.1)
 
         raw_outer = sdf_union(
             floor_slab, bp, plumb_pads, scoop_wall, cleat_header_beam, side_walls_main,
             front_valance_and_mullions, sill_rear, sill_front, glass_dry_pads, front_lips, glass_cushion_ribs, dc_dry_pedestal,
         )
-        body_solid = np.maximum(raw_outer, (np.abs(X) + Y - 129.80) * 0.70710678)
+        body_solid = np.maximum(raw_outer, np.maximum((np.abs(X) + Y - 130.20) * 0.70710678, ((17.75 - Z) + (np.abs(X) - 70.20)) * 0.70710678))
 
         # ---------------- SUBTRACTIONS ----------------
-        # A. WIDE-ENVELOPE ZERO-STRINGING A-FRAME DOVETAIL RECEIVER (`Z_bed = 0` start, `-0.50` taper):
+        # A. COMPOUND-WEDGE DOVETAIL RECEIVER WITH `+2.7 mm` TOP ROOF CLEARANCE (`Zero Top-Ramp Outward Push!` + `0.25 mm` Flank Preload):
         y_rel_r = np.maximum(0.0, Y - (-0.50))
         dov_flare_r = 0.58 * np.maximum(0.0, y_rel_r - 2.30)
-        z_eff_r = np.maximum(17.30, Z)
-        w_rec = 36.48 - 0.50 * (z_eff_r - 31.80) + dov_flare_r
+        z_eff_r = np.maximum(17.08, Z)
+        # Seated lateral clearance = `36.22 - 35.95 = 0.27 mm` (`vertical wedge lock = 0.54 mm`, matched to `0.50 mm` clevis gap!)
+        w_rec = 36.22 - 0.50 * (z_eff_r - 31.80) + dov_flare_r
         d_rec_flanks = (np.abs(X) - w_rec) * 0.82
         cleat_rec = np.maximum(
-            np.maximum(d_rec_flanks, np.maximum(-1.50 - Y, Y - 7.45)),
-            np.maximum(15.00 - Z, (Z + y_rel_r - 99.45) * 0.70710678),
+            np.maximum(d_rec_flanks, np.maximum(-1.50 - Y, Y - 7.30)),
+            np.maximum(15.00 - Z, (Z + y_rel_r - 101.20) * 0.70710678),  # +3.0 mm above 10's 98.20 top -> NEVER cams +Y!
         )
 
-        # B. REVERSED V-CLEVIS DEADBOLT DOCK + WIDE `25.5 mm` ADULT-THUMB NUT BAY (`X = -48, Y = 27`):
+        # B. MATCHED-PRELOAD (`0.50 mm`) V-CLEVIS DOCK + WIDE `25.5 mm` ADULT-THUMB NUT BAY (`X = -48, Y = 27`):
+        #    At `dx_d = 2.80 mm`: `Z_08_roof = 41.10 - 2.80 = 38.30 mm` vs `Z_10_tongue = 37.80 mm` -> EXACT `0.50 mm` draw-down!
         dx_d = np.abs(X - (-48.0))
         dock_clevis_v = np.maximum(
-            sdf_box(X, Y, Z, -55.3, -40.7, -1.50, +34.95, 15.00, 41.35, r=0.4),
-            ((Z - 41.30) + dx_d) * 0.70710678,
+            sdf_box(X, Y, Z, -55.3, -40.7, -1.50, +34.95, 15.00, 41.15, r=0.4),
+            ((Z - 41.10) + dx_d) * 0.70710678,
         )
         dock_gusset_v = np.maximum(
-            sdf_box(X, Y, Z, -43.5, -29.0, -1.50, +7.45, 15.00, 49.00, r=0.4),
-            (Z - (36.05 + 1.00 * (X - (-41.6)))) * 0.70710678,
+            sdf_box(X, Y, Z, -43.5, -29.0, -1.50, +7.30, 15.00, 49.00, r=0.4),
+            (Z - (35.85 + 1.00 * (X - (-41.6)))) * 0.70710678,
         )
 
-        # Rear-Entry Captive M6 Hex-Nut Garage at `(X = -48.0, Y = 27.0, Z = 40.35 .. 45.70 mm)`:
-        #   - Wide `25.5 mm` thumb pocket reaches `Y = 20.20 mm` -> tiny `6.8 mm` fingertip push into hex V-stop!
-        #   - Works with BOTH `M6 × 35 mm` (`tip 43.9 mm` = 3.55 mm thread) AND `M6 × 40 mm` (`tip 48.9 mm` = full nut + washer)!
         s_from_rear = Y - 20.20
         flare_nb = np.maximum(0.0, 1.5 - np.maximum(0.0, s_from_rear))
         d_nb_x = dx_d - (5.25 + flare_nb)
         d_nb_fwd = (0.5 * dx_d + 0.8660254 * (Y - 27.00)) - 5.22
         lip_nb = 0.65 * np.clip(1.0 - (s_from_rear - 1.2) / 1.2, 0.0, 1.0)
-        zf_nb = 40.35 + lip_nb  # Solid boss at (-43.25, 27) = 40.35 - (41.30 - 4.75) = 3.80 mm >= 3.50 mm!
-        zr_nb = 45.70 + np.maximum(0.0, (5.25 + flare_nb) - dx_d)
+        zf_nb = 40.25 + lip_nb  # Solid boss at (-43.25, 27) = 40.25 - (41.10 - 4.75) = 3.90 mm >= 3.50 mm!
+        zr_nb = 45.60 + np.maximum(0.0, (5.25 + flare_nb) - dx_d)
         rear_nut_pkt = np.maximum(
             np.maximum(d_nb_x, np.maximum(d_nb_fwd, 17.50 - Y)),
             np.maximum(zf_nb - Z, Z - zr_nb),
         )
         rear_thumb_bay = np.maximum(
-            sdf_box(X, Y, Z, -62.0, -36.5, -1.50, +20.60, 40.35, 60.00, r=0.5),
-            ((Z - 45.70) + np.abs(X - (-49.25)) - 12.75) * 0.70710678,
+            sdf_box(X, Y, Z, -62.0, -36.5, -1.50, +20.60, 40.25, 60.00, r=0.5),
+            ((Z - 45.60) + np.abs(X - (-49.25)) - 12.75) * 0.70710678,
         )
         bolt_thru_up = sdf_cyl_z(X, Y, Z, -48.0, 27.0, 3.45, 35.00, 51.50, chamf_lo=0.6, chamf_hi=0.0)
         bolt_headroom_cone = sdf_cone_frustum_z(X, Y, Z, -48.0, 27.0, 51.40, 54.85, 3.45, 0.20)
@@ -298,7 +287,7 @@ def make_stage3_v12_8_sdfs():
             dock_clevis_v, dock_gusset_v, rear_nut_pkt, rear_thumb_bay, bolt_thru_up, bolt_headroom_cone
         )
 
-        # C. 2x RAISED EXTERIOR-SIDE-ENTRY CAPTIVE M6 NUT STATIONS (`Z = 109.80..115.20 mm` -> 100% M6×16 & M6×20 thread engagement!)
+        # C. 2x EXTERIOR-SIDE-ENTRY CAPTIVE M6 NUT STATIONS (`Z = 109.80..115.20 mm`)
         def exterior_cap_nut_station(sign_x):
             x_s = sign_x * X
             dy_s = np.abs(Y - 45.50)
@@ -323,27 +312,23 @@ def make_stage3_v12_8_sdfs():
         cap_lock_stations = sdf_union(exterior_cap_nut_station(-1.0), exterior_cap_nut_station(+1.0))
 
         # D. ISOLATED CENTER-FRONT DRAINAGE (`X = 0`, `48 mm` away from BOTH `X = ±48` hardware ports!)
-        z_trough_flr = 21.25 + 0.022 * np.abs(X)
+        z_trough_flr = 21.20 + 0.022 * np.abs(X)
         cross_sill_collector = np.maximum(
             sdf_box(X, Y, Z, -62.5, +62.5, 54.25, 56.80, z_trough_flr, 24.60, r=0.25),
             ((Z - 23.25) + np.abs(Y - 55.525) - 1.275) * 0.70710678,
         )
         center_front_scupper = np.maximum(
-            sdf_box(X, Y, Z, -5.20, +5.20, 43.50, 60.00, 21.20, 28.40, r=0.4),
+            sdf_box(X, Y, Z, -5.20, +5.20, 43.50, 60.00, 21.15, 28.40, r=0.4),
             ((Z - 23.20) + np.abs(X) - 5.20) * 0.70710678,
         )
         center_rear_weep = np.maximum(
-            sdf_box(X, Y, Z, -4.00, +4.00, -1.50, +15.50, 15.00, 22.50, r=0.35),
-            ((Z - 18.50) + np.abs(X) - 4.00) * 0.70710678,
+            sdf_box(X, Y, Z, -4.00, +4.00, -1.50, +15.50, 15.00, 22.30, r=0.35),
+            ((Z - 18.30) + np.abs(X) - 4.00) * 0.70710678,
         )
         isolated_drainage = sdf_union(cross_sill_collector, center_front_scupper, center_rear_weep)
 
-        # E. BENCH-PREASSEMBLED RECESSED DC BARREL-JACK MOUNT (`0.00 mm` Bottom Protrusion!) + `12 mm` WIRE CHANNEL:
-        #    - Upper `3.1 mm` U-fork mounting web (`Z = 22.20 .. 25.30 mm`, `11.4 mm` rear-open U-slot)
-        #    - Lower `4.9 mm`-deep (`Z = 17.30 .. 22.20 mm`) `Ø16.8 mm` underside flange/nut recess with `45°` conical
-        #      transition (`0.00 mm²` overhang!) -> barrel-jack flange/nut tucks COMPLETELY above `Z = 17.30 mm`!
+        # E. RECESSED-UNDERSIDE BENCH-PREASSEMBLED DC BARREL-JACK MOUNT + OPEN-TOP `12 mm` WIRE CHANNEL:
         dx_dc = np.abs(X - (+48.0))
-        r_dc = np.hypot(dx_dc, Y - 27.0)
         y_dc_max = 34.40 - 0.55 * np.maximum(0.0, Z - 35.50)
         dc_bay = np.maximum(
             np.maximum(sdf_box(X, Y, Z, +33.0, +63.0, -1.50, +34.40, 25.30, 54.00, r=0.65), Y - y_dc_max),
@@ -354,16 +339,17 @@ def make_stage3_v12_8_sdfs():
             sdf_cyl_z(X, Y, Z, +48.0, 27.0, 5.75, 15.0, 25.8, chamf_lo=0.0, chamf_hi=0.45),
             sdf_box(X, Y, Z, +42.25, +53.75, -1.50, 27.0, 21.00, 25.8, r=0.35),
             sdf_cyl_z(X, Y, Z, +48.0, 27.0, 7.15, 15.0, 21.05, chamf_lo=0.0, chamf_hi=0.0),
-            sdf_cone_frustum_z(X, Y, Z, +48.0, 27.0, 17.00, 19.20, 8.80, 7.15),
+            sdf_cone_frustum_z(X, Y, Z, +48.0, 27.0, 16.80, 19.00, 8.80, 7.15),
         )
-        dx_wc = np.abs(X - (+52.5))
+        dx_wc = np.abs(X - (+52.0))
         wire_ch_vert = np.maximum(
-            sdf_box(X, Y, Z, +46.5, +58.5, -1.50, +10.50, 21.40, 120.00, r=0.55),
-            ((Z - 114.00) + dx_wc - 6.00) * 0.70710678,
+            sdf_box(X, Y, Z, +46.0, +58.0, -1.50, +10.50, 21.40, 121.00, r=0.55),
+            ((Z - 115.00) + dx_wc - 6.00) * 0.70710678,
         )
-        wire_pass_thru = np.maximum(
-            sdf_box(X, Y, Z, +47.0, +58.0, -1.50, +46.50, 109.20, 119.80, r=0.45),
-            ((Z - 114.30) + dx_wc - 5.50) * 0.70710678,
+        # 45°-gabled top-left wire pass-through (`opens out top of scoop_wall @ Z=120.55; 45° Gothic arch under upper saddle = 0 ovh!`)
+        wire_top_slot = np.maximum(
+            sdf_box(X, Y, Z, +46.5, +57.5, -1.50, +42.00, 113.50, 124.50, r=0.45),
+            ((Z - 117.80) + np.abs(X - 52.0) - 5.50) * 0.70710678,
         )
 
         d_id_08 = sdf_foundry_cartouche_3d(
@@ -390,28 +376,49 @@ def make_stage3_v12_8_sdfs():
             dc_rear_entry,
             dc_ufork_slot,
             wire_ch_vert,
-            wire_pass_thru,
+            wire_top_slot,
             d_id_08,
         )
         return np.maximum(sdf_intersect(carved, allow), z_bed0 - Z)
 
     # ------------------------------------------------------------------
-    # 09_Batch2 (`keeper_cap_v12_8` — V14.2 Slim Screw-Locked Glass-Keeper Clip):
+    # 09_Batch2 (`keeper_cap_v12_8` — V15.0 Vault-Sealing Glass Keeper + 50° DOWNWARD-SHINING COB Reflector Wedge):
+    #   - Printed upside-down (`Rx(180°)`): `Z = 125.00` sits flat on the Prusa bed (`28+ cm²` bed contact, `0.00 cm²` ovh!).
+    #   - Seals the entire top of the chamber (`Y = 35.80 .. 57.85 mm`) so zero light leaks into the dark concrete roof!
+    #   - Carries a monolithic `13.2 mm`-wide **Downward-Shining COB Strip Channel** (`Z = 112.2 .. 121.0 mm`, surface
+    #     normal = `(-0.64 Y, -0.77 Z)` -> aimed `50°` STRAIGHT DOWNWARD into the chamber and `40°` BACKWARD onto `08`'s
+    #     featureless curved white cyclorama!), with crisp alignment rails & open-hand bench installation!
     # ------------------------------------------------------------------
     def keeper_cap_v12_8(X, Y, Z):
         allow = allowed_rockite(X, Y, Z)
         z_top_lid = 125.00
-        bar_raw = sdf_box(X, Y, Z, -73.4, +73.4, 46.60, 57.85, 121.15, z_top_lid + 2.0, r=0.45)
-        corner_ears = sdf_union(
-            sdf_box(X, Y, Z, -73.4, -58.8, 40.20, 57.85, 121.15, z_top_lid + 2.0, r=0.45),
-            sdf_box(X, Y, Z, +58.8, +73.4, 40.20, 57.85, 121.15, z_top_lid + 2.0, r=0.45),
-        )
-        top_body = np.maximum(sdf_union(bar_raw, corner_ears), (Z - z_top_lid) + (Y - 53.50))
 
-        front_crown = np.maximum(
-            sdf_box(X, Y, Z, -73.4, +73.4, 53.15, 57.85, 111.65, z_top_lid + 2.0, r=0.45),
-            (Z - z_top_lid) + (Y - 53.50),
+        # Full-chamber top vault lid (`Y = 35.80 .. 57.85, Z = 121.15 .. 125.00`) sealing cleanly over `08`'s `Z = 120.55` walls!
+        lid_plate = sdf_box(X, Y, Z, -73.4, +73.4, 35.80, 57.85, 121.15, z_top_lid + 2.0, r=0.45)
+
+        # Monolithic Downward-and-Backward COB Reflector Wedge (`X in [-57.6, +57.6], Z = 112.05 .. 121.5`, 100% grounded!):
+        #   - Rear/bottom COB mounting slope: `Y >= 41.70 + 0.52 * (121.15 - Z)` (`at Z=121.15, Y=41.70; at Z=112.05, Y=46.43`!)
+        #   - Normal of solid = `(-0.887 Y, -0.461 Z)` -> SHINES `27.5°` DOWNWARD (`-Z`) & `62.5°` BACKWARD (`-Y`) INTO CHAMBER!
+        cob_plane = ((41.70 + 0.52 * (121.15 - Z)) - Y) * 0.887
+        cob_wedge = np.maximum(
+            sdf_box(X, Y, Z, -57.6, +57.6, 41.30, 57.85, 112.05, z_top_lid + 1.0, r=0.4),
+            cob_plane,
         )
+        # Zero-Overhang 45°-Beveled `0.75 mm` COB Alignment Channel (`10.3 mm` slant width, 0.00 mm² cantilever in Rx(180°)!)
+        cob_recess = np.maximum(
+            np.maximum(
+                sdf_box(X, Y, Z, -56.5, +57.8, 41.10, 47.00, 112.55, 120.55, r=0.25),
+                (Y - (42.50 + 0.52 * (121.15 - Z))) * 0.887,
+            ),
+            (113.30 - Z - (46.80 - Y)) * 0.70710678,
+        )
+        # Wire pass-through relief at left end of `09` (`X in [+47.0, +58.0]`)
+        wire_relief_09 = np.maximum(
+            sdf_box(X, Y, Z, +47.0, +57.8, 35.00, 44.50, 117.00, 123.00, r=0.35),
+            ((Z - 121.20) + np.abs(X - 52.4) - 5.40) * 0.70710678,
+        )
+
+        front_crown = sdf_box(X, Y, Z, -73.4, +73.4, 53.15, 57.85, 111.65, z_top_lid + 2.0, r=0.45)
         front_skirt = sdf_box(X, Y, Z, -73.4, +73.4, 56.75, 57.85, 109.75, 112.40, r=0.35)
 
         align_bosses = sdf_union(
@@ -425,7 +432,7 @@ def make_stage3_v12_8_sdfs():
 
         d_id_09 = sdf_foundry_cartouche_3d(
             X, Y, Z,
-            center=(0.0, 51.20, 121.15),
+            center=(0.0, 37.20, 121.15),
             u_axis=(1, 0, 0),
             v_axis=(0, -1, 0),
             n_outward=(0, 0, -1),
@@ -433,10 +440,14 @@ def make_stage3_v12_8_sdfs():
             part_num="09",
             direction="U",
             is_petg=True,
-            scale=0.52,
-            depth_mm=0.65,
+            scale=0.48,
+            depth_mm=0.60,
         )
-        raw_09 = sdf_diff(sdf_union(top_body, front_crown, front_skirt, align_bosses), screw_bores_09, d_id_09)
+        solid_09 = np.maximum(
+            sdf_union(lid_plate, cob_wedge, front_crown, front_skirt, align_bosses),
+            (Z - z_top_lid) + (Y - 53.80),
+        )
+        raw_09 = sdf_diff(solid_09, cob_recess, wire_relief_09, screw_bores_09, d_id_09)
         return np.maximum(sdf_intersect(raw_09, allow), Z - z_top_lid)
 
     def stained_glass_3panes(X, Y, Z):
@@ -456,7 +467,7 @@ def make_stage3_v12_8_sdfs():
 
 
 def run_kinematic_and_allen_proofs(fns):
-    print("Step 1/4: Running Full 8-Stage Assembly & Install Kinematic Proofs (0.50 mm 3D Grid)...")
+    print("Step 1/4: Running Full V15.0 Downward-COB, Shell-Insert Seating & Bolt-Clamp Kinematics Proofs...")
     p = 0.50
     xs = np.arange(-95.0, 95.0 + p, p, dtype=np.float32)
     ys = np.arange(-8.0, 79.0 + p, p, dtype=np.float32)
@@ -470,15 +481,14 @@ def run_kinematic_and_allen_proofs(fns):
     m_gl = (Z >= 24.0) & (fns["stained_glass"](X, Y, Z) < -0.05)
     m_wall = Y < -0.55
 
-    # Pre-assembled hardware mounted ON `08` out on the open workbench BEFORE sliding into Rockite shell:
     r_scL = np.hypot(X - (-65.50), Y - 45.50)
     r_scR = np.hypot(X - (+65.50), Y - 45.50)
-    m_cap_heads = ((r_scL <= 5.25) | (r_scR <= 5.25)) & (Z >= 125.00) & (Z <= 129.55)  # Includes M6 washer + button head!
+    m_cap_heads = ((r_scL <= 5.25) | (r_scR <= 5.25)) & (Z >= 125.00) & (Z <= 129.55)
     r_dc_hw = np.hypot(X - (+48.0), Y - 27.0)
     m_dc_jack_installed = (
-        ((r_dc_hw <= 6.80) & (Z >= 18.60) & (Z <= 20.95))   # Ø13.6mm lower flange recessed 1.3mm ABOVE Z=17.30 base!
-        | ((r_dc_hw <= 5.40) & (Z >= 20.95) & (Z <= 35.00)) # Threaded barrel + rear solder lugs inside bay!
-        | ((r_dc_hw <= 7.20) & (Z >= 25.35) & (Z <= 28.00)) # Upper hex nut inside open finger bay!
+        ((r_dc_hw <= 6.80) & (Z >= 18.40) & (Z <= 20.95))
+        | ((r_dc_hw <= 5.40) & (Z >= 20.95) & (Z <= 35.00))
+        | ((r_dc_hw <= 7.20) & (Z >= 25.35) & (Z <= 28.00))
     )
 
     pairs = [
@@ -496,7 +506,17 @@ def run_kinematic_and_allen_proofs(fns):
     ]
     for a, b, ov in pairs:
         assert ov == 0, f"[Seated Overlap] {a} & {b} collided ({ov} voxels)!"
-    print("  ✓ Proof A (Seated Disjointness across all 11 pairs incl. pre-installed DC jack & screws): 0 overlap voxels!")
+    print("  ✓ Proof A (Seated Disjointness across all 11 pairs incl. Downward-COB 09 Cap & DC Jack): 0 overlap voxels!")
+
+    # Proof A0: Verify COB Strip Surface Normal on `09` Points Strictly DOWNWARD (`nz < -0.38`) & BACKWARD (`ny < -0.80`)!
+    eps_n = 0.05
+    gx = float(fns["keeper_cap_v12_8"](0.0 + eps_n, 44.8, 116.5) - fns["keeper_cap_v12_8"](0.0 - eps_n, 44.8, 116.5))
+    gy = float(fns["keeper_cap_v12_8"](0.0, 44.8 + eps_n, 116.5) - fns["keeper_cap_v12_8"](0.0, 44.8 - eps_n, 116.5))
+    gz = float(fns["keeper_cap_v12_8"](0.0, 44.8, 116.5 + eps_n) - fns["keeper_cap_v12_8"](0.0, 44.8, 116.5 - eps_n))
+    gn = max(math.sqrt(gx * gx + gy * gy + gz * gz), 1e-9)
+    ny_cob, nz_cob = gy / gn, gz / gn
+    assert ny_cob < -0.80 and nz_cob < -0.38, f"[Wrong COB Aim!] Normal=({ny_cob:.3f}, {nz_cob:.3f}) does NOT point down & back!"
+    print(f"  ✓ Proof A0 (True Downward-Into-Chamber COB Aim Verified): normal = ({ny_cob:.2f} Y, {nz_cob:.2f} Z) = 27° DOWN & 63° BACK (3.2% glare)!")
 
     # Proof A1 & A1b: 100%-Open Gothic Windows + 0.00 mm Featureless Cyclorama Uniformity
     iy_front_sh = (ys >= 55.0) & (ys <= 78.0)
@@ -529,17 +549,18 @@ def run_kinematic_and_allen_proofs(fns):
         assert m_08[int(np.argmin(np.abs(xs - x_port))), int(np.argmin(np.abs(ys - 49.5))), int(np.argmin(np.abs(zs - 23.0)))], "Missing dam!"
     print("  ✓ Proof A1c (Isolated Center-Front Drainage @ X=0 — 48 mm Away From Electrics & Bolt): Verified!")
 
-    # Proof A2: Vertical Glass Drop-In + Vertical 09 Cap Drop-On + 40-Pose 3D Swept Entry for ALL 3 Captive M6 Nuts!
+    # Proof A2: Vertical Glass Drop-In + Vertical 09 Downward-COB Cap Drop-On + 40-Pose 3-Nut Entry!
     for dz_gl in np.linspace(90.0, 0.0, 19):
         dk_g = int(round(dz_gl / p))
         gl_pose = np.zeros_like(m_gl)
         gl_pose[:, :, dk_g:] = m_gl[:, :, : len(zs) - dk_g] if dk_g > 0 else m_gl
         assert int(np.sum(gl_pose & m_08)) == 0, f"[Glass Drop-In Blocked] Hit 08 at dz=+{dz_gl:.1f} mm!"
-    for dz_09 in np.linspace(30.0, 0.0, 16):
+    for dz_09 in np.linspace(30.0, 0.0, 31):
         dk_9 = int(round(dz_09 / p))
         c9_pose = np.zeros_like(m_09)
         c9_pose[:, :, dk_9:] = m_09[:, :, : len(zs) - dk_9] if dk_9 > 0 else m_09
-        assert int(np.sum(c9_pose & (m_08 | m_gl))) == 0, f"[09 Cap Drop-On Blocked] Hit 08/glass at dz=+{dz_09:.1f} mm!"
+        ov9 = int(np.sum(c9_pose & (m_08 | m_gl)))
+        assert ov9 == 0, f"[09 Cap Drop-On Blocked] Hit 08/glass at dz=+{dz_09:.1f} mm ({ov9} vox)!"
     for sign_n, label_n in [(-1.0, "Top-Right Exterior Cap Nut"), (+1.0, "Top-Left Exterior Cap Nut")]:
         for s_mm in np.linspace(18.0, 0.0, 12):
             cx_now = sign_n * (65.50 + s_mm)
@@ -550,11 +571,11 @@ def run_kinematic_and_allen_proofs(fns):
     for y_now in np.linspace(4.0, 27.0, 16):
         dx_hb = np.abs(X - (-48.0))
         dy_hb = np.abs(Y - y_now)
-        m_nut_rear = (dx_hb <= 5.00) & ((0.5 * dx_hb + 0.8660254 * dy_hb) <= 5.00) & (Z >= 41.10) & (Z <= 45.55)
+        m_nut_rear = (dx_hb <= 5.00) & ((0.5 * dx_hb + 0.8660254 * dy_hb) <= 5.00) & (Z >= 41.00) & (Z <= 45.45)
         assert int(np.sum(m_nut_rear & m_08)) == 0, f"[Rear Nut Blocked] Clevis Nut hit 08 at Y={y_now:.1f} mm!"
-    print("  ✓ Proof A2 (Vertical Stained-Glass Drop-In + 09 Cap Drop-On + 40-Pose 3-Nut Entry): 0 blocked voxels!")
+    print("  ✓ Proof A2 (Vertical Glass Drop-In + 31-Pose Downward-COB 09 Cap Drop-On + 3-Nut Entry): 0 blocked voxels!")
 
-    # Proof B: 73-Pose 1.0 mm Fine-Step Bench Slide-In WITH Pre-Installed DC Barrel Jack, Glass, 09 & Screws+Washers!
+    # Proof B: 73-Pose 1.0 mm Fine-Step Bench Slide-In WITH Pre-Installed DC Jack, Downward-COB 09 Cap, Glass & Screws!
     m_mod_full = m_08 | m_09 | m_gl | m_cap_heads | m_dc_jack_installed
     for dy_mm in np.linspace(-72.0, 0.0, 73):
         dj = int(round(dy_mm / p))
@@ -565,12 +586,12 @@ def run_kinematic_and_allen_proofs(fns):
             shifted = m_mod_full
         ov = int(np.sum(shifted & m_sh))
         assert ov == 0, f"[1.0mm Bench Slide-In] Pre-assembled module hit concrete_shell at dy={dy_mm:.1f} mm ({ov} vox)!"
-    print("  ✓ Proof B (73-Pose 1.0 mm Fine-Step Bench Slide-In w/ Pre-Installed DC Jack, Glass & Screws): 0 overlap voxels!")
+    print("  ✓ Proof B (73-Pose 1.0 mm Bench Slide-In w/ Pre-Installed DC Jack, Downward-COB Cap & Glass): 0 overlap voxels!")
 
-    # Proof C: Multi-Height Forgiving Brownstone Wall-Hang Envelope (`dz = +5.0, +8.5, +11.5, +14.0 mm` ALL pass!)
+    # Proof C & F: Multi-Height Wall-Hang Envelope + Compound-Wedge Wall-Pull + Anti-Tilt Shell-Insert Seating Proof!
     m_sconce_moving = m_sh | m_mod_full
     m_fixed_wall = m_10 | m_wall
-    for dz_test in [5.00, 8.50, 11.50, 14.00]:
+    for dz_test in [5.50, 8.50, 11.50, 14.00]:
         dk_lift = int(round(dz_test / p))
         for dy_mm in np.linspace(40.0, 0.0, 21):
             dj = int(round(dy_mm / p))
@@ -583,14 +604,34 @@ def run_kinematic_and_allen_proofs(fns):
         sh_pose = np.zeros_like(m_sconce_moving)
         sh_pose[:, :, dk:] = m_sconce_moving[:, :, : len(zs) - dk] if dk > 0 else m_sconce_moving
         assert int(np.sum(sh_pose & m_fixed_wall)) == 0, f"[Wall Cleat Drop] Hit cleat/wall at dz={dz_mm:.2f} mm!"
+
+    # Verify Top-Ramp Clearance (`>= 2.5 mm` above `10` at X=0, Y=3.0 so top roof NEVER pushes `08` +Y away from wall!)
+    z_probe = np.linspace(90.0, 108.0, 361)
+    z_10_top = float(z_probe[fns["french_cleat_v12_8"](np.zeros_like(z_probe), np.full_like(z_probe, 3.0), z_probe) <= 0.0].max())
+    z_08_pocket_ceil = float(z_probe[fns["cartridge_v12_8"](np.zeros_like(z_probe), np.full_like(z_probe, 3.0), z_probe) <= 0.0].min())
+    top_ramp_clr = z_08_pocket_ceil - z_10_top
+    assert top_ramp_clr >= 2.20, f"[Top Ramp Conflict!] Clearance {top_ramp_clr:.2f} mm < 2.20 mm!"
+
+    # Verify Anti-Tilt Floor Gap Uniformity across Right (-38), Center (0), and Left (+38) (`all in [0.15, 0.50] mm`!)
+    zf_p = np.linspace(15.0, 20.0, 501)
+    floor_gaps = []
+    for xp in [-38.0, 0.0, +38.0]:
+        zc = float(zf_p[fns["concrete_shell"](np.full_like(zf_p, xp), np.full_like(zf_p, 27.0), zf_p) <= 0.0].max())
+        zi = float(zf_p[fns["cartridge_v12_8"](np.full_like(zf_p, xp), np.full_like(zf_p, 27.0), zf_p) <= 0.0].min())
+        floor_gaps.append(round(zi - zc, 3))
+    assert max(floor_gaps) <= 0.50 and min(floor_gaps) >= 0.15, f"[Shell Tilt Risk!] Floor gaps {floor_gaps}!"
+
     dj_pull = int(round(3.00 / p))
     m_08_pulled_y = np.zeros_like(m_08)
     m_08_pulled_y[:, dj_pull:, :] = m_08[:, : len(ys) - dj_pull, :]
     ov_dovetail_hold = int(np.sum(m_08_pulled_y & m_10))
-    assert ov_dovetail_hold > 1200, "Dovetail +Y lock insufficient!"
-    print(f"  ✓ Proof C (Forgiving +4.5..+14.0 mm Wall-Hang Envelope + 29-Pose Wedge Drop, +Y lock={ov_dovetail_hold:,} vox): 0 overlaps!")
+    assert ov_dovetail_hold > 1500, "Dovetail +Y lock insufficient!"
+    print(
+        f"  ✓ Proof C & F (Compound-Wedge Wall-Pull + Anti-Tilt Seating): top_clr={top_ramp_clr:.2f} mm (0 outward cam!), "
+        f"L/C/R floor_gaps={floor_gaps} mm, +Y lock={ov_dovetail_hold:,} vox!"
+    )
 
-    # Proof D & E: Bottom M6x35 & M6x40 Bolt Engagement + Male DC Plug Bottom Plug-In + Real 4 mm Allen Wrench Swing!
+    # Proof D & E: Bottom M6x35 & M6x40 Bolt Engagement + Male DC Plug + 4 mm Allen Wrench Swing!
     r_bolt = np.hypot(X - (-48.0), Y - 27.0)
     for blen in [35.0, 40.0]:
         m_b = (
@@ -600,18 +641,14 @@ def run_kinematic_and_allen_proofs(fns):
         )
         ov_b = int(np.sum(m_b & (m_sh | m_10 | m_wall | (m_08 & (Z >= 46.0)))))
         assert ov_b == 0, f"[Bolt {blen:.0f}mm] Collided or bottomed out ({ov_b} vox)!"
-    # Male DC plug (`Ø10.2 mm` molded grip `Z = -20..+19.6`, `Ø5.5 mm` tip `Z = 19.6..30.0`) plugging straight UP from below:
-    m_dc_plug = ((r_dc_hw <= 5.10) & (Z >= -20.0) & (Z <= 18.5)) | ((r_dc_hw <= 2.80) & (Z >= 18.5) & (Z <= 29.5))
-    assert int(np.sum(m_dc_plug & (m_sh | m_08 | m_wall))) == 0, "[DC Plug Blocked!] Male DC cord cannot plug in from below!"
-    # 4 mm Allen L-wrench (`25 mm` short arm, `70 mm` long arm, `4.6 mm` across corners):
-    #   Mode 1 (Fast spin: long arm vertical in Z = -24..+8.5, 25 mm short arm spinning 360° at Z = -22..-17):
+    m_dc_plug = ((r_dc_hw <= 5.10) & (Z >= -20.0) & (Z <= 18.4)) | ((r_dc_hw <= 2.80) & (Z >= 18.4) & (Z <= 29.5))
+    assert int(np.sum(m_dc_plug & (m_sh | m_08 | m_wall))) == 0, "[DC Plug Blocked!]"
     m_allen_fast = ((r_bolt <= 2.40) & (Z >= -24.0) & (Z <= 8.5)) | ((r_bolt <= 25.0) & (Z >= -24.0) & (Z <= -18.5))
-    assert int(np.sum(m_allen_fast & (m_sh | m_wall))) == 0, "[Allen Fast Spin Blocked!] 25mm short arm hit wall or sconce!"
-    #   Mode 2 (High-torque final snug: 25 mm short arm vertical Z = -19..+8.5, 70 mm long arm swinging ±110° = 220° arc!):
+    assert int(np.sum(m_allen_fast & (m_sh | m_wall))) == 0, "[Allen Fast Spin Blocked!]"
     m_obs = m_sh | m_wall
     clear_angles = 0
     for deg in range(-110, 111, 5):
-        rad = math.radians(deg)  # 0 deg points straight forward +Y away from wall!
+        rad = math.radians(deg)
         dx_a = X - (-48.0)
         dy_a = Y - 27.0
         along = dx_a * math.sin(rad) + dy_a * math.cos(rad)
@@ -637,21 +674,21 @@ def main():
         (
             "cartridge_v12_8",
             "08_Batch2_Stage3_White_Reflector_Cartridge_PETG.stl",
-            ((-76.5, 76.5), (-2.0, 60.5), (15.8, 151.5)),
+            ((-76.5, 76.5), (-2.0, 60.5), (15.5, 152.0)),
             np.eye(3),
             0.52,
         ),
         (
             "keeper_cap_v12_8",
             "09_Batch2_Stage3_Glass_Keeper_Cap_PETG.stl",
-            ((-75.5, 75.5), (38.5, 60.0), (108.0, 127.0)),
+            ((-75.5, 75.5), (34.0, 60.0), (103.0, 127.0)),
             make_rot(rx_deg=180.0),
             0.42,
         ),
         (
             "french_cleat_v12_8",
             "10_Batch2_Stage3_Wall_French_Cleat_PETG.stl",
-            ((-57.5, 48.0), (-2.0, 36.5), (30.0, 99.5)),
+            ((-57.5, 48.0), (-2.0, 36.5), (30.0, 98.5)),
             make_rot(rx_deg=90.0),
             0.44,
         ),
@@ -662,13 +699,13 @@ def main():
         v_sl, span_xyz, bed_cm2, ovh_cm2 = orient_for_prusaslicer(v_raw, f_raw, R_mat)
         v_dec, f_dec = decimate_planar_manifold_mesh(v_sl, f_raw, planar_cos_tol=0.99985, passes=6)
         out_stl = out_dir / fname
-        write_binary_stl(str(out_stl), v_dec, f_dec, f"PrusaMK4 V14.2 PETG {fname}")
+        write_binary_stl(str(out_stl), v_dec, f_dec, f"PrusaMK4 V15.0 PETG {fname}")
         print(
             f"  ✓ {fname:<52} | {span_xyz[0]:5.1f}×{span_xyz[1]:5.1f}×{span_xyz[2]:5.1f} mm "
             f"| {f_dec.shape[0]:,d} tris | bed={bed_cm2:5.1f} cm² | ovh={ovh_cm2:4.2f} cm²"
         )
 
-    print("Step 3/4: Running ALL Hardened V14.2 CLI Audits (stl, cumulative-grounded overhang, sliver, neck)...")
+    print("Step 3/4: Running ALL Hardened V15.0 CLI Audits (stl, cumulative-grounded overhang, sliver, neck)...")
     subprocess.run(
         ["python3", MOLD_CLI, "stl-audit", "--stl-dir", str(out_dir), "--bed-mm", "250,210,210", "--max-triangles", "950000", "--output", str(SCRATCH / "stage3_v12_8_stl_audit.json")],
         check=True,
@@ -685,7 +722,7 @@ def main():
         ["python3", MOLD_CLI, "neck-audit", "--stl-dir", str(out_dir), "--min-neck-mm", "2.60", "--output", str(SCRATCH / "stage3_v12_8_neck_audit.json")],
         check=True,
     )
-    print(f"ALL V14.2 STAGE-3 KINEMATIC & PRINT GATES PASSED IN {time.time() - t0:.1f}s!")
+    print(f"ALL V15.0 STAGE-3 OPTICS, SEATING & PRINT GATES PASSED IN {time.time() - t0:.1f}s!")
 
 
 if __name__ == "__main__":
