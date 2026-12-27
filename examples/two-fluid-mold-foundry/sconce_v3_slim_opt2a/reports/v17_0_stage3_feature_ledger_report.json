@@ -1,0 +1,41 @@
+{
+  "spec_json": "/Users/hayden/Documents/antigravity/lively-chandrasekhar/examples/two-fluid-mold-foundry/sconce_v3_slim_opt2a/reports/v17_0_stage3_feature_intent_registry.json",
+  "version": "V16.2",
+  "law": "Law 40",
+  "total_active_features": 65,
+  "unique_functional_slots": 65,
+  "retired_features_quarantined": 6,
+  "markdown_atlas": "/Users/hayden/Documents/antigravity/lively-chandrasekhar/examples/two-fluid-mold-foundry/sconce_v3_slim_opt2a/reports/../../../../docs/STAGE3_SCONCE_FEATURE_INTENT_ATLAS.md",
+  "parts": [
+    {
+      "part_id": "08_Batch2_Stage3_White_Reflector_Cartridge_PETG",
+      "cad_function": "cartridge_v17_0",
+      "registered_features": 31,
+      "csg_operands_verified": 31,
+      "unregistered_operands": []
+    },
+    {
+      "part_id": "09_Batch2_Stage3_Glass_Keeper_Cap_PETG",
+      "cad_function": "keeper_cap_v17_0",
+      "registered_features": 8,
+      "csg_operands_verified": 8,
+      "unregistered_operands": []
+    },
+    {
+      "part_id": "10_Batch2_Stage3_Wall_French_Cleat_PETG",
+      "cad_function": "french_cleat_v17_0",
+      "registered_features": 10,
+      "csg_operands_verified": 10,
+      "unregistered_operands": []
+    },
+    {
+      "part_id": "12_Batch2_Stage3_Toyo_TC17V_Glass_Cutter_Jig_PLA",
+      "cad_function": "toyo_glass_jig_12",
+      "registered_features": 16,
+      "csg_operands_verified": 16,
+      "unregistered_operands": []
+    }
+  ],
+  "passed": true,
+  "violations": []
+}

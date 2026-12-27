@@ -1,0 +1,163 @@
+{
+  "assembly_id": "opt2a_v3_stage3_v17_0_full_sconce_system",
+  "evaluation_mode": "sdf_assembly",
+  "python_module": "/Users/hayden/Documents/antigravity/lively-chandrasekhar/examples/two-fluid-mold-foundry/sconce_v3_slim_opt2a/stage3_v17_0_internals_and_jig.py",
+  "factory_fn": "make_stage3_v17_0_sdfs",
+  "voxel_pitch_mm": 0.55,
+  "grid_bounds_mm": {
+    "x": [-95.0, 95.0],
+    "y": [-8.0, 79.0],
+    "z": [-25.0, 170.0]
+  },
+  "bodies": [
+    {"name": "concrete_shell", "kind": "sdf", "sdf_key": "concrete_shell", "z_min_clip_mm": 0.0},
+    {"name": "08_cartridge", "kind": "sdf", "sdf_key": "cartridge_08", "z_min_clip_mm": 19.9},
+    {"name": "09_keeper_cap", "kind": "sdf", "sdf_key": "keeper_cap_09", "z_min_clip_mm": 106.5},
+    {"name": "10_french_cleat", "kind": "sdf", "sdf_key": "french_cleat_10", "z_min_clip_mm": 18.0},
+    {"name": "stained_glass", "kind": "sdf", "sdf_key": "stained_glass", "z_min_clip_mm": 24.0},
+    {"name": "cob_harness_3d", "kind": "sdf", "sdf_key": "cob_harness_3d", "z_min_clip_mm": 24.0},
+    {"name": "brownstone_wall", "kind": "wall_halfspace", "y_max_mm": -0.55},
+    {
+      "name": "cap_screws_m6x16",
+      "kind": "cylinders_z",
+      "items": [
+        {"cx": -61.0, "cy": 31.4, "r": 5.25, "z0": 125.05, "z1": 129.60},
+        {"cx": 61.0, "cy": 31.4, "r": 5.25, "z0": 125.05, "z1": 129.60}
+      ]
+    },
+    {
+      "name": "dc_barrel_jack",
+      "kind": "cylinders_z",
+      "items": [
+        {"cx": 48.0, "cy": 27.0, "r": 6.80, "z0": 20.80, "z1": 23.35},
+        {"cx": 48.0, "cy": 27.0, "r": 5.40, "z0": 23.35, "z1": 37.00},
+        {"cx": 48.0, "cy": 27.0, "r": 7.20, "z0": 28.15, "z1": 30.80}
+      ]
+    },
+    {
+      "name": "security_bolt_m6x30_with_spring_washer",
+      "kind": "cylinders_z",
+      "items": [
+        {"cx": -48.0, "cy": 27.0, "r": 3.00, "z0": 10.40, "z1": 40.40},
+        {"cx": -48.0, "cy": 27.0, "r": 6.00, "z0": 5.90, "z1": 10.40},
+        {"cx": -48.0, "cy": 27.0, "r": 5.25, "z0": 2.60, "z1": 5.90}
+      ]
+    },
+    {
+      "name": "dc_power_plug",
+      "kind": "cylinders_z",
+      "items": [
+        {"cx": 48.0, "cy": 27.0, "r": 5.10, "z0": -20.0, "z1": 20.80},
+        {"cx": 48.0, "cy": 27.0, "r": 2.80, "z0": 20.80, "z1": 31.50}
+      ]
+    }
+  ],
+  "seated_disjoint_pairs": [
+    ["concrete_shell", "08_cartridge"],
+    ["concrete_shell", "09_keeper_cap"],
+    ["concrete_shell", "cap_screws_m6x16"],
+    ["concrete_shell", "dc_barrel_jack"],
+    ["concrete_shell", "10_french_cleat"],
+    ["concrete_shell", "security_bolt_m6x30_with_spring_washer"],
+    ["concrete_shell", "dc_power_plug"],
+    ["08_cartridge", "09_keeper_cap"],
+    ["08_cartridge", "dc_barrel_jack"],
+    ["08_cartridge", "10_french_cleat"],
+    ["08_cartridge", "stained_glass"],
+    ["09_keeper_cap", "stained_glass"],
+    ["08_cartridge", "cob_harness_3d"],
+    ["09_keeper_cap", "cob_harness_3d"],
+    ["10_french_cleat", "cob_harness_3d"],
+    ["stained_glass", "cob_harness_3d"],
+    ["concrete_shell", "cob_harness_3d"],
+    ["cap_screws_m6x16", "cob_harness_3d"],
+    ["brownstone_wall", "cob_harness_3d"],
+    ["08_cartridge", "brownstone_wall"],
+    ["10_french_cleat", "security_bolt_m6x30_with_spring_washer"]
+  ],
+  "chronological_assembly_steps": [
+    {
+      "step_name": "Step 1: Drop 3x interchangeable 42.5x88.0mm stained-glass panes into 08 forgiving 5.5mm C-channels",
+      "trajectory_type": "translate_z",
+      "moving_bodies": ["stained_glass"],
+      "installed_obstacles": ["08_cartridge", "dc_barrel_jack"],
+      "dz_start_mm": 92.0,
+      "poses": 20
+    },
+    {
+      "step_name": "Step 2: Drop 09_keeper_cap (with pre-wired 10x5mm COB + silicone boot + cable!) onto 08_cartridge & lay cable into open +X/rear channels",
+      "trajectory_type": "translate_z",
+      "moving_bodies": ["09_keeper_cap"],
+      "installed_obstacles": ["08_cartridge", "stained_glass", "dc_barrel_jack"],
+      "dz_start_mm": 30.0,
+      "poses": 31
+    },
+    {
+      "step_name": "Step 3: Slide complete bench-wired optical cartridge (+Y, including 3D COB harness!) into snug concrete_shell C-channels",
+      "trajectory_type": "translate_y",
+      "moving_bodies": ["08_cartridge", "09_keeper_cap", "stained_glass", "cob_harness_3d", "cap_screws_m6x16", "dc_barrel_jack"],
+      "installed_obstacles": ["concrete_shell"],
+      "dy_start_mm": -72.0,
+      "poses": 73
+    },
+    {
+      "step_name": "Step 4: Hang assembled sconce onto masonry-mounted V17.1 10_french_cleat (+2.45..+2.55 mm Z window)",
+      "trajectory_type": "wall_hang_envelope_yz",
+      "moving_bodies": ["concrete_shell", "08_cartridge", "09_keeper_cap", "stained_glass", "cob_harness_3d", "cap_screws_m6x16", "dc_barrel_jack"],
+      "installed_obstacles": ["10_french_cleat", "brownstone_wall"],
+      "lift_heights_mm": [2.45, 2.55],
+      "dy_start_mm": 40.0,
+      "y_poses": 21,
+      "z_drop_poses": 12
+    },
+    {
+      "step_name": "Step 5: Thread bottom M6x30 bolt + flat + spring lock washers upward through concrete_shell + 10_cleat",
+      "trajectory_type": "translate_z",
+      "moving_bodies": ["security_bolt_m6x30_with_spring_washer"],
+      "installed_obstacles": ["concrete_shell", "10_french_cleat", "brownstone_wall"],
+      "dz_start_mm": -28.0,
+      "poses": 29
+    }
+  ],
+  "retention_interlocks": [
+    {
+      "name": "Snugger bilateral T-slot guide rail +Z lock inside concrete_shell",
+      "body": "08_cartridge",
+      "restrained_by": "concrete_shell",
+      "perturb_dz_mm": 2.0,
+      "zone_abs_x_min_mm": 77.2,
+      "min_interlock_voxels": 300
+    },
+    {
+      "name": "Snugger bilateral T-slot guide rail -Z lock inside concrete_shell",
+      "body": "08_cartridge",
+      "restrained_by": "concrete_shell",
+      "perturb_dz_mm": -6.5,
+      "zone_abs_x_min_mm": 77.2,
+      "min_interlock_voxels": 300
+    },
+    {
+      "name": "Compound dovetail +Y outward pull-off lock against 10_french_cleat",
+      "body": "08_cartridge",
+      "restrained_by": "10_french_cleat",
+      "perturb_dy_mm": 3.0,
+      "min_interlock_voxels": 400
+    }
+  ],
+  "cross_boundary_continuity": {
+    "open_window_check": {
+      "shell_body": "concrete_shell",
+      "insert_bodies": ["08_cartridge", "09_keeper_cap"],
+      "abs_x_max_mm": 64.0,
+      "shell_y_range_mm": [55.0, 78.0],
+      "insert_y_range_mm": [46.5, 58.9],
+      "z_range_mm": [28.0, 103.5]
+    },
+    "allen_wrench_check": {
+      "bolt_xy_mm": [-48.0, 27.0],
+      "obstacle_bodies": ["concrete_shell", "brownstone_wall"],
+      "z_range_mm": [-20.0, -14.5],
+      "min_swing_deg": 210
+    }
+  }
+}

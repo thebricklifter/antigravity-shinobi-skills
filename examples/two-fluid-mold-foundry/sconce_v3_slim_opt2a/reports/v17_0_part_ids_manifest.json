@@ -1,0 +1,117 @@
+{
+  "project": "Option_2A_V3_Stage3_V17_0_And_Toyo_Glass_Jig",
+  "part_ids": [
+    {
+      "part": "08_Batch2_Stage3_White_Reflector_Cartridge_PETG.stl",
+      "stl_path": "../slicer_ready_opt2a_v3_stage3_v17/08_Batch2_Stage3_White_Reflector_Cartridge_PETG.stl",
+      "family": "SCONCE",
+      "part_num": "08",
+      "direction": "U",
+      "polymer": "PETG",
+      "face_type": "dry_side_wall",
+      "wetted_cavity_contact": false,
+      "seal_land_contact": false,
+      "zero_enclosed_islands": true,
+      "stroke_width_mm": 1.38,
+      "groove_wall_angle_deg": 45.0,
+      "slicer_bbox_mm": [
+        [
+          73.83,
+          77.63
+        ],
+        [
+          -19.4,
+          10.28
+        ],
+        [
+          19.23,
+          36.74
+        ]
+      ]
+    },
+    {
+      "part": "09_Batch2_Stage3_Glass_Keeper_Cap_PETG.stl",
+      "stl_path": "../slicer_ready_opt2a_v3_stage3_v17/09_Batch2_Stage3_Glass_Keeper_Cap_PETG.stl",
+      "family": "SCONCE",
+      "part_num": "09",
+      "direction": "U",
+      "polymer": "PETG",
+      "face_type": "top_deck",
+      "wetted_cavity_contact": false,
+      "seal_land_contact": false,
+      "zero_enclosed_islands": true,
+      "stroke_width_mm": 1.24,
+      "groove_wall_angle_deg": 45.0,
+      "slicer_bbox_mm": [
+        [
+          -18.7,
+          18.74
+        ],
+        [
+          -15.79,
+          17.06
+        ],
+        [
+          2.7,
+          5.2
+        ]
+      ]
+    },
+    {
+      "part": "10_Batch2_Stage3_Wall_French_Cleat_PETG.stl",
+      "stl_path": "../slicer_ready_opt2a_v3_stage3_v17/10_Batch2_Stage3_Wall_French_Cleat_PETG.stl",
+      "family": "SCONCE",
+      "part_num": "10",
+      "direction": "U",
+      "polymer": "PETG",
+      "face_type": "top_deck",
+      "wetted_cavity_contact": false,
+      "seal_land_contact": false,
+      "zero_enclosed_islands": true,
+      "stroke_width_mm": 1.3,
+      "groove_wall_angle_deg": 45.0,
+      "slicer_bbox_mm": [
+        [
+          -12.75,
+          22.79
+        ],
+        [
+          -10.75,
+          20.75
+        ],
+        [
+          4.7,
+          8.0
+        ]
+      ]
+    },
+    {
+      "part": "12_Batch2_Stage3_Toyo_TC17V_Glass_Cutter_Jig_PLA.stl",
+      "stl_path": "../slicer_ready_opt2a_v3_stage3_v17/12_Batch2_Stage3_Toyo_TC17V_Glass_Cutter_Jig_PLA.stl",
+      "family": "SCONCE",
+      "part_num": "12",
+      "direction": "U",
+      "polymer": "PLA",
+      "face_type": "dry_side_wall",
+      "wetted_cavity_contact": false,
+      "seal_land_contact": false,
+      "zero_enclosed_islands": true,
+      "stroke_width_mm": 1.38,
+      "groove_wall_angle_deg": 45.0,
+      "slicer_bbox_mm": [
+        [
+          -38.0,
+          12.0
+        ],
+        [
+          10.0,
+          12.0
+        ],
+        [
+          122.0,
+          153.0
+        ]
+      ]
+    }
+  ]
+}

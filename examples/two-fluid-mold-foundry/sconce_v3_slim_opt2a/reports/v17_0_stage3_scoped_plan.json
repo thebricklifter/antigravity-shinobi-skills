@@ -1,0 +1,497 @@
+{
+  "artifact_id": "opt2a_v3_stage3_v17_0_internals_and_toyo_glass_jig",
+  "artifact_kind": "cast_fixture_assembly",
+  "ledger_version": "V17.0",
+  "total_ledger_requirements": 43,
+  "active_count": 32,
+  "not_applicable_count": 11,
+  "material_scoping": [
+    {
+      "part_id": "08_Batch2_Stage3_White_Reflector_Cartridge_PETG",
+      "selected_material": "PETG",
+      "recommended_material": "PETG",
+      "allowed_materials": [
+        "ASA",
+        "PETG"
+      ],
+      "reasons": [
+        "outdoor_weather_uv_or_freeze_thaw == true",
+        "sustained_operating_temp_c=52.0 >= 48.0 C (above safe PLA Tg creep margin)",
+        "high_strain_snap_fit_pct=1.85% >= 1.60% (compliant C-spring/latch elasticity)",
+        "sustained_static_creep_days=3650 >= 30 days (permanent deadweight creep resistance)"
+      ]
+    },
+    {
+      "part_id": "09_Batch2_Stage3_Glass_Keeper_Cap_PETG",
+      "selected_material": "PETG",
+      "recommended_material": "PETG",
+      "allowed_materials": [
+        "ASA",
+        "PETG"
+      ],
+      "reasons": [
+        "outdoor_weather_uv_or_freeze_thaw == true",
+        "sustained_operating_temp_c=56.0 >= 48.0 C (above safe PLA Tg creep margin)",
+        "sustained_static_creep_days=3650 >= 30 days (permanent deadweight creep resistance)"
+      ]
+    },
+    {
+      "part_id": "10_Batch2_Stage3_Wall_French_Cleat_PETG",
+      "selected_material": "PETG",
+      "recommended_material": "PETG",
+      "allowed_materials": [
+        "ASA",
+        "PETG"
+      ],
+      "reasons": [
+        "outdoor_weather_uv_or_freeze_thaw == true",
+        "sustained_static_creep_days=3650 >= 30 days (permanent deadweight creep resistance)"
+      ]
+    },
+    {
+      "part_id": "12_Batch2_Stage3_Toyo_TC17V_Glass_Cutter_Jig_PLA",
+      "selected_material": "PLA",
+      "recommended_material": "PLA",
+      "allowed_materials": [
+        "PLA"
+      ],
+      "reasons": [
+        "No thermal/UV/snap/creep trigger active -> strict default to PLA"
+      ]
+    }
+  ],
+  "active_requirements": [
+    {
+      "id": "REQ-MAT-01",
+      "phase": 1,
+      "domain": "MAT",
+      "title": "Default-to-PLA Policy & Quantitative Specialized-Filament Justification",
+      "law_ref": "Law 36",
+      "cli_gate": "material-audit",
+      "pass_threshold": "0 over-specified parts AND 0 thermally/environmentally under-rated parts",
+      "relevance_reason": "Mandatory universal gate (always: true)"
+    },
+    {
+      "id": "REQ-MAT-02",
+      "phase": 1,
+      "domain": "MAT",
+      "title": "Tactile Material-Class Encoding in Part ID Cartouche",
+      "law_ref": "Law 26 / Law 36",
+      "cli_gate": "material-audit",
+      "pass_threshold": "100% filename suffix and cartouche material-marker parity",
+      "relevance_reason": "All required traits active: produces_stl_mesh"
+    },
+    {
+      "id": "REQ-PRT-01",
+      "phase": 2,
+      "domain": "PRT",
+      "title": "Closed 2-Manifold Watertight Topology, Bed Fit & < 950k Triangle Budget",
+      "law_ref": "Law 6 / Law 30",
+      "cli_gate": "stl-audit",
+      "pass_threshold": "closed_2manifold == true, fits_printer_bed == true, triangles <= 950000",
+      "relevance_reason": "All required traits active: produces_stl_mesh"
+    },
+    {
+      "id": "REQ-PRT-02",
+      "phase": 2,
+      "domain": "PRT",
+      "title": "True Layer-1 Bed Seating & Cumulative-Grounded Zero-Support Overhangs (`Supports: None`)",
+      "law_ref": "Law 7 / Law 32",
+      "cli_gate": "slicer-overhang-audit",
+      "pass_threshold": "floating_midair_islands == 0, max_unsupported_cantilever_mm2 <= 45.0, max_ungrounded_bridge_span_mm <= 16.0",
+      "relevance_reason": "All required traits active: produces_stl_mesh"
+    },
+    {
+      "id": "REQ-PRT-03",
+      "phase": 2,
+      "domain": "PRT",
+      "title": "Zero Residual Boolean Subtraction Slivers & Thin Razor Fins",
+      "law_ref": "Law 30",
+      "cli_gate": "sliver-audit",
+      "pass_threshold": "0 detached sliver islands (< 1.40 mm) and 0 attached razor fins persisting >= 1.80 mm in Z",
+      "relevance_reason": "All required traits active: produces_stl_mesh"
+    },
+    {
+      "id": "REQ-PRT-04",
+      "phase": 2,
+      "domain": "PRT",
+      "title": "Binary-STL Positive Feature Presence & Empty Clearance Zone Proof",
+      "law_ref": "Law 30",
+      "cli_gate": "feature-audit",
+      "pass_threshold": "100% of must_exist and must_be_empty STL vertex assertions pass",
+      "relevance_reason": "All required traits active: produces_stl_mesh"
+    },
+    {
+      "id": "REQ-PRT-06",
+      "phase": 2,
+      "domain": "PRT",
+      "title": "Zero-Island 45-Deg V-Chisel Part ID & Orientation Cartouche",
+      "law_ref": "Law 26",
+      "cli_gate": "id-audit",
+      "pass_threshold": "Cartouche present on dry exterior face with 0 enclosed islands and <= 0.08 cm\u00b2 ceiling",
+      "relevance_reason": "All required traits active: produces_stl_mesh"
+    },
+    {
+      "id": "REQ-PRT-07",
+      "phase": 2,
+      "domain": "PRT",
+      "title": "Zero Intersecting-Gable Hanging Points & Horizontal Knife-Edge Keels",
+      "law_ref": "Law 41",
+      "cli_gate": "slicer-overhang-audit",
+      "pass_threshold": "hanging_pendant_tip_count == 0 (max 1-sided cantilever reach <= 1.85 mm per 0.30 mm layer)",
+      "relevance_reason": "All required traits active: produces_stl_mesh"
+    },
+    {
+      "id": "REQ-FRC-01",
+      "phase": 3,
+      "domain": "FRC",
+      "title": "Zero 3D-EDT Structural Choke Necks Across All Solid Lobes",
+      "law_ref": "Law 31",
+      "cli_gate": "neck-audit",
+      "pass_threshold": "0 choke-neck lobe splits below min_neck_mm",
+      "relevance_reason": "All required traits active: produces_stl_mesh, experiences_structural_forces"
+    },
+    {
+      "id": "REQ-FRC-02",
+      "phase": 3,
+      "domain": "FRC",
+      "title": "Cantilever, Clevis & Root-Join Bending/Shear/Torsion Substantiality (`SF >= 3.0`)",
+      "law_ref": "Law 37",
+      "cli_gate": "structural-force-audit",
+      "pass_threshold": "safety_factor >= 3.0, area_mm2 >= min_area_mm2, and root thickness >= min_thickness_mm across all cut planes",
+      "relevance_reason": "Triggered by active trait(s): has_cantilever_or_bolted_arm, experiences_structural_forces"
+    },
+    {
+      "id": "REQ-FRC-03",
+      "phase": 3,
+      "domain": "FRC",
+      "title": "Interlayer Z-Delamination Guard (Avoid Primary Bending Tension Across Print Layers)",
+      "law_ref": "Law 31 / Law 37",
+      "cli_gate": "structural-force-audit",
+      "pass_threshold": "SF >= 3.0 even after 0.50x Z-interlayer knockdown when tension has a Z_slicer component",
+      "relevance_reason": "All required traits active: produces_stl_mesh, experiences_structural_forces"
+    },
+    {
+      "id": "REQ-FRC-04",
+      "phase": 3,
+      "domain": "FRC",
+      "title": "Symmetric Compression Saddle, Reinforced Cleat Header & Anti-Cocking Clamp Seat",
+      "law_ref": "Law 33",
+      "cli_gate": "load-path-audit",
+      "pass_threshold": "All 6 Law-33 load-path and anti-cocking thresholds satisfied",
+      "relevance_reason": "All required traits active: mates_with_heavy_cast_shell"
+    },
+    {
+      "id": "REQ-FST-01",
+      "phase": 4,
+      "domain": "FST",
+      "title": "Physics-Driven Fastener Regime Selection (M6 Bolt vs. Capstan Zip-Tie vs. Direct Screw)",
+      "law_ref": "Law 15 / Law 27",
+      "cli_gate": "fastener-select",
+      "pass_threshold": "Fastener clamp capacity >= 2.0x peak fluid/service load using standard M6 kit SKUs",
+      "relevance_reason": "All required traits active: has_threaded_fasteners"
+    },
+    {
+      "id": "REQ-FST-02",
+      "phase": 4,
+      "domain": "FST",
+      "title": "Zero-Fall Solid-Floor Captive Hex Nut V-Cradles & <= 14 mm Thumb Reach",
+      "law_ref": "Law 24",
+      "cli_gate": "ergonomics-audit",
+      "pass_threshold": "0 falling-nut, spinning-nut, or inaccessible-pocket states",
+      "relevance_reason": "All required traits active: has_threaded_fasteners"
+    },
+    {
+      "id": "REQ-FST-04",
+      "phase": 4,
+      "domain": "FST",
+      "title": ">= 110-Deg Allen-Wrench Swing Amphitheater, 360-Deg Speed Spin & \u00d813.2 mm Washer Spotface",
+      "law_ref": "Law 29",
+      "cli_gate": "wrench-swing-audit",
+      "pass_threshold": "short_arm_swing_deg >= 110, speed_spin_360 == true, flat washer spotface >= 13.0 mm",
+      "relevance_reason": "All required traits active: has_threaded_fasteners"
+    },
+    {
+      "id": "REQ-FST-05",
+      "phase": 4,
+      "domain": "FST",
+      "title": "Positive Clamping Pull Vector (Zero Outward Jack-Out or Cleat Unseating)",
+      "law_ref": "Law 35",
+      "cli_gate": "fixture-drain-and-lock-audit",
+      "pass_threshold": "Tightening pulls into positive seat (-Z, -Y) with >= 1.8 mm anti-cam ceiling clearance",
+      "relevance_reason": "All required traits active: has_threaded_fasteners, is_multi_part_assembly"
+    },
+    {
+      "id": "REQ-FST-06",
+      "phase": 4,
+      "domain": "FST",
+      "title": "Multi-Body Series-Clamp Vise & Spring-Washer Bolt-Reach Gate",
+      "law_ref": "Law 42",
+      "cli_gate": "series-clamp-and-thread-audit",
+      "pass_threshold": "parallel_bypass_reserve_mm >= 0.35, 0 floating middle plates, and full nut engagement with spring lock washer",
+      "relevance_reason": "All required traits active: is_multi_part_assembly, has_threaded_fasteners, mates_with_heavy_cast_shell"
+    },
+    {
+      "id": "REQ-KIN-01",
+      "phase": 6,
+      "domain": "KIN",
+      "title": "Fine-Step (<= 1.0 mm) Swept Rigid-Body Insertion & Drop-On Disjointness (Incl. Installed Hardware)",
+      "law_ref": "Law 16",
+      "cli_gate": "system-integration-audit",
+      "pass_threshold": "0 interpenetrating voxels across 100% of fine-step swept assembly poses",
+      "relevance_reason": "All required traits active: is_multi_part_assembly"
+    },
+    {
+      "id": "REQ-KIN-02",
+      "phase": 6,
+      "domain": "KIN",
+      "title": "Blind Wall-Hang / Mating Alignment Envelope & Tapered Lead-In Chamfers",
+      "law_ref": "Law 16 / Law 35",
+      "cli_gate": "system-integration-audit",
+      "pass_threshold": "0 collisions across full multi-height human approach envelope",
+      "relevance_reason": "All required traits active: is_multi_part_assembly"
+    },
+    {
+      "id": "REQ-KIN-03",
+      "phase": 6,
+      "domain": "KIN",
+      "title": "Positive Pre-Fastener Self-Retention During Bench Handling & Wall Hanging",
+      "law_ref": "Law 35",
+      "cli_gate": "fixture-drain-and-lock-audit",
+      "pass_threshold": "guide_rail_engagement_mm >= 3.0 mm and > 300 bilateral Z-interlock voxels",
+      "relevance_reason": "All required traits active: mates_with_heavy_cast_shell"
+    },
+    {
+      "id": "REQ-KIN-04",
+      "phase": 6,
+      "domain": "KIN",
+      "title": "Non-Destructive Reversible Disassembly & Maintenance Extraction Path",
+      "law_ref": "Law 35 / Law 38",
+      "cli_gate": "system-integration-audit",
+      "pass_threshold": "Reversible extraction path verified with 0 one-way barb undercuts",
+      "relevance_reason": "All required traits active: is_multi_part_assembly"
+    },
+    {
+      "id": "REQ-ENV-01",
+      "phase": 7,
+      "domain": "ENV",
+      "title": "End-to-End Monotonic Gravity Drainage Exiting BOTH Insert AND Outer Cast Shell",
+      "law_ref": "Law 35",
+      "cli_gate": "fixture-drain-and-lock-audit",
+      "pass_threshold": "drain_blocked_stations == 0 and max_uphill_dam_mm <= 0.35 mm",
+      "relevance_reason": "All required traits active: outdoor_or_wet_environment, is_multi_part_assembly"
+    },
+    {
+      "id": "REQ-ENV-02",
+      "phase": 7,
+      "domain": "ENV",
+      "title": "Dammed Lateral & Elevation Isolation Away From Electrics & Steel Fasteners",
+      "law_ref": "Law 35",
+      "cli_gate": "fixture-drain-and-lock-audit",
+      "pass_threshold": "port_lateral_isolation_mm >= 25.0 mm (40+ mm on sconce) + raised dry pedestal",
+      "relevance_reason": "All required traits active: outdoor_or_wet_environment"
+    },
+    {
+      "id": "REQ-ENV-03",
+      "phase": 7,
+      "domain": "ENV",
+      "title": "Bench-Preassemblable Recessed Connector Mount & Generous Unkinked Wire Routing",
+      "law_ref": "Law 35",
+      "cli_gate": "system-integration-audit",
+      "pass_threshold": "Wire channel width >= 10 mm and 0 swept collisions for installed jack + mating plug",
+      "relevance_reason": "All required traits active: has_electrical_wiring"
+    },
+    {
+      "id": "REQ-ENV-04",
+      "phase": 7,
+      "domain": "ENV",
+      "title": "Pre-Installed Flexible LED/COB Strip, Boot & Below-T-Slot Cable Bend-Radius Gate",
+      "law_ref": "Law 43",
+      "cli_gate": "cob-harness-and-glazing-audit",
+      "pass_threshold": "min_screw_to_cob_edge_mm >= 10.0, open_ended_full_span_pass_through == true, min_cable_bend_radius_mm >= 16.0",
+      "relevance_reason": "All required traits active: has_electrical_wiring, has_optical_window_or_emitter"
+    },
+    {
+      "id": "REQ-OPT-01",
+      "phase": 8,
+      "domain": "OPT",
+      "title": "100% Open Window Daylight Aperture (Zero Walled-In Translucent Plastic Behind Glass)",
+      "law_ref": "Law 34",
+      "cli_gate": "system-integration-audit",
+      "pass_threshold": "window_occluded_pixels == 0 across all glazed bays",
+      "relevance_reason": "All required traits active: has_optical_window_or_emitter"
+    },
+    {
+      "id": "REQ-OPT-02",
+      "phase": 8,
+      "domain": "OPT",
+      "title": "True Downward-and-Backward Indirect Emitter Aim & <= 5% Direct Unbounced Glare",
+      "law_ref": "Law 34",
+      "cli_gate": "chamber-optics-audit",
+      "pass_threshold": "direct_unbounced_glare_pct <= 5.0% and window uniformity_ratio <= 4.0",
+      "relevance_reason": "All required traits active: has_optical_window_or_emitter"
+    },
+    {
+      "id": "REQ-OPT-03",
+      "phase": 8,
+      "domain": "OPT",
+      "title": "100% Featureless X-Invariant Reflecting Chamber Behind Windows",
+      "law_ref": "Law 34",
+      "cli_gate": "chamber-optics-audit",
+      "pass_threshold": "cyclorama X-variation <= 0.55 mm and L/R STL asymmetry <= 5.0%",
+      "relevance_reason": "All required traits active: has_optical_window_or_emitter"
+    },
+    {
+      "id": "REQ-OPT-04",
+      "phase": 8,
+      "domain": "OPT",
+      "title": "Forgiving Deep Glass C-Channel Retention & Rounded Window Arch Silhouette Parity",
+      "law_ref": "Law 43",
+      "cli_gate": "cob-harness-and-glazing-audit",
+      "pass_threshold": "min_vertical_c_channel_wrap_mm >= 4.80, top_keeper_c_channel_wrap_mm >= 4.80, insert_window_is_true_rounded_arch == true, 0 occluded pixels",
+      "relevance_reason": "All required traits active: has_optical_window_or_emitter, mates_with_heavy_cast_shell"
+    },
+    {
+      "id": "REQ-SYS-01",
+      "phase": 9,
+      "domain": "SYS",
+      "title": "Holistic Total-System Integration Check ('How Does It All Go Together and Work Together as a System')",
+      "law_ref": "Law 38",
+      "cli_gate": "system-integration-audit",
+      "pass_threshold": "All 6 Total-System Integration pillars PASS with 0 cross-part conflicts",
+      "relevance_reason": "Mandatory universal gate (always: true)"
+    },
+    {
+      "id": "REQ-SYS-03",
+      "phase": 9,
+      "domain": "SYS",
+      "title": "Mandatory Multi-Angle & Cutaway Visual Inspection of Actual Exported STLs + Logged Verification Receipt",
+      "law_ref": "Law 30 / Law 39",
+      "cli_gate": "visual-and-receipt-gate",
+      "pass_threshold": "Proof PNG rendered & visually verified + sequential compliance receipt appended to ledger history",
+      "relevance_reason": "Mandatory universal gate (always: true)"
+    },
+    {
+      "id": "REQ-SYS-04",
+      "phase": 9,
+      "domain": "SYS",
+      "title": "Design Feature Intent, Anti-Deterioration & Anti-Duplication Registry",
+      "law_ref": "Law 40",
+      "cli_gate": "feature-ledger-audit",
+      "pass_threshold": "0 unregistered mystery CSG ops, 0 missing/deteriorated features, 0 duplicate functional slots, 0 vestigial regressions",
+      "relevance_reason": "All required traits active: produces_stl_mesh"
+    }
+  ],
+  "not_applicable_requirements": [
+    {
+      "id": "REQ-PRT-05",
+      "phase": 2,
+      "domain": "PRT",
+      "title": "Wide-Footprint Anti-Lift Corner Radius, Flush Mouse-Ears & Through-Edge Kerfs",
+      "law_ref": "Law 9 / Law 23",
+      "cli_gate": "ergonomics-audit",
+      "pass_threshold": "All 4 outer corner quadrants >= 4.0 cm\u00b2 true Layer-1 bed contact",
+      "relevance_reason": "Inactive trait(s): wide_flat_bed_footprint == false"
+    },
+    {
+      "id": "REQ-FRC-05",
+      "phase": 3,
+      "domain": "FRC",
+      "title": "Work-First Pinch Gap & Anti-Twist Reaction Backstops on Clamps",
+      "law_ref": "Law 31",
+      "cli_gate": "clamp-audit",
+      "pass_threshold": "0 statics, heel-pry, backstop, or neck violations",
+      "relevance_reason": "Inactive trait(s): is_clamp_or_hook == false"
+    },
+    {
+      "id": "REQ-FST-03",
+      "phase": 4,
+      "domain": "FST",
+      "title": "0-Deg Bolt-Action Screw Loading Trenches (`L >= L_bolt + H_head + 4 mm`)",
+      "law_ref": "Law 24",
+      "cli_gate": "ergonomics-audit",
+      "pass_threshold": "trench_length >= L_bolt + H_head + 4.0 mm and 0 swept bolt overlaps",
+      "relevance_reason": "Inactive trait(s): has_recessed_allen_bolt == false"
+    },
+    {
+      "id": "REQ-MLD-01",
+      "phase": 5,
+      "domain": "MLD",
+      "title": "100% Silicone Isolation \u2014 Zero Wet Concrete-on-Plastic Contact",
+      "law_ref": "Law 1",
+      "cli_gate": "kinematic-audit",
+      "pass_threshold": "0 concrete-to-plastic contact voxels",
+      "relevance_reason": "Inactive trait(s): contains_liquid_pour == false"
+    },
+    {
+      "id": "REQ-MLD-02",
+      "phase": 5,
+      "domain": "MLD",
+      "title": "Unpinched Insert-Deck Cascade Funnels (Silicone) & >= 50 mm Chunky-Concrete Hoppers + Air Risers",
+      "law_ref": "Law 10 / Law 22",
+      "cli_gate": "ergonomics-audit",
+      "pass_threshold": "Funnel throat/mouth >= thresholds, 0 rear leak paths, opposite riser >= 250 mm\u00b2",
+      "relevance_reason": "Inactive trait(s): contains_liquid_pour == false"
+    },
+    {
+      "id": "REQ-MLD-03",
+      "phase": 5,
+      "domain": "MLD",
+      "title": "Zero-Weep Multi-Barrier Baseplate Cup, Coining Land, Bead-and-Cove & Vaseline/TPU Seal",
+      "law_ref": "Law 24 / Law 28",
+      "cli_gate": "baseplate-seal-audit",
+      "pass_threshold": "All 6 Law-28 zero-weep barriers verified",
+      "relevance_reason": "Inactive trait(s): contains_liquid_pour, has_removable_baseplate_seam == false"
+    },
+    {
+      "id": "REQ-MLD-04",
+      "phase": 5,
+      "domain": "MLD",
+      "title": "Archimedes Buoyancy & Dynamic Vibration Hold-Down Safety Factor (`SF >= 2.0`)",
+      "law_ref": "Law 4",
+      "cli_gate": "buoyancy",
+      "pass_threshold": "safety_factor >= 2.0 across Fluid 1A, 1B, and vibrated Fluid 2",
+      "relevance_reason": "Inactive trait(s): contains_liquid_pour, has_submerged_core == false"
+    },
+    {
+      "id": "REQ-MLD-05",
+      "phase": 5,
+      "domain": "MLD",
+      "title": "Monotonic Undercut-Free Strip-Away Demold, >= 8-Deg Concrete Draft & Vacuum Ejection",
+      "law_ref": "Law 2 / Law 3 / Law 5 / Law 17",
+      "cli_gate": "kinematic-audit",
+      "pass_threshold": "swept_undercut_count == 0 on all mold pull vectors",
+      "relevance_reason": "Inactive trait(s): contains_liquid_pour == false"
+    },
+    {
+      "id": "REQ-MLD-06",
+      "phase": 5,
+      "domain": "MLD",
+      "title": "20-Deg Bubble-Sweep Tilt Wedge with >= 8 mm Positive Anti-Slide Vibration Toe-Stop",
+      "law_ref": "Law 11 / Law 30",
+      "cli_gate": "feature-audit",
+      "pass_threshold": "Downhill bumper lip vertices present >= +8.0 mm above ramp plane",
+      "relevance_reason": "Inactive trait(s): contains_liquid_pour == false"
+    },
+    {
+      "id": "REQ-KIN-05",
+      "phase": 6,
+      "domain": "KIN",
+      "title": "Anatomical-Root Stereotomy, Pure-Masonry Middle-Third Kern & Slender \u00d81/4-in Tension Rod Economy",
+      "law_ref": "Law 18 / Law 19 / Law 20",
+      "cli_gate": "stereotomy-audit",
+      "pass_threshold": "0 thin-prong/wafer cuts and auxiliary pins <= tension-limited budget",
+      "relevance_reason": "Inactive trait(s): is_stereotomy_masonry == false"
+    },
+    {
+      "id": "REQ-SYS-02",
+      "phase": 9,
+      "domain": "SYS",
+      "title": "Frozen Legacy Part Compatibility & Cross-Version SHA-256 / Pocket-Ruler Audit",
+      "law_ref": "Law 21 / Law 24",
+      "cli_gate": "system-integration-audit",
+      "pass_threshold": "100% geometric compatibility with frozen parts + exact SHA-256 export match",
+      "relevance_reason": "Inactive trait(s): has_frozen_legacy_parts == false"
+    }
+  ]
+}

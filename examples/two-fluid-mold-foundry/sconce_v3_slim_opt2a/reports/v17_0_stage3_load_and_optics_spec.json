@@ -1,0 +1,56 @@
+{
+  "assembly_id": "opt2a_v3_stage3_v17_0_sconce",
+  "python_module": "/Users/hayden/Documents/antigravity/lively-chandrasekhar/examples/two-fluid-mold-foundry/sconce_v3_slim_opt2a/stage3_v17_0_internals_and_jig.py",
+  "factory_fn": "make_stage3_v17_0_sdfs",
+  "shell_key": "concrete_shell",
+  "insert_key": "cartridge_08",
+  "cleat_key": "french_cleat_10",
+  "cap_key": "keeper_cap_09",
+  "insert_stl": "/Users/hayden/Documents/antigravity/lively-chandrasekhar/examples/two-fluid-mold-foundry/sconce_v3_slim_opt2a/slicer_ready_opt2a_v3_stage3_v17/08_Batch2_Stage3_White_Reflector_Cartridge_PETG.stl",
+  "load_path": {
+    "x_range_mm": [-75.0, 75.0],
+    "y_saddle_range_mm": [2.0, 25.0],
+    "z_saddle_search_mm": [125.0, 156.0],
+    "max_saddle_gap_mm": 0.90,
+    "min_saddle_area_cm2": 18.0,
+    "max_centroid_eccentricity_mm": 8.0,
+    "cleat_apex_probe_xy_mm": [0.0, 6.5],
+    "cleat_apex_z_mm": 77.0,
+    "min_cleat_header_z_mm": 15.0,
+    "fastener_seat": {
+      "x_mm": -30.0,
+      "y_mm": 27.0,
+      "nut_x_mm": -48.0,
+      "nut_y_mm": 27.0,
+      "max_floor_gap_mm": 3.40,
+      "min_nut_boss_mm": 3.50
+    }
+  },
+  "chamber_optics": {
+    "chamber_y_range_mm": [27.4, 53.2],
+    "chamber_z_range_mm": [24.0, 121.0],
+    "window_z_range_mm": [26.0, 103.0],
+    "valance_shield_z_min_mm": 106.8,
+    "valance_shield_y_mm": 48.2,
+    "cob_segment_yz_mm": [[42.3, 120.5], [46.7, 112.4]],
+    "cob_normal_yz": [-0.887, -0.461],
+    "wall_reflectance": 0.88,
+    "max_direct_glare_pct": 5.0,
+    "max_uniformity_ratio": 4.0,
+    "max_lr_shroud_asymmetry_pct": 5.0
+  },
+  "drain_and_lock": {
+    "drain_x_mm": 0.0,
+    "drain_y_start_mm": 54.5,
+    "drain_y_exit_mm": -0.3,
+    "max_uphill_dam_mm": 0.30,
+    "protected_port_x_mm": [-48.0, 48.0],
+    "min_port_isolation_mm": 40.0,
+    "guide_rail_probe_yz_mm": [25.0, 119.5],
+    "min_rail_engagement_mm": 3.5,
+    "cob_probe_yz_mm": [48.3, 116.5],
+    "cleat_top_search_z_mm": [66.0, 82.0],
+    "max_floor_gap_mm": 3.40,
+    "min_top_cleat_clearance_mm": 2.2
+  }
+}

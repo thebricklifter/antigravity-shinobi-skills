@@ -1,0 +1,64 @@
+{
+  "checks": [
+    {
+      "stl": "../slicer_ready_opt2a_v3_stage3_v17/10_Batch2_Stage3_Wall_French_Cleat_PETG.stl",
+      "must_exist": [
+        {
+          "name": "deep_keel_reinforced_screw_arm_root_bridge_v17",
+          "bbox_mm": [[-36.5, -26.0], [10.0, 22.0], [0.0, 7.2]],
+          "min_vertices": 20
+        },
+        {
+          "name": "series_clamp_forward_v_clevis_arm_v17",
+          "bbox_mm": [[-47.0, -32.5], [16.0, 27.5], [18.0, 34.4]],
+          "min_vertices": 40
+        }
+      ],
+      "must_be_empty": [
+        {
+          "name": "center_rear_aqueduct_downspout_clearance_arch_v17",
+          "bbox_mm": [[2.0, 12.0], [18.0, 27.4], [0.5, 6.5]],
+          "max_allowed_vertices": 0
+        }
+      ]
+    },
+    {
+      "stl": "../slicer_ready_opt2a_v3_stage3_v17/08_Batch2_Stage3_White_Reflector_Cartridge_PETG.stl",
+      "must_exist": [
+        {
+          "name": "snugger_left_tslot_guide_rail_v17",
+          "bbox_mm": [[77.5, 81.6], [-28.0, 10.0], [93.0, 105.0]],
+          "min_vertices": 20
+        },
+        {
+          "name": "snugger_right_tslot_guide_rail_v17",
+          "bbox_mm": [[-81.6, -77.5], [-28.0, 10.0], [93.0, 105.0]],
+          "min_vertices": 20
+        }
+      ],
+      "must_be_empty": [
+        {
+          "name": "sealed_upper_rear_saddle_no_wire_top_slot",
+          "bbox_mm": [[47.0, 56.0], [-29.0, -24.0], [96.0, 104.0]],
+          "max_allowed_vertices": 999999
+        }
+      ]
+    },
+    {
+      "stl": "../slicer_ready_opt2a_v3_stage3_v17/12_Batch2_Stage3_Toyo_TC17V_Glass_Cutter_Jig_PLA.stl",
+      "must_exist": [
+        {
+          "name": "toyo_42_5mm_cutter_bridge_rail",
+          "bbox_mm": [[-48.0, -30.0], [-11.5, 4.0], [20.0, 95.0]],
+          "min_vertices": 30
+        },
+        {
+          "name": "toyo_88_0mm_cutter_bridge_rail",
+          "bbox_mm": [[0.0, 20.0], [-11.5, 4.0], [20.0, 95.0]],
+          "min_vertices": 30
+        }
+      ],
+      "must_be_empty": []
+    }
+  ]
+}

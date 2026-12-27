@@ -1,0 +1,619 @@
+{
+  "title": "Option 2A V3 Stage-3 V17.0 Outdoor Sconce + PLA Toyo Glass-Cutting Jig — Complete Design Feature Intent & Anti-Drift Registry",
+  "version": "V17.0",
+  "python_module": "../stage3_v17_0_internals_and_jig.py",
+  "markdown_atlas_out": "../../../../docs/STAGE3_SCONCE_FEATURE_INTENT_ATLAS.md",
+  "parts": [
+    {
+      "part_id": "08_Batch2_Stage3_White_Reflector_Cartridge_PETG",
+      "cad_function": "cartridge_v17_0",
+      "stl_path": "../slicer_ready_opt2a_v3_stage3_v17/08_Batch2_Stage3_White_Reflector_Cartridge_PETG.stl",
+      "part_summary": "Removable matte-white indirect integrating optical chamber with rounded window arches, forgiving 5.5 mm glass C-channels, snugger C-spring T-slot rails, below-T-slot COB/cable bend raceways, lowered spring-washer captive M6 nut, 3-body series-clamp reserve floor, and rear-center sub-floor drainage aqueduct.",
+      "carrier_intermediates": [
+        "raw_outer",
+        "body_solid",
+        "valance_slab",
+        "front_valance_and_mullions",
+        "deadbolt_clevis_all",
+        "cap_lock_stations",
+        "rearward_cap_nut_station",
+        "cob_harness_routing",
+        "isolated_drainage",
+        "carved"
+      ],
+      "features": [
+        {
+          "feature_id": "F-08-01",
+          "sdf_symbol": "floor_slab",
+          "polarity": "additive_solid",
+          "functional_slot": "structural.insert_floor_seat",
+          "purpose": "Forms the flat Layer-1 print base (Z=19.95 mm) sitting +0.60 mm above 10's clevis underside to guarantee true 3-body series clamping while pitching chamber moisture toward X=0.",
+          "satisfies_requirements": ["REQ-PRT-02", "REQ-FST-06", "REQ-ENV-01"]
+        },
+        {
+          "feature_id": "F-08-02",
+          "sdf_symbol": "bp",
+          "polarity": "additive_solid",
+          "functional_slot": "structural.rear_dovetail_spine_wall",
+          "purpose": "Rear structural spine wall housing the compound French-cleat receiver with Law 41 unbroken +X pillar and 45-deg Y-corbel re-entry.",
+          "satisfies_requirements": ["REQ-PRT-07", "REQ-FRC-04", "REQ-KIN-02"]
+        },
+        {
+          "feature_id": "F-08-03",
+          "sdf_symbol": "plumb_pads",
+          "polarity": "additive_solid",
+          "functional_slot": "mounting.lower_wall_plumb_pads",
+          "purpose": "Bilateral lower-rear bearing pads (|X|=60..72.5 mm, Y=-0.50 mm) resting flush against the masonry brownstone so the sconce hangs dead-plumb.",
+          "satisfies_requirements": ["REQ-FRC-04", "REQ-SYS-01"]
+        },
+        {
+          "feature_id": "F-08-04",
+          "sdf_symbol": "scoop_wall",
+          "polarity": "additive_solid",
+          "functional_slot": "optics.curved_cyclorama_reflector",
+          "purpose": "100% X-invariant curved matte-white integrating cyclorama wall behind the stained glass hiding all rear fastener and electrical pockets.",
+          "satisfies_requirements": ["REQ-OPT-02", "REQ-OPT-03"]
+        },
+        {
+          "feature_id": "F-08-05",
+          "sdf_symbol": "cleat_header_beam",
+          "polarity": "additive_solid",
+          "functional_slot": "structural.upper_vault_compression_saddle",
+          "purpose": "Solid upper vault saddle (100% unperforated in V17.0 after retiring wire_top_slot!) bearing beneath the cast concrete vault crown.",
+          "satisfies_requirements": ["REQ-FRC-04", "REQ-ENV-04", "REQ-SYS-01"]
+        },
+        {
+          "feature_id": "F-08-06",
+          "sdf_symbol": "side_walls_main",
+          "polarity": "additive_solid",
+          "functional_slot": "structural.lateral_chassis_cheeks",
+          "purpose": "Structural side walls with rearward Y=31.4 mm screw-boss corbels supporting the relocated 09 cap fasteners well behind the COB strip.",
+          "satisfies_requirements": ["REQ-FRC-01", "REQ-ENV-04"]
+        },
+        {
+          "feature_id": "F-08-07",
+          "sdf_symbol": "guide_rails",
+          "polarity": "additive_solid",
+          "functional_slot": "retention.shell_tslot_guide_rails",
+          "purpose": "Snugger draft-matched 45-deg bilateral T-slot rails (|X|=81.55->81.05 mm, +1.66 mm wider span than V16.0) fitting the cast concrete C-channels rattle-free without binding.",
+          "satisfies_requirements": ["REQ-PRT-02", "REQ-KIN-03", "REQ-SYS-01"]
+        },
+        {
+          "feature_id": "F-08-08",
+          "sdf_symbol": "sill_rear",
+          "polarity": "additive_solid",
+          "functional_slot": "glazing.rear_bottom_sill_curb",
+          "purpose": "Rear lower curb supporting the stained-glass channel and damming the reflecting chamber floor.",
+          "satisfies_requirements": ["REQ-ENV-01", "REQ-SYS-01"]
+        },
+        {
+          "feature_id": "F-08-09",
+          "sdf_symbol": "sill_front",
+          "polarity": "additive_solid",
+          "functional_slot": "drainage.front_window_sill_dam",
+          "purpose": "Unbroken front bottom dam blocking internal moisture from entering the concrete shell's front window-sill trap.",
+          "satisfies_requirements": ["REQ-ENV-01"]
+        },
+        {
+          "feature_id": "F-08-10",
+          "sdf_symbol": "glass_dry_pads",
+          "polarity": "additive_solid",
+          "functional_slot": "glazing.dry_pane_setting_blocks",
+          "purpose": "6x raised Z=25.25 mm dry setting pads holding the 3x 42.5x88.0 mm stained-glass panes above the cross-sill drainage gutter.",
+          "satisfies_requirements": ["REQ-ENV-01", "REQ-OPT-04"]
+        },
+        {
+          "feature_id": "F-08-11",
+          "sdf_symbol": "glass_c_channels_front",
+          "polarity": "additive_solid",
+          "functional_slot": "glazing.forgiving_front_c_channel_flanges",
+          "purpose": "Forgiving 5.50-5.60 mm-deep front C-channel wrap flanges around all 6 vertical glass edges (hidden behind concrete piers) so +-3.5 mm off-target glass cuts never unseat.",
+          "satisfies_requirements": ["REQ-OPT-04", "REQ-SYS-01"]
+        },
+        {
+          "feature_id": "F-08-12",
+          "sdf_symbol": "glass_cushion_ribs",
+          "polarity": "additive_solid",
+          "functional_slot": "glazing.forgiving_rear_c_channel_flanges",
+          "purpose": "Matched 5.50-5.60 mm-deep rear C-channel backing flanges completing the forgiving 3.50 mm glass slot behind each concrete pier.",
+          "satisfies_requirements": ["REQ-OPT-04", "REQ-SYS-01"]
+        },
+        {
+          "feature_id": "F-08-13",
+          "sdf_symbol": "dc_dry_pedestal",
+          "polarity": "additive_solid",
+          "functional_slot": "electrical.elevated_dry_jack_boss",
+          "purpose": "Raised Z=27.6 mm solid pedestal at X=+48 mm isolating the DC barrel jack 42+ mm laterally and vertically above the X=0 aqueduct.",
+          "satisfies_requirements": ["REQ-ENV-02", "REQ-ENV-03"]
+        },
+        {
+          "feature_id": "F-08-14",
+          "sdf_symbol": "rounded_arch_bay_cut",
+          "polarity": "subtractive_void",
+          "functional_slot": "optics.rounded_arch_window_apertures",
+          "purpose": "3x semicircular rounded-arch cutouts (r=17.05 mm, C1-tangent 45-deg hidden top cap) recessed >=1.55 mm behind concrete_shell's r=15.50 mm rounded stone arches so zero pointy plastic shows.",
+          "satisfies_requirements": ["REQ-PRT-02", "REQ-OPT-01", "REQ-OPT-04"]
+        },
+        {
+          "feature_id": "F-08-15",
+          "sdf_symbol": "cleat_rec",
+          "polarity": "subtractive_void",
+          "functional_slot": "mounting.compound_dovetail_receiver_pocket",
+          "purpose": "Compound-wedge A-frame dovetail socket (+2.45 mm lift entry, vertical below Z=31.8 mm per Law 41 Rule A) wedging 08 tight against the wall.",
+          "satisfies_requirements": ["REQ-PRT-07", "REQ-FST-05", "REQ-KIN-02"]
+        },
+        {
+          "feature_id": "F-08-16",
+          "sdf_symbol": "dock_clevis_v",
+          "polarity": "subtractive_void",
+          "functional_slot": "mounting.clevis_arm_saddle_pocket",
+          "purpose": "Zero-ceiling 45-deg V-clevis saddle (apex Z=30.22 mm) bearing directly on 10's 30.00 mm V-ridge so tightening the M6 bolt sandwiches 10 solidly with zero sliding.",
+          "satisfies_requirements": ["REQ-PRT-02", "REQ-FST-06", "REQ-KIN-02"]
+        },
+        {
+          "feature_id": "F-08-17",
+          "sdf_symbol": "unified_west_rear_bay",
+          "polarity": "subtractive_void",
+          "functional_slot": "mounting.law41_corbel_rear_cleat_bay",
+          "purpose": "Unified -X rear pocket with 45-deg outward Y-corbel saddle re-entry (Law 41 Rule B) accommodating 10's deep-keel girder with 0 hanging tips.",
+          "satisfies_requirements": ["REQ-PRT-07", "REQ-FRC-02", "REQ-KIN-02"]
+        },
+        {
+          "feature_id": "F-08-18",
+          "sdf_symbol": "fwd_thumb_bay",
+          "polarity": "subtractive_void",
+          "functional_slot": "fastener.rear_nut_thumb_access_bay",
+          "purpose": "25 mm-wide 45-deg-gabled thumb bay giving effortless finger access to load the lowered Z=33.8 mm M6 hex nut.",
+          "satisfies_requirements": ["REQ-PRT-02", "REQ-FST-02", "REQ-FST-06"]
+        },
+        {
+          "feature_id": "F-08-19",
+          "sdf_symbol": "rear_nut_pkt",
+          "polarity": "subtractive_void",
+          "functional_slot": "fastener.security_bolt_captive_nut_pocket",
+          "purpose": "Lowered Z=33.80..39.15 mm zero-fall captive M6 hex V-cradle (-6.45 mm lower than V16.0) so M6x25, M6x30, and M6x35 bolts engage 100% of nut threads even with flat + spring lock washers.",
+          "satisfies_requirements": ["REQ-FST-02", "REQ-FST-06"]
+        },
+        {
+          "feature_id": "F-08-20",
+          "sdf_symbol": "bolt_thru_up",
+          "polarity": "subtractive_void",
+          "functional_slot": "fastener.security_bolt_clearance_bore",
+          "purpose": "Ø6.9 mm vertical bolt bore extending up to Z=50.8 mm for full M6x25/30/35 bolt shank travel.",
+          "satisfies_requirements": ["REQ-FST-02", "REQ-FST-06"]
+        },
+        {
+          "feature_id": "F-08-21",
+          "sdf_symbol": "bolt_headroom_cone",
+          "polarity": "subtractive_void",
+          "functional_slot": "fastener.security_bolt_tip_headroom",
+          "purpose": "45-deg conical tip vault up to Z=54.15 mm guaranteeing >=4.0 mm tip headroom even for an M6x35 bolt installed with only a thin flat washer.",
+          "satisfies_requirements": ["REQ-PRT-02", "REQ-FST-06"]
+        },
+        {
+          "feature_id": "F-08-22",
+          "sdf_symbol": "nut_pkt",
+          "polarity": "subtractive_void",
+          "functional_slot": "fastener.keeper_cap_rearward_nut_pockets",
+          "purpose": "2x relocated zero-fall captive M6 nut pockets at (X=+-61.0, Y=31.4 mm), 10.5 mm clear behind the COB LED strip.",
+          "satisfies_requirements": ["REQ-FST-02", "REQ-ENV-04"]
+        },
+        {
+          "feature_id": "F-08-23",
+          "sdf_symbol": "rail_spring_slots",
+          "polarity": "subtractive_void",
+          "functional_slot": "retention.tslot_rail_compliance_slots",
+          "purpose": "45-deg-gabled internal C-spring flex slots giving the widened |X|=81.55 mm T-slot rails smooth compliant grip in cast Rockite channels.",
+          "satisfies_requirements": ["REQ-MAT-01", "REQ-KIN-03"]
+        },
+        {
+          "feature_id": "F-08-24",
+          "sdf_symbol": "cob_top_pass_u",
+          "polarity": "subtractive_void",
+          "functional_slot": "electrical.cob_strip_full_span_top_cradle",
+          "purpose": "Open-ended full-width U-saddle pass-through across both side walls so 09 drops straight down with a 200.6 mm 2-segment COB strip + silicone boot already stuck in place.",
+          "satisfies_requirements": ["REQ-ENV-04", "REQ-KIN-01"]
+        },
+        {
+          "feature_id": "F-08-25",
+          "sdf_symbol": "cob_side_raceways",
+          "polarity": "subtractive_void",
+          "functional_slot": "electrical.below_tslot_cob_bend_raceways",
+          "purpose": "100% open-slotted exterior +X wraparound channel (R_boot>=20.4 mm, R_wire>=19.4 mm, steep 60-deg +Y corbel + 45-deg Law-41 X/Y corbel, zero closed holes!) so a pre-wired COB + DC barrel jack lays in cleanly below the T-slot rail.",
+          "satisfies_requirements": ["REQ-PRT-07", "REQ-ENV-04"]
+        },
+        {
+          "feature_id": "F-08-26",
+          "sdf_symbol": "cob_rear_turn_in",
+          "polarity": "subtractive_void",
+          "functional_slot": "electrical.cob_cable_rear_turn_in_portal",
+          "purpose": "100% open-backed (-Y) Law-41-corbeled rear-left turn-in channel at Z=57.5..98 mm connecting cob_side_raceways into wire_ch_vert with zero closed holes for pre-wired barrel jacks.",
+          "satisfies_requirements": ["REQ-PRT-07", "REQ-ENV-04"]
+        },
+        {
+          "feature_id": "F-08-27",
+          "sdf_symbol": "dc_bay_inner",
+          "polarity": "subtractive_void",
+          "functional_slot": "electrical.dc_jack_nut_wrench_vault",
+          "purpose": "45-deg-gabled interior clearance vault above the X=+48 mm dry pedestal for DC barrel-jack nut & leads.",
+          "satisfies_requirements": ["REQ-PRT-02", "REQ-ENV-03"]
+        },
+        {
+          "feature_id": "F-08-28",
+          "sdf_symbol": "dc_rear_entry",
+          "polarity": "subtractive_void",
+          "functional_slot": "electrical.dc_jack_rear_slide_corridor",
+          "purpose": "Law-41-pillar-preserving rear entry corridor (X>=+38.8 mm) letting the pre-wired DC jack slide in from the back.",
+          "satisfies_requirements": ["REQ-PRT-07", "REQ-ENV-03", "REQ-KIN-01"]
+        },
+        {
+          "feature_id": "F-08-29",
+          "sdf_symbol": "dc_ufork_slot",
+          "polarity": "subtractive_void",
+          "functional_slot": "electrical.dc_jack_ufork_collar_mount",
+          "purpose": "Open-rear U-fork collar slot capturing the pre-assembled DC barrel jack at X=+48, Y=27 mm.",
+          "satisfies_requirements": ["REQ-ENV-03", "REQ-KIN-01"]
+        },
+        {
+          "feature_id": "F-08-30",
+          "sdf_symbol": "wire_ch_vert",
+          "polarity": "subtractive_void",
+          "functional_slot": "electrical.rear_vertical_wire_chase",
+          "purpose": "12.5 mm-wide vertical rear electrics channel (Z=23.6..90.0 mm, terminating cleanly below the solid upper saddle!) linking cob_rear_turn_in down to the DC jack bay.",
+          "satisfies_requirements": ["REQ-PRT-02", "REQ-ENV-03", "REQ-ENV-04"]
+        },
+        {
+          "feature_id": "F-08-31",
+          "sdf_symbol": "d_id_08",
+          "polarity": "subtractive_void",
+          "functional_slot": "identification.part_08_cartouche",
+          "purpose": "Zero-island 45-deg V-chisel ID cartouche (`✦•• 08 ^`) on the lower dry +X exterior cheek below the COB side raceway.",
+          "satisfies_requirements": ["REQ-MAT-02", "REQ-PRT-06"]
+        }
+      ]
+    },
+    {
+      "part_id": "09_Batch2_Stage3_Glass_Keeper_Cap_PETG",
+      "cad_function": "keeper_cap_v17_0",
+      "stl_path": "../slicer_ready_opt2a_v3_stage3_v17/09_Batch2_Stage3_Glass_Keeper_Cap_PETG.stl",
+      "part_summary": "Rearward-screw optical chamber lid with full-span open-ended 27.5-deg downward COB emitter cradle and deepened 5.4 mm top glass C-channel keeper skirt, printed upside-down with 0.00 cm² overhang.",
+      "carrier_intermediates": ["solid_09", "carved_09", "outer_web_clr"],
+      "features": [
+        {
+          "feature_id": "F-09-01",
+          "sdf_symbol": "lid_plate",
+          "polarity": "additive_solid",
+          "functional_slot": "enclosure.top_chamber_ceiling_plate",
+          "purpose": "Extended rearward ceiling plate (Y=26.0..58.2 mm) sealing the optical chamber and carrying the relocated Y=31.4 mm clamping screws behind the COB strip.",
+          "satisfies_requirements": ["REQ-PRT-02", "REQ-ENV-04"]
+        },
+        {
+          "feature_id": "F-09-02",
+          "sdf_symbol": "cob_wedge",
+          "polarity": "additive_solid",
+          "functional_slot": "optics.downward_cob_emitter_wedge",
+          "purpose": "Full-span open-ended 27.5-deg downward / 62.5-deg backward COB reflector wedge allowing overhanging 200.6 mm COB strips to run unobstructed out both ends.",
+          "satisfies_requirements": ["REQ-OPT-02", "REQ-ENV-04"]
+        },
+        {
+          "feature_id": "F-09-03",
+          "sdf_symbol": "front_skirt",
+          "polarity": "additive_solid",
+          "functional_slot": "glazing.top_forgiving_c_channel_keeper_lip",
+          "purpose": "Deepened Z=107.25 mm front keeper lip (hidden above Z=106.65 mm stone arch crown) wrapping 5.40 mm down over the 88.0 mm glass panes for forgiving top C-channel retention.",
+          "satisfies_requirements": ["REQ-OPT-01", "REQ-OPT-04"]
+        },
+        {
+          "feature_id": "F-09-04",
+          "sdf_symbol": "screw_bosses",
+          "polarity": "additive_solid",
+          "functional_slot": "fastener.cap_frustum_alignment_pins",
+          "purpose": "2x 45-deg conical self-piloting alignment bosses relocated to (X=+-61.0, Y=31.4 mm) clear of the COB strip.",
+          "satisfies_requirements": ["REQ-PRT-02", "REQ-KIN-01", "REQ-ENV-04"]
+        },
+        {
+          "feature_id": "F-09-05",
+          "sdf_symbol": "glass_top_pocket_09",
+          "polarity": "subtractive_void",
+          "functional_slot": "glazing.upper_glass_c_channel_slot",
+          "purpose": "45-deg upside-down V-roofed upper glass slot (Y=53.10..56.75, X=-70.2..+70.2 mm) receiving the top 6.1 mm of all 3 stained-glass panes with 0 overhang.",
+          "satisfies_requirements": ["REQ-PRT-02", "REQ-OPT-04"]
+        },
+        {
+          "feature_id": "F-09-06",
+          "sdf_symbol": "cob_recess",
+          "polarity": "subtractive_void",
+          "functional_slot": "optics.cob_strip_adhesive_trough",
+          "purpose": "10.9 mm-wide 45-deg-beveled full-span registration channel indexing the 10x5 mm peel-and-stick COB strip with 0.00 cm² upside-down overhang.",
+          "satisfies_requirements": ["REQ-PRT-02", "REQ-OPT-02", "REQ-ENV-04"]
+        },
+        {
+          "feature_id": "F-09-07",
+          "sdf_symbol": "screw_bores",
+          "polarity": "subtractive_void",
+          "functional_slot": "fastener.keeper_cap_screw_bores",
+          "purpose": "2x Ø6.7 mm clamping bores at (X=+-61.0, Y=31.4 mm), 10.5 mm behind the COB strip so 09 installs/unscrews effortlessly with the COB in place.",
+          "satisfies_requirements": ["REQ-FST-01", "REQ-ENV-04", "REQ-KIN-04"]
+        },
+        {
+          "feature_id": "F-09-08",
+          "sdf_symbol": "d_id_09",
+          "polarity": "subtractive_void",
+          "functional_slot": "identification.part_09_cartouche",
+          "purpose": "Zero-island 45-deg V-chisel ID cartouche (`✦•• 09 v`) on 09's dry top deck.",
+          "satisfies_requirements": ["REQ-MAT-02", "REQ-PRT-06"]
+        }
+      ]
+    },
+    {
+      "part_id": "10_Batch2_Stage3_Wall_French_Cleat_PETG",
+      "cad_function": "french_cleat_v17_0",
+      "stl_path": "../slicer_ready_opt2a_v3_stage3_v17/10_Batch2_Stage3_Wall_French_Cleat_PETG.stl",
+      "part_summary": "Masonry-mounted compound-dovetail French cleat with true 3-body series-clamp clevis block (Z=19.35..30.00 mm, protruding 0.60 mm below 08's floor so tightening the M6 bolt vise-locks Concrete Shell + 10 Cleat + 08 Insert with zero sliding!).",
+      "carrier_intermediates": ["body", "raw_cl", "masonry_slot"],
+      "features": [
+        {
+          "feature_id": "F-10-01",
+          "sdf_symbol": "d_plate",
+          "polarity": "additive_solid",
+          "functional_slot": "mounting.compound_dovetail_wall_plate",
+          "purpose": "Compound-tapered A-frame dovetail wall plate (+2.45 mm drop-in engagement) holding the sconce hands-free by gravity before bolting.",
+          "satisfies_requirements": ["REQ-FRC-02", "REQ-FRC-03", "REQ-FST-05"]
+        },
+        {
+          "feature_id": "F-10-02",
+          "sdf_symbol": "tongue_core",
+          "polarity": "additive_solid",
+          "functional_slot": "fastener.clevis_series_clamp_block",
+          "purpose": "Solid 10.65 mm-tall V-clevis clamping block (Z=19.35..30.00 mm) sandwiched directly between concrete_shell's drawn-up floor and 08's V-clevis ceiling (0.00 mm bolt sliding!).",
+          "satisfies_requirements": ["REQ-FRC-02", "REQ-FST-05", "REQ-FST-06"]
+        },
+        {
+          "feature_id": "F-10-03",
+          "sdf_symbol": "tongue_gusset",
+          "polarity": "additive_solid",
+          "functional_slot": "structural.deep_keel_arm_root_girder",
+          "purpose": "Monolithic 13.2 mm-tall deep-keel root girder uniting the screw arm and wall plate (SF > 4.0 under Law 37).",
+          "satisfies_requirements": ["REQ-FRC-01", "REQ-FRC-02", "REQ-FRC-03"]
+        },
+        {
+          "feature_id": "F-10-04",
+          "sdf_symbol": "xy_root_fillet",
+          "polarity": "additive_solid",
+          "functional_slot": "structural.arm_to_girder_xy_fillet",
+          "purpose": "45-deg XY root fillet smoothing perimeter stress flow from tongue_gusset into tongue_core.",
+          "satisfies_requirements": ["REQ-FRC-02", "REQ-FRC-03"]
+        },
+        {
+          "feature_id": "F-10-05",
+          "sdf_symbol": "deadbolt_thru",
+          "polarity": "subtractive_void",
+          "functional_slot": "fastener.clevis_teardrop_bolt_barrel",
+          "purpose": "Ø6.76 mm teardrop-crowned security-bolt barrel printing support-free in rx=90-deg orientation.",
+          "satisfies_requirements": ["REQ-PRT-02", "REQ-FST-05", "REQ-FST-06"]
+        },
+        {
+          "feature_id": "F-10-06",
+          "sdf_symbol": "entry_cone",
+          "polarity": "subtractive_void",
+          "functional_slot": "fastener.bottom_bolt_lead_in_cone",
+          "purpose": "Conical bottom lead-in funnel at Z=19.0..21.1 mm self-piloting the upward M6 bolt.",
+          "satisfies_requirements": ["REQ-KIN-02", "REQ-FST-06"]
+        },
+        {
+          "feature_id": "F-10-07",
+          "sdf_symbol": "masonry_anchor_slots",
+          "polarity": "subtractive_void",
+          "functional_slot": "mounting.slotted_masonry_anchor_holes",
+          "purpose": "2x horizontal leveling slots (+-2.3 mm X adjustment + flush countersinks) at X=+-13.0, Z=50.5 mm for brownstone Tapcon anchors.",
+          "satisfies_requirements": ["REQ-FST-01", "REQ-FST-04"]
+        },
+        {
+          "feature_id": "F-10-08",
+          "sdf_symbol": "center_drain_arch",
+          "polarity": "subtractive_void",
+          "functional_slot": "drainage.cleat_rear_aqueduct_arch",
+          "purpose": "45-deg Gothic bottom arch keeping X in [-9.5, +9.5 mm] 100% open up to Z=31.82 mm for 08's Rear Downspout Chimney.",
+          "satisfies_requirements": ["REQ-ENV-01", "REQ-SYS-01"]
+        },
+        {
+          "feature_id": "F-10-09",
+          "sdf_symbol": "v_sight",
+          "polarity": "subtractive_void",
+          "functional_slot": "mounting.centerline_sight_notch",
+          "purpose": "Center X=0 V-sighting notch for chalk-line plumb alignment on masonry.",
+          "satisfies_requirements": ["REQ-KIN-02"]
+        },
+        {
+          "feature_id": "F-10-10",
+          "sdf_symbol": "d_id_10",
+          "polarity": "subtractive_void",
+          "functional_slot": "identification.part_10_cartouche",
+          "purpose": "Zero-island 45-deg V-chisel PETG cartouche (`✦•• 10 ^`) on the front wall-away face.",
+          "satisfies_requirements": ["REQ-MAT-02", "REQ-PRT-06"]
+        }
+      ]
+    },
+    {
+      "part_id": "12_Batch2_Stage3_Toyo_TC17V_Glass_Cutter_Jig_PLA",
+      "cad_function": "toyo_glass_jig_12",
+      "stl_path": "../slicer_ready_opt2a_v3_stage3_v17/12_Batch2_Stage3_Toyo_TC17V_Glass_Cutter_Jig_PLA.stl",
+      "part_summary": "Monolithic stiff PLA (Law 36) benchtop glass-cutting jig sized for Hayden's 5-7/8\" x 7-7/8\" (149.23 x 200.03 x ~3.0 mm) stained-glass sheets and 5.00 mm Toyo TC-17V cutter, yielding up to 6 identical 42.5 x 88.0 mm panes per sheet with elevated R=2.1 mm left-rail snap-breaking fulcrum.",
+      "carrier_intermediates": ["solid_jig", "scale_marks", "cutter_bridge_solid", "rail_bar", "toyo_v_channel_cut", "main_slot"],
+      "features": [
+        {
+          "feature_id": "F-12-01",
+          "sdf_symbol": "base_slab",
+          "polarity": "additive_solid",
+          "functional_slot": "jig.primary_flat_glass_bed",
+          "purpose": "5.0 mm-thick stiff 3.5 GPa PLA reference plate (151.4 mm clear Y pocket) supporting 5-7/8\" x 7-7/8\" (149.23 x 200.03 x 3 mm) stained-glass sheets dead-flat without flex during scoring.",
+          "satisfies_requirements": ["REQ-MAT-01", "REQ-FRC-02"]
+        },
+        {
+          "feature_id": "F-12-02",
+          "sdf_symbol": "ext_slab",
+          "polarity": "additive_solid",
+          "functional_slot": "jig.outboard_fulcrum_deck",
+          "purpose": "Dead-flat right-side outfeed deck extension (Z=5.00 mm out to X=+68.0 mm) supporting the overhanging 7-7/8\" (200.03 mm) raw glass sheet flat without rocking.",
+          "satisfies_requirements": ["REQ-KIN-01"]
+        },
+        {
+          "feature_id": "F-12-03",
+          "sdf_symbol": "left_datum_wall",
+          "polarity": "additive_solid",
+          "functional_slot": "jig.primary_x_datum_stop_fence",
+          "purpose": "Precision vertical stop wall at X=-88.00 mm establishing BOTH the 88.00 mm cross-cut (to X=0.00) AND the 42.50 mm pane-width rip (to X=-45.50) with zero moving parts.",
+          "satisfies_requirements": ["REQ-PRT-02", "REQ-KIN-01"]
+        },
+        {
+          "feature_id": "F-12-04",
+          "sdf_symbol": "bottom_squaring_fence",
+          "polarity": "additive_solid",
+          "functional_slot": "jig.orthogonal_y_squaring_fence",
+          "purpose": "90-deg perpendicular squaring fence at Y=-50.45 mm indexing glass sheets dead-square to both Toyo cutter channels.",
+          "satisfies_requirements": ["REQ-PRT-02", "REQ-KIN-01"]
+        },
+        {
+          "feature_id": "F-12-05",
+          "sdf_symbol": "print_base_foot",
+          "polarity": "additive_solid",
+          "functional_slot": "jig.upright_mk4_layer1_base_foot",
+          "purpose": "Wide 25.9 cm² flat foot at Y=-62.0 mm allowing the entire 1-piece jig + overhead bridges to print vertically on MK4 with Supports: None and 0.00 mm² overhang.",
+          "satisfies_requirements": ["REQ-PRT-02", "REQ-PRT-07"]
+        },
+        {
+          "feature_id": "F-12-06",
+          "sdf_symbol": "ext_foot",
+          "polarity": "additive_solid",
+          "functional_slot": "jig.outboard_foot_corbel",
+          "purpose": "45-deg self-supporting base foot extension under ext_slab.",
+          "satisfies_requirements": ["REQ-PRT-02"]
+        },
+        {
+          "feature_id": "F-12-07",
+          "sdf_symbol": "bridges",
+          "polarity": "additive_solid",
+          "functional_slot": "jig.dual_overhead_cutter_guide_bridges",
+          "purpose": "Dual monolithic overhead guide bridges at X=-45.50 mm (42.5 mm rip) and X=0.00 mm (88.0 mm cross-cut) spanning a 3.75 mm clear pocket for 3 mm stained glass.",
+          "satisfies_requirements": ["REQ-PRT-02", "REQ-FRC-02", "REQ-KIN-01"]
+        },
+        {
+          "feature_id": "F-12-07B",
+          "sdf_symbol": "top_tie",
+          "polarity": "additive_solid",
+          "functional_slot": "jig.supportless_45deg_upper_bridge_arch",
+          "purpose": "45-deg corbelled top tie-post above the 100 mm glass zone bridging the 3.75 mm glass slot without mid-air slicer bridges.",
+          "satisfies_requirements": ["REQ-PRT-02", "REQ-PRT-07"]
+        },
+        {
+          "feature_id": "F-12-08",
+          "sdf_symbol": "snap_fulcrum_clean",
+          "polarity": "additive_solid",
+          "functional_slot": "jig.scored_glass_snap_fulcrum_ridge",
+          "purpose": "Elevated R=2.1 mm rounded breaking fulcrum bar mounted atop the left datum wall (X=-91.25, Z=14.5..16.6 mm) so 7-7/8\" overhanging sheets lie dead-flat on the right deck while scored lines snap cleanly on the elevated rail.",
+          "satisfies_requirements": ["REQ-PRT-02", "REQ-KIN-01"]
+        },
+        {
+          "feature_id": "F-12-09",
+          "sdf_symbol": "v_channels",
+          "polarity": "subtractive_void",
+          "functional_slot": "jig.toyo_tc17v_v_funnel_precision_slots",
+          "purpose": "Open-ended 45-deg wide V-entry funnel (17.9 mm mouth) narrowing into a 5.34 mm parallel precision guide land (+-0.17 mm wheel tracking for the 5.00 mm Toyo TC-17V head, open at both ends for the rear axle/oil screw).",
+          "satisfies_requirements": ["REQ-PRT-02", "REQ-KIN-01"]
+        },
+        {
+          "feature_id": "F-12-09B",
+          "sdf_symbol": "sub_score_v",
+          "polarity": "subtractive_void",
+          "functional_slot": "jig.sub_wheel_grit_relief_groove",
+          "purpose": "1.5 x 0.55 mm 45-deg micro-groove directly beneath each score line so glass micro-chips never scratch the underside of the pane.",
+          "satisfies_requirements": ["REQ-KIN-01"]
+        },
+        {
+          "feature_id": "F-12-10",
+          "sdf_symbol": "corner_relief",
+          "polarity": "subtractive_void",
+          "functional_slot": "jig.datum_corner_burr_relief",
+          "purpose": "Ø5.2 mm cylindrical corner relief at (-88.00, -50.45 mm) so glass corner flare/dust never prevents dead-square edge seating.",
+          "satisfies_requirements": ["REQ-KIN-01"]
+        },
+        {
+          "feature_id": "F-12-11",
+          "sdf_symbol": "thumb_push_hole",
+          "polarity": "subtractive_void",
+          "functional_slot": "jig.glass_ejection_finger_window",
+          "purpose": "Diamond-arched finger push-up window between the two bridges for effortless retrieval of cut 42.5 mm panes.",
+          "satisfies_requirements": ["REQ-PRT-02", "REQ-KIN-01"]
+        },
+        {
+          "feature_id": "F-12-12",
+          "sdf_symbol": "d_id_12",
+          "polarity": "subtractive_void",
+          "functional_slot": "identification.part_12_pla_cartouche",
+          "purpose": "Zero-island 45-deg V-chisel PLA cartouche (`✦ 12 ^`, unadorned = PLA per Law 36!) on the flat rear face.",
+          "satisfies_requirements": ["REQ-MAT-02", "REQ-PRT-06"]
+        },
+        {
+          "feature_id": "F-12-13",
+          "sdf_symbol": "d_mark_42",
+          "polarity": "subtractive_void",
+          "functional_slot": "identification.jig_42_5mm_slot_label",
+          "purpose": "45-deg V-chisel `42` station callout engraved directly beside the 42.5 mm Pane-Width V-channel.",
+          "satisfies_requirements": ["REQ-PRT-06", "REQ-KIN-01"]
+        },
+        {
+          "feature_id": "F-12-14",
+          "sdf_symbol": "d_mark_88",
+          "polarity": "subtractive_void",
+          "functional_slot": "identification.jig_88_0mm_slot_label",
+          "purpose": "45-deg V-chisel `88` station callout engraved directly beside the 88.0 mm Pane-Height V-channel.",
+          "satisfies_requirements": ["REQ-PRT-06", "REQ-KIN-01"]
+        }
+      ]
+    }
+  ],
+  "retired_features": [
+    {
+      "retired_id": "RET-08-01",
+      "part_id": "08_Batch2_Stage3_White_Reflector_Cartridge_PETG",
+      "forbidden_symbol": "top_snap_prongs",
+      "retirement_reason": "Two horizontal prongs sticking out from the top vertical face required mid-air slicer supports and failed in printing.",
+      "replaced_by_feature_id": "F-08-07"
+    },
+    {
+      "retired_id": "RET-08-02",
+      "part_id": "08_Batch2_Stage3_White_Reflector_Cartridge_PETG",
+      "forbidden_symbol": "side_light_pockets",
+      "retirement_reason": "Vestigial mid-height left/right rear pockets served no active fastener role and thinned the rear cyclorama backing.",
+      "replaced_by_feature_id": "F-08-04"
+    },
+    {
+      "retired_id": "RET-08-03",
+      "part_id": "08_Batch2_Stage3_White_Reflector_Cartridge_PETG",
+      "forbidden_symbol": "set_bolt_inner_tunnel",
+      "retirement_reason": "Vestigial channel connecting the X=-48 set-bolt pocket into the inner reflecting chamber allowed moisture/light bleed.",
+      "replaced_by_feature_id": "F-08-04"
+    },
+    {
+      "retired_id": "RET-08-04",
+      "part_id": "08_Batch2_Stage3_White_Reflector_Cartridge_PETG",
+      "forbidden_symbol": "front_sill_weep_slots",
+      "retirement_reason": "Forward drainage weeps dumped water onto the concrete shell's raised Z=25.1 mm front window sills.",
+      "replaced_by_feature_id": "F-08-09"
+    },
+    {
+      "retired_id": "RET-08-05",
+      "part_id": "08_Batch2_Stage3_White_Reflector_Cartridge_PETG",
+      "forbidden_symbol": "gothic_bay_cut",
+      "retirement_reason": "45-deg pointed Gothic window cutouts risked showing pointy plastic haunches behind concrete_shell's semicircular rounded arches.",
+      "replaced_by_feature_id": "F-08-14"
+    },
+    {
+      "retired_id": "RET-08-06",
+      "part_id": "08_Batch2_Stage3_White_Reflector_Cartridge_PETG",
+      "forbidden_symbol": "wire_top_slot",
+      "retirement_reason": "Exiting the COB cable straight back over the top saddle forced a sharp kink; replaced by gradual below-T-slot side raceway loop (`cob_side_raceways` + `cob_rear_turn_in`).",
+      "replaced_by_feature_id": "F-08-25"
+    }
+  ]
+}

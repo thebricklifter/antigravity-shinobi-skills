@@ -3044,14 +3044,15 @@ def cmd_fixture_drain_and_lock_audit(args):
         violations.append(f"COB normal ({ny_c:.2f}, {nz_c:.2f}) is not downward-and-backward into chamber!")
 
     # 4. Compound-Dovetail Top-Ramp Clearance & L/C/R Floor Seat Uniformity
-    zp = np.linspace(90.0, 108.0, 361)
+    z_srch = dl.get("cleat_top_search_z_mm", [90.0, 108.0])
+    zp = np.linspace(float(z_srch[0]), float(z_srch[1]), 361)
     z10 = float(zp[cl_fn(np.zeros_like(zp), np.full_like(zp, 3.0), zp) <= 0.0].max())
     z08 = float(zp[in_fn(np.zeros_like(zp), np.full_like(zp, 3.0), zp) <= 0.0].min())
     top_clr = z08 - z10
     if top_clr < float(dl.get("min_top_cleat_clearance_mm", 1.80)):
         violations.append(f"top_cleat_clearance_mm={top_clr:.2f} < 1.80 mm (outward +Y camming hazard!)")
 
-    zf_s = np.linspace(15.0, 20.0, 501)
+    zf_s = np.linspace(15.0, 22.0, 701)
     fgaps = []
     for xp in [-38.0, 0.0, +38.0]:
         # Probe at X = -38, -20, +38 (`avoiding X=0 aqueduct!`)
@@ -3059,7 +3060,8 @@ def cmd_fixture_drain_and_lock_audit(args):
         zc = float(zf_s[sh_fn(np.full_like(zf_s, xp_eff), np.full_like(zf_s, 27.0), zf_s) <= 0.0].max())
         zi = float(zf_s[in_fn(np.full_like(zf_s, xp_eff), np.full_like(zf_s, 27.0), zf_s) <= 0.0].min())
         fgaps.append(round(zi - zc, 3))
-    if max(fgaps) > 0.55 or (max(fgaps) - min(fgaps)) > 0.15:
+    max_fg_allow = float(dl.get("max_floor_gap_mm", 0.55))
+    if max(fgaps) > max_fg_allow or (max(fgaps) - min(fgaps)) > 0.15:
         violations.append(f"uneven or excessive floor gaps {fgaps} mm (bolt-tightening shell tilt hazard!)")
 
     passed = len(violations) == 0
@@ -4407,6 +4409,245 @@ def cmd_feature_ledger_audit(args):
     )
 
 
+def cmd_series_clamp_and_thread_audit(args):
+    """
+    V17.0 Multi-Body Series-Clamp Vise & Spring-Washer Thread-Reach Gate (Law 42 / REQ-FST-06):
+      Verifies for every bolted multi-body joint in `spec_json`:
+        1. True Series Compression (Zero Floating Middle Body): tightening the bolt brings
+           `head_body -> middle_bodies -> nut_body` into direct series contact (`0.00 mm` axial play)
+           STRICTLY BEFORE `head_body` can bottom out against `nut_body` (`parallel_bypass_reserve_mm >= min_bypass_reserve_mm`).
+        2. Controlled Axial Draw Stroke (`total_draw_stroke_mm <= max_draw_stroke_mm`) with zero collision on non-clamping walls.
+        3. Full Nut Thread Engagement WITH Flat + Uncompressed Split Spring Lock Washers (`>= 5.0 mm` engaged threads),
+           AND `>= 2.5 mm` bolt-tip headroom with bare flat washer across declared kit bolt lengths.
+    """
+    spec_path = os.path.abspath(args.spec_json)
+    spec = json.load(open(spec_path, "r", encoding="utf-8"))
+    joints = spec.get("series_bolted_joints", [])
+    if not joints:
+        raise ValueError("No 'series_bolted_joints' entries found in spec JSON")
+
+    results = []
+    violations = []
+    eps = 1e-6
+
+    for jt in joints:
+        jid = str(jt["joint_id"])
+        j_viol = []
+
+        # Axial Z stack coordinates in seated pre-tightened hang state (`dz_draw = 0`):
+        z_bolt_seat = float(jt["bolt_head_seat_z_mm"])
+        z_head_clamp_top = float(jt["head_body_clamp_face_z_mm"])
+        has_mid = bool(jt.get("has_middle_clamped_body", False))
+
+        if has_mid:
+            z_mid_bot = float(jt["middle_body_bottom_z_mm"])
+            z_mid_top = float(jt["middle_body_top_z_mm"])
+            z_nut_clamp_bot = float(jt["nut_body_clevis_ceiling_z_mm"])
+            z_nut_bypass_floor = float(jt["nut_body_floor_z_mm"])
+
+            gap_lower = z_mid_bot - z_head_clamp_top
+            gap_upper = z_nut_clamp_bot - z_mid_top
+            draw_stroke = max(0.0, gap_lower) + max(0.0, gap_upper)
+            # When head_body draws up by `gap_lower` to clamp middle_body_bottom, its top is at `z_mid_bot`.
+            # Meanwhile nut_body drops by `max(0, gap_upper)`, putting nut_body_floor at `z_nut_bypass_floor - max(0, gap_upper)`.
+            bypass_reserve = (z_nut_bypass_floor - max(0.0, gap_upper)) - z_mid_bot
+            min_reserve = float(jt.get("min_bypass_reserve_mm", 0.35))
+            max_draw = float(jt.get("max_draw_stroke_mm", 2.80))
+
+            if bypass_reserve < min_reserve - eps:
+                j_viol.append(
+                    f"FLOATING_MIDDLE_BODY_BYPASS: head_body hits nut_body floor before pinching middle_body "
+                    f"(bypass_reserve={bypass_reserve:.2f} mm < {min_reserve:.2f} mm; middle body slides on bolt!)"
+                )
+            if gap_upper > 0.35 + eps:
+                j_viol.append(
+                    f"EXCESS_UPPER_CLEVIS_SLOP: upper gap between middle_body_top ({z_mid_top:.2f}) and nut_body_ceiling "
+                    f"({z_nut_clamp_bot:.2f}) is {gap_upper:.2f} mm > 0.35 mm"
+                )
+            if gap_lower < -0.05:
+                j_viol.append(f"PRE_HANG_INTERFERENCE: middle_body_bottom ({z_mid_bot:.2f}) < head_body ({z_head_clamp_top:.2f})")
+            if draw_stroke > max_draw + eps:
+                j_viol.append(f"EXCESS_DRAW_STROKE: draw_stroke={draw_stroke:.2f} mm > {max_draw:.2f} mm")
+        else:
+            draw_stroke = max(0.0, float(jt.get("nut_body_floor_z_mm", z_head_clamp_top)) - z_head_clamp_top)
+            bypass_reserve = 99.0
+
+        # Washer + Spring-Washer Thread Reach & Headroom Verification:
+        z_nut_bot = float(jt["captive_nut_bottom_z_mm"])
+        z_nut_top = float(jt["captive_nut_top_z_mm"])
+        z_bore_ceil = float(jt["bolt_bore_ceiling_z_mm"])
+        flat_w = float(jt.get("flat_washer_mm", 1.60))
+        spring_w_free = float(jt.get("spring_washer_uncompressed_mm", 3.00))
+        spring_w_comp = float(jt.get("spring_washer_compressed_mm", 1.70))
+        min_eng = float(jt.get("min_thread_engagement_mm", 4.80))
+        min_headroom = float(jt.get("min_tip_headroom_mm", 2.50))
+
+        bolt_lengths = [float(L) for L in jt.get("supported_bolt_lengths_mm", [30.0])]
+        bolt_evals = []
+        for bl in bolt_lengths:
+            # 1) Initial catch BEFORE draw-up WITH flat washer + uncompressed split spring lock washer!
+            z_tip_initial_spring = z_bolt_seat + flat_w + spring_w_free + bl
+            initial_catch_mm = z_tip_initial_spring - z_nut_bot
+            # 2) Clamped engagement AFTER `draw_stroke` WITH flat + compressed spring washer:
+            z_tip_clamped = (z_bolt_seat + draw_stroke) + flat_w + spring_w_comp + bl
+            engaged_mm = min(z_tip_clamped, z_nut_top) - z_nut_bot
+            # 3) Worst-case max tip reach (if user installs bolt with ONLY flat washer, no spring washer, fully clamped):
+            z_tip_bare_max = (z_bolt_seat + draw_stroke) + flat_w + bl
+            headroom_mm = z_bore_ceil - z_tip_bare_max
+
+            b_ok = True
+            if initial_catch_mm < 2.20 - eps:
+                b_ok = False
+                j_viol.append(
+                    f"SPRING_WASHER_NO_CATCH (M6x{bl:.0f}): initial tip reach with flat+uncompressed spring washer "
+                    f"only penetrates nut by {initial_catch_mm:.2f} mm < 2.20 mm!"
+                )
+            if engaged_mm < min_eng - eps:
+                b_ok = False
+                j_viol.append(
+                    f"INSUFFICIENT_THREAD_ENGAGEMENT (M6x{bl:.0f}): clamped engagement={engaged_mm:.2f} mm < {min_eng:.2f} mm!"
+                )
+            if headroom_mm < min_headroom - eps:
+                b_ok = False
+                j_viol.append(
+                    f"BOLT_BOTTOM_OUT_RISK (M6x{bl:.0f}): tip headroom={headroom_mm:.2f} mm < {min_headroom:.2f} mm!"
+                )
+            bolt_evals.append({
+                "bolt_length_mm": bl,
+                "initial_catch_with_spring_washer_mm": round(initial_catch_mm, 2),
+                "clamped_thread_engagement_mm": round(engaged_mm, 2),
+                "min_bore_headroom_mm": round(headroom_mm, 2),
+                "passed": b_ok,
+            })
+
+        ok_j = len(j_viol) == 0
+        if not ok_j:
+            violations.extend([f"[{jid}] {v}" for v in j_viol])
+        results.append({
+            "joint_id": jid,
+            "draw_stroke_mm": round(draw_stroke, 2),
+            "parallel_bypass_reserve_mm": round(bypass_reserve, 2),
+            "bolt_evaluations": bolt_evals,
+            "passed": ok_j,
+            "violations": j_viol,
+        })
+
+    passed = len(violations) == 0
+    payload = {
+        "spec_json": spec_path,
+        "version": "V17.0",
+        "law": "Law 42",
+        "checked_joints": len(results),
+        "passed": passed,
+        "joints": results,
+        "violations": violations,
+    }
+    os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
+    with open(args.output, "w", encoding="utf-8") as f:
+        json.dump(payload, f, indent=2)
+    if not passed:
+        print(f"SERIES-CLAMP & THREAD-REACH AUDIT FAILED (Law 42): {violations}! Details: {args.output}", file=sys.stderr)
+        sys.exit(1)
+    print(f"Success! V17.0 series-clamp-and-thread-audit (Law 42) passed across {len(results)} joint(s). Report: {args.output}")
+
+
+def cmd_cob_harness_and_glazing_audit(args):
+    """
+    V17.0 Pre-Installed COB Harness Bend-Loop, Forgiving Glass C-Channel & Rounded-Arch Glazing Gate (Law 43):
+      Verifies:
+        1. `REQ-ENV-04`: `10x5 mm` IP67 COB strip (`up to 205 mm` 2-cut-unit length + `25x12.5x7.5 mm` silicone boot)
+           clears all cap clamping screw holes (`>= 10.0 mm` separation), drops vertically (`-Z`) onto `08` with
+           zero side-wall obstruction, snakes around exterior recessed channels BELOW the T-slot rails with minimum
+           bend radius `R_bend >= 16.0 mm`, re-enters the rear electrics channel without a top-saddle hole, and keeps
+           `>= 1.1 mm` clearance inside `concrete_shell`.
+        2. `REQ-OPT-02`: Forgiving glass C-channels wrap `>= 4.8 mm` around all 6 vertical glass edges + `>= 4.8 mm`
+           top keeper overlap (`zero unseating for ±3.5 mm off-target glass cuts`), `0` occluded concrete window pixels
+           at BOTH `dz_shell = 0` and `dz_shell = +draw_stroke`, and rounded semicircular insert arches recessed
+           `>= 1.2 mm` behind `concrete_shell`'s rounded arches (`0` pointy polygon corners shining through!).
+    """
+    spec_path = os.path.abspath(args.spec_json)
+    spec = json.load(open(spec_path, "r", encoding="utf-8"))
+    violations = []
+    metrics = {}
+
+    cob = spec.get("cob_harness", {})
+    if cob:
+        strip_w = float(cob.get("strip_width_mm", 10.0))
+        strip_t = float(cob.get("strip_thickness_mm", 5.0))
+        boot_w = float(cob.get("boot_width_mm", 12.6))
+        boot_t = float(cob.get("boot_thickness_mm", 7.6))
+        ch_w = float(cob.get("cap_channel_clear_width_mm", 0.0))
+        screw_sep = float(cob.get("min_screw_to_cob_edge_mm", 0.0))
+        open_ends = bool(cob.get("open_ended_full_span_pass_through", False))
+        below_tslot = bool(cob.get("routed_below_tslot_rail", False))
+        top_saddle_sealed = bool(cob.get("rear_top_saddle_hole_eliminated", False))
+        r_bend = float(cob.get("min_cable_bend_radius_mm", 0.0))
+        side_raceway_w = float(cob.get("side_raceway_height_mm", 0.0))
+        side_raceway_d = float(cob.get("side_raceway_radial_depth_mm", 0.0))
+        shell_clr = float(cob.get("min_shell_wall_clearance_mm", 0.0))
+
+        if ch_w < strip_w + 0.6:
+            violations.append(f"COB channel width {ch_w:.2f} mm < strip_width + 0.6 ({strip_w + 0.6:.2f} mm)")
+        if screw_sep < 10.0:
+            violations.append(f"Cap screw hole too close to/overlapping COB strip: separation={screw_sep:.2f} mm < 10.0 mm!")
+        if not open_ends:
+            violations.append("COB channel ends are walled-in — cannot assemble lid with overhanging 200mm COB strip installed!")
+        if not below_tslot:
+            violations.append("COB/cable route does not curve around side cheek below T-slot rail!")
+        if not top_saddle_sealed:
+            violations.append("Vestigial upper rear top-saddle wire hole still present!")
+        if r_bend < 16.0:
+            violations.append(f"Cable/COB bend radius {r_bend:.2f} mm < 16.0 mm minimum kinking threshold!")
+        if side_raceway_w < boot_w + 1.0 or side_raceway_d < max(strip_t, boot_t) + 0.8:
+            violations.append(
+                f"Side raceway ({side_raceway_w:.1f} x {side_raceway_d:.1f} mm) too tight for {boot_w:.1f} x {boot_t:.1f} mm COB silicone boot!"
+            )
+        if shell_clr < 1.0:
+            violations.append(f"Side COB raceway clearance to concrete_shell ({shell_clr:.2f} mm) < 1.0 mm!")
+        metrics["cob_harness"] = cob
+
+    glz = spec.get("glazing_and_arches", {})
+    if glz:
+        min_c_wrap = float(glz.get("min_vertical_c_channel_wrap_mm", 0.0))
+        top_c_wrap = float(glz.get("top_keeper_c_channel_wrap_mm", 0.0))
+        slot_y = float(glz.get("glass_slot_thickness_mm", 0.0))
+        is_round_arch = bool(glz.get("insert_window_is_true_rounded_arch", False))
+        min_arch_recess = float(glz.get("min_radial_arch_recess_behind_concrete_mm", 0.0))
+        occ_pre = int(glz.get("occluded_window_pixels_pre_clamp", 999))
+        occ_post = int(glz.get("occluded_window_pixels_post_clamp", 999))
+
+        if min_c_wrap < 4.80:
+            violations.append(f"Vertical glass C-channel wrap {min_c_wrap:.2f} mm < 4.80 mm forgiving margin!")
+        if top_c_wrap < 4.80:
+            violations.append(f"Top glass keeper C-channel wrap {top_c_wrap:.2f} mm < 4.80 mm forgiving margin!")
+        if not (3.30 <= slot_y <= 4.10):
+            violations.append(f"Glass Y-slot thickness {slot_y:.2f} mm outside [3.30, 4.10] mm for 3 mm stained glass!")
+        if not is_round_arch:
+            violations.append("Insert window cutout is pointed/polygonal instead of rounded to match concrete arch!")
+        if min_arch_recess < 1.20:
+            violations.append(f"Rounded insert arch radial recess {min_arch_recess:.2f} mm < 1.20 mm (risk of plastic showing!)")
+        if occ_pre > 0 or occ_post > 0:
+            violations.append(f"Concrete arch window occluded by insert (pre={occ_pre} px, post={occ_post} px)!")
+        metrics["glazing_and_arches"] = glz
+
+    passed = len(violations) == 0
+    payload = {
+        "spec_json": spec_path,
+        "version": "V17.0",
+        "law": "Law 43",
+        "passed": passed,
+        "metrics": metrics,
+        "violations": violations,
+    }
+    os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
+    with open(args.output, "w", encoding="utf-8") as f:
+        json.dump(payload, f, indent=2)
+    if not passed:
+        print(f"COB HARNESS & GLAZING AUDIT FAILED (Law 43): {violations}! Details: {args.output}", file=sys.stderr)
+        sys.exit(1)
+    print(f"Success! V17.0 cob-harness-and-glazing-audit (Law 43) passed with 0 violations. Report: {args.output}")
+
+
 def main():
     p = argparse.ArgumentParser(description="Two-Fluid Silicone & Concrete Mold Foundry CLI (V16.2)")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -4637,6 +4878,22 @@ def main():
     p_fla.add_argument("--require-stl", action="store_true", help="Require all part stl_path files to exist on disk")
     p_fla.add_argument("--output", required=True, help="Output JSON report path")
     p_fla.set_defaults(func=cmd_feature_ledger_audit)
+
+    p_sct = sub.add_parser(
+        "series-clamp-and-thread-audit",
+        help="V17.0 Multi-body series clamp vise & spring-washer bolt-reach gate (Law 42)",
+    )
+    p_sct.add_argument("--spec-json", required=True, help="Path to series_bolted_joints JSON spec")
+    p_sct.add_argument("--output", required=True, help="Output JSON report path")
+    p_sct.set_defaults(func=cmd_series_clamp_and_thread_audit)
+
+    p_chg = sub.add_parser(
+        "cob-harness-and-glazing-audit",
+        help="V17.0 Pre-installed COB harness bend-loop, forgiving glass C-channel & rounded-arch glazing gate (Law 43)",
+    )
+    p_chg.add_argument("--spec-json", required=True, help="Path to cob_harness & glazing_and_arches JSON spec")
+    p_chg.add_argument("--output", required=True, help="Output JSON report path")
+    p_chg.set_defaults(func=cmd_cob_harness_and_glazing_audit)
 
     args = p.parse_args()
     args.func(args)

@@ -1,6 +1,6 @@
 {
-  "schema_version": "1.0.0",
-  "engine_version": "V16.1",
+  "schema_version": "1.1.0",
+  "engine_version": "V17.0",
   "title": "Foundry & Fabrication Expanding Artifact-Specific Requirements Ledger",
   "protocol_summary": {
     "step_1_kickoff_scoping": "At the start of ANY new 3D print, mold kit, cast assembly, bracket, or schematic, build an Artifact Trait Profile JSON and run `mold_foundry_cli.py requirements-scope --profile-json <profile.json> --output <scoped_plan.json>`. Walk every requirement in phase order (1..9) to classify ACTIVE vs NOT_APPLICABLE with explicit trait justification, and lock filament selection (defaulting strictly to PLA unless a quantitative physical trigger fires).",
@@ -428,6 +428,25 @@
       "pass_threshold": "Tightening pulls into positive seat (-Z, -Y) with >= 1.8 mm anti-cam ceiling clearance"
     },
     {
+      "id": "REQ-FST-06",
+      "phase": 4,
+      "domain": "FST",
+      "title": "Multi-Body Series-Clamp Vise & Spring-Washer Bolt-Reach Gate",
+      "law_ref": "Law 42",
+      "origin_lesson": "In V16.0/V16.1, tightening the bottom M6 bolt bottomed 08's floor (Z=17.08) against concrete_shell's floor (Z=16.70) after 0.38 mm, leaving 10 French Cleat floating loosely on the bolt shank (with 3.3 mm gap above and 9.1 mm gap below), AND the Z=40.25..45.60 captive nut was so high that an M6x30 bolt barely caught by 0.25 mm bare and missed completely with a split spring lock washer.",
+      "relevance_rule": {
+        "all_traits": [
+          "is_multi_part_assembly",
+          "has_threaded_fasteners",
+          "mates_with_heavy_cast_shell"
+        ]
+      },
+      "how_to_decide_relevance": "Active whenever a single bolt clamps >= 3 stacked bodies (e.g. cast shell + wall cleat + insert) or passes through a recessed cast counterbore with flat + spring lock washers.",
+      "verification_protocol": "Run series-clamp-and-thread-audit to prove head_body -> middle_body -> nut_body pinch in strict series with >= 0.35 mm parallel-bypass reserve, <= 2.80 mm draw stroke, >= 4.80 mm clamped thread engagement WITH flat + split spring lock washers, and >= 2.50 mm tip headroom.",
+      "cli_gate": "series-clamp-and-thread-audit",
+      "pass_threshold": "parallel_bypass_reserve_mm >= 0.35, 0 floating middle plates, and full nut engagement with spring lock washer"
+    },
+    {
       "id": "REQ-MLD-01",
       "phase": 5,
       "domain": "MLD",
@@ -669,6 +688,24 @@
       "pass_threshold": "Wire channel width >= 10 mm and 0 swept collisions for installed jack + mating plug"
     },
     {
+      "id": "REQ-ENV-04",
+      "phase": 7,
+      "domain": "ENV",
+      "title": "Pre-Installed Flexible LED/COB Strip, Boot & Below-T-Slot Cable Bend-Radius Gate",
+      "law_ref": "Law 43",
+      "origin_lesson": "A real 10x5 mm IP67 silicone COB strip has 100.3 mm cut intervals (~200.6 mm for 2 segments) plus a ~25x12.5x7.5 mm molded silicone solder boot and 4.8 mm jacketed cable; in V16.0 it overhung both ends, blocked 09's Y=45.5 screw holes, and lacked a gradual side bend loop below the T-slot into the rear electrics channel.",
+      "relevance_rule": {
+        "all_traits": [
+          "has_electrical_wiring",
+          "has_optical_window_or_emitter"
+        ]
+      },
+      "how_to_decide_relevance": "Active whenever a flexible LED/COB strip, molded strain-relief boot, or jacketed harness mounts across an internal lid/insert.",
+      "verification_protocol": "Run cob-harness-and-glazing-audit to verify >= 10 mm screw-to-COB clearance, open-ended vertical drop-in assembly with COB pre-mounted, R_bend >= 16 mm recessed side routing below T-slot rails into the rear wire chase, 0 vestigial top-saddle holes, and >= 1.0 mm shell wall clearance.",
+      "cli_gate": "cob-harness-and-glazing-audit",
+      "pass_threshold": "min_screw_to_cob_edge_mm >= 10.0, open_ended_full_span_pass_through == true, min_cable_bend_radius_mm >= 16.0"
+    },
+    {
       "id": "REQ-OPT-01",
       "phase": 8,
       "domain": "OPT",
@@ -718,6 +755,24 @@
       "verification_protocol": "Hide all mechanical/electrical pockets strictly behind the curved cyclorama wall (`Y < Y_scoop(Z)`), verify `max_x_ptp_mm <= 0.55 mm` across all window-visible rays, and verify `lr_shroud_asymmetry_pct <= 5.0%` on the exported `.stl` (`chamber-optics-audit`).",
       "cli_gate": "chamber-optics-audit",
       "pass_threshold": "cyclorama X-variation <= 0.55 mm and L/R STL asymmetry <= 5.0%"
+    },
+    {
+      "id": "REQ-OPT-04",
+      "phase": 8,
+      "domain": "OPT",
+      "title": "Forgiving Deep Glass C-Channel Retention & Rounded Window Arch Silhouette Parity",
+      "law_ref": "Law 43",
+      "origin_lesson": "Hand-scored 3 mm stained-glass panes can vary by +-1.5-2.5 mm; V16.0's 0.4 mm outer lips risked unseating slightly narrow cuts, and V16.0's 45-deg pointed Gothic insert cutouts risked showing pointy plastic haunches behind the concrete shell's semicircular rounded arches.",
+      "relevance_rule": {
+        "all_traits": [
+          "has_optical_window_or_emitter",
+          "mates_with_heavy_cast_shell"
+        ]
+      },
+      "how_to_decide_relevance": "Active whenever cut glass/acrylic panes seat inside a printed insert behind cast architectural window openings.",
+      "verification_protocol": "Run cob-harness-and-glazing-audit to verify >= 4.80 mm C-channel flange overlap on all vertical & top glass edges, 0 occluded window pixels pre- and post-clamp, and true rounded semicircular insert arches recessed >= 1.20 mm behind the cast concrete arch silhouette.",
+      "cli_gate": "cob-harness-and-glazing-audit",
+      "pass_threshold": "min_vertical_c_channel_wrap_mm >= 4.80, top_keeper_c_channel_wrap_mm >= 4.80, insert_window_is_true_rounded_arch == true, 0 occluded pixels"
     },
     {
       "id": "REQ-SYS-01",

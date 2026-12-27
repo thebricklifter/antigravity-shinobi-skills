@@ -1,4 +1,4 @@
-# Foundry & Fabrication Expanding Artifact-Specific Requirements Ledger (`V16.1`)
+# Foundry & Fabrication Expanding Artifact-Specific Requirements Ledger (`V17.0`)
 
 > **Single Canonical Pre-Delivery Engineering Gate Ledger (`Law 39`).**
 > Every time we start a 3D print, mold kit, cast assembly, structural bracket, or schematic, run `requirements-scope` to select relevant requirements, and run `requirements-verify` **sequentially (`Phases 1 → 9`) BEFORE returning any `.stl` or object file to the user.**
@@ -164,6 +164,12 @@
 - **Verification Protocol (`fixture-drain-and-lock-audit`):** Trace exact contact normals and thread pull vector: captive nut sits ABOVE the fixed clevis tongue so tightening pulls the fixture DOWN (`-Z`) onto compound dovetail flanks (`+3.0 mm` clear pocket ceiling -> cams `-Y` into wall) while pinning all bodies in steel shear.
 - **Binary Pass Threshold:** `Tightening pulls into positive seat (-Z, -Y) with >= 1.8 mm anti-cam ceiling clearance`
 
+#### `REQ-FST-06` — Multi-Body Series-Clamp Vise & Spring-Washer Bolt-Reach Gate *(Law 42)*
+- **Origin / Failure Prevented:** In V16.0/V16.1, tightening the bottom M6 bolt bottomed 08's floor (Z=17.08) against concrete_shell's floor (Z=16.70) after 0.38 mm, leaving 10 French Cleat floating loosely on the bolt shank (with 3.3 mm gap above and 9.1 mm gap below), AND the Z=40.25..45.60 captive nut was so high that an M6x30 bolt barely caught by 0.25 mm bare and missed completely with a split spring lock washer.
+- **Relevance Rule:** `{"all_traits": ["is_multi_part_assembly", "has_threaded_fasteners", "mates_with_heavy_cast_shell"]}` — Active whenever a single bolt clamps >= 3 stacked bodies (e.g. cast shell + wall cleat + insert) or passes through a recessed cast counterbore with flat + spring lock washers.
+- **Verification Protocol (`series-clamp-and-thread-audit`):** Run series-clamp-and-thread-audit to prove head_body -> middle_body -> nut_body pinch in strict series with >= 0.35 mm parallel-bypass reserve, <= 2.80 mm draw stroke, >= 4.80 mm clamped thread engagement WITH flat + split spring lock washers, and >= 2.50 mm tip headroom.
+- **Binary Pass Threshold:** `parallel_bypass_reserve_mm >= 0.35, 0 floating middle plates, and full nut engagement with spring lock washer`
+
 ### Phase 5 — `MLD`: Fluid Pouring, Sealing, Buoyancy & Demolding
 
 #### `REQ-MLD-01` — 100% Silicone Isolation — Zero Wet Concrete-on-Plastic Contact *(Law 1)*
@@ -254,6 +260,12 @@
 - **Verification Protocol (`system-integration-audit`):** Provide open-rear U-fork / bench-accessible wrench clearance for panel jacks, `>= 10-12 mm` wide `45°`-gabled wire chases with smooth bend radii, and verify both pre-installed connector slide-in AND external plug insertion with 0 voxel collisions.
 - **Binary Pass Threshold:** `Wire channel width >= 10 mm and 0 swept collisions for installed jack + mating plug`
 
+#### `REQ-ENV-04` — Pre-Installed Flexible LED/COB Strip, Boot & Below-T-Slot Cable Bend-Radius Gate *(Law 43)*
+- **Origin / Failure Prevented:** A real 10x5 mm IP67 silicone COB strip has 100.3 mm cut intervals (~200.6 mm for 2 segments) plus a ~25x12.5x7.5 mm molded silicone solder boot and 4.8 mm jacketed cable; in V16.0 it overhung both ends, blocked 09's Y=45.5 screw holes, and lacked a gradual side bend loop below the T-slot into the rear electrics channel.
+- **Relevance Rule:** `{"all_traits": ["has_electrical_wiring", "has_optical_window_or_emitter"]}` — Active whenever a flexible LED/COB strip, molded strain-relief boot, or jacketed harness mounts across an internal lid/insert.
+- **Verification Protocol (`cob-harness-and-glazing-audit`):** Run cob-harness-and-glazing-audit to verify >= 10 mm screw-to-COB clearance, open-ended vertical drop-in assembly with COB pre-mounted, R_bend >= 16 mm recessed side routing below T-slot rails into the rear wire chase, 0 vestigial top-saddle holes, and >= 1.0 mm shell wall clearance.
+- **Binary Pass Threshold:** `min_screw_to_cob_edge_mm >= 10.0, open_ended_full_span_pass_through == true, min_cable_bend_radius_mm >= 16.0`
+
 ### Phase 8 — `OPT`: Optical Chamber Geometry, Glare & Visual Cleanliness
 
 #### `REQ-OPT-01` — 100% Open Window Daylight Aperture (Zero Walled-In Translucent Plastic Behind Glass) *(Law 34)*
@@ -273,6 +285,12 @@
 - **Relevance Rule:** `{"all_traits": ["has_optical_window_or_emitter"]}` — Active whenever a diffuse reflector wall is visible behind clear or stained glass.
 - **Verification Protocol (`chamber-optics-audit`):** Hide all mechanical/electrical pockets strictly behind the curved cyclorama wall (`Y < Y_scoop(Z)`), verify `max_x_ptp_mm <= 0.55 mm` across all window-visible rays, and verify `lr_shroud_asymmetry_pct <= 5.0%` on the exported `.stl` (`chamber-optics-audit`).
 - **Binary Pass Threshold:** `cyclorama X-variation <= 0.55 mm and L/R STL asymmetry <= 5.0%`
+
+#### `REQ-OPT-04` — Forgiving Deep Glass C-Channel Retention & Rounded Window Arch Silhouette Parity *(Law 43)*
+- **Origin / Failure Prevented:** Hand-scored 3 mm stained-glass panes can vary by +-1.5-2.5 mm; V16.0's 0.4 mm outer lips risked unseating slightly narrow cuts, and V16.0's 45-deg pointed Gothic insert cutouts risked showing pointy plastic haunches behind the concrete shell's semicircular rounded arches.
+- **Relevance Rule:** `{"all_traits": ["has_optical_window_or_emitter", "mates_with_heavy_cast_shell"]}` — Active whenever cut glass/acrylic panes seat inside a printed insert behind cast architectural window openings.
+- **Verification Protocol (`cob-harness-and-glazing-audit`):** Run cob-harness-and-glazing-audit to verify >= 4.80 mm C-channel flange overlap on all vertical & top glass edges, 0 occluded window pixels pre- and post-clamp, and true rounded semicircular insert arches recessed >= 1.20 mm behind the cast concrete arch silhouette.
+- **Binary Pass Threshold:** `min_vertical_c_channel_wrap_mm >= 4.80, top_keeper_c_channel_wrap_mm >= 4.80, insert_window_is_true_rounded_arch == true, 0 occluded pixels`
 
 ### Phase 9 — `SYS`: Total-System Integration & Pre-Delivery Visual Verification
 

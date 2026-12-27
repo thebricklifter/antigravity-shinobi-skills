@@ -1,0 +1,81 @@
+{
+  "gate_invocations": {
+    "material-audit": {
+      "args": ["--spec-json", "v17_0_stage3_and_jig_material_and_force_spec.json"]
+    },
+    "stl-audit": {
+      "args": [
+        "--stl-dir", "/Users/hayden/Documents/antigravity/lively-chandrasekhar/examples/two-fluid-mold-foundry/sconce_v3_slim_opt2a/slicer_ready_opt2a_v3_stage3_v17",
+        "--bed-mm", "250,210,210",
+        "--max-triangles", "950000"
+      ]
+    },
+    "slicer-overhang-audit": {
+      "args": [
+        "--stl-dir", "/Users/hayden/Documents/antigravity/lively-chandrasekhar/examples/two-fluid-mold-foundry/sconce_v3_slim_opt2a/slicer_ready_opt2a_v3_stage3_v17",
+        "--min-z-mm", "6.5",
+        "--min-bed-cm2", "5.0",
+        "--max-ceil-cm2", "2.5"
+      ]
+    },
+    "sliver-audit": {
+      "args": [
+        "--stl-dir", "/Users/hayden/Documents/antigravity/lively-chandrasekhar/examples/two-fluid-mold-foundry/sconce_v3_slim_opt2a/slicer_ready_opt2a_v3_stage3_v17"
+      ]
+    },
+    "feature-audit": {
+      "args": ["--spec-json", "v17_0_stage3_feature_spec.json"]
+    },
+    "id-audit": {
+      "args": ["--spec-json", "v17_0_part_ids_manifest.json", "--require-stl"]
+    },
+    "neck-audit": {
+      "args": [
+        "--stl-dir", "/Users/hayden/Documents/antigravity/lively-chandrasekhar/examples/two-fluid-mold-foundry/sconce_v3_slim_opt2a/slicer_ready_opt2a_v3_stage3_v17",
+        "--min-neck-mm", "2.60"
+      ]
+    },
+    "structural-force-audit": {
+      "args": ["--spec-json", "v17_0_stage3_and_jig_material_and_force_spec.json"]
+    },
+    "load-path-audit": {
+      "args": ["--spec-json", "v17_0_stage3_load_and_optics_spec.json"]
+    },
+    "fastener-select": {
+      "args": [
+        "--fluid-type", "concrete",
+        "--vibrated",
+        "--runway-mm", "55",
+        "--seam-span-mm", "110",
+        "--buoyancy-n", "185"
+      ]
+    },
+    "ergonomics-audit": {
+      "args": ["--spec-json", "batch2_ergonomics_manifest.json"]
+    },
+    "wrench-swing-audit": {
+      "args": ["--spec-json", "v12_5_wrench_swing_spec.json"]
+    },
+    "series-clamp-and-thread-audit": {
+      "args": ["--spec-json", "v17_0_series_clamp_and_glazing_spec.json"]
+    },
+    "fixture-drain-and-lock-audit": {
+      "args": ["--spec-json", "v17_0_stage3_load_and_optics_spec.json"]
+    },
+    "cob-harness-and-glazing-audit": {
+      "args": ["--spec-json", "v17_0_series_clamp_and_glazing_spec.json"]
+    },
+    "chamber-optics-audit": {
+      "args": ["--spec-json", "v17_0_stage3_load_and_optics_spec.json"]
+    },
+    "system-integration-audit": {
+      "args": ["--spec-json", "v17_0_stage3_system_integration_spec.json"]
+    },
+    "feature-ledger-audit": {
+      "args": ["--spec-json", "v17_0_stage3_feature_intent_registry.json", "--require-stl"]
+    },
+    "visual-and-receipt-gate": {
+      "proof_png": "/Users/hayden/.gemini/antigravity/brain/c6424677-7656-4525-9f50-742af711b4ad/stage3_v17_0_c_channel_cob_loop_and_3body_clamp_proof.png"
+    }
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "series_bolted_joints": [
+    {
+      "joint_id": "stage3_bottom_m6_3body_series_vise_clamp",
+      "bolt_head_seat_z_mm": 10.50,
+      "head_body_clamp_face_z_mm": 16.70,
+      "has_middle_clamped_body": true,
+      "middle_body_bottom_z_mm": 19.35,
+      "middle_body_top_z_mm": 30.00,
+      "nut_body_clevis_ceiling_z_mm": 30.22,
+      "nut_body_floor_z_mm": 19.95,
+      "min_bypass_reserve_mm": 0.35,
+      "max_draw_stroke_mm": 2.95,
+      "captive_nut_bottom_z_mm": 33.80,
+      "captive_nut_top_z_mm": 39.15,
+      "bolt_bore_ceiling_z_mm": 54.15,
+      "flat_washer_mm": 1.60,
+      "spring_washer_uncompressed_mm": 3.00,
+      "spring_washer_compressed_mm": 1.70,
+      "min_thread_engagement_mm": 5.00,
+      "min_tip_headroom_mm": 2.80,
+      "supported_bolt_lengths_mm": [25.0, 30.0, 35.0]
+    }
+  ],
+  "cob_harness": {
+    "strip_width_mm": 10.00,
+    "strip_thickness_mm": 5.00,
+    "strip_cut_striation_pitch_mm": 16.70,
+    "strip_active_cut_length_mm": 133.60,
+    "boot_width_mm": 12.50,
+    "boot_thickness_mm": 7.50,
+    "cap_channel_clear_width_mm": 10.90,
+    "min_screw_to_cob_edge_mm": 11.00,
+    "open_ended_full_span_pass_through": true,
+    "hundred_pct_open_slot_for_prewired_barrel_jack": true,
+    "routed_below_tslot_rail": true,
+    "rear_top_saddle_hole_eliminated": true,
+    "min_cable_bend_radius_mm": 19.42,
+    "min_cob_boot_bend_radius_mm": 20.37,
+    "side_raceway_height_mm": 34.00,
+    "side_raceway_radial_depth_mm": 12.60,
+    "min_shell_wall_clearance_mm": 1.65
+  },
+  "glazing_and_arches": {
+    "raw_glass_stock_in": "5-7/8 x 7-7/8",
+    "raw_glass_stock_mm": [149.23, 200.03, 3.00],
+    "panes_yield_per_sheet": 6,
+    "target_glass_pane_mm": [42.50, 88.00, 3.00],
+    "min_vertical_c_channel_wrap_mm": 5.50,
+    "top_keeper_c_channel_wrap_mm": 5.30,
+    "glass_slot_thickness_mm": 3.50,
+    "insert_window_is_true_rounded_arch": true,
+    "min_radial_arch_recess_behind_concrete_mm": 1.55,
+    "occluded_window_pixels_pre_clamp": 0,
+    "occluded_window_pixels_post_clamp": 0
+  }
+}

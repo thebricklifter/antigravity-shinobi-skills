@@ -1,0 +1,96 @@
+{
+  "parts": [
+    {
+      "part_id": "08_Batch2_Stage3_White_Reflector_Cartridge",
+      "selected_material": "PETG",
+      "stl_path": "../slicer_ready_opt2a_v3_stage3_v17/08_Batch2_Stage3_White_Reflector_Cartridge_PETG.stl",
+      "has_petg_cartouche_dots": true,
+      "triggers": {
+        "outdoor_weather_uv_or_freeze_thaw": true,
+        "sustained_operating_temp_c": 52.0,
+        "high_strain_snap_fit_pct": 1.85,
+        "sustained_static_creep_days": 3650
+      }
+    },
+    {
+      "part_id": "09_Batch2_Stage3_Glass_Keeper_Cap",
+      "selected_material": "PETG",
+      "stl_path": "../slicer_ready_opt2a_v3_stage3_v17/09_Batch2_Stage3_Glass_Keeper_Cap_PETG.stl",
+      "has_petg_cartouche_dots": true,
+      "triggers": {
+        "outdoor_weather_uv_or_freeze_thaw": true,
+        "sustained_operating_temp_c": 56.0,
+        "sustained_static_creep_days": 3650
+      }
+    },
+    {
+      "part_id": "10_Batch2_Stage3_Wall_French_Cleat",
+      "selected_material": "PETG",
+      "stl_path": "../slicer_ready_opt2a_v3_stage3_v17/10_Batch2_Stage3_Wall_French_Cleat_PETG.stl",
+      "has_petg_cartouche_dots": true,
+      "triggers": {
+        "outdoor_weather_uv_or_freeze_thaw": true,
+        "sustained_operating_temp_c": 45.0,
+        "sustained_static_creep_days": 3650
+      }
+    },
+    {
+      "part_id": "12_Batch2_Stage3_Toyo_TC17V_Glass_Cutter_Jig",
+      "selected_material": "PLA",
+      "stl_path": "../slicer_ready_opt2a_v3_stage3_v17/12_Batch2_Stage3_Toyo_TC17V_Glass_Cutter_Jig_PLA.stl",
+      "has_petg_cartouche_dots": false,
+      "triggers": {
+        "outdoor_weather_uv_or_freeze_thaw": false,
+        "sustained_operating_temp_c": 24.0,
+        "sustained_static_creep_days": 0
+      }
+    }
+  ],
+  "structural_checks": [
+    {
+      "check_id": "10_french_cleat_screw_arm_root_join_v17",
+      "stl_path": "../slicer_ready_opt2a_v3_stage3_v17/10_Batch2_Stage3_Wall_French_Cleat_PETG.stl",
+      "material": "PETG",
+      "stl_plane_normal": [1.0, 0.0, 0.0],
+      "stl_u_axis": [0.0, 1.0, 0.0],
+      "stl_v_axis": [0.0, 0.0, 1.0],
+      "stl_base_point_from_min_mm": [0.0, 0.0, 0.0],
+      "scan_along_normal_mm": [11.5, 17.5, 13],
+      "stl_load_point_from_min_mm": [6.75, 48.00, 27.50],
+      "force_vector_stl_n": [0.0, -40.0, 15.0],
+      "moment_vector_stl_nmm": [0.0, -350.0, 0.0],
+      "rigid_wall_backing_torsion_relief": 0.50,
+      "min_safety_factor": 3.0,
+      "min_area_mm2": 65.0,
+      "min_root_thickness_mm": 6.5
+    },
+    {
+      "check_id": "10_french_cleat_main_dovetail_shear_plate_v17",
+      "stl_path": "../slicer_ready_opt2a_v3_stage3_v17/10_Batch2_Stage3_Wall_French_Cleat_PETG.stl",
+      "material": "PETG",
+      "stl_plane_normal": [0.0, 1.0, 0.0],
+      "stl_u_axis": [1.0, 0.0, 0.0],
+      "stl_v_axis": [0.0, 0.0, 1.0],
+      "stl_base_point_from_min_mm": [0.0, 20.0, 0.0],
+      "stl_load_point_from_min_mm": [46.7, 5.0, 4.0],
+      "force_vector_stl_n": [0.0, 95.0, 35.0],
+      "min_safety_factor": 4.0,
+      "min_area_mm2": 180.0,
+      "min_root_thickness_mm": 6.5
+    },
+    {
+      "check_id": "12_toyo_jig_bridge_rail_bending_under_hand_scoring_load",
+      "stl_path": "../slicer_ready_opt2a_v3_stage3_v17/12_Batch2_Stage3_Toyo_TC17V_Glass_Cutter_Jig_PLA.stl",
+      "material": "PLA",
+      "stl_plane_normal": [0.0, 0.0, 1.0],
+      "stl_u_axis": [1.0, 0.0, 0.0],
+      "stl_v_axis": [0.0, 1.0, 0.0],
+      "stl_base_point_from_min_mm": [0.0, 0.0, 60.0],
+      "stl_load_point_from_min_mm": [85.0, 12.0, 60.0],
+      "force_vector_stl_n": [25.0, 35.0, 0.0],
+      "min_safety_factor": 5.0,
+      "min_area_mm2": 450.0,
+      "min_root_thickness_mm": 4.5
+    }
+  ]
+}
