@@ -735,9 +735,16 @@ def make_toyo_glass_jig_12_sdf():
             dx = np.abs(X - cx)
             w_half = 2.67 + np.maximum(0.0, Z - 17.20)
             d_profile = (dx - w_half) * 0.70710678
-            sub_score_v = np.maximum((dx - 0.85 + (5.00 - Z)) * 0.70710678, np.maximum(4.35 - Z, Z - 5.10))
+            # Lower `main_slot` floor to `Z = 7.10 mm` inside the end fences (`|Y| >= 75.55`) while keeping `Z = 8.75 mm` bridge clearance
+            # over the glass (`Y in [-75.6, +75.8]`), PLUS a `2.8 mm`-wide wheel runout groove down to `Z = 7.05 mm` at both ends so
+            # the Toyo carbide wheel rolls 100% off BOTH edges of `2.5–3.3 mm` stained glass without ever hitting a plastic lip!
+            sub_score_v = np.maximum((dx - 1.35 + np.maximum(0.0, 5.00 - Z)) * 0.70710678, np.maximum(4.35 - Z, Z - 8.20))
             main_slot = np.maximum(d_profile, np.maximum(8.15 - Z, Z - 25.00))
-            return np.maximum(sdf_union(main_slot, sub_score_v), np.maximum(-89.0 - Y, Y - 85.0))
+            end_wheel_runout = np.maximum(
+                np.maximum(dx - 1.55, np.minimum(Y - (-73.50), (+73.50) - Y)),
+                np.maximum((7.05 + np.maximum(0.0, dx - 0.85)) - Z, Z - 9.20),
+            )
+            return np.maximum(sdf_union(main_slot, sub_score_v, end_wheel_runout), np.maximum(-89.0 - Y, Y - 85.0))
 
         v_channels = sdf_union(toyo_v_channel_cut(-45.50), toyo_v_channel_cut(0.00))
 

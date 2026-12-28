@@ -439,7 +439,7 @@
       "cad_function": "toyo_glass_jig_12",
       "stl_path": "../slicer_ready_opt2a_v3_stage3_v17/12_Batch2_Stage3_Toyo_TC17V_Glass_Cutter_Jig_PLA.stl",
       "part_summary": "Monolithic stiff PLA (Law 36) benchtop glass-cutting jig sized for Hayden's 5-7/8\" x 7-7/8\" (149.23 x 200.03 x ~3.0 mm) stained-glass sheets and 5.00 mm Toyo TC-17V cutter, yielding up to 6 identical 42.5 x 88.0 mm panes per sheet with elevated R=2.1 mm left-rail snap-breaking fulcrum.",
-      "carrier_intermediates": ["solid_jig", "scale_marks", "cutter_bridge_solid", "rail_bar", "toyo_v_channel_cut", "main_slot"],
+      "carrier_intermediates": ["solid_jig", "scale_marks", "cutter_bridge_solid", "rail_bar", "toyo_v_channel_cut", "main_slot", "end_wheel_runout"],
       "features": [
         {
           "feature_id": "F-12-01",
