@@ -1,24 +1,22 @@
 #!/usr/bin/env python3
 """
-Option 2A V3 Slim — Stage-3 V17.2 Spin-Off (`08B_SpinOff_Screw_Wedge_Wing_Cartridge_PETG.stl`):
-Drop-in mechanical-lock alternative to `08` (100% compatible with `V17.1` `09`, `10`, and `12`!):
+Option 2A V3 Slim — Stage-3 V17.3 Spin-Off (`08B_SpinOff_Outward_Bolt_Wing_Cartridge_PETG.stl`):
+Drop-in Direct Outward-Bolt + Captive-Steel-Nut Wing Pusher Cartridge (`100%` compatible w/ `09`, `10`, `12`!):
 
-Solves BOTH Retention Problems Independently (`Zero Concrete Shell Changes`):
-  1. PROBLEM 1 — POSITIVE BENCH LOCK (`Insert <-> Concrete Shell`):
-     - Bilateral Monolithic Living-Hinge PETG Wedge Wings (`|X| = 71.35..81.55 mm`, `Z = 113.10..124.85 mm`):
-       * `3.70 mm` inner backing wall + `3.25 mm` bottom flexure hinge + `4.40 mm` broad outer PETG shoe (`240 mm²` pad).
-       * Rear-accessible tapered `M6` wedge channel (`Y = 0 -> 26 mm`, tapering from `5.80 mm` pilot entry to `4.15 mm`
-         at full depth with `45°` upper retention lips).
-       * Driving `2x M6 x 20` (or `25 mm`) screws straight in from the open back (`Y = 0`) pushes the **plastic wedge shoes**
-         (NEVER bare metal!) outward `+0.9 to +1.35 mm` against the cast Rockite C-channel slots (`~18–25 lbs` bench lock
-         with a hard shoulder stop so concrete can never be over-stressed!).
-  2. PROBLEM 2 — TOLERANCE-IMMUNE WALL LOCK (`10 Cleat <-> Sconce Assembly`):
-     - Raises `z_bed0` to `20.85 mm` (`1.50 mm` vertical clevis vise reserve over `10`'s `Z = 19.35 mm` underside — `2.5x` V17.1!)
-       AND carves a `45°` Gothic compliant leaf-spring arch (`X = -22.5..+22.5, Z = 122.0..144.5 mm`, leaving a `5.65 mm`
-       compliant PETG crown spring `Z = 144.5..150.15 mm`) across the upper vault saddle!
-     - Even if the hand-cast Rockite cavity is `±1.5 mm` off nominal, the top leaf-spring flexes smoothly instead of
-       bottoming out early, guaranteeing 100% of the bottom `M6` bolt preload clamps `10` rock-solid!
-  3. Stamped `✦•• 82 ^` (`08` Gen-2 Spin-Off, PETG) so `08` and `08B` are instantly distinguishable on the bench.
+Designed Directly From Bench Fit Photos (`b882f6a3.jpg` & `f712fac0.jpg`):
+  1. DIRECT OUTWARD-DRIVING `M6` BOLTS + CAPTIVE STEEL `M6` HEX NUTS (`±X` Pushers):
+     - Wide-open rear Allen-wrench access bays (`Y = 0..23.5 mm`, `|X| = 40.0..68.4 mm`, `Z = 102..132 mm`,
+       `28.4 mm` clear X room for `M6 x 12` or `M6 x 16` screw insertion + short-arm L-key turning from `Y = 0`!).
+     - Zero-fall rear-loaded captive `M6` hex-nut pockets (`|X| = 69.6..75.0 mm`, `Y = 13.5 mm`, `Z = 113.8..124.2 mm`,
+       `45°` self-supporting gable roof = `0.00 cm²` overhang!) inside a `6.6 mm` solid inner nut wall (`|X| = 68.4..75.0 mm`).
+     - Hinged broad-face PETG outer pusher wings (`|X| = 76.8..82.1 mm` relaxed, flexing continuously out to `85.0+ mm`!)
+       with an inner conical bolt-tip thrust seat at `(Y = 13.5, Z = 119.0 mm)`:
+       * Steel-on-steel `M6` threads (`zero plastic thread stripping!`).
+       * Infinitely adjustable (`1.00 mm` outward stroke per screw turn — dials out the exact `~2.0–2.5 mm` cast
+         concrete C-slot gap seen in your bench photos and centers the insert left-to-right!).
+  2. TALLER WING PROFILE (`Z = 112.9..125.1 mm`) + COMPLIANT `45°` GOTHIC VAULT LEAF-SPRING (`Z = 144.4..150.15 mm`)
+     + `1.50 mm` CLEVIS BYPASS RESERVE (`Guarantees 100% bottom-bolt clamping on 10 Cleat!`).
+  3. Stamped `✦•• 82 ^` (`08` Gen-2 Spin-Off, PETG) on the dry `+X` exterior cheek.
 """
 
 import sys
@@ -39,6 +37,7 @@ from cad_engine import (
     decimate_planar_manifold_mesh,
     sdf_box,
     sdf_callable_to_smooth_mesh,
+    sdf_cyl_x,
     sdf_cyl_z,
     sdf_diff,
     sdf_foundry_cartouche_3d,
@@ -53,10 +52,21 @@ from stage3_v17_0_internals_and_jig import make_stage3_v17_0_sdfs
 
 def make_spinoff_08b_sdf():
     base_fns = make_stage3_v17_0_sdfs()
-    allow = base_fns["allowed_rockite"]
+    v3_concrete = base_fns["concrete_shell"]
+
+    def allow_with_real_cast_slots(X, Y, Z):
+        """
+        Matches `allowed_rockite` across the body while allowing the relaxed outer wing shoe out to `|X| = 82.10 mm`
+        (bench photos confirm cast C-slots extend out to `|X| >= 83.2 mm`!).
+        """
+        base_allow = base_fns["allowed_rockite"](X, Y, Z)
+        slot_allow = sdf_union(
+            sdf_box(X, Y, Z, -82.25, -72.0, -1.50, 41.50, 112.50, 125.60, r=0.8),
+            sdf_box(X, Y, Z, +72.0, +82.25, -1.50, 41.50, 112.50, 125.60, r=0.8),
+        )
+        return sdf_union(base_allow, slot_allow)
 
     def cartridge_08b(X, Y, Z):
-        # 1.50 mm clevis bypass reserve above `10`'s Z = 19.35 mm bottom face (`20.85 - 19.35 = 1.50 mm`!):
         z_bed0 = 20.85
         ax_abs = np.abs(X)
 
@@ -78,21 +88,15 @@ def make_spinoff_08b_sdf():
         saddle_raw = sdf_box(X, Y, Z, -72.8, +72.8, 0.65, 25.50, 94.00, 150.15, r=1.0)
         cleat_header_beam = np.maximum(saddle_raw, ((Z - 144.2) + (Y - 20.5)) * 0.70710678)
 
-        # Side walls + inner backing buttress (`|X| = 71.40..76.80` up to `Z = 124.85, Y <= 36.0`, clearing `09` `|X| <= 71.20`!)
+        # Solid Inner Captive-Nut Towers (`|X| = 62.50..75.20 mm` = `12.70 mm` wide: `3.70 mm` inner wall + `5.35 mm` M6 nut + `3.65 mm` outer wall!):
+        nut_tower_corbel = ((105.00 - Z) + np.maximum(0.0, 64.40 - ax_abs)) * 0.70710678
         side_walls_main = sdf_union(
             sdf_box(X, Y, Z, -76.8, -64.4, 0.65, 38.50, z_bed0, 120.55, r=0.55),
             sdf_box(X, Y, Z, +64.4, +76.8, 0.65, 38.50, z_bed0, 120.55, r=0.55),
             sdf_box(X, Y, Z, -73.8, -64.4, 37.00, 53.15, z_bed0, 120.55, r=0.55),
             sdf_box(X, Y, Z, +64.4, +73.8, 37.00, 53.15, z_bed0, 120.55, r=0.55),
-            # Inner backing rim (`3.65 mm` solid inner jaw `|X| = 71.40..75.05` up to `Z = 124.85, Y = 0.65..36.5`):
-            np.maximum(
-                sdf_box(X, Y, Z, -76.8, -71.40, 0.65, 37.50, 112.0, 124.85, r=0.45),
-                ((Z - 120.55) + (Y - 34.00)) * 0.70710678,
-            ),
-            np.maximum(
-                sdf_box(X, Y, Z, +71.40, +76.8, 0.65, 37.50, 112.0, 124.85, r=0.45),
-                ((Z - 120.55) + (Y - 34.00)) * 0.70710678,
-            ),
+            np.maximum(sdf_box(X, Y, Z, -75.20, -62.50, 0.65, 25.40, 98.0, 146.20, r=0.55), nut_tower_corbel),
+            np.maximum(sdf_box(X, Y, Z, +62.50, +75.20, 0.65, 25.40, 98.0, 146.20, r=0.55), nut_tower_corbel),
             np.maximum(
                 sdf_box(X, Y, Z, -73.5, -54.5, 24.50, 38.00, 94.00, 120.55, r=0.6),
                 ((104.50 - Z) + (Y - 31.50)) * 0.70710678,
@@ -101,29 +105,20 @@ def make_spinoff_08b_sdf():
                 sdf_box(X, Y, Z, +54.5, +73.5, 24.50, 38.00, 94.00, 120.55, r=0.6),
                 ((104.50 - Z) + (Y - 31.50)) * 0.70710678,
             ),
-            np.maximum(
-                sdf_box(X, Y, Z, -76.8, -68.0, 0.65, 25.40, 118.0, 146.20, r=0.55),
-                ((Z - 120.55) + (Y - 25.40)) * 0.70710678,
-            ),
-            np.maximum(
-                sdf_box(X, Y, Z, +68.0, +76.8, 0.65, 25.40, 118.0, 146.20, r=0.55),
-                ((Z - 120.55) + (Y - 25.40)) * 0.70710678,
-            ),
         )
 
-        # EXPANDABLE LIVING-HINGE PETG WEDGE WINGS (`|X| = 73.8..81.55, Z = 113.10..124.85 mm`):
-        # Lowered bottom 45-deg corbel to `Z = 113.10 mm` so the `3.25 mm` base flexure hinge (`Z = 113.10..116.35`) passes `>= 2.60 mm` neck-audit!
-        x_rail_outer = 81.55 - 0.013 * np.clip(Y, 0.0, 38.0)
-        d_rail_corbel_lo = ((ax_abs - 76.80) - (Z - 113.10)) * 0.70710678
-        d_rail_bevel_hi = ((ax_abs - x_rail_outer) + (Z - 123.75)) * 0.70710678
+        # TALLER, SNUGGER HINGED PETG PUSHER WINGS (`|X| up to 82.05 mm`, `Z = 112.90..125.10 mm`):
+        x_rail_outer = 82.05 - 0.015 * np.clip(Y, 0.0, 38.0)
+        d_rail_corbel_lo = ((ax_abs - 76.80) - (Z - 112.90)) * 0.70710678
+        d_rail_bevel_hi = ((ax_abs - x_rail_outer) + (Z - 123.95)) * 0.70710678
         d_rail_nose_y = ((ax_abs - 76.80) + (Y - 33.20)) * 0.70710678
         guide_rails = sdf_union(
             np.maximum(
-                sdf_box(X, Y, Z, -81.60, -73.80, 0.65, 38.00, 113.10, 124.95, r=0.45),
+                sdf_box(X, Y, Z, -82.15, -73.80, 0.65, 38.00, 112.90, 125.15, r=0.45),
                 np.maximum(np.maximum(ax_abs - x_rail_outer, d_rail_corbel_lo), np.maximum(d_rail_bevel_hi, d_rail_nose_y)),
             ),
             np.maximum(
-                sdf_box(X, Y, Z, +73.80, +81.60, 0.65, 38.00, 113.10, 124.95, r=0.45),
+                sdf_box(X, Y, Z, +73.80, +82.15, 0.65, 38.00, 112.90, 125.15, r=0.45),
                 np.maximum(np.maximum(ax_abs - x_rail_outer, d_rail_corbel_lo), np.maximum(d_rail_bevel_hi, d_rail_nose_y)),
             ),
         )
@@ -185,34 +180,46 @@ def make_spinoff_08b_sdf():
         body_solid = np.maximum(raw_outer, np.maximum(corner_clip, ((21.45 - Z) + (ax_abs - 70.20)) * 0.70710678))
 
         # ---------------- SUBTRACTIONS ----------------
-        # 1. NEW LOCK 1: REAR-ENTRY SCREW-DRIVEN PLASTIC WEDGE EXPANDER CHANNELS (`X = +-76.35, Z = 119.80, Y = 0 -> 26 mm`):
-        #    - Open-top split flexure kerf (`Z = 116.40..126.5, Y = -1.5..29.0`, `1.80 mm` wide) separates the `4.4 mm`-thick
-        #      outer PETG shoe from the `3.65 mm`-thick inner backing wall (`0.00 cm²` overhang, `0` choke necks < 2.60 mm!).
-        #    - Conical screw-wedge ramp tapers from `r = 3.05 mm` (`Ø6.10 mm` easy M6 pilot at `Y = 0..6 mm`) down to `r = 2.05 mm`
-        #      (`Ø4.10 mm` at `Y = 25.5 mm`) with a `45°` V-floor (`0` overhang!): turning `2x M6 x 20` screws in from `Y = 0`
-        #      pushes the broad PETG outer wing shoes outward `+1.0..+1.35 mm` against the concrete C-channel walls!
-        dx_w = np.abs(ax_abs - 76.35)
-        open_flex_kerf = np.maximum(
-            np.maximum(dx_w - 0.90, np.maximum(-1.50 - Y, Y - 29.00)),
-            np.maximum(116.40 - Z, Z - 126.50),
+        # 1. DIRECT OUTWARD-DRIVING `M6 x 20` BOLTS + CAPTIVE STEEL `M6` HEX NUTS + HINGED PUSHER WINGS (`±X`):
+        #    a) Wide-open Rear Allen-Wrench & Bolt-Loading Amphitheaters (`|X| = 38.0..62.5 mm` = `24.5 mm` clear X width,
+        #       `Y = -1.5..22.0 mm`, `Z = 104.5..134.0 mm` with Law-41 45° Y-corbeled gable roof -> zero hanging tips!):
+        z_allen_gable = 135.50 - np.abs(ax_abs - 50.25)
+        rear_allen_bays = np.maximum(
+            sdf_box(X, Y, Z, -62.50, +62.50, -1.50, +22.00, 104.50, 144.00, r=0.6),
+            np.maximum(38.00 - ax_abs, ((Z - z_allen_gable) - np.maximum(0.0, 7.30 - Y)) * 0.70710678),
         )
-        t_wedge = np.clip((Y - 5.50) / 20.00, 0.0, 1.0)
-        r_wedge_y = 3.05 - 1.00 * t_wedge + 0.90 * np.clip((2.00 - Y) / 1.40, 0.0, 1.0)
-        dz_w = Z - 119.90
-        # Teardrop/diamond profile in (X, Z) so both bottom V-seat and upper 45-deg keeper chamfers print with 0.00 cm² overhang!
-        d_circ_w = np.hypot(dx_w, dz_w) - r_wedge_y
-        d_top_open_v = np.maximum(dx_w - (r_wedge_y * 0.72 + np.maximum(0.0, Z - 122.40)), 119.90 - Z)
-        screw_wedge_bore = np.maximum(
-            np.minimum(d_circ_w, d_top_open_v),
-            np.maximum(-1.50 - Y, Y - 26.20),
-        )
-        screw_wedge_expanders = sdf_union(open_flex_kerf, screw_wedge_bore)
 
-        # 2. NEW LOCK 2: COMPLIANT `45°` GOTHIC VAULT LEAF-SPRING ARCH (`X = -22.0..+22.0, Z = 122.2..144.4 mm, Y = -2..26 mm`):
-        #    Leaves a `5.75 mm`-thick compliant PETG crown leaf-spring (`Z = 144.4..150.15 mm`) that absorbs +-1.5 mm of
-        #    cast-concrete height variation so 100% of the bottom M6 bolt preload clamps `10 Cleat` rock-solid!
+        #    b) Open-Top Flexure Hinge Gap (`|X| = 75.20..76.70 mm` = `1.50 mm` gap, `Y = -1.50..29.50 mm`, `Z = 116.25..126.50 mm`):
+        #       Leaves `3.70 mm` inner wall + `5.35 mm` nut slot + `3.65 mm` outer nut wall + `5.35 mm` outer PETG wing shoe + `3.35 mm` base hinge (all >= 3.35 mm > 2.60 mm neck-audit!):
+        wing_hinge_gap = np.maximum(
+            np.maximum(np.abs(ax_abs - 75.95) - 0.75, np.maximum(-1.50 - Y, Y - 29.50)),
+            np.maximum(116.25 - Z, Z - 126.50),
+        )
+
+        #    c) Zero-Fall Rear-Loaded Captive `M6` Steel Hex-Nut Slots (`|X| = 66.20..71.55 mm` = `5.35 mm`, centered at `Y = 12.80, Z = 119.20 mm`):
+        #       Loaded straight `+Y` from the open back (`Y = 0 -> 18.1 mm`) onto a solid `Z = 114.0 mm` floor with Law-41 45° roof!
+        s_nut_in = Y - 6.00
+        lip_w = 0.55 * np.clip(1.0 - np.maximum(0.0, s_nut_in - 1.0) / 1.2, 0.0, 1.0)
+        dx_np = np.abs(ax_abs - 68.875)
+        z_nut_roof = 124.45 - dx_np + np.maximum(0.0, 5.50 - Y)
+        captive_wing_nuts = np.maximum(
+            np.maximum(dx_np - 2.675, np.maximum(-1.50 - Y, Y - 18.10)),
+            np.maximum((114.00 + lip_w) - Z, (Z - z_nut_roof) * 0.70710678),
+        )
+
+        #    d) Outward Lateral `M6` Bolt Teardrop Bores (`Y = 12.80, Z = 119.20 mm`, through `|X| = 61.5..76.7 mm`)
+        #       + `1.15 mm`-deep Bolt-Tip Thrust Dimples on the inner face of the PETG wings (`|X| = 76.70..77.85 mm`)!
+        r_lat = np.hypot(Y - 12.80, Z - 119.20) - 3.38
+        td_lat = np.maximum(((Z - 119.20) + np.abs(Y - 12.80) - 4.78) * 0.70710678, Z - 123.00)
+        d_lat_2d = np.where(Z > 119.20, np.minimum(r_lat, td_lat), r_lat)
+        lateral_bolt_bores = np.maximum(d_lat_2d, np.maximum(61.50 - ax_abs, ax_abs - 77.85))
+
+        outward_bolt_wing_system = sdf_union(rear_allen_bays, wing_hinge_gap, captive_wing_nuts, lateral_bolt_bores)
+
+        # 2. Compliant Central `45°` Gothic Vault Leaf-Spring Arch (`X = -17.5..+17.5 mm`, `Z = 124.0..144.4 mm`,
+        #    leaving a `20.5 mm` solid pillar between `|X| = 17.5` and `|X| = 38.0` Allen bays!):
         vault_leaf_spring_arch = np.maximum(
-            sdf_box(X, Y, Z, -22.20, +22.20, -2.00, +26.20, 122.20, 145.00, r=0.6),
+            sdf_box(X, Y, Z, -17.50, +17.50, -2.00, +26.20, 124.00, 145.00, r=0.6),
             ((Z - 144.40) + ax_abs) * 0.70710678,
         )
 
@@ -276,7 +283,7 @@ def make_spinoff_08b_sdf():
             106.00 + np.maximum(0.0, 64.50 - ax_abs),
         )
         cob_top_pass_u = np.maximum(
-            np.maximum(ax_abs - 82.0, np.maximum(y_top_pass_back - Y, Y - 50.10)),
+            np.maximum(ax_abs - 82.5, np.maximum(y_top_pass_back - Y, Y - 50.10)),
             np.maximum((z_top_pass_floor - Z) * 0.70710678, Z - 124.00),
         )
         z_open_corbel_plus_x = 87.50 + np.maximum(0.0, X - 59.50) + np.maximum(0.0, 11.50 - Y) + 1.85 * np.maximum(0.0, Y - 33.50)
@@ -287,7 +294,7 @@ def make_spinoff_08b_sdf():
         )
         z_rear_corner_ceil = 87.50 + np.maximum(0.0, X - 59.50) + np.maximum(0.0, 12.50 - Y)
         cob_rear_turn_in = np.maximum(
-            sdf_box(X, Y, Z, +46.0, +68.5, -1.50, +12.50, 57.50, 112.00, r=0.8),
+            sdf_box(X, Y, Z, +46.0, +68.5, -1.50, +12.50, 57.50, 110.50, r=0.8),
             (Z - z_rear_corner_ceil) * 0.70710678,
         )
         cob_harness_routing = sdf_union(cob_top_pass_u, cob_side_raceways, cob_rear_turn_in)
@@ -323,7 +330,6 @@ def make_spinoff_08b_sdf():
             ((Z - 83.50) + np.abs(X - 52.25) - 6.25) * 0.70710678,
         )
 
-        # Stamped `✦•• 82 ^` (`08` Gen-2 Spin-Off) on dry +X cheek:
         d_id_82 = sdf_foundry_cartouche_3d(
             X, Y, Z,
             center=(+76.8, 22.0, 48.0),
@@ -340,7 +346,7 @@ def make_spinoff_08b_sdf():
 
         carved = sdf_diff(
             body_solid,
-            screw_wedge_expanders,
+            outward_bolt_wing_system,
             vault_leaf_spring_arch,
             cleat_rec,
             deadbolt_clevis_all,
@@ -353,20 +359,23 @@ def make_spinoff_08b_sdf():
             wire_ch_vert,
             d_id_82,
         )
-        return np.maximum(sdf_intersect(carved, allow(X, Y, Z)), z_bed0 - Z)
+        return np.maximum(sdf_intersect(carved, allow_with_real_cast_slots(X, Y, Z)), z_bed0 - Z)
 
     return cartridge_08b
 
 
 def build_spinoff_08b_stl():
     SPINOFF_DIR.mkdir(parents=True, exist_ok=True)
+    # Remove old wedge file if present so spin-off folder has only the active direct-bolt spin-off
+    for old_f in SPINOFF_DIR.glob("*.stl"):
+        old_f.unlink()
     fn = make_spinoff_08b_sdf()
     t0 = time.time()
-    v_raw, f_raw = sdf_callable_to_smooth_mesh(fn, ((-83.0, +83.0), (-2.0, +60.5), (19.5, 152.0)), pitch=0.52, qem_passes=3)
+    v_raw, f_raw = sdf_callable_to_smooth_mesh(fn, ((-83.2, +83.2), (-2.0, +60.5), (19.5, 152.0)), pitch=0.52, qem_passes=3)
     v_sl, span_xyz, bed_cm2, ovh_cm2 = orient_for_prusaslicer(v_raw, f_raw, np.eye(3))
     vo, fo = decimate_planar_manifold_mesh(v_sl, f_raw, planar_cos_tol=0.99985, passes=6)
-    out_p = SPINOFF_DIR / "08B_SpinOff_Screw_Wedge_Wing_Cartridge_PETG.stl"
-    write_binary_stl(str(out_p), vo, fo, "PrusaMK4 V17.2 SpinOff 08B Screw-Wedge Wing Cartridge PETG")
+    out_p = SPINOFF_DIR / "08B_SpinOff_Outward_Bolt_Wing_Cartridge_PETG.stl"
+    write_binary_stl(str(out_p), vo, fo, "PrusaMK4 V17.3 SpinOff 08B Outward-Bolt Captive-Nut Wing Cartridge PETG")
     print(
         f"Exported {out_p.name}: {len(fo):,d} tris | bbox={[round(float(x),2) for x in span_xyz]} mm "
         f"| bed={bed_cm2:.1f} cm^2 | ovh={ovh_cm2:.2f} cm^2 ({time.time()-t0:.1f}s)"

@@ -10,15 +10,15 @@
     <!-- Single Compact Control Row (<= 430px total inline height) -->
     <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)] text-xs">
       <div class="flex items-center gap-1 overflow-x-auto whitespace-nowrap">
-        <button id="tab-jig" onclick="setMode('jig')" class="px-2.5 py-1 rounded font-medium border transition">1 · How Glass Jig (12) Works</button>
-        <button id="tab-08b" onclick="setMode('08b')" class="px-2.5 py-1 rounded font-medium border transition">2 · Spin-Off 08B Wedge Wings</button>
-        <button id="btn-play" onclick="togglePlay()" class="px-2 py-1 rounded font-medium border bg-[var(--card)] text-[var(--foreground)] border-[var(--card-border)] hover:opacity-90 transition">▶ Play Step-by-Step</button>
+        <button id="tab-jig" onclick="setMode('jig')" class="px-2.5 py-1 rounded font-medium border transition">1 · Full 2-Cut Glass Jig Sequence</button>
+        <button id="tab-08b" onclick="setMode('08b')" class="px-2.5 py-1 rounded font-medium border transition">2 · Spin-Off 08B Outward Bolts + Captive Nuts</button>
+        <button id="btn-play" onclick="togglePlay()" class="px-2 py-1 rounded font-medium border bg-[var(--card)] text-[var(--foreground)] border-[var(--card-border)] hover:opacity-90 transition">▶ Play Full Cut</button>
       </div>
       <div class="flex items-center gap-2 min-w-0 flex-1 sm:flex-initial justify-end">
         <label class="text-[var(--muted-foreground)] flex items-center gap-1.5 min-w-0">
-          <span id="slider-title">Process</span>
-          <input id="step-slider" type="range" min="0" max="100" value="58" oninput="onStep(this.value)" class="accent-[var(--primary)] w-24 sm:w-32" />
-          <span id="step-lbl" class="font-mono tabular-nums text-[var(--foreground)] w-8">58%</span>
+          <span>Step</span>
+          <input id="step-slider" type="range" min="0" max="100" value="0" oninput="onStep(this.value)" class="accent-[var(--primary)] w-24 sm:w-36" />
+          <span id="step-lbl" class="font-mono tabular-nums text-[var(--foreground)] w-8">0%</span>
         </label>
       </div>
     </div>
@@ -27,21 +27,18 @@
     <div class="relative w-full rounded border border-[var(--card-border)] overflow-hidden" style="height: 368px;">
       <canvas id="gl-demo" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
       <div id="load-msg" class="absolute inset-0 flex items-center justify-center bg-black/70 text-white text-xs font-mono">
-        Building 3D Benchtop Glass-Cutting Jig + Toyo TC-17V Cutter &amp; 08B Expanding Wedge Wings…
+        Building 3D Full 2-Cut Glass Jig (`Bridge 88` → Rotate 90° → `Bridge 42` = `42.5 × 88.0 mm` Pane)…
       </div>
       <div class="absolute top-2 left-2.5 right-2.5 flex flex-wrap items-center justify-between gap-1.5 pointer-events-none text-xs">
         <span id="hud-banner" class="px-2 py-0.5 rounded bg-black/80 text-sky-300 border border-slate-700 font-mono truncate max-w-full"></span>
-        <div class="flex items-center gap-1.5 pointer-events-auto">
-          <button id="btn-sub" onclick="toggleSubOption()" class="px-2 py-0.5 rounded bg-black/75 text-amber-300 border border-amber-500/50 font-mono">
-            Slot: 88 mm Cross-Cut
-          </button>
-          <button onclick="resetView()" class="px-2 py-0.5 rounded bg-black/75 text-slate-200 border border-slate-600 font-mono">
-            Reset View
-          </button>
+        <div class="flex items-center gap-1 pointer-events-auto">
+          <button id="jp-1" onclick="jumpTo(24)" class="px-2 py-0.5 rounded bg-black/75 text-amber-300 border border-amber-500/50 font-mono">Cut 1 (88 mm)</button>
+          <button id="jp-2" onclick="jumpTo(56)" class="px-2 py-0.5 rounded bg-black/75 text-sky-300 border border-sky-500/50 font-mono">Rotate 90°</button>
+          <button id="jp-3" onclick="jumpTo(86)" class="px-2 py-0.5 rounded bg-black/75 text-emerald-300 border border-emerald-500/50 font-mono">Cut 2 (42.5 mm)</button>
         </div>
       </div>
       <div class="absolute bottom-2 left-2.5 right-2.5 flex flex-wrap items-center justify-between gap-1.5 pointer-events-none text-xs text-slate-200">
-        <span class="bg-black/75 px-2 py-0.5 rounded">Drag to rotate 360° (look right under the 3.75 mm glass tunnel!) · Scroll to zoom</span>
+        <span class="bg-black/75 px-2 py-0.5 rounded">Drag to rotate 360° · Scroll to zoom · Hit `▶ Play Full Cut` to watch big sheet → finished `42.5 × 88 mm` pane!</span>
         <span id="hud-legend" class="bg-black/75 px-2 py-0.5 rounded font-mono text-emerald-300"></span>
       </div>
     </div>
@@ -108,7 +105,7 @@
     }
     function sCylX(x, y, z, cy, cz, r, x0, x1) {
       const dr = Math.hypot(y - cy, z - cz) - r, dx = Math.abs(x - 0.5*(x0+x1)) - 0.5*(x1-x0);
-      return Math.hypot(Math.max(dr,0), Math.max(dx,0)) + Math.min(Math.max(dr, dx), 0);
+      return Math.hypot(Math.max(dr,0), Math.max(dx,0)) + Math.min(Math.max(dx, dr), 0);
     }
     function sCylZ(x, y, z, cx, cy, r, z0, z1) {
       const dr = Math.hypot(x - cx, y - cy) - r, dz = Math.abs(z - 0.5*(z0+z1)) - 0.5*(z1-z0);
@@ -116,7 +113,7 @@
     }
 
     function buildDemoSDFs() {
-      // ---------------- MODE 1: BENCHTOP TOYO TC-17V GLASS-CUTTING JIG (`12` PLA) ----------------
+      // 1. PLA Toyo TC-17V Glass-Cutting Jig (`12`)
       function toyoJig12(x, y, z) {
         const base = Math.min(sBox(x, y, z, -94.5, 64.0, -86.5, 82.5, 0.0, 5.0, 0.8), sBox(x, y, z, 52.0, 68.0, -86.5, 82.5, 0.0, 5.0, 0.8));
         const leftWall = sBox(x, y, z, -94.5, -88.0, -86.5, 82.5, 0.0, 14.5, 0.45);
@@ -124,8 +121,6 @@
         const foot = sBox(x, y, z, -94.5, 56.0, -86.5, -75.6, 0.0, 23.0, 0.6);
 
         function bridge(cx) {
-          // NOTE: `rail` starts at Z = 8.75 mm -> leaves a full 3.75 mm horizontal pass-through tunnel (Z = 5.00..8.75 mm)
-          // across the entire 151.4 mm Y-pocket so the 3.0 mm glass slides right UNDERNEATH from the open right side!
           const rail = sBox(x, y, z, cx - 12.2, cx + 12.2, -86.5, 82.5, 8.75, 23.0, 0.55);
           const topTie = Math.max(sBox(x, y, z, cx - 12.2, cx + 12.2, 75.8, 82.5, 0.0, 23.0, 0.55), ((75.8 + Math.max(0.0, 8.75 - z)) - y) * 0.70710678);
           return Math.min(rail, topTie);
@@ -146,80 +141,59 @@
         return Math.max(solid, -vCut(-45.5), -vCut(0.0), -cornerRel, -thumbHole);
       }
 
-      // Toyo TC-17V Handheld Cutter (`5.00 mm` flat aluminum head block + centered carbide wheel + brass oil handle)
       const toyoHeadBlock = (x, y, z) => sBox(x, y, z, -2.50, +2.50, -9.0, +9.0, 9.2, 26.5, 0.4);
       const toyoWheel     = (x, y, z) => sCylX(x, y, z, 0.0, 9.6, 1.85, -0.55, +0.55);
-      const toyoHandle    = (x, y, z) => Math.min(
-        sCylZ(x, y, z, 0.0, 0.0, 5.8, 26.2, 33.5),
-        sCylZ(x, y, z, 0.0, 0.0, 5.2, 33.2, 86.0)
-      );
+      const toyoHandle    = (x, y, z) => Math.min(sCylZ(x, y, z, 0.0, 0.0, 5.8, 26.2, 33.5), sCylZ(x, y, z, 0.0, 0.0, 5.2, 33.2, 86.0));
 
-      // `5-7/8" x 7-7/8"` (`149.23 x 200.03 x 3.0 mm`) Stained-Glass Sheet (split into left `88 mm` keeper + right `112 mm` offcut for snap!)
-      const glassLeft88   = (x, y, z) => sBox(x, y, z, -88.0, 0.0, -75.5, +73.7, 5.02, 8.02, 0.2);
+      // Glass sub-pieces so you literally watch `149.2 x 200.0 mm` subdivide into `42.5 x 88.0 mm` finished window panes!
+      // Piece A: Right `112.0 x 149.2 mm` half snapped off in Cut 1 (`Slot 88` @ X = 0):
       const glassRight112 = (x, y, z) => sBox(x, y, z, 0.0, +112.0, -75.5, +73.7, 5.02, 8.02, 0.2);
-      const scoreGlowLine = (x, y, z) => sBox(x, y, z, -0.45, +0.45, -75.5, +73.7, 7.90, 8.35, 0.1);
+      // Now consider the Left `88.0 x 149.2 mm` strip! When rotated -90° around Z and re-butted against (-88, -75.5):
+      //   In its initial unrotated pose (`X in [-88, 0], Y in [-75.5, +73.7]` = `88 x 149.2 mm`):
+      //   Sub-pane 1 (`42.5 x 88.0 mm` FINISHED WINDOW PANE!): `Y in [-75.5, -33.0]` (`42.5 mm` along Y, `88.0 mm` along X!)
+      //   Sub-remainder (`106.7 x 88.0 mm` -> yields Panes #2 & #3!): `Y in [-33.0, +73.7]`!
+      //   Check what happens when BOTH rotate +90° (or -90°: `(x', y')` puts `149.2` along `+X` from `-88` to `+61.2`, and `88.0` along `+Y` from `-75.5` to `+12.5`!):
+      //     - Sub-pane 1 lands at **`X in [-88.0, -45.5]` (`42.5 mm` wide!!), `Y in [-75.5, +12.5]` (`88.0 mm` tall!!)** — RIGHT AT `SLOT 42` (`X = -45.5`)!!
+      //     - Sub-remainder lands at **`X in [-45.5, +61.2]`, `Y in [-75.5, +12.5]`** — right on the other side of `Slot 42`!!
+      const paneFinished42x88 = (x, y, z) => sBox(x, y, z, -21.25, +21.25, -44.0, +44.0, -1.5, +1.5, 0.25);
+      const stripRem107x88    = (x, y, z) => sBox(x, y, z, -53.35, +53.35, -44.0, +44.0, -1.5, +1.5, 0.25);
 
-      // ---------------- MODE 2: SPIN-OFF `08B` SCREW-DRIVEN PLASTIC WEDGE WINGS + LEAF-SPRING SADDLE ----------------
-      // Zoomed upper/rear functional assembly (`Concrete Shell C-Channel Cutaway` + `08B Rigid Body` + `2x Flexing Outer PETG Wedge Shoes` + `2x Rear M6x20 Screws`)
+      const scoreBar150 = (x, y, z) => sBox(x, y, z, -0.5, +0.5, -75.5, +73.7, 7.9, 8.4, 0.1);
+      const scoreBar88  = (x, y, z) => sBox(x, y, z, -0.5, +0.5, -75.5, +12.5, 7.9, 8.4, 0.1);
+
+      // Mode 2: Spin-Off `08B` Direct Outward `M6 x 20` Bolts + Captive Steel `M6` Hex Nuts Pushing PETG Wings Outward!
       function concreteChannelCutaway(x, y, z) {
         const hw = 93.0, depth = 78.0, cavD = 60.0;
         const outer = sBox(x, y, z, -hw, hw, 0.0, depth, 92.0, 166.0, 2.4);
         const tap = 0.04366 * (cavD - clamp(y, 0.0, cavD));
         const cav = sBox(x, y, z, -((hw - 16.5) + tap), (hw - 16.5) + tap, -4.0, cavD, 88.0, 150.4, 2.6);
         const rab = sBox(x, y, z, -(hw - 11.5), hw - 11.5, -2.0, 6.0, 88.0, 138.0, 2.0);
-        const rxo = (hw - 11.8) + tap * 0.5, zb = 0.0699 * Math.max(Math.abs(x) - (hw - 20.5), 0.0);
-        const gCh = Math.min(
-          sBox(x, y, z, -rxo, -(hw - 20.5), -2.0, 44.0, 112.0 + zb, 126.5 - zb, 1.5),
-          sBox(x, y, z, hw - 20.5, rxo, -2.0, 44.0, 112.0 + zb, 126.5 - zb, 1.5)
-        );
-        // Cut off top front above Z=132 for Y>28 so you look straight down onto the C-channels AND the Gothic leaf-spring crown!
-        const viewWindow = sBox(x, y, z, -96.0, 96.0, 26.0, 82.0, 128.0, 172.0);
-        return Math.max(outer, -cav, -rab, -gCh, -viewWindow);
+        // Real cast C-slots (`|X| = 83.4 mm`) matching Hayden's bench photos!
+        const gCh = Math.min(sBox(x, y, z, -83.5, -72.5, -2.0, 44.0, 111.5, 127.5, 1.5), sBox(x, y, z, 72.5, 83.5, -2.0, 44.0, 111.5, 127.5, 1.5));
+        return Math.max(outer, -cav, -rab, -gCh, -sBox(x, y, z, -96.0, 96.0, 26.0, 82.0, 128.0, 172.0));
       }
-
       function body08BCore(x, y, z) {
         const ax = Math.abs(x);
-        const saddle = Math.max(sBox(x, y, z, -72.8, 72.8, 0.65, 25.5, 95.0, 150.15, 1.0), ((z - 144.2) + (y - 20.5)) * 0.70710678);
-        const cheeks = Math.min(
-          sBox(x, y, z, -75.4, -64.4, 0.65, 38.0, 95.0, 124.8, 0.55),
-          sBox(x, y, z, +64.4, +75.4, 0.65, 38.0, 95.0, 124.8, 0.55),
-          sBox(x, y, z, -75.4, 75.4, 27.4, 34.0, 95.0, 120.5, 0.6)
-        );
-        const hingeRoot = Math.min(
-          sBox(x, y, z, -81.2, -74.5, 29.0, 37.8, 113.2, 124.5, 0.45),
-          sBox(x, y, z, +74.5, +81.2, 29.0, 37.8, 113.2, 124.5, 0.45),
-          sBox(x, y, z, -79.5, -74.5, 0.65, 29.5, 113.2, 116.4, 0.4),
-          sBox(x, y, z, +74.5, +79.5, 0.65, 29.5, 113.2, 116.4, 0.4)
-        );
-        const leafArch = Math.max(sBox(x, y, z, -22.2, 22.2, -2.0, 26.2, 122.2, 145.0, 0.6), ((z - 144.4) + ax) * 0.70710678);
-        const wedgeGroove = Math.max(Math.abs(ax - 76.35) - (3.0 - 0.9 * clamp((y - 5.0) / 20.0, 0, 1)), 116.4 - z, -1.5 - y, y - 26.5);
-        return Math.max(Math.min(saddle, cheeks, hingeRoot), -leafArch, -wedgeGroove);
+        const saddle = Math.max(sBox(x, y, z, -75.2, 75.2, 0.65, 25.4, 98.0, 150.15, 1.0), ((z - 144.2) + (y - 20.5)) * 0.70710678);
+        const cheeks = Math.min(sBox(x, y, z, -75.2, -62.5, 0.65, 38.0, 98.0, 124.8, 0.55), sBox(x, y, z, +62.5, +75.2, 0.65, 38.0, 98.0, 124.8, 0.55), sBox(x, y, z, -75.2, 75.2, 27.4, 34.0, 98.0, 120.5, 0.6));
+        const hingeRoot = Math.min(sBox(x, y, z, -82.0, -74.5, 29.5, 37.8, 112.9, 124.9, 0.45), sBox(x, y, z, +74.5, +82.0, 29.5, 37.8, 112.9, 124.9, 0.45), sBox(x, y, z, -80.0, -74.5, 0.65, 29.8, 112.9, 116.25, 0.4), sBox(x, y, z, +74.5, +80.0, 0.65, 29.8, 112.9, 116.25, 0.4));
+        const leafArch = Math.max(sBox(x, y, z, -17.5, 17.5, -2.0, 26.2, 124.0, 145.0, 0.6), ((z - 144.4) + ax) * 0.70710678);
+        const allenBays = Math.max(sBox(x, y, z, -62.5, 62.5, -1.5, 22.0, 104.5, 140.0, 0.6), 38.0 - ax, ((z - (135.5 - Math.abs(ax - 50.25))) - Math.max(0, 7.3 - y)) * 0.70710678);
+        const nutSlots = Math.max(Math.abs(ax - 68.88) - 2.68, -1.5 - y, y - 18.1, 114.0 - z, ((z - 124.4) + Math.abs(ax - 68.88)) * 0.70710678);
+        const latBore  = sCylX(x, y, z, 12.8, 119.2, 3.38, -76.0, 76.0);
+        return Math.max(Math.min(saddle, cheeks, hingeRoot), -leafArch, -allenBays, -nutSlots, -latBore);
       }
-
-      // Separate Left & Right PETG Outer Wedge Shoes so WebGL2 visibly flexes them outward `±1.35 mm` against the concrete C-channels!
-      const wedgeShoeR = (x, y, z) => Math.max(
-        sBox(x, y, z, +77.15, +81.45, 0.65, 29.5, 115.8, 124.6, 0.45),
-        ((x - 76.8) - (z - 113.1)) * 0.70710678,
-        ((x - 81.45) + (z - 123.7)) * 0.70710678
-      );
-      const wedgeShoeL = (x, y, z) => Math.max(
-        sBox(x, y, z, -81.45, -77.15, 0.65, 29.5, 115.8, 124.6, 0.45),
-        ((-x - 76.8) - (z - 113.1)) * 0.70710678,
-        ((-x - 81.45) + (z - 123.7)) * 0.70710678
-      );
-
-      // `2x M6 x 20` Rear Wedge-Expander Screws (driven straight +Y from open back!)
-      const wedgeScrews = (x, y, z) => Math.min(
-        sCylY(x, y, z, -76.35, 119.9, 3.0, 0.5, 20.5),
-        sCylY(x, y, z, -76.35, 119.9, 5.2, -3.3, 0.5),
-        sCylY(x, y, z, +76.35, 119.9, 3.0, 0.5, 20.5),
-        sCylY(x, y, z, +76.35, 119.9, 5.2, -3.3, 0.5)
-      );
+      const wedgeShoeR = (x, y, z) => Math.max(sBox(x, y, z, +76.7, +82.0, 0.65, 29.5, 115.6, 124.9, 0.45), ((x - 76.8) - (z - 112.9)) * 0.70710678, ((x - 82.0) + (z - 123.9)) * 0.70710678);
+      const wedgeShoeL = (x, y, z) => Math.max(sBox(x, y, z, -82.0, -76.7, 0.65, 29.5, 115.6, 124.9, 0.45), ((-x - 76.8) - (z - 112.9)) * 0.70710678, ((-x - 82.0) + (z - 123.9)) * 0.70710678);
+      // Gold Captive Steel M6 Hex Nuts (`loaded from open back into |X| = 68.9 mm slots`) + Outward-Driving Cyan M6x20 Bolts!
+      const captiveSteelNuts = (x, y, z) => Math.min(sBox(x, y, z, -71.4, -66.3, 7.8, 17.8, 114.2, 124.0, 0.4), sBox(x, y, z, 66.3, 71.4, 7.8, 17.8, 114.2, 124.0, 0.4));
+      const boltOutL = (x, y, z) => Math.min(sCylX(x, y, z, 12.8, 119.2, 3.0, -76.8, -57.5), sCylX(x, y, z, 12.8, 119.2, 5.1, -61.5, -57.5));
+      const boltOutR = (x, y, z) => Math.min(sCylX(x, y, z, 12.8, 119.2, 3.0, +57.5, +76.8), sCylX(x, y, z, 12.8, 119.2, 5.1, +57.5, +61.5));
 
       return {
         toyoJig12, toyoHeadBlock, toyoWheel, toyoHandle,
-        glassLeft88, glassRight112, scoreGlowLine,
-        concreteChannelCutaway, body08BCore, wedgeShoeL, wedgeShoeR, wedgeScrews
+        glassRight112, paneFinished42x88, stripRem107x88, scoreBar150, scoreBar88,
+        concreteChannelCutaway, body08BCore, wedgeShoeL, wedgeShoeR, captiveSteelNuts, boltOutL, boltOutR
       };
     }
 
@@ -325,7 +299,7 @@
       return o;
     }
     function mat4Translate(tx, ty, tz) { return new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, tx,ty,tz,1]); }
-    function mat4RotY(rad) { const c = Math.cos(rad), s = Math.sin(rad); return new Float32Array([c,0,-s,0, 0,1,0,0, s,0,c,0, 0,0,0,1]); }
+    function mat4RotZ(rad) { const c = Math.cos(rad), s = Math.sin(rad); return new Float32Array([c,s,0,0, -s,c,0,0, 0,0,1,0, 0,0,0,1]); }
     function mat4Persp(fov, asp, n, f) { const t = 1/Math.tan(fov*0.5), nf = 1/(n-f); return new Float32Array([t/asp,0,0,0, 0,t,0,0, 0,0,(f+n)*nf,-1, 0,0,2*f*n*nf,0]); }
     function mat4LookAt(eye, tgt, up) {
       let zx=eye[0]-tgt[0], zy=eye[1]-tgt[1], zz=eye[2]-tgt[2], zl=Math.hypot(zx,zy,zz)||1; zx/=zl; zy/=zl; zz/=zl;
@@ -337,11 +311,10 @@
     const canvas = document.getElementById('gl-demo');
     const gl = canvas.getContext('webgl2', { antialias: true, depth: true, alpha: false });
     let prog, locs, meshes = null;
-    let mode = 'jig'; // 'jig' | '08b'
-    let slot88 = true;
-    let stepT = 0.58;
+    let mode = 'jig';
+    let stepT = 0.0;
     let playing = false;
-    let yaw = 0.62, pitch = 0.42, dist = 345;
+    let yaw = 0.48, pitch = 0.56, dist = 360;
     let dragging = false, lx = 0, ly = 0, lastTs = performance.now();
 
     function ensureBuilt() {
@@ -352,14 +325,18 @@
         head:       meshSDF(gl, s.toyoHeadBlock,          [[-4,4],[-11,11],[8,28]], 0.90),
         wheel:      meshSDF(gl, s.toyoWheel,              [[-2,2],[-3,3],[7,12]], 0.55),
         handle:     meshSDF(gl, s.toyoHandle,             [[-7,7],[-7,7],[25,88]], 1.40),
-        glassL:     meshSDF(gl, s.glassLeft88,            [[-90,2],[-77,75],[4,9]], 1.80),
-        glassR:     meshSDF(gl, s.glassRight112,          [[-2,114],[-77,75],[4,9]], 1.80),
-        scoreLine:  meshSDF(gl, s.scoreGlowLine,          [[-2,2],[-77,75],[7,9]], 0.85),
+        glassR112:  meshSDF(gl, s.glassRight112,          [[-2,114],[-77,75],[4,9]], 1.80),
+        pane42x88:  meshSDF(gl, s.paneFinished42x88,      [[-23,23],[-46,46],[-2,2]], 1.35),
+        rem107x88:  meshSDF(gl, s.stripRem107x88,         [[-55,55],[-46,46],[-2,2]], 1.55),
+        score150:   meshSDF(gl, s.scoreBar150,            [[-2,2],[-77,75],[7,9]], 0.85),
+        score88:    meshSDF(gl, s.scoreBar88,             [[-2,2],[-77,14],[7,9]], 0.85),
         shellCut:   meshSDF(gl, s.concreteChannelCutaway, [[-95,95],[-2,80],[90,168]], 1.85),
-        core08B:    meshSDF(gl, s.body08BCore,            [[-82,82],[-1,40],[94,151]], 1.45),
-        shoeL:      meshSDF(gl, s.wedgeShoeL,             [[-83,-76],[0,31],[112,126]], 0.95),
-        shoeR:      meshSDF(gl, s.wedgeShoeR,             [[76,83],[0,31],[112,126]], 0.95),
-        wedgeScr:   meshSDF(gl, s.wedgeScrews,            [[-83,83],[-5,22],[113,127]], 0.95)
+        core08B:    meshSDF(gl, s.body08BCore,            [[-83,83],[-1,40],[96,151]], 1.40),
+        shoeL:      meshSDF(gl, s.wedgeShoeL,             [[-84,-75],[0,31],[111,126]], 0.95),
+        shoeR:      meshSDF(gl, s.wedgeShoeR,             [[75,84],[0,31],[111,126]], 0.95),
+        capNuts:    meshSDF(gl, s.captiveSteelNuts,       [[-73,73],[6,19],[113,125]], 1.00),
+        boltL:      meshSDF(gl, s.boltOutL,               [[-78,-56],[7,19],[113,125]], 0.90),
+        boltR:      meshSDF(gl, s.boltOutR,               [[56,78],[7,19],[113,125]], 0.90)
       };
       document.getElementById('load-msg').classList.add('hidden');
       return meshes;
@@ -367,6 +344,7 @@
 
     function ramp(s, a, b) { return clamp((s - a) / Math.max(1e-5, b - a), 0.0, 1.0); }
     function smooth(t) { return t * t * (3.0 - 2.0 * t); }
+    const lerp = (a, b, t) => a + (b - a) * t;
 
     function renderItem(it) {
       gl.uniformMatrix4fv(locs.model, false, it.model);
@@ -392,7 +370,7 @@
 
       const m = ensureBuilt();
       const s = stepT;
-      const tgt = mode === 'jig' ? [-14, -4, 14] : [0, 18, 122];
+      const tgt = mode === 'jig' ? [-18, -8, 12] : [0, 18, 122];
       const eye = [
         tgt[0] + dist * Math.cos(pitch) * Math.sin(yaw),
         tgt[1] - dist * Math.cos(pitch) * Math.cos(yaw),
@@ -405,72 +383,131 @@
 
       const list = [];
       if (mode === 'jig') {
-        const cxSlot = slot88 ? 0.0 : -45.5;
-        // Phase 1 (0..0.32): Slide 5-7/8"x7-7/8" glass in from open right (+165 -> 0 mm) UNDERNEATH both 3.75 mm bridge tunnels!
-        const uSlide = smooth(ramp(s, 0.00, 0.32));
-        // Phase 2 (0.32..0.50): Drop 5.00 mm Toyo cutter head into wide 45° V-funnel -> locks in 5.34 mm parallel cheeks!
-        const uDrop  = smooth(ramp(s, 0.32, 0.50));
-        // Phase 3 (0.50..0.82): Roll cutter effortlessly straight from Y=+74 to Y=-78 across the glass!
-        const uRoll  = smooth(ramp(s, 0.50, 0.82));
-        // Phase 4 (0.82..1.00): Lift glass onto left R=2.1mm fulcrum rail (X=-91.25, Z=16.6) & snap cleanly!
-        const uSnap  = smooth(ramp(s, 0.82, 1.00));
+        // COMPLETE 2-CUT SEQUENCE FROM 5-7/8"x7-7/8" (149.2x200mm) SHEET -> EXACT 42.5x88.0mm WINDOW PANE!
+        // [0.00..0.14] Slide big 149.2x200mm sheet under bridges against Left Stop (-88) & Bottom Fence (-75.6)
+        // [0.14..0.34] CUT 1 on RIGHT BRIDGE (`Slot 88` @ X=0): Score & set the exact `88.0 mm` HEIGHT!
+        // [0.34..0.46] Snap & slide away the right `112 x 149.2 mm` half -> leaves `88.0 x 149.2 mm` strip!
+        // [0.46..0.68] Pull `88 x 149.2 mm` strip out right, ROTATE 90° FLAT, and slide back against SAME Left Stop (-88)!
+        // [0.68..0.88] CUT 2 on LEFT BRIDGE (`Slot 42` @ X=-45.5): Score across the 88mm strip (`42.5 mm` from stop)!
+        // [0.88..1.00] Separate the exact FINISHED `42.5 x 88.0 mm` SCONCE WINDOW PANE (bright cyan-emerald)!
+        const uSlide1 = smooth(ramp(s, 0.00, 0.14));
+        const uScore1 = smooth(ramp(s, 0.14, 0.34));
+        const uClear1 = smooth(ramp(s, 0.34, 0.46));
+        const uOut    = smooth(ramp(s, 0.46, 0.54));
+        const uRot    = smooth(ramp(s, 0.54, 0.62));
+        const uBackIn = smooth(ramp(s, 0.62, 0.68));
+        const uScore2 = smooth(ramp(s, 0.68, 0.88));
+        const uDone   = smooth(ramp(s, 0.88, 1.00));
 
-        const xGlassSlide = 165.0 * (1.0 - uSlide);
-        // Move score line (at X=0 on glass) over left fulcrum (X=-91.25, Z=+9.0) during Phase 4:
-        const xSnapShift  = -91.25 * smooth(ramp(s, 0.82, 0.92));
-        const zSnapLift   = 8.80 * smooth(ramp(s, 0.82, 0.92));
-        const snapAngle   = 0.16 * smooth(ramp(s, 0.92, 1.00));
-
-        let banner = 'Step 1 (0–32%) · Slide 5-7/8"×7-7/8" Glass In From Open Right UNDER the 3.75 mm Bridge Tunnels!';
-        if (s > 0.32 && s <= 0.50) banner = 'Step 2 (32–50%) · Drop 5.00 mm Toyo Head Into 45° V-Funnel → Locks ±0.17 mm in 5.34 mm Slot!';
-        else if (s > 0.50 && s <= 0.82) banner = 'Step 3 (50–82%) · Pull Toyo Cutter Straight Along Track (Cannot Drift Left/Right!)';
-        else if (s > 0.82) banner = 'Step 4 (82–100%) · Place Score Line Over Elevated R=2.1 mm Left Rail & Snap Cleanly!';
+        let banner = '1/4 · Slide 5-7/8"×7-7/8" (149×200 mm) Sheet Under Bridges Against Left Stop (-88 mm)';
+        if (s > 0.14 && s <= 0.46) banner = '2/4 · CUT 1 on Bridge 88: Sets the Exact 88.0 mm Window HEIGHT (88 × 149.2 mm Strip)!';
+        else if (s > 0.46 && s <= 0.68) banner = '3/4 · ROTATE 88×149 mm Strip 90° & Butt Against the Exact Same Left Stop (-88 mm)!';
+        else if (s > 0.68 && s <= 0.88) banner = '4/4 · CUT 2 on Bridge 42 (-45.5 mm): Slices Exact 42.5 mm Window WIDTH!';
+        else if (s > 0.88) banner = 'DONE · Exact 42.5 × 88.0 mm Window Pane! (Repeat 2× on Strip = 3 Panes; 6 Per Sheet!)';
         document.getElementById('hud-banner').textContent = banner;
 
         list.push({ mesh: m.jig, model: mat4Translate(0, 0, 0), color: [0.83, 0.90, 0.98, 1.0], glow: 0 });
 
-        // Cutter pose
-        const zCut = (1.0 - uDrop) * 34.0 + uSnap * 42.0;
-        const yCut = 73.0 - 151.0 * uRoll;
-        const mCut = mat4Translate(cxSlot, yCut, zCut);
+        // Cutter pose: Over Bridge 88 (X=0) during Cut 1; moves to Bridge 42 (X=-45.5) during Cut 2!
+        const moveCutter = smooth(ramp(s, 0.46, 0.66));
+        const cxCut = lerp(0.0, -45.5, moveCutter);
+        let zCut = 32.0, yCut = 74.0;
+        if (s <= 0.40) {
+          const d1 = smooth(ramp(s, 0.12, 0.17)) * (1.0 - smooth(ramp(s, 0.34, 0.40)));
+          zCut = 32.0 * (1.0 - d1);
+          yCut = lerp(74.0, -78.0, uScore1);
+        } else {
+          const d2 = smooth(ramp(s, 0.66, 0.71)) * (1.0 - smooth(ramp(s, 0.87, 0.93)));
+          zCut = 32.0 * (1.0 - d2);
+          yCut = lerp(16.0, -78.0, uScore2);
+        }
+        const mCut = mat4Translate(cxCut, yCut, zCut);
         list.push({ mesh: m.head,   model: mCut, color: [0.84, 0.88, 0.93, 1.0], glow: 0 });
         list.push({ mesh: m.wheel,  model: mCut, color: [0.99, 0.62, 0.12, 1.0], glow: 1 });
         list.push({ mesh: m.handle, model: mCut, color: [0.94, 0.76, 0.18, 1.0], glow: 0 });
 
-        // Glass left + right halves (hinging around X=0 -> shifted to fulcrum X=-91.25 at Phase 4!)
-        const mGlassBase = mat4Translate(xGlassSlide + xSnapShift, 0, zSnapLift);
-        const mGlassL = mat4Mul(mGlassBase, mat4Mul(mat4Translate(0, 0, 8.0), mat4Mul(mat4RotY(snapAngle), mat4Translate(0, 0, -8.0))));
-        const mGlassR = mat4Mul(mGlassBase, mat4Mul(mat4Translate(0, 0, 8.0), mat4Mul(mat4RotY(-snapAngle), mat4Translate(0, 0, -8.0))));
-
-        if (uRoll > 0.05) {
-          list.push({ mesh: m.scoreLine, model: mat4Mul(mGlassBase, mat4Translate(cxSlot, 0, 0)), color: [1.0, 0.96, 0.72, 1.0], glow: 1 });
+        // Right 112x149.2mm half: slides in at start, then slides off to the right (+185mm) after Cut 1!
+        const xSlideIn = 155.0 * (1.0 - uSlide1);
+        if (uClear1 < 0.98) {
+          list.push({
+            mesh: m.glassR112,
+            model: mat4Translate(xSlideIn + 195.0 * uClear1, 0, 0),
+            color: [0.16, 0.70, 0.80, 0.50 * (1.0 - uClear1)],
+            glow: 0
+          });
         }
-        list.push({ mesh: m.glassL, model: mGlassL, color: [0.12, 0.78, 0.76, 0.66], glow: 0 });
-        list.push({ mesh: m.glassR, model: mGlassR, color: [0.16, 0.74, 0.84, 0.58], glow: 0 });
+
+        // Left 88.0 x 149.2 mm strip = `pane42x88` (42.5x88) + `rem107x88` (106.7x88)!
+        // Initial unrotated pose (`angle = -PI/2` so local X=42.5 maps to world Y, local Y=88 maps to world X!):
+        //   At angle = -PI/2: local (x, y) -> (y, -x).
+        //   When angle rotates from `-PI/2` to `0` (`+90 deg` CCW!):
+        //     - At angle = -PI/2 (Cut 1): strip center is at `X = -44.0, Y = -0.9`:
+        //       * `pane42x88` center in strip frame is `(-53.35, 0)` -> world `(-44.0, +52.45)`? Let's place strip center cleanly:
+        //       In local strip frame (`width X_s = 149.2` from `-74.6` to `+74.6`, `height Y_s = 88.0` from `-44.0` to `+44.0`):
+        //         - `pane42x88` (`42.5 x 88.0`) sits at `X_s = -53.35` (`-74.6 .. -32.1`), `Y_s = 0`!
+        //         - `rem107x88` (`106.7 x 88.0`) sits at `X_s = +21.25` (`-32.1 .. +74.6`), `Y_s = 0`!
+        //       Check Pose A (`angle = +PI/2`, Cut 1): `(X_s, Y_s) -> (-Y_s, X_s)`!
+        //         With strip center at `(-44.0, -0.9)`:
+        //           `X_world = -44.0 - Y_s` -> `[-88.0 .. 0.0]` (`88.0 mm` against Left Stop `-88` and Bridge `88` `0.0`!!)!
+        //           `Y_world = -0.9 + X_s` -> `[-75.5 .. +73.7]` (`149.2 mm` against Bottom Fence `-75.5`!!)!
+        //       Check Pose B (`angle = 0.0`, Cut 2 after 90° rotation!): `(X_s, Y_s) -> (X_s, Y_s)`!
+        //         With strip center at `(-13.4, -31.5)`:
+        //           `X_world = -13.4 + X_s` -> `[-88.0 .. +61.2]`!
+        //           AND WHERE IS THE JOINT BETWEEN `pane42x88` AND `rem107x88` (`X_s = -32.1`)?!
+        //           `X_world = -13.4 + (-32.1) = -45.50 mm` — **EXACTLY UNDER BRIDGE `42` (`X = -45.50 mm`)**!!
+        //           AND `Y_world = -31.5 + Y_s` -> `[-75.5 .. +12.5]` (`88.0 mm` tall against Bottom Fence `-75.5`!!)!
+        const ang = (Math.PI * 0.5) * (1.0 - uRot);
+        // Pull right `+115 mm` to clear bridges while rotating flat on Z=6.52, then slide back in!
+        const cxStrip = lerp(-44.0, -13.4, uRot) + xSlideIn + 122.0 * (uOut * (1.0 - uBackIn));
+        const cyStrip = lerp(-0.9, -31.5, uRot);
+        const czStrip = 6.52 + 6.0 * (uOut * (1.0 - uBackIn));
+
+        const mStrip = mat4Mul(mat4Translate(cxStrip, cyStrip, czStrip), mat4RotZ(ang));
+        // At uDone (88..100%), slide the remaining 106.7x88 strip right +55mm & lift the finished 42.5x88 pane up +18mm to show it off!
+        const mPane = mat4Mul(
+          mat4Translate(0, 0, 18.0 * uDone),
+          mat4Mul(mStrip, mat4Translate(-53.35, 0, 0))
+        );
+        const mRem = mat4Mul(
+          mat4Translate(58.0 * uDone, 0, 0),
+          mat4Mul(mStrip, mat4Translate(+21.25, 0, 0))
+        );
+
+        if (s > 0.18 && s < 0.44) {
+          list.push({ mesh: m.score150, model: mat4Translate(0, 0, 0), color: [1.0, 0.96, 0.72, 1.0], glow: 1 });
+        }
+        if (s > 0.72 && s < 0.94) {
+          list.push({ mesh: m.score88, model: mat4Translate(-45.5, 0, 0), color: [1.0, 0.96, 0.72, 1.0], glow: 1 });
+        }
+
+        // Color the finished 42.5 x 88.0 mm pane bright emerald-cyan once Cut 2 starts!
+        const pCol = s > 0.70 ? [0.10, 0.92, 0.68, 0.84] : [0.12, 0.78, 0.78, 0.68];
+        list.push({ mesh: m.pane42x88, model: mPane, color: pCol, glow: uDone > 0.2 ? 1 : 0 });
+        list.push({ mesh: m.rem107x88, model: mRem,  color: [0.14, 0.72, 0.82, 0.56], glow: 0 });
       } else {
-        // Mode 2: Spin-Off `08B` Screw-Driven Plastic Wedge Wings inside Concrete C-Channels!
-        // Phase 1 (0..0.35): Slide `08B` (+Y) into `concrete_shell` C-channels
-        // Phase 2 (0.35..0.85): Thread `2x` rear M6x20 screws (+Y) -> wedges PETG outer shoes outward ±1.35 mm against concrete C-channel!
-        // Phase 3 (0.85..1.00): Show +1.5 mm vault leaf-spring compression reserve under wall-bolt clamping!
-        const uIn    = smooth(ramp(s, 0.00, 0.35));
-        const uWedge = smooth(ramp(s, 0.35, 0.85));
-        const uVault = smooth(ramp(s, 0.85, 1.00));
+        const uNut   = smooth(ramp(s, 0.00, 0.25));
+        const uIn    = smooth(ramp(s, 0.25, 0.52));
+        const uDrive = smooth(ramp(s, 0.52, 0.90));
+        const uVault = smooth(ramp(s, 0.90, 1.00));
 
         const yCart   = -52.0 * (1.0 - uIn);
-        const yScrAdv = -24.0 * (1.0 - uWedge);
-        const xSpread = 1.35 * uWedge; // Pure plastic shoe expansion against concrete slot!
+        const yNutIn  = -22.0 * (1.0 - uNut);
+        const xDrive  = 2.15 * uDrive; // Outward ±X bolt stroke through captive steel nut -> pushes PETG wing flush into 83.5mm slot!
         const zSpring = -1.20 * uVault;
 
-        let banner = 'Stage 1 (0–35%) · Slide 08B Cartridge Into Cast Concrete C-Channel Slots';
-        if (s > 0.35 && s <= 0.85) banner = 'Stage 2 (35–85%) · Turn 2× Rear M6×20 Screws → Drives Plastic Wedge Shoes Outward +1.35 mm Into Concrete Slot!';
-        else if (s > 0.85) banner = 'Stage 3 (85–100%) · Top Gothic Leaf-Spring Absorbs ±1.5 mm Concrete Tolerance Under Wall Bolt!';
+        let banner = '1/3 · Drop 2× Steel M6 Hex Nuts Into Rear Zero-Fall Slots & Start Outward M6×20 Bolts';
+        if (s > 0.25 && s <= 0.52) banner = '2/3 · Slide 08B Into Cast Concrete Shell Slots (Wide-Open Rear Allen Access!)';
+        else if (s > 0.52 && s <= 0.90) banner = '3/3 · Turn Outward M6×20 Bolts Through Steel Nuts → Pushes PETG Wings Directly Against Concrete!';
+        else if (s > 0.90) banner = 'LOCKED · Infinite ±X Micro-Adjustment + Top Gothic Leaf-Spring Absorbs Concrete Height Tolerance!';
         document.getElementById('hud-banner').textContent = banner;
 
-        list.push({ mesh: m.shellCut, model: mat4Translate(0, 0, zSpring), color: [0.42, 0.46, 0.52, 1.0], glow: 0 });
+        list.push({ mesh: m.shellCut, model: mat4Translate(0, 0, zSpring), color: [0.36, 0.40, 0.46, 1.0], glow: 0 });
         list.push({ mesh: m.core08B,  model: mat4Translate(0, yCart, 0), color: [0.90, 0.94, 0.98, 1.0], glow: 0 });
-        list.push({ mesh: m.shoeL,    model: mat4Translate(-xSpread, yCart, 0), color: [0.22, 0.86, 0.62, 1.0], glow: 1 });
-        list.push({ mesh: m.shoeR,    model: mat4Translate(+xSpread, yCart, 0), color: [0.22, 0.86, 0.62, 1.0], glow: 1 });
-        list.push({ mesh: m.wedgeScr, model: mat4Translate(0, yCart + yScrAdv, 0), color: [0.18, 0.88, 1.00, 1.0], glow: 1 });
+        list.push({ mesh: m.capNuts,  model: mat4Translate(0, yCart + yNutIn, 0), color: [0.98, 0.80, 0.16, 1.0], glow: 1 });
+        list.push({ mesh: m.shoeL,    model: mat4Translate(-xDrive, yCart, 0), color: [0.22, 0.86, 0.62, 1.0], glow: 1 });
+        list.push({ mesh: m.shoeR,    model: mat4Translate(+xDrive, yCart, 0), color: [0.22, 0.86, 0.62, 1.0], glow: 1 });
+        list.push({ mesh: m.boltL,    model: mat4Translate(-xDrive, yCart, 0), color: [0.18, 0.88, 1.00, 1.0], glow: 1 });
+        list.push({ mesh: m.boltR,    model: mat4Translate(+xDrive, yCart, 0), color: [0.18, 0.88, 1.00, 1.0], glow: 1 });
       }
 
       gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
@@ -488,33 +525,37 @@
         (mode === 'jig' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent' : 'bg-[var(--card)] text-[var(--foreground)] border-[var(--card-border)]');
       document.getElementById('tab-08b').className = 'px-2.5 py-1 rounded font-medium border transition ' +
         (mode === '08b' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent' : 'bg-[var(--card)] text-[var(--foreground)] border-[var(--card-border)]');
-      const subBtn = document.getElementById('btn-sub');
-      if (mode === 'jig') {
-        subBtn.classList.remove('hidden');
-        subBtn.textContent = slot88 ? 'Slot: 88 mm Cross-Cut' : 'Slot: 42.5 mm Pane Rip';
-        document.getElementById('hud-legend').textContent = 'PLA Jig = White · Stained Glass = Teal · Toyo 5 mm Head + Wheel = Brass/Orange';
-      } else {
-        subBtn.classList.add('hidden');
-        document.getElementById('hud-legend').textContent = 'Green = Expanding PETG Wedge Shoes · Cyan = 2× Rear M6×20 Screws · Grey = Concrete C-Slots';
-      }
+      ['jp-1','jp-2','jp-3'].forEach(id => {
+        if (mode === 'jig') document.getElementById(id).classList.remove('hidden');
+        else document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById('hud-legend').textContent = mode === 'jig'
+        ? 'Bridge 88 = Sets 88 mm Height · Rotate 90° · Bridge 42 = Slices Exact 42.5 × 88 mm Window Pane!'
+        : 'Cyan = Outward M6×20 Bolts · Gold = Captive Steel M6 Nuts · Green = PETG Pusher Wings!';
     }
 
     function setMode(m) {
       mode = m; playing = false;
-      document.getElementById('btn-play').textContent = '▶ Play Step-by-Step';
-      if (m === 'jig') { yaw = 0.62; pitch = 0.42; dist = 345; stepT = 0.58; }
+      document.getElementById('btn-play').textContent = '▶ Play Full Cut';
+      if (m === 'jig') { yaw = 0.48; pitch = 0.56; dist = 360; stepT = 0.0; }
       else { yaw = 2.65; pitch = 0.36; dist = 235; stepT = 0.72; }
       document.getElementById('step-slider').value = String(Math.round(stepT * 100));
       document.getElementById('step-lbl').textContent = Math.round(stepT * 100) + '%';
       syncUI(); drawFrame();
     }
 
-    function toggleSubOption() { slot88 = !slot88; syncUI(); drawFrame(); }
-    function resetView() { setMode(mode); }
+    function jumpTo(pct) {
+      playing = false;
+      document.getElementById('btn-play').textContent = '▶ Play Full Cut';
+      stepT = clamp(pct / 100, 0, 1);
+      document.getElementById('step-slider').value = String(pct);
+      document.getElementById('step-lbl').textContent = pct + '%';
+      drawFrame();
+    }
 
     function onStep(v) {
       playing = false;
-      document.getElementById('btn-play').textContent = '▶ Play Step-by-Step';
+      document.getElementById('btn-play').textContent = '▶ Play Full Cut';
       stepT = clamp(Number(v) / 100, 0, 1);
       document.getElementById('step-lbl').textContent = Math.round(stepT * 100) + '%';
       drawFrame();
@@ -522,7 +563,7 @@
 
     function togglePlay() {
       playing = !playing;
-      document.getElementById('btn-play').textContent = playing ? '⏸ Pause' : '▶ Play Step-by-Step';
+      document.getElementById('btn-play').textContent = playing ? '⏸ Pause' : '▶ Play Full Cut';
       if (playing) {
         if (stepT > 0.96) stepT = 0.0;
         lastTs = performance.now();
@@ -533,14 +574,14 @@
     function loop(ts) {
       if (!playing) return;
       const dt = Math.min(0.05, (ts - lastTs) / 1000); lastTs = ts;
-      stepT = Math.min(1.0, stepT + dt * 0.13);
+      stepT = Math.min(1.0, stepT + dt * 0.11);
       const pct = Math.round(stepT * 100);
       document.getElementById('step-slider').value = String(pct);
       document.getElementById('step-lbl').textContent = pct + '%';
       drawFrame();
       if (stepT >= 0.999) {
         playing = false;
-        document.getElementById('btn-play').textContent = '▶ Play Step-by-Step';
+        document.getElementById('btn-play').textContent = '▶ Play Full Cut';
       } else {
         requestAnimationFrame(loop);
       }
@@ -571,6 +612,8 @@
       window.addEventListener('themechange', drawFrame);
       syncUI();
       drawFrame();
+      // Start auto-playing the 2-cut animation once on load so the full Cut 1 -> Rotate 90° -> Cut 2 sequence is unmistakable!
+      togglePlay();
     }
     init();
   </script>
