@@ -88,7 +88,7 @@ def render_multi_stl(ax, mesh_list, cam_dir, title=""):
     ax.set_facecolor("#0b1017")
     pad = 9.0
     ax.set_xlim(proj_u.min() - pad, proj_u.max() + pad)
-    ax.set_ylim(proj_v.min() - pad, proj_v.max() + pad + 15.0)
+    ax.set_ylim(proj_v.min() - pad - 17.0, proj_v.max() + pad + 16.0)
     ax.set_aspect("equal")
     ax.set_xticks([]); ax.set_yticks([])
     if title:
@@ -122,9 +122,9 @@ def main():
 
     fig = plt.figure(figsize=(19.0, 14.8), dpi=165, facecolor="#0b1017")
     fig.suptitle(
-        "V17.5 Complete Engineering Proof: True 180° Round-Arch Glass Holders (`08`/`08B` + `09`), Semi-Open Wire Slack-Tuck Box & Hanging Stress Flow\n"
+        "V17.6 Complete Engineering Proof: True 180° Round-Arch Glass Holders (`08`/`08B` + `09`), Level `Z = 87.3 mm` Wire Box & Hanging Stress Flow\n"
         "Rendered Directly From Actual Binary `.STL` Meshes (`Supports: NONE` Across All Parts) + Analytical 3D Cross-Sections & Load Paths",
-        color="#f8fafc", fontsize=12.8, fontweight="bold", y=0.981,
+        color="#f8fafc", fontsize=12.6, fontweight="bold", y=0.981,
     )
     gs = fig.add_gridspec(3, 2, left=0.045, right=0.975, bottom=0.045, top=0.925, wspace=0.13, hspace=0.23, height_ratios=[1.08, 1.05, 1.05])
 
@@ -137,14 +137,14 @@ def main():
         title="1A. Assembled Front `.STL` View (`08` + `09` Seated) — True `180°` Semicircular Round Arches!",
     )
     ax_1a.annotate(
-        "True `180°` Semicircular Round Arch!\n(`R = 16.4 mm` Front / `16.85 mm` Rear —\nMirrors Concrete Arch, Zero Pointiness!)",
-        xy=(-48.0, 86.5), xytext=(-90.0, 108.0), color="#fde047", fontsize=7.3, fontweight="bold",
+        "True `180°` Semicircular Round Arch!\n(`R = 16.4 mm` Front / `16.85 mm` Rear — Mirrors Concrete Arch)",
+        xy=(-48.0, 86.5), xytext=(-85.0, 108.0), color="#fde047", fontsize=7.3, fontweight="bold",
         bbox=dict(boxstyle="round,pad=0.23", fc="#1e293b", ec="#fbbf24", lw=1.1),
         arrowprops=dict(arrowstyle="->", color="#fbbf24", lw=1.3),
     )
     ax_1a.annotate(
-        "`4.85 mm` Side Wrap + `6.5–11.4 mm`\nCurved Top C-Channel Glass Capture!",
-        xy=(48.0, 84.0), xytext=(+90.0, 112.0), ha="right", color="#7dd3fc", fontsize=7.3, fontweight="bold",
+        "`4.85 mm` Side C-Channel Wrap + `6.5–11.4 mm` Curved Top Capture (`±2 mm` Cut Margin!)",
+        xy=(48.0, 62.0), xytext=(+85.0, -18.0), ha="right", color="#7dd3fc", fontsize=7.3, fontweight="bold",
         bbox=dict(boxstyle="round,pad=0.23", fc="#0f172a", ec="#38bdf8", lw=1.1),
         arrowprops=dict(arrowstyle="->", color="#38bdf8", lw=1.2),
     )
@@ -154,38 +154,38 @@ def main():
         ax_1b,
         [(t_08, n_08, (0.87, 0.93, 0.99)), (t_09_expl, n_09_expl, (0.99, 0.94, 0.80))],
         cam_dir=(-0.24, +0.94, 0.24),
-        title="1B. Exploded `.STL` Interlock (`09` Lifted `+22 mm`) — Why Both Parts Print w/ `Supports: NONE`!",
+        title="1B. Exploded `.STL` Interlock (`09` Lifted `+22 mm`) — Screw Holes (`X = ±61, Y = 31.4`) & `0` Overhangs!",
     )
     ax_1b.annotate(
-        "`09` Prints Upside-Down on `Z = 125 mm`:\nRound Crowns Face UP (`0.00 cm²` Ovh!)",
-        xy=(-44.0, 106.0), xytext=(-90.0, 134.0), color="#fde047", fontsize=7.3, fontweight="bold",
+        "`09` Prints Upside-Down (`0.00 cm²` Ovh!) +\n`M6` Screw Holes Intact @ `X = ±61, Y = 31.4 mm`",
+        xy=(-53.0, 118.0), xytext=(-86.0, 136.0), color="#fde047", fontsize=7.3, fontweight="bold",
         bbox=dict(boxstyle="round,pad=0.23", fc="#1e293b", ec="#fbbf24", lw=1.1),
         arrowprops=dict(arrowstyle="->", color="#fbbf24", lw=1.2),
     )
     ax_1b.annotate(
-        "`08` / `08B` Climbs `0° → 45°` Only\n(`Z = 101.95 mm` Haunch = Zero Droop!)",
-        xy=(35.0, 80.0), xytext=(+90.0, 134.0), ha="right", color="#7dd3fc", fontsize=7.3, fontweight="bold",
+        "`08` / `08B` Climbs `0° → 45°` Only (`Z = 101.95 mm` Haunch = Zero Droop!)",
+        xy=(35.0, 80.0), xytext=(+86.0, -16.0), ha="right", color="#7dd3fc", fontsize=7.3, fontweight="bold",
         bbox=dict(boxstyle="round,pad=0.23", fc="#0f172a", ec="#38bdf8", lw=1.1),
         arrowprops=dict(arrowstyle="->", color="#38bdf8", lw=1.2),
     )
 
-    # ==================== ROW 2: SEMI-OPEN WIRE SLACK-TUCK BOX + SIDE KEEPER LIP ====================
+    # ==================== ROW 2: LEVEL `Z = 87.3 MM` WIRE TUCK-BOX + SEALED REFLECTING CHAMBER ====================
     ax_2a = fig.add_subplot(gs[1, 0])
     render_multi_stl(
         ax_2a,
         [(t_08b, n_08b, (0.84, 0.94, 0.92)), (t_c, n_c, (0.20, 0.88, 0.62)), (t_d, n_d, (0.20, 0.88, 0.62))],
         cam_dir=(+0.42, -0.87, 0.25),
-        title="2A. Rear-East `.STL` View (`08B` Shown; Identical Box on `08`) — Semi-Open Wire Box & Side Lip",
+        title="2A. Rear-East `.STL` View (`08B` Shown; Identical Box on `08`) — Level `Z = 87.3 mm` Normalized Rim",
     )
     ax_2a.annotate(
-        "`2.7 mm` Side Keeper Lip (`X = 74.1..76.8`)\nHolds COB Cable Inside Protected U-Trough!",
-        xy=(65.0, 52.0), xytext=(-85.0, 126.0), color="#fed7aa", fontsize=7.3, fontweight="bold",
+        "Even Horizontal Rim @ `Z = 87.30 mm` Across Side & Rear Walls!\n(`6.2 mm` Top-Corner Lay-In Slot + Sealed Inner Chamber Cheek)",
+        xy=(48.0, 74.0), xytext=(-85.0, 128.0), color="#fed7aa", fontsize=7.2, fontweight="bold",
         bbox=dict(boxstyle="round,pad=0.23", fc="#1e293b", ec="#f97316", lw=1.1),
         arrowprops=dict(arrowstyle="->", color="#f97316", lw=1.3),
     )
     ax_2a.annotate(
-        "`3.5 mm` Rear Keeper Walls Flanking `8.4 mm` Slot\n(`~28 cm³` Box Traps Extra Wire Slack!)",
-        xy=(36.0, 36.0), xytext=(+88.0, 126.0), ha="right", color="#6ee7b7", fontsize=7.3, fontweight="bold",
+        "`3.55 mm` Rear Walls Flanking Straight `7.2 mm` Tuck-Slot (`~34 cm³` Box!)",
+        xy=(34.0, 36.0), xytext=(+85.0, -16.0), ha="right", color="#6ee7b7", fontsize=7.2, fontweight="bold",
         bbox=dict(boxstyle="round,pad=0.23", fc="#0f172a", ec="#10b981", lw=1.1),
         arrowprops=dict(arrowstyle="->", color="#10b981", lw=1.3),
     )
@@ -201,23 +201,23 @@ def main():
     img_w[occ_w.T] = [0.87, 0.93, 0.99]
     ax_2b.imshow(img_w, extent=[xs_w[0], xs_w[-1], ys_w[0], ys_w[-1]], origin="lower", aspect="equal")
 
-    # Draw tucked wire loops (`orange circles`) neatly trapped behind the left & right `3.50 mm` rear keeper walls!
+    # Draw tucked wire loops (`orange circles`) neatly trapped behind the left & right `3.55 mm` rear keeper walls!
     for cx_c, cy_c in [(40.5, 9.0), (40.5, 15.2), (46.5, 17.5), (57.8, 9.2), (57.0, 15.5)]:
         ax_2b.add_patch(Circle((cx_c, cy_c), 2.35, fc="#f97316", ec="white", lw=1.0))
     ax_2b.annotate(
-        "`12.8 mm` + `7.6 mm` Rear Keeper Walls (`3.5 mm` Thick)\nTrap Coiled Wire Slack & Splices Inside!",
-        xy=(41.0, 3.0), xytext=(23.5, 31.0), color="#fde047", fontsize=7.6, fontweight="bold",
+        "`13.6 mm` + `8.2 mm` Rear Walls (`3.55 mm` Thick)\n+ Unbroken `3.1 mm` Sealed Chamber Wall (`X = 64.4..67.5`)!",
+        xy=(65.8, 22.0), xytext=(23.2, 31.2), color="#fde047", fontsize=7.3, fontweight="bold",
         bbox=dict(boxstyle="round,pad=0.24", fc="#1e293b", ec="#fbbf24", lw=1.1),
         arrowprops=dict(arrowstyle="->", color="#fbbf24", lw=1.2),
     )
     ax_2b.annotate(
-        "`8.4 mm` Open Lay-In Slot\n(`Zero` Closed Holes for Pre-Wired Jack!)",
-        xy=(51.0, 2.2), xytext=(49.0, 25.0), color="#7dd3fc", fontsize=7.5, fontweight="bold",
+        "`7.2 mm` Straight Tuck-Slot\n(`Zero` Closed Holes for Pre-Wired Jack!)",
+        xy=(51.2, 2.2), xytext=(46.5, 23.8), color="#7dd3fc", fontsize=7.3, fontweight="bold",
         bbox=dict(boxstyle="round,pad=0.23", fc="#0f172a", ec="#38bdf8", lw=1.1),
         arrowprops=dict(arrowstyle="->", color="#38bdf8", lw=1.2),
     )
-    ax_2b.set_title("2B. Top-Down Slice @ `Z = 52.0 mm` — Semi-Open Wire Slack-Tuck Box (`Orange` = Coiled Wire Loops)", color="#f8fafc", fontsize=9.8, fontweight="bold")
-    ax_2b.set_xlabel("X (mm) — Solid Central Reflector Spine (<=34) | Semi-Open Wire Box (34..63) | Outer Cheek", color="#cbd5e1", fontsize=8.2)
+    ax_2b.set_title("2B. Top-Down Slice @ `Z = 52.0 mm` — Sealed Chamber Cheek + Semi-Open Wire Box (`Orange` = Wire Loops)", color="#f8fafc", fontsize=9.6, fontweight="bold")
+    ax_2b.set_xlabel("X (mm) — Solid Central Reflector Spine (<=34) | Semi-Open Wire Box (34..63) | Sealed Cheek & U-Trough", color="#cbd5e1", fontsize=8.1)
     ax_2b.set_ylabel("Y (mm) — Masonry Wall (0) -> Featureless White Cyclorama (27+)", color="#cbd5e1", fontsize=8.2)
     ax_2b.tick_params(colors="#94a3b8", labelsize=8)
 
