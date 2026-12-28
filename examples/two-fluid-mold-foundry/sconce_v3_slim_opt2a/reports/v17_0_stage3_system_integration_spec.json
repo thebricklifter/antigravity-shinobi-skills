@@ -12,7 +12,7 @@
   "bodies": [
     {"name": "concrete_shell", "kind": "sdf", "sdf_key": "concrete_shell", "z_min_clip_mm": 0.0},
     {"name": "08_cartridge", "kind": "sdf", "sdf_key": "cartridge_08", "z_min_clip_mm": 19.9},
-    {"name": "09_keeper_cap", "kind": "sdf", "sdf_key": "keeper_cap_09", "z_min_clip_mm": 106.5},
+    {"name": "09_keeper_cap", "kind": "sdf", "sdf_key": "keeper_cap_09", "z_min_clip_mm": 100.5},
     {"name": "10_french_cleat", "kind": "sdf", "sdf_key": "french_cleat_10", "z_min_clip_mm": 18.0},
     {"name": "stained_glass", "kind": "sdf", "sdf_key": "stained_glass", "z_min_clip_mm": 24.0},
     {"name": "cob_harness_3d", "kind": "sdf", "sdf_key": "cob_harness_3d", "z_min_clip_mm": 24.0},

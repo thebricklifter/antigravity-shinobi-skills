@@ -14,11 +14,15 @@
         "body_solid",
         "valance_slab",
         "front_valance_and_mullions",
+        "front_arch_plate_08",
+        "_front_arch_cut_08",
         "deadbolt_clevis_all",
         "cap_lock_stations",
         "rearward_cap_nut_station",
         "cob_harness_routing",
         "isolated_drainage",
+        "dc_bay_base",
+        "slack_box_vault",
         "carved"
       ],
       "features": [
@@ -107,7 +111,7 @@
           "sdf_symbol": "glass_c_channels_front",
           "polarity": "additive_solid",
           "functional_slot": "glazing.forgiving_front_c_channel_flanges",
-          "purpose": "Forgiving 5.50-5.60 mm-deep front C-channel wrap flanges around all 6 vertical glass edges (hidden behind concrete piers) so +-3.5 mm off-target glass cuts never unseat.",
+          "purpose": "Forgiving 4.85-4.90 mm-deep front rounded-arch C-channel wrap flanges (2.80 mm thick, curving smoothly from Z=90.40 up to the 45-deg haunch Z=101.95 mm where 09 completes the full semicircle) mirroring the exterior concrete arches.",
           "satisfies_requirements": ["REQ-OPT-04", "REQ-SYS-01"]
         },
         {
@@ -259,7 +263,7 @@
           "sdf_symbol": "wire_ch_vert",
           "polarity": "subtractive_void",
           "functional_slot": "electrical.rear_vertical_wire_chase",
-          "purpose": "12.5 mm-wide vertical rear electrics channel (Z=23.6..90.0 mm, terminating cleanly below the solid upper saddle!) linking cob_rear_turn_in down to the DC jack bay.",
+          "purpose": "8.40 mm-wide open vertical lay-in tuck-slot flanked by 3.50 mm-thick solid rear keeper walls (forming a semi-open ~28 cm³ slack-tuck box with dc_bay_inner so extra wire loops & splices stay neatly concealed inside!).",
           "satisfies_requirements": ["REQ-PRT-02", "REQ-ENV-03", "REQ-ENV-04"]
         },
         {
@@ -277,7 +281,7 @@
       "cad_function": "keeper_cap_v17_0",
       "stl_path": "../slicer_ready_opt2a_v3_stage3_v17/09_Batch2_Stage3_Glass_Keeper_Cap_PETG.stl",
       "part_summary": "Rearward-screw optical chamber lid with full-span open-ended 27.5-deg downward COB emitter cradle and deepened 5.4 mm top glass C-channel keeper skirt, printed upside-down with 0.00 cm² overhang.",
-      "carrier_intermediates": ["solid_09", "carved_09", "outer_web_clr"],
+      "carrier_intermediates": ["solid_09", "carved_09", "outer_web_clr", "_pane_slot_09", "_upper_round_arch_09", "y_spandrel_back"],
       "features": [
         {
           "feature_id": "F-09-01",
@@ -300,7 +304,7 @@
           "sdf_symbol": "front_skirt",
           "polarity": "additive_solid",
           "functional_slot": "glazing.top_forgiving_c_channel_keeper_lip",
-          "purpose": "Deepened Z=107.25 mm front keeper lip (hidden above Z=106.65 mm stone arch crown) wrapping 5.40 mm down over the 88.0 mm glass panes for forgiving top C-channel retention.",
+          "purpose": "Full-round Romanesque arch spandrel saddle (Z=102.18..125.0 mm, straddling front and rear of all 3 glass panes with 9.45 mm solid inter-pane mullion ties) completing true 180-deg semicircular round-arch glass holders with 0.00 cm² upside-down overhang.",
           "satisfies_requirements": ["REQ-OPT-01", "REQ-OPT-04"]
         },
         {

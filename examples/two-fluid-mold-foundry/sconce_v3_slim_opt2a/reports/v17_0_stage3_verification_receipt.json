@@ -1,5 +1,5 @@
 {
-  "timestamp_utc": "2026-12-28T01:11:18.901713+00:00",
+  "timestamp_utc": "2026-12-28T04:18:49.563086+00:00",
   "artifact_id": "opt2a_v3_stage3_v17_0_internals_and_toyo_glass_jig",
   "artifact_kind": "cast_fixture_assembly",
   "ledger_version": "V17.0",
@@ -7,7 +7,7 @@
   "verified_sequential_count": 32,
   "failed_requirements": [],
   "all_passed": true,
-  "total_duration_s": 38.43,
+  "total_duration_s": 39.8,
   "sequential_execution_log": [
     {
       "seq_index": 1,
@@ -17,8 +17,8 @@
       "title": "Default-to-PLA Policy & Quantitative Specialized-Filament Justification",
       "cli_gate": "material-audit",
       "passed": true,
-      "duration_s": 0.083,
-      "summary": "Success! All 4 parts passed V16.1 material-audit (Law 36 PLA-default policy). Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_material_audit_4nuewgel.json"
+      "duration_s": 0.086,
+      "summary": "Success! All 4 parts passed V16.1 material-audit (Law 36 PLA-default policy). Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_material_audit_mgag4d_9.json"
     },
     {
       "seq_index": 2,
@@ -28,8 +28,8 @@
       "title": "Tactile Material-Class Encoding in Part ID Cartouche",
       "cli_gate": "material-audit",
       "passed": true,
-      "duration_s": 0.083,
-      "summary": "Success! All 4 parts passed V16.1 material-audit (Law 36 PLA-default policy). Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_material_audit_4nuewgel.json"
+      "duration_s": 0.086,
+      "summary": "Success! All 4 parts passed V16.1 material-audit (Law 36 PLA-default policy). Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_material_audit_mgag4d_9.json"
     },
     {
       "seq_index": 3,
@@ -39,8 +39,8 @@
       "title": "Closed 2-Manifold Watertight Topology, Bed Fit & < 950k Triangle Budget",
       "cli_gate": "stl-audit",
       "passed": true,
-      "duration_s": 2.518,
-      "summary": "Success! All 4 STLs verified closed 2-manifold & fit [210.0, 210.0, 250.0] mm bed. Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_stl_audit_56fxxas0.json"
+      "duration_s": 2.762,
+      "summary": "Success! All 4 STLs verified closed 2-manifold & fit [210.0, 210.0, 250.0] mm bed. Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_stl_audit_oqvj6p2r.json"
     },
     {
       "seq_index": 4,
@@ -50,8 +50,8 @@
       "title": "True Layer-1 Bed Seating & Cumulative-Grounded Zero-Support Overhangs (`Supports: None`)",
       "cli_gate": "slicer-overhang-audit",
       "passed": true,
-      "duration_s": 6.02,
-      "summary": "Success! All 4 STLs pass zero-support overhang & bed-contact audit. Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_slicer_overhang_audit__7p4wj2k.json"
+      "duration_s": 6.179,
+      "summary": "Success! All 4 STLs pass zero-support overhang & bed-contact audit. Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_slicer_overhang_audit_omwcg__t.json"
     },
     {
       "seq_index": 5,
@@ -61,8 +61,8 @@
       "title": "Zero Residual Boolean Subtraction Slivers & Thin Razor Fins",
       "cli_gate": "sliver-audit",
       "passed": true,
-      "duration_s": 3.087,
-      "summary": "Success! All 4 STLs passed V12.6 sliver-audit (0 persistent Boolean slivers/razor fins). Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_sliver_audit_g9nzqzu8.json"
+      "duration_s": 3.17,
+      "summary": "Success! All 4 STLs passed V12.6 sliver-audit (0 persistent Boolean slivers/razor fins). Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_sliver_audit_k960n3e5.json"
     },
     {
       "seq_index": 6,
@@ -72,8 +72,8 @@
       "title": "Binary-STL Positive Feature Presence & Empty Clearance Zone Proof",
       "cli_gate": "feature-audit",
       "passed": true,
-      "duration_s": 0.142,
-      "summary": "Success! All 3 STLs passed V12.6 feature-audit. Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_feature_audit_c6rentst.json"
+      "duration_s": 0.146,
+      "summary": "Success! All 3 STLs passed V12.6 feature-audit. Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_feature_audit_nt_5f03h.json"
     },
     {
       "seq_index": 7,
@@ -83,8 +83,8 @@
       "title": "Zero-Island 45-Deg V-Chisel Part ID & Orientation Cartouche",
       "cli_gate": "id-audit",
       "passed": true,
-      "duration_s": 0.151,
-      "summary": "Success! All 4 V12.3 Part ID Cartouches verified (0 islands, Z_bed >= 2.5 mm, STL grooves confirmed). Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_id_audit_lpicqcbi.json"
+      "duration_s": 0.165,
+      "summary": "Success! All 4 V12.3 Part ID Cartouches verified (0 islands, Z_bed >= 2.5 mm, STL grooves confirmed). Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_id_audit_ej9dp5e1.json"
     },
     {
       "seq_index": 8,
@@ -94,8 +94,8 @@
       "title": "Zero Intersecting-Gable Hanging Points & Horizontal Knife-Edge Keels",
       "cli_gate": "slicer-overhang-audit",
       "passed": true,
-      "duration_s": 6.02,
-      "summary": "Success! All 4 STLs pass zero-support overhang & bed-contact audit. Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_slicer_overhang_audit__7p4wj2k.json"
+      "duration_s": 6.179,
+      "summary": "Success! All 4 STLs pass zero-support overhang & bed-contact audit. Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_slicer_overhang_audit_omwcg__t.json"
     },
     {
       "seq_index": 9,
@@ -106,7 +106,7 @@
       "cli_gate": "neck-audit",
       "passed": true,
       "duration_s": 2.256,
-      "summary": "Success! All 4 STLs passed V12.7 neck-audit (0 structural choke necks < 2.6 mm). Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_neck_audit_8e509khd.json"
+      "summary": "Success! All 4 STLs passed V12.7 neck-audit (0 structural choke necks < 2.6 mm). Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_neck_audit_06h4nfv0.json"
     },
     {
       "seq_index": 10,
@@ -116,8 +116,8 @@
       "title": "Cantilever, Clevis & Root-Join Bending/Shear/Torsion Substantiality (`SF >= 3.0`)",
       "cli_gate": "structural-force-audit",
       "passed": true,
-      "duration_s": 0.418,
-      "summary": "Success! All 3 load-bearing sections passed V16.1 structural-force-audit (Law 37). Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_structural_force_audit_hc4pqd6t.json"
+      "duration_s": 0.399,
+      "summary": "Success! All 3 load-bearing sections passed V16.1 structural-force-audit (Law 37). Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_structural_force_audit_3fshjrgi.json"
     },
     {
       "seq_index": 11,
@@ -127,8 +127,8 @@
       "title": "Interlayer Z-Delamination Guard (Avoid Primary Bending Tension Across Print Layers)",
       "cli_gate": "structural-force-audit",
       "passed": true,
-      "duration_s": 0.418,
-      "summary": "Success! All 3 load-bearing sections passed V16.1 structural-force-audit (Law 37). Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_structural_force_audit_hc4pqd6t.json"
+      "duration_s": 0.399,
+      "summary": "Success! All 3 load-bearing sections passed V16.1 structural-force-audit (Law 37). Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_structural_force_audit_3fshjrgi.json"
     },
     {
       "seq_index": 12,
@@ -138,8 +138,8 @@
       "title": "Symmetric Compression Saddle, Reinforced Cleat Header & Anti-Cocking Clamp Seat",
       "cli_gate": "load-path-audit",
       "passed": true,
-      "duration_s": 0.797,
-      "summary": "Success! V12.10 load-path-audit passed (saddle=21.3 cm\u00b2, header=72.9 mm, floor_gap=3.30 mm, boss=8.35 mm). Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_load_path_audit_nkxf0oba.json"
+      "duration_s": 0.82,
+      "summary": "Success! V12.10 load-path-audit passed (saddle=21.3 cm\u00b2, header=72.9 mm, floor_gap=3.30 mm, boss=8.35 mm). Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_load_path_audit_28n5hazd.json"
     },
     {
       "seq_index": 13,
@@ -149,8 +149,8 @@
       "title": "Physics-Driven Fastener Regime Selection (M6 Bolt vs. Capstan Zip-Tie vs. Direct Screw)",
       "cli_gate": "fastener-select",
       "passed": true,
-      "duration_s": 0.089,
-      "summary": "Success! V12.3 Fastener selection written to /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_fastener_select_tg079xzk.json"
+      "duration_s": 0.094,
+      "summary": "Success! V12.3 Fastener selection written to /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_fastener_select_nvwo1njt.json"
     },
     {
       "seq_index": 14,
@@ -160,8 +160,8 @@
       "title": "Zero-Fall Solid-Floor Captive Hex Nut V-Cradles & <= 14 mm Thumb Reach",
       "cli_gate": "ergonomics-audit",
       "passed": true,
-      "duration_s": 0.089,
-      "summary": "Success! All 4 V12 ergonomics & leak-stop gates passed (funnels=3, baseplates=1, seams=2, captive_nuts=5). Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_ergonomics_audit_wi2zbtw5.json"
+      "duration_s": 0.093,
+      "summary": "Success! All 4 V12 ergonomics & leak-stop gates passed (funnels=3, baseplates=1, seams=2, captive_nuts=5). Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_ergonomics_audit_6m42hzwk.json"
     },
     {
       "seq_index": 15,
@@ -171,8 +171,8 @@
       "title": ">= 110-Deg Allen-Wrench Swing Amphitheater, 360-Deg Speed Spin & \u00d813.2 mm Washer Spotface",
       "cli_gate": "wrench-swing-audit",
       "passed": true,
-      "duration_s": 0.083,
-      "summary": "Success! All 2 V12.5 Allen-wrench swing (>=110 deg + 360-deg speed keyway) & \u00d813.2mm washer spotfaces verified. Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_wrench_swing_audit_vxifcozh.json"
+      "duration_s": 0.094,
+      "summary": "Success! All 2 V12.5 Allen-wrench swing (>=110 deg + 360-deg speed keyway) & \u00d813.2mm washer spotfaces verified. Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_wrench_swing_audit_fzamik_9.json"
     },
     {
       "seq_index": 16,
@@ -182,8 +182,8 @@
       "title": "Positive Clamping Pull Vector (Zero Outward Jack-Out or Cleat Unseating)",
       "cli_gate": "fixture-drain-and-lock-audit",
       "passed": true,
-      "duration_s": 0.225,
-      "summary": "Success! V16.0 fixture-drain-and-lock-audit passed (dam=0.00 mm, iso=48 mm, rail_x=\u00b181.8 mm, cob_n=(-0.52,-0.85), top_clr=2.4 mm). Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_fixture_drain_and_lock_audit_8uzswvm2.json"
+      "duration_s": 0.254,
+      "summary": "Success! V16.0 fixture-drain-and-lock-audit passed (dam=0.00 mm, iso=48 mm, rail_x=\u00b181.8 mm, cob_n=(-0.52,-0.85), top_clr=2.4 mm). Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_fixture_drain_and_lock_audit_1jfaci1_.json"
     },
     {
       "seq_index": 17,
@@ -193,8 +193,8 @@
       "title": "Multi-Body Series-Clamp Vise & Spring-Washer Bolt-Reach Gate",
       "cli_gate": "series-clamp-and-thread-audit",
       "passed": true,
-      "duration_s": 0.085,
-      "summary": "Success! V17.0 series-clamp-and-thread-audit (Law 42) passed across 1 joint(s). Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_series_clamp_and_thread_audit_x2btbfvb.json"
+      "duration_s": 0.089,
+      "summary": "Success! V17.0 series-clamp-and-thread-audit (Law 42) passed across 1 joint(s). Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_series_clamp_and_thread_audit_a7okyf59.json"
     },
     {
       "seq_index": 18,
@@ -204,8 +204,8 @@
       "title": "Fine-Step (<= 1.0 mm) Swept Rigid-Body Insertion & Drop-On Disjointness (Incl. Installed Hardware)",
       "cli_gate": "system-integration-audit",
       "passed": true,
-      "duration_s": 21.968,
-      "summary": "Success! V16.1 Total-System Integration Audit (Law 38 \u2014 All 6 Pillars) PASSED. Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_system_integration_audit_gc3gqlno.json"
+      "duration_s": 22.749,
+      "summary": "Success! V16.1 Total-System Integration Audit (Law 38 \u2014 All 6 Pillars) PASSED. Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_system_integration_audit_1vqw66di.json"
     },
     {
       "seq_index": 19,
@@ -215,8 +215,8 @@
       "title": "Blind Wall-Hang / Mating Alignment Envelope & Tapered Lead-In Chamfers",
       "cli_gate": "system-integration-audit",
       "passed": true,
-      "duration_s": 21.968,
-      "summary": "Success! V16.1 Total-System Integration Audit (Law 38 \u2014 All 6 Pillars) PASSED. Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_system_integration_audit_gc3gqlno.json"
+      "duration_s": 22.749,
+      "summary": "Success! V16.1 Total-System Integration Audit (Law 38 \u2014 All 6 Pillars) PASSED. Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_system_integration_audit_1vqw66di.json"
     },
     {
       "seq_index": 20,
@@ -226,8 +226,8 @@
       "title": "Positive Pre-Fastener Self-Retention During Bench Handling & Wall Hanging",
       "cli_gate": "fixture-drain-and-lock-audit",
       "passed": true,
-      "duration_s": 0.225,
-      "summary": "Success! V16.0 fixture-drain-and-lock-audit passed (dam=0.00 mm, iso=48 mm, rail_x=\u00b181.8 mm, cob_n=(-0.52,-0.85), top_clr=2.4 mm). Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_fixture_drain_and_lock_audit_8uzswvm2.json"
+      "duration_s": 0.254,
+      "summary": "Success! V16.0 fixture-drain-and-lock-audit passed (dam=0.00 mm, iso=48 mm, rail_x=\u00b181.8 mm, cob_n=(-0.52,-0.85), top_clr=2.4 mm). Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_fixture_drain_and_lock_audit_1jfaci1_.json"
     },
     {
       "seq_index": 21,
@@ -237,8 +237,8 @@
       "title": "Non-Destructive Reversible Disassembly & Maintenance Extraction Path",
       "cli_gate": "system-integration-audit",
       "passed": true,
-      "duration_s": 21.968,
-      "summary": "Success! V16.1 Total-System Integration Audit (Law 38 \u2014 All 6 Pillars) PASSED. Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_system_integration_audit_gc3gqlno.json"
+      "duration_s": 22.749,
+      "summary": "Success! V16.1 Total-System Integration Audit (Law 38 \u2014 All 6 Pillars) PASSED. Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_system_integration_audit_1vqw66di.json"
     },
     {
       "seq_index": 22,
@@ -248,8 +248,8 @@
       "title": "End-to-End Monotonic Gravity Drainage Exiting BOTH Insert AND Outer Cast Shell",
       "cli_gate": "fixture-drain-and-lock-audit",
       "passed": true,
-      "duration_s": 0.225,
-      "summary": "Success! V16.0 fixture-drain-and-lock-audit passed (dam=0.00 mm, iso=48 mm, rail_x=\u00b181.8 mm, cob_n=(-0.52,-0.85), top_clr=2.4 mm). Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_fixture_drain_and_lock_audit_8uzswvm2.json"
+      "duration_s": 0.254,
+      "summary": "Success! V16.0 fixture-drain-and-lock-audit passed (dam=0.00 mm, iso=48 mm, rail_x=\u00b181.8 mm, cob_n=(-0.52,-0.85), top_clr=2.4 mm). Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_fixture_drain_and_lock_audit_1jfaci1_.json"
     },
     {
       "seq_index": 23,
@@ -259,8 +259,8 @@
       "title": "Dammed Lateral & Elevation Isolation Away From Electrics & Steel Fasteners",
       "cli_gate": "fixture-drain-and-lock-audit",
       "passed": true,
-      "duration_s": 0.225,
-      "summary": "Success! V16.0 fixture-drain-and-lock-audit passed (dam=0.00 mm, iso=48 mm, rail_x=\u00b181.8 mm, cob_n=(-0.52,-0.85), top_clr=2.4 mm). Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_fixture_drain_and_lock_audit_8uzswvm2.json"
+      "duration_s": 0.254,
+      "summary": "Success! V16.0 fixture-drain-and-lock-audit passed (dam=0.00 mm, iso=48 mm, rail_x=\u00b181.8 mm, cob_n=(-0.52,-0.85), top_clr=2.4 mm). Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_fixture_drain_and_lock_audit_1jfaci1_.json"
     },
     {
       "seq_index": 24,
@@ -270,8 +270,8 @@
       "title": "Bench-Preassemblable Recessed Connector Mount & Generous Unkinked Wire Routing",
       "cli_gate": "system-integration-audit",
       "passed": true,
-      "duration_s": 21.968,
-      "summary": "Success! V16.1 Total-System Integration Audit (Law 38 \u2014 All 6 Pillars) PASSED. Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_system_integration_audit_gc3gqlno.json"
+      "duration_s": 22.749,
+      "summary": "Success! V16.1 Total-System Integration Audit (Law 38 \u2014 All 6 Pillars) PASSED. Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_system_integration_audit_1vqw66di.json"
     },
     {
       "seq_index": 25,
@@ -281,8 +281,8 @@
       "title": "Pre-Installed Flexible LED/COB Strip, Boot & Below-T-Slot Cable Bend-Radius Gate",
       "cli_gate": "cob-harness-and-glazing-audit",
       "passed": true,
-      "duration_s": 0.114,
-      "summary": "Success! V17.0 cob-harness-and-glazing-audit (Law 43) passed with 0 violations. Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_cob_harness_and_glazing_audit__n4zafwg.json"
+      "duration_s": 0.116,
+      "summary": "Success! V17.0 cob-harness-and-glazing-audit (Law 43) passed with 0 violations. Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_cob_harness_and_glazing_audit_w9qj7rl0.json"
     },
     {
       "seq_index": 26,
@@ -292,8 +292,8 @@
       "title": "100% Open Window Daylight Aperture (Zero Walled-In Translucent Plastic Behind Glass)",
       "cli_gate": "system-integration-audit",
       "passed": true,
-      "duration_s": 21.968,
-      "summary": "Success! V16.1 Total-System Integration Audit (Law 38 \u2014 All 6 Pillars) PASSED. Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_system_integration_audit_gc3gqlno.json"
+      "duration_s": 22.749,
+      "summary": "Success! V16.1 Total-System Integration Audit (Law 38 \u2014 All 6 Pillars) PASSED. Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_system_integration_audit_1vqw66di.json"
     },
     {
       "seq_index": 27,
@@ -303,8 +303,8 @@
       "title": "True Downward-and-Backward Indirect Emitter Aim & <= 5% Direct Unbounced Glare",
       "cli_gate": "chamber-optics-audit",
       "passed": true,
-      "duration_s": 0.163,
-      "summary": "Success! V12.10 chamber-optics-audit passed (direct_glare=4.9%, uniformity=3.55:1, lr_asym=0.14%). Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_chamber_optics_audit__g07c1g9.json"
+      "duration_s": 0.17,
+      "summary": "Success! V12.10 chamber-optics-audit passed (direct_glare=4.9%, uniformity=3.55:1, lr_asym=0.43%). Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_chamber_optics_audit_qs7fm82g.json"
     },
     {
       "seq_index": 28,
@@ -314,8 +314,8 @@
       "title": "100% Featureless X-Invariant Reflecting Chamber Behind Windows",
       "cli_gate": "chamber-optics-audit",
       "passed": true,
-      "duration_s": 0.163,
-      "summary": "Success! V12.10 chamber-optics-audit passed (direct_glare=4.9%, uniformity=3.55:1, lr_asym=0.14%). Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_chamber_optics_audit__g07c1g9.json"
+      "duration_s": 0.17,
+      "summary": "Success! V12.10 chamber-optics-audit passed (direct_glare=4.9%, uniformity=3.55:1, lr_asym=0.43%). Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_chamber_optics_audit_qs7fm82g.json"
     },
     {
       "seq_index": 29,
@@ -325,8 +325,8 @@
       "title": "Forgiving Deep Glass C-Channel Retention & Rounded Window Arch Silhouette Parity",
       "cli_gate": "cob-harness-and-glazing-audit",
       "passed": true,
-      "duration_s": 0.114,
-      "summary": "Success! V17.0 cob-harness-and-glazing-audit (Law 43) passed with 0 violations. Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_cob_harness_and_glazing_audit__n4zafwg.json"
+      "duration_s": 0.116,
+      "summary": "Success! V17.0 cob-harness-and-glazing-audit (Law 43) passed with 0 violations. Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_cob_harness_and_glazing_audit_w9qj7rl0.json"
     },
     {
       "seq_index": 30,
@@ -336,8 +336,8 @@
       "title": "Holistic Total-System Integration Check ('How Does It All Go Together and Work Together as a System')",
       "cli_gate": "system-integration-audit",
       "passed": true,
-      "duration_s": 21.968,
-      "summary": "Success! V16.1 Total-System Integration Audit (Law 38 \u2014 All 6 Pillars) PASSED. Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_system_integration_audit_gc3gqlno.json"
+      "duration_s": 22.749,
+      "summary": "Success! V16.1 Total-System Integration Audit (Law 38 \u2014 All 6 Pillars) PASSED. Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_system_integration_audit_1vqw66di.json"
     },
     {
       "seq_index": 31,
@@ -359,8 +359,8 @@
       "title": "Design Feature Intent, Anti-Deterioration & Anti-Duplication Registry",
       "cli_gate": "feature-ledger-audit",
       "passed": true,
-      "duration_s": 0.14,
-      "summary": "Success! V16.2 feature-ledger-audit passed (65 active features, 0 mystery CSG ops, 0 duplicate slots, 6 retired ghosts quarantined). Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_feature_ledger_audit_pbd62kz3.json"
+      "duration_s": 0.152,
+      "summary": "Success! V16.2 feature-ledger-audit passed (65 active features, 0 mystery CSG ops, 0 duplicate slots, 6 retired ghosts quarantined). Report: /var/folders/c9/kd1tzn_j7fq_jqkk9r0qw78w0000gn/T/foundry_gate_feature_ledger_audit_ck0qwu2r.json"
     }
   ]
 }

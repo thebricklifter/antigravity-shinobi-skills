@@ -46,11 +46,11 @@
     "raw_glass_stock_mm": [149.23, 200.03, 3.00],
     "panes_yield_per_sheet": 6,
     "target_glass_pane_mm": [42.50, 88.00, 3.00],
-    "min_vertical_c_channel_wrap_mm": 5.50,
-    "top_keeper_c_channel_wrap_mm": 5.30,
-    "glass_slot_thickness_mm": 3.50,
+    "min_vertical_c_channel_wrap_mm": 4.85,
+    "top_keeper_c_channel_wrap_mm": 6.50,
+    "glass_slot_thickness_mm": 3.45,
     "insert_window_is_true_rounded_arch": true,
-    "min_radial_arch_recess_behind_concrete_mm": 1.55,
+    "min_radial_arch_recess_behind_concrete_mm": 1.35,
     "occluded_window_pixels_pre_clamp": 0,
     "occluded_window_pixels_post_clamp": 0
   }

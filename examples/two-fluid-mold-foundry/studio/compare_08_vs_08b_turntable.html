@@ -20,8 +20,8 @@
           <input id="push-slider" type="range" min="0" max="100" value="63" oninput="onPush(this.value)" class="accent-[var(--primary)] w-16 sm:w-24" />
           <span id="push-lbl" class="font-mono tabular-nums text-[var(--foreground)] w-11">+2.2mm</span>
         </label>
-        <button id="btn-explode" onclick="toggleExplode()" class="px-2 py-1 rounded font-medium border bg-[var(--card)] text-[var(--foreground)] border-[var(--card-border)] shrink-0">Rails: Seated</button>
-        <button id="btn-shell" onclick="toggleShell()" class="px-2 py-1 rounded font-medium border bg-[var(--card)] text-[var(--foreground)] border-[var(--card-border)] shrink-0">Concrete: Ghost</button>
+        <button id="btn-explode" onclick="toggleExplode()" class="px-2 py-1 rounded font-medium border bg-[var(--card)] text-[var(--foreground)] border-[var(--card-border)] shrink-0">Explode: OFF</button>
+        <button id="btn-shell" onclick="toggleShell()" class="px-2 py-1 rounded font-medium border bg-[var(--card)] text-[var(--foreground)] border-[var(--card-border)] shrink-0">Concrete: OFF</button>
       </div>
     </div>
 
@@ -29,19 +29,19 @@
     <div class="relative w-full rounded border border-[var(--card-border)] overflow-hidden" style="height: 368px;">
       <canvas id="gl-cmp" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
       <div id="load-msg" class="absolute inset-0 flex items-center justify-center bg-black/70 text-white text-xs font-mono">
-        Meshing 3D Non-Spin-Off `08` &amp; Guided Twin-Rail Spin-Off `08B` + `08C`/`08D` Wings…
+        Meshing V17.5 Full-Round Arch Glass Holders, Semi-Open Wire Box &amp; Twin-Rail Wings…
       </div>
       <div class="absolute top-2 left-2.5 right-2.5 flex flex-wrap items-center justify-between gap-1.5 pointer-events-none text-xs">
         <span id="hud-top" class="px-2 py-0.5 rounded bg-black/80 text-sky-300 border border-slate-700 font-mono truncate max-w-full"></span>
         <div class="flex items-center gap-1.5 pointer-events-auto">
-          <button onclick="setCam('rear')" class="px-2 py-0.5 rounded bg-black/75 text-amber-300 border border-amber-500/50 font-mono">Rear View</button>
-          <button onclick="setCam('wing')" class="px-2 py-0.5 rounded bg-black/75 text-emerald-300 border border-emerald-500/50 font-mono">Zoom Rail Arms</button>
-          <button onclick="setCam('explode')" class="px-2 py-0.5 rounded bg-black/75 text-pink-300 border border-pink-500/50 font-mono">Pull Out Wings</button>
+          <button onclick="setCam('front')" class="px-2 py-0.5 rounded bg-black/75 text-sky-300 border border-sky-500/50 font-mono">Round Arches</button>
+          <button onclick="setCam('wirebox')" class="px-2 py-0.5 rounded bg-black/75 text-amber-300 border border-amber-500/50 font-mono">Wire Tuck Box</button>
+          <button onclick="setCam('explode')" class="px-2 py-0.5 rounded bg-black/75 text-emerald-300 border border-emerald-500/50 font-mono">Explode Cap + Rails</button>
         </div>
       </div>
       <div class="absolute bottom-2 left-2.5 right-2.5 flex flex-wrap items-center justify-between gap-1.5 pointer-events-none text-xs text-slate-200">
         <span class="bg-black/75 px-2 py-0.5 rounded">Drag to rotate 360° · Shift+Drag to pan · Scroll to zoom</span>
-        <span class="bg-black/75 px-2 py-0.5 rounded font-mono text-emerald-300">Green = `08C`/`08D` Twin-Rail Wings (13.8mm + 8.0mm Plunger Arms) · Gold = Steel M6 Nuts · Cyan = M6×20 Bolts</span>
+        <span class="bg-black/75 px-2 py-0.5 rounded font-mono text-emerald-300">Ivory = `09` Round-Arch Cap · Amber = Glass · Green = Twin-Rail Wings · Gold/Cyan = M6 Nuts &amp; Bolts</span>
       </div>
     </div>
   </div>
@@ -135,13 +135,10 @@
       const dRect = Math.hypot(Math.max(dx,0), Math.max(dz,0)) + Math.min(Math.max(dx, dz), 0);
       return Math.max(Math.min(dRect, Math.hypot(x - cx, z - zSp) - r), yGlass - 3 - y, y - (yFront + 6));
     }
-    function roundedArchCut(x, y, z, cx) {
-      const dxB = Math.abs(x - cx), rA = 17.05, zSpr = 90.40;
-      let d2;
-      if (z <= zSpr) d2 = dxB - rA;
-      else if (z - zSpr <= dxB) d2 = Math.hypot(dxB, z - zSpr) - rA;
-      else d2 = (dxB + (z - zSpr) - rA * 1.41421356) * 0.70710678;
-      return Math.max(d2, 24.80 - z, 34.0 - y, y - 56.0);
+    function trueRoundArchCut(x, y, z, cx, rA, zSpr, zBot, y0, y1) {
+      const dxB = Math.abs(x - cx);
+      const d2 = z <= zSpr ? (dxB - rA) : (Math.hypot(dxB, Math.max(0, z - zSpr)) - rA);
+      return Math.max(d2, zBot - z, y0 - y, y - y1);
     }
 
     function buildBothSDFs() {
@@ -184,8 +181,8 @@
           swMain = Math.min(
             sBox(x, y, z, -76.8, -64.4, 0.65, 38.50, zBed0, 120.55, 0.55),
             sBox(x, y, z, +64.4, +76.8, 0.65, 38.50, zBed0, 120.55, 0.55),
-            sBox(x, y, z, -73.8, -64.4, 37.00, 53.15, zBed0, 120.55, 0.55),
-            sBox(x, y, z, +64.4, +73.8, 37.00, 53.15, zBed0, 120.55, 0.55),
+            sBox(x, y, z, -73.8, -64.4, 37.00, 52.60, zBed0, 120.55, 0.55),
+            sBox(x, y, z, +64.4, +73.8, 37.00, 52.60, zBed0, 120.55, 0.55),
             Math.max(sBox(x, y, z, -75.4, -71.4, 0.65, 25.4, 98.0, 146.2, 0.55), ((105.0 - z) + Math.max(0.0, 64.4 - ax)) * 0.70710678),
             Math.max(sBox(x, y, z, +71.4, +75.4, 0.65, 25.4, 98.0, 146.2, 0.55), ((105.0 - z) + Math.max(0.0, 64.4 - ax)) * 0.70710678),
             Math.max(sBox(x, y, z, -73.5, -54.5, 24.5, 38.0, 94.0, 120.55, 0.6), ((104.5 - z) + (y - 31.5)) * 0.70710678),
@@ -198,8 +195,8 @@
             sBox(x, y, z, +64.40, +76.80, 0.65, 38.50, zBed0, 113.45, 0.45),
             sBox(x, y, z, -75.35, -64.40, 0.65, 38.50, 111.50, 120.55, 0.45),
             sBox(x, y, z, +64.40, +75.35, 0.65, 38.50, 111.50, 120.55, 0.45),
-            sBox(x, y, z, -73.80, -64.40, 37.00, 53.15, zBed0, 120.55, 0.55),
-            sBox(x, y, z, +64.40, +73.80, 37.00, 53.15, zBed0, 120.55, 0.55),
+            sBox(x, y, z, -73.80, -64.40, 37.00, 52.60, zBed0, 120.55, 0.55),
+            sBox(x, y, z, +64.40, +73.80, 37.00, 52.60, zBed0, 120.55, 0.55),
             Math.max(sBox(x, y, z, -75.35, -62.50, 0.65, 25.40, 98.0, 146.20, 0.50), ((105.0 - z) + Math.max(0.0, 64.4 - ax)) * 0.70710678),
             Math.max(sBox(x, y, z, +62.50, +75.35, 0.65, 25.40, 98.0, 146.20, 0.50), ((105.0 - z) + Math.max(0.0, 64.4 - ax)) * 0.70710678),
             Math.max(sBox(x, y, z, -75.35, -71.55, 23.50, 35.20, 109.50, 128.20, 0.45), foreClip),
@@ -209,15 +206,31 @@
           );
         }
 
-        const inMull = (ax >= 64.50) || (ax >= 16.50 && ax <= 31.50);
-        const valSlab = sBox(x, y, z, -73.8, 73.8, inMull ? 48.20 : 49.60, 53.15, zBed0, 112.05, 0.45);
-        const valance = Math.max(valSlab, -roundedArchCut(x, y, z, -48.0), -roundedArchCut(x, y, z, 0.0), -roundedArchCut(x, y, z, +48.0));
+        // True Round-Arch Lower Haunches (0° -> 45° up to Z = 101.95 mm, meeting 09 seamlessly!):
+        const inMull = (ax >= 64.40) || (ax >= 16.40 && ax <= 31.60);
+        const zValMax = ax >= 64.40 ? 112.05 : 101.95;
+        const valSlab = sBox(x, y, z, -73.8, 73.8, inMull ? 48.20 : 49.40, 52.60, zBed0, zValMax, 0.40);
+        const valance = Math.max(
+          valSlab,
+          -trueRoundArchCut(x, y, z, -48.0, 16.85, 90.40, 24.80, 34.0, 54.0),
+          -trueRoundArchCut(x, y, z,   0.0, 16.85, 90.40, 24.80, 34.0, 54.0),
+          -trueRoundArchCut(x, y, z, +48.0, 16.85, 90.40, 24.80, 34.0, 54.0)
+        );
+
+        const zFrontMax = ax >= 64.40 ? 106.95 : 101.95;
+        const frontArchPlate = Math.max(
+          sBox(x, y, z, -73.8, 73.8, 56.05, 58.85, zBed0, zFrontMax, 0.40),
+          -trueRoundArchCut(x, y, z, -48.0, 16.40, 90.40, 25.80, 55.5, 60.0),
+          -trueRoundArchCut(x, y, z,   0.0, 16.40, 90.40, 25.80, 55.5, 60.0),
+          -trueRoundArchCut(x, y, z, +48.0, 16.40, 90.40, 25.80, 55.5, 60.0)
+        );
         const cChFront = Math.min(
-          sBox(x, y, z, -73.8, 73.8, 56.65, 58.85, zBed0, 25.8, 0.45),
-          sBox(x, y, z, -73.8, -64.6, 56.65, 58.85, zBed0, 106.95, 0.45),
-          sBox(x, y, z, +64.6, +73.8, 56.65, 58.85, zBed0, 106.95, 0.45),
-          sBox(x, y, z, -31.4, -16.6, 56.65, 58.85, zBed0, 106.95, 0.45),
-          sBox(x, y, z, +16.6, +31.4, 56.65, 58.85, zBed0, 106.95, 0.45)
+          frontArchPlate,
+          sBox(x, y, z, -73.8, 73.8, 46.80, 52.60, zBed0, 25.4, 0.45),
+          sBox(x, y, z, -73.8, -70.2, 52.00, 58.85, zBed0, 106.95, 0.45),
+          sBox(x, y, z, +70.2, +73.8, 52.00, 58.85, zBed0, 106.95, 0.45),
+          sBox(x, y, z, -25.9, -22.1, 52.00, 58.85, zBed0, 101.95, 0.40),
+          sBox(x, y, z, +22.1, +25.9, 52.00, 58.85, zBed0, 101.95, 0.40)
         );
         const dcPed = sBox(x, y, z, 37.5, 59.0, 16.2, 34.4, zBed0, 27.6, 1.0);
 
@@ -227,23 +240,76 @@
         const westRear = Math.max(sBox(x, y, z, -61.5, -12.0, -1.5, 7.3, 15.0, 66.0, 0.45), ((z - Math.max(52.0 - Math.abs(x + 48.5), 43.8 - Math.abs(x + 30.4))) - Math.max(0.0, 7.3 - y)) * 0.70710678);
         const thumbBay = Math.max(sBox(x, y, z, -61.5, -36.5, 6.8, 20.6, 33.8, 55.0, 0.5), ((z - 39.25) + Math.abs(x + 49.0) - 12.5) * 0.70710678);
         const drain = Math.max(sBox(x, y, z, -8.5, 8.5, -2.0, 2.3, 15.0, 31.2, 0.4), ((z - 29.0) + y) * 0.70710678);
-        const dcRear = Math.max(sBox(x, y, z, 38.8, 57.5, -1.5, 20.4, 23.8, 48.5, 0.5), ((z - 38.5) + Math.abs(x - 48.15) - 9.35) * 0.70710678);
-        const wireVert = Math.max(sBox(x, y, z, 46.0, 58.5, -1.5, 10.5, 23.8, 90.0, 0.55), ((z - 83.5) + Math.abs(x - 52.25) - 6.25) * 0.70710678);
 
-        const yTopBack = 35.0 + 3.7 * clamp((ax - 71.0) / 2.4, 0, 1);
-        const zTopFlr = x >= 52.0 ? (95.0 + Math.max(0, 64.5 - x)) : (106.0 + Math.max(0, 64.5 - ax));
-        const cobTop = Math.max(ax - 82.5, yTopBack - y, y - 50.1, (zTopFlr - z) * 0.70710678, z - 124.0);
-        const zOpenRaw = 87.5 + Math.max(0, x - 59.5) + Math.max(0, 11.5 - y) + 1.85 * Math.max(0, y - 33.5);
-        const zOpenC = (isSpinOff && y <= 11.0) ? Math.min(zOpenRaw, 109.8) : zOpenRaw;
-        const cobSide = Math.max(67.2 - x, -1.5 - y, y - 50.1, (61.0 + 0.42 * clamp(y - 4, 0, 46)) - z, (z - zOpenC) * 0.48);
-        const cobRear = Math.max(sBox(x, y, z, 46.0, 68.5, -1.5, 12.5, 57.5, 109.8, 0.8), (z - Math.min(87.5 + Math.max(0, x - 59.5) + Math.max(0, 12.5 - y), 109.8)) * 0.70710678);
+        // Normalized, Even `Z = 87.30 mm` Semi-Open Wire Slack-Tuck Box + Sealed Reflecting Chamber Wall (`X = +64.4..+68.1` unbroken below `Z = 106.8`!):
+        const zSlackRoof = 96.5 - Math.abs(x - 51.2) - Math.max(0, y - 4.2);
+        const slackVault = Math.max(sBox(x, y, z, 34.0, 68.5, 4.20, 23.8, 27.6, 97.0, 0.65), (z - zSlackRoof) * 0.70710678);
+        const dcRear = Math.max(sBox(x, y, z, 42.1, 53.9, -1.5, 20.4, 23.8, 39.5, 0.45), ((z - 33.5) + Math.abs(x - 48.0) - 5.9) * 0.70710678);
+        const wireVert = Math.max(sBox(x, y, z, 47.6, 54.8, -1.5, 11.8, 23.8, 97.5, 0.45), ((z - 93.5) + Math.abs(x - 51.2) - 3.6) * 0.70710678);
+
+        const yTopBack = x >= 63.5 ? 38.8 : (35.0 + 3.8 * clamp((ax - 71.0) / 2.4, 0, 1));
+        const zTopFlr = x >= 63.5 ? (106.8 - Math.max(0, x - 68.1)) : (106.0 + Math.max(0, 64.5 - ax));
+        const cobTop = Math.max(ax - 82.5, yTopBack - y, y - 49.55, (zTopFlr - z) * 0.70710678, z - 124.0);
+        const zOpenC = 93.5 + Math.max(0, x - 68.1) + Math.max(0, 12.0 - y) + 1.65 * Math.max(0, y - 33.5);
+        const zOuterLip = 87.30 + 2.2 * Math.max(0, y - 34.5);
+        const dPlusXWall = Math.min(x - 74.10, zOuterLip - z);
+        const cobSide = Math.max(68.10 - x, dPlusXWall, -1.5 - y, y - 49.55, (61.0 + 0.35 * clamp(y - 4, 0, 44)) - z, (z - zOpenC) * 0.55);
+        const cobRear = Math.max(sBox(x, y, z, 47.6, 69.2, -1.5, 12.0, 87.30, 112.0, 0.55), (z - zOpenC) * 0.55);
+
+        // Relocated 09 Cap Clamping Screw Bores in 08/08B (`X = ±61.0, Y = 31.4`):
+        const capBores08 = Math.min(
+          Math.max(Math.hypot(x + 61.0, y - 31.4) - 3.45, 102.5 - z, z - 122.0),
+          Math.max(Math.hypot(x - 61.0, y - 31.4) - 3.45, 102.5 - z, z - 122.0)
+        );
 
         const raw = Math.min(floorSlab, bp, scoop, header, swMain, valance, cChFront, dcPed);
-        const subs = Math.min(cleatRec, westRear, thumbBay, drain, dcRear, wireVert, cobTop, cobSide, cobRear);
+        const subs = Math.min(cleatRec, westRear, thumbBay, drain, slackVault, dcRear, wireVert, cobTop, cobSide, cobRear, capBores08);
         return Math.max(raw, -subs);
       }
 
-      // Non-Spin-Off `08`: Photo-Calibrated Wider Passive C-Spring Wings (`|X| = 82.32 -> 81.56 mm`, `25 mm` C-spring slot)
+      // `09` Glass Keeper Cap (Interlocking True Semicircular Upper Round-Arch Spandrels + Relocated `X = ±61.0, Y = 31.4` M6 Screw Bores & Bosses!)
+      function keeperCap09(x, y, z) {
+        const lidPlate = sBox(x, y, z, -71.2, 71.2, 26.0, 58.2, 121.15, 125.0, 0.45);
+        const cobPlane = ((41.80 + 0.52 * (121.15 - z)) - y) * 0.887;
+        const cobWedge = Math.max(sBox(x, y, z, -71.2, 71.2, 41.4, 58.85, 112.40, 125.0, 0.4), cobPlane);
+        const ySpBack = Math.max(49.40, 49.40 - (z - 112.40));
+        const spandrel = Math.max(sBox(x, y, z, -64.15, 64.15, 49.40, 58.85, 102.18, 125.0, 0.35), cobPlane, (ySpBack - y) * 0.70710678);
+        const bosses = Math.min(
+          Math.max(Math.hypot(x + 61.0, y - 31.4) - 4.85, 118.4 - z, z - 121.5),
+          Math.max(Math.hypot(x - 61.0, y - 31.4) - 4.85, 118.4 - z, z - 121.5)
+        );
+        const rU = 16.85 - 0.45 * clamp((y - 52.80) / 3.00, 0.0, 1.0);
+        const screwBores09 = Math.min(
+          Math.max(Math.hypot(x + 61.0, y - 31.4) - 3.38, 117.0 - z, z - 127.0),
+          Math.max(Math.hypot(x - 61.0, y - 31.4) - 3.38, 117.0 - z, z - 127.0)
+        );
+        const archCuts = Math.min(
+          trueRoundArchCut(x, y, z, -48.0, rU, 90.40, 100.0, 48.8, 60.0),
+          trueRoundArchCut(x, y, z,   0.0, rU, 90.40, 100.0, 48.8, 60.0),
+          trueRoundArchCut(x, y, z, +48.0, rU, 90.40, 100.0, 48.8, 60.0),
+          sBox(x, y, z, -69.85, -26.05, 52.55, 56.00, 100.0, 114.6, 0.2),
+          sBox(x, y, z, -21.95, +21.95, 52.55, 56.00, 100.0, 114.6, 0.2),
+          sBox(x, y, z, +26.05, +69.85, 52.55, 56.00, 100.0, 114.6, 0.2),
+          screwBores09
+        );
+        return Math.max(Math.min(lidPlate, cobWedge, spandrel, bosses), -archCuts, allowedEnv(x, y, z), z - 125.0);
+      }
+
+      function capScrews09(x, y, z) {
+        const ax = Math.abs(x);
+        const shank = Math.max(Math.hypot(ax - 61.0, y - 31.4) - 2.95, 111.0 - z, z - 125.2);
+        const head  = Math.max(Math.hypot(ax - 61.0, y - 31.4) - 5.10, 125.0 - z, z - 129.2);
+        return Math.min(shank, head);
+      }
+
+      function stainedGlass(x, y, z) {
+        return Math.min(
+          sBox(x, y, z, -69.3, -26.8, 52.8, 55.8, 25.35, 113.35),
+          sBox(x, y, z, -21.25, 21.25, 52.8, 55.8, 25.35, 113.35),
+          sBox(x, y, z, 26.8, 69.3, 52.8, 55.8, 25.35, 113.35)
+        );
+      }
+
       function nonSpinOff08(x, y, z) {
         const ax = Math.abs(x);
         const base = sharedCore(x, y, z, 19.95, false);
@@ -257,7 +323,6 @@
         return Math.max(Math.min(base, rails), -springSlot, allowedEnv(x, y, z), 19.95 - z);
       }
 
-      // Spin-Off `08B` V17.4 Body (with 29mm Rear Allen Bays, Top-Drop Captive Steel M6 Nut Chutes, AND 4x Internal V-Rail Sockets!)
       function spinOff08BBody(x, y, z) {
         const ax = Math.abs(x);
         const base = sharedCore(x, y, z, 20.85, true);
@@ -273,7 +338,6 @@
         return Math.max(base, -allenBays, -aftSock, -foreSock, -nutChute, -latBore, -leafArch, allowedEnv(x, y, z), 20.85 - z);
       }
 
-      // Guided Twin-Rail Extendable Wings (`08C_Left` & `08D_Right` — Outer Shoe + 13.8mm Aft Arm + 8.0mm Fore Arm!)
       function guidedWingSide(x, y, z, sgn) {
         const u = sgn * x;
         const uOut = 81.15 - 0.016 * clamp(y, 0.0, 36.0);
@@ -299,7 +363,7 @@
       const boltL08B = (x, y, z) => Math.min(sCylX(x, y, z, 16.45, 119.15, 3.0, -76.9, -56.9), sCylX(x, y, z, 16.45, 119.15, 5.1, -60.9, -56.9));
       const boltR08B = (x, y, z) => Math.min(sCylX(x, y, z, 16.45, 119.15, 3.0, +56.9, +76.9), sCylX(x, y, z, 16.45, 119.15, 5.1, +56.9, +60.9));
 
-      return { concreteShell, nonSpinOff08, spinOff08BBody, shoeL08B, shoeR08B, nuts08B, boltL08B, boltR08B };
+      return { concreteShell, nonSpinOff08, spinOff08BBody, keeperCap09, capScrews09, stainedGlass, shoeL08B, shoeR08B, nuts08B, boltL08B, boltR08B };
     }
 
     function meshSDF(gl, fn, bounds, pitch) {
@@ -394,7 +458,7 @@
         vec3 L2 = normalize(vec3(-0.60, 0.45, 0.66));
         float d1 = max(dot(N, L1), 0.0), d2 = max(dot(N, L2), 0.0);
         vec3 lit = u_color.rgb * (0.36 + 0.52 * d1 + 0.26 * d2);
-        if (u_glow == 1) lit = min(lit * 1.22 + vec3(0.06), vec3(1.0));
+        if (u_glow == 1) lit = min(lit * 1.20 + vec3(0.05), vec3(1.0));
         outColor = vec4(lit, u_color.a);
       }`;
 
@@ -410,12 +474,12 @@
     const canvas = document.getElementById('gl-cmp');
     const gl = canvas.getContext('webgl2', { antialias: true, depth: true, alpha: false });
     let prog, locs, meshes = null;
-    let viewMode = 'both'; // 'both' | '08' | '08b'
-    let shellState = 1;    // 0 = Off, 1 = Ghost, 2 = Solid
-    let pushT = 0.63;      // 0..1 -> 0..+3.5mm outward bolt push on 08B!
-    let exploded = false;  // true -> pulls 08C/08D wings +24mm out of sockets so twin V-rail arms are completely exposed!
-    let yaw = 0.28, pitch = 0.30, dist = 425;
-    let panX = 0, panY = 22, panZ = 86;
+    let viewMode = 'both';
+    let shellState = 0;    // start with Concrete OFF so Full-Round Arch Glass Holders & Semi-Open Wire Box shine immediately!
+    let pushT = 0.63;
+    let exploded = false;
+    let yaw = 2.76, pitch = 0.22, dist = 420; // start at Front-3/4 angle showcasing the Full-Round Arch Glass Holders!
+    let panX = 0, panY = 25, panZ = 82;
     let dragging = false, panMode = false, lx = 0, ly = 0;
 
     function ensureBuilt() {
@@ -423,8 +487,11 @@
       const s = buildBothSDFs();
       meshes = {
         shell:  meshSDF(gl, s.concreteShell,  [[-95,95],[-2,80],[-2,170]], 2.3),
-        m08:    meshSDF(gl, s.nonSpinOff08,   [[-84,84],[-2,60],[19,151]], 1.65),
-        m08B:   meshSDF(gl, s.spinOff08BBody, [[-80,80],[-2,60],[20,151]], 1.60),
+        m08:    meshSDF(gl, s.nonSpinOff08,   [[-84,84],[-2,60],[19,151]], 1.55),
+        m08B:   meshSDF(gl, s.spinOff08BBody, [[-80,80],[-2,60],[20,151]], 1.55),
+        cap09:  meshSDF(gl, s.keeperCap09,    [[-73,73],[25,60],[101,126]], 1.15),
+        scr09:  meshSDF(gl, s.capScrews09,    [[-68,68],[25,38],[110,131]], 0.90),
+        glass:  meshSDF(gl, s.stainedGlass,   [[-71,71],[51,57],[24,115]], 1.60),
         shoeL:  meshSDF(gl, s.shoeL08B,       [[-83,-60],[0,37],[112,126]], 0.85),
         shoeR:  meshSDF(gl, s.shoeR08B,       [[60,83],[0,37],[112,126]], 0.85),
         nuts:   meshSDF(gl, s.nuts08B,        [[-73,73],[10,23],[113,126]], 1.00),
@@ -472,23 +539,31 @@
       const list = [];
       const dxBolt = 3.5 * pushT;
       const dxWing = exploded ? 24.0 : dxBolt;
-      const dzNut  = exploded ? 20.0 : 0.0;
+      const dzCap  = exploded ? 24.0 : 0.0;
+      const dzScr  = exploded ? 38.0 : 0.0;
+      const dzGl   = exploded ? 10.0 : 0.0;
 
       if (viewMode === 'both' || viewMode === '08') {
         const ox = viewMode === 'both' ? -105.0 : 0.0;
-        list.push({ mesh: m.m08, model: mat4Translate(ox, 0, 0), color: [0.90, 0.94, 0.99, 1.0], glow: 0 });
+        list.push({ mesh: m.m08,   model: mat4Translate(ox, 0, 0),     color: [0.90, 0.94, 0.99, 1.0], glow: 0 });
+        list.push({ mesh: m.cap09, model: mat4Translate(ox, 0, dzCap), color: [0.99, 0.96, 0.88, 1.0], glow: 0 });
+        list.push({ mesh: m.scr09, model: mat4Translate(ox, 0, dzScr), color: [0.18, 0.88, 1.00, 1.0], glow: 1 });
+        list.push({ mesh: m.glass, model: mat4Translate(ox, 0, dzGl),  color: [0.96, 0.68, 0.22, 0.44], glow: 0 });
         if (shellState > 0 && !exploded) {
           list.push({ mesh: m.shell, model: mat4Translate(ox, 0, 0), color: shellState === 2 ? [0.36,0.39,0.44,1.0] : [0.42,0.48,0.56,0.30], glow: 0 });
         }
       }
       if (viewMode === 'both' || viewMode === '08b') {
         const ox = viewMode === 'both' ? +105.0 : 0.0;
-        list.push({ mesh: m.m08B,  model: mat4Translate(ox, 0, 0),            color: [0.84, 0.95, 0.93, 1.0], glow: 0 });
-        list.push({ mesh: m.shoeL, model: mat4Translate(ox - dxWing, 0, 0),   color: [0.20, 0.88, 0.62, 1.0], glow: 1 });
-        list.push({ mesh: m.shoeR, model: mat4Translate(ox + dxWing, 0, 0),   color: [0.20, 0.88, 0.62, 1.0], glow: 1 });
-        list.push({ mesh: m.nuts,  model: mat4Translate(ox, 0, dzNut),        color: [0.98, 0.80, 0.16, 1.0], glow: 1 });
-        list.push({ mesh: m.boltL, model: mat4Translate(ox - dxBolt, 0, 0),   color: [0.18, 0.88, 1.00, 1.0], glow: 1 });
-        list.push({ mesh: m.boltR, model: mat4Translate(ox + dxBolt, 0, 0),   color: [0.18, 0.88, 1.00, 1.0], glow: 1 });
+        list.push({ mesh: m.m08B,  model: mat4Translate(ox, 0, 0),          color: [0.84, 0.95, 0.93, 1.0], glow: 0 });
+        list.push({ mesh: m.cap09, model: mat4Translate(ox, 0, dzCap),      color: [0.99, 0.96, 0.88, 1.0], glow: 0 });
+        list.push({ mesh: m.scr09, model: mat4Translate(ox, 0, dzScr),      color: [0.18, 0.88, 1.00, 1.0], glow: 1 });
+        list.push({ mesh: m.shoeL, model: mat4Translate(ox - dxWing, 0, 0), color: [0.20, 0.88, 0.62, 1.0], glow: 1 });
+        list.push({ mesh: m.shoeR, model: mat4Translate(ox + dxWing, 0, 0), color: [0.20, 0.88, 0.62, 1.0], glow: 1 });
+        list.push({ mesh: m.nuts,  model: mat4Translate(ox, 0, dzCap*0.8),  color: [0.98, 0.80, 0.16, 1.0], glow: 1 });
+        list.push({ mesh: m.boltL, model: mat4Translate(ox - dxBolt, 0, 0), color: [0.18, 0.88, 1.00, 1.0], glow: 1 });
+        list.push({ mesh: m.boltR, model: mat4Translate(ox + dxBolt, 0, 0), color: [0.18, 0.88, 1.00, 1.0], glow: 1 });
+        list.push({ mesh: m.glass, model: mat4Translate(ox, 0, dzGl),       color: [0.96, 0.68, 0.22, 0.44], glow: 0 });
         if (shellState > 0 && !exploded) {
           list.push({ mesh: m.shell, model: mat4Translate(ox, 0, 0), color: shellState === 2 ? [0.36,0.39,0.44,1.0] : [0.42,0.48,0.56,0.30], glow: 0 });
         }
@@ -510,43 +585,43 @@
           (viewMode === v ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent' : 'bg-[var(--card)] text-[var(--foreground)] border-[var(--card-border)]');
       });
       const titles = {
-        both: 'LEFT: Non-Spin-Off `08` (C-Spring)  |  RIGHT: Spin-Off `08B` + `08C`/`08D` Twin-Rail Wings',
-        '08': 'Non-Spin-Off `08` · +3.24 mm Wider Passive C-Spring Wings (Zero Extra Hardware)',
+        both: 'V17.5 · Full-Round Interlocking Arch Glass Holders (`08`/`08B` + `09`) + Semi-Open Wire Tuck Box',
+        '08': 'Non-Spin-Off `08` + `09` · True 180° Round-Arch Glass Frame + Semi-Open Wire Slack Box',
         '08b': exploded
-          ? 'EXPLODED RAIL VIEW · Twin 45° V-Rail Plunger Arms (13.8mm Aft + 8.0mm Fore) + Top-Drop Steel M6 Nuts'
-          : 'Spin-Off `08B` V17.4 · Captive Twin-Rail Wings Ride Inside Precision V-Sockets (0 → +3.5mm Linear Bolt Drive)'
+          ? 'EXPLODED · `09` Round-Arch Cap Lifted + `08C`/`08D` Twin-Rail Plunger Arms Pulled Out'
+          : 'Spin-Off `08B` + `09` · True 180° Round-Arch Frame + Semi-Open Wire Box + Twin-Rail Wings'
       };
       document.getElementById('hud-top').textContent = titles[viewMode];
       const shLabels = ['Concrete: OFF', 'Concrete: Ghost', 'Concrete: Solid'];
       document.getElementById('btn-shell').textContent = shLabels[shellState];
-      document.getElementById('btn-explode').textContent = exploded ? 'Rails: Exploded' : 'Rails: Seated';
+      document.getElementById('btn-explode').textContent = exploded ? 'Explode: ON' : 'Explode: OFF';
     }
 
     function setView(v) {
       viewMode = v;
-      panX = 0; panY = 22; panZ = 86;
-      dist = v === 'both' ? 425 : 275;
+      panX = 0; panY = 25; panZ = 82;
+      dist = v === 'both' ? 420 : 270;
       syncUI(); drawFrame();
     }
 
     function setCam(preset) {
-      if (preset === 'rear') { exploded = false; yaw = 0.05; pitch = 0.22; panX = 0; panY = 22; panZ = 86; dist = viewMode === 'both' ? 415 : 265; }
-      else if (preset === 'wing') {
+      if (preset === 'front') { exploded = false; yaw = 3.12; pitch = 0.14; panX = 0; panY = 30; panZ = 78; dist = viewMode === 'both' ? 395 : 245; }
+      else if (preset === 'wirebox') {
         if (viewMode === 'both') viewMode = '08b';
-        exploded = false;
-        yaw = 0.48; pitch = 0.46; panX = 64; panY = 17; panZ = 119; dist = 122;
+        exploded = false; shellState = 0;
+        yaw = -0.34; pitch = 0.24; panX = 42; panY = 12; panZ = 62; dist = 165;
       }
       else if (preset === 'explode') {
         if (viewMode === 'both') viewMode = '08b';
-        exploded = true;
-        yaw = 0.56; pitch = 0.36; panX = 68; panY = 18; panZ = 121; dist = 152;
+        exploded = true; shellState = 0;
+        yaw = 2.65; pitch = 0.30; panX = 0; panY = 28; panZ = 92; dist = 265;
       }
       syncUI(); drawFrame();
     }
 
     function toggleExplode() {
       exploded = !exploded;
-      if (exploded && viewMode === 'both') { viewMode = '08b'; yaw = 0.52; pitch = 0.36; panX = 0; panY = 20; panZ = 112; dist = 245; }
+      if (exploded) shellState = 0;
       syncUI(); drawFrame();
     }
 

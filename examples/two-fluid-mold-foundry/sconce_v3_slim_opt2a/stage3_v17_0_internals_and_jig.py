@@ -224,8 +224,8 @@ def make_stage3_v17_0_sdfs():
         side_walls_main = sdf_union(
             sdf_box(X, Y, Z, -76.8, -64.4, 0.65, 38.50, z_bed0, 120.55, r=0.55),
             sdf_box(X, Y, Z, +64.4, +76.8, 0.65, 38.50, z_bed0, 120.55, r=0.55),
-            sdf_box(X, Y, Z, -73.8, -64.4, 37.00, 53.15, z_bed0, 120.55, r=0.55),
-            sdf_box(X, Y, Z, +64.4, +73.8, 37.00, 53.15, z_bed0, 120.55, r=0.55),
+            sdf_box(X, Y, Z, -73.8, -64.4, 37.00, 52.50, z_bed0, 120.55, r=0.55),
+            sdf_box(X, Y, Z, +64.4, +73.8, 37.00, 52.50, z_bed0, 120.55, r=0.55),
             # Rearward screw boss blocks (`|X| = 54.5..73.5, Y = 24.5..38.0, Z = 94.0..120.55`, 45-deg corbel from scoop_wall!)
             np.maximum(
                 sdf_box(X, Y, Z, -73.5, -54.5, 24.50, 38.00, 94.00, 120.55, r=0.6),
@@ -273,25 +273,21 @@ def make_stage3_v17_0_sdfs():
             ),
         )
 
-        # ROUNDED ARCH VALANCE & FORGIVING `5.50–5.60 mm` DEEP GLASS C-CHANNELS:
-        # Concrete openings are `X = +-48, 0` with `width = 31.0 mm` (`r = 15.50 mm`), `Z = 26.0..104.0 mm` (`106.65 mm` after +2.65 draw).
-        # Our rounded arch cutouts use `r_open = 17.05 mm` (`width = 34.10 mm`) centered at `z_spring = 90.40 mm` (`peak = 107.45 mm`),
-        # recessed >= 1.55 mm radially behind the concrete rounded arch at BOTH `dz = 0` and `dz = +2.65 mm`!
-        in_mullion_x = (np.abs(X) >= 64.50) | ((np.abs(X) >= 16.50) & (np.abs(X) <= 31.50))
-        y_pil_min = np.where(in_mullion_x, 48.20, 49.60)
-        valance_slab = sdf_box(X, Y, Z, -73.8, +73.8, y_pil_min, 53.15, z_bed0, 112.05, r=0.45)
+        # TRUE SEMICIRCULAR INTERLOCKING ROUND-ARCH GLASS HOLDERS (`08` lower `0°..45°` haunches + `09` upper `45°..180°` round crowns):
+        # Mirrors the exact Romanesque round arches of `concrete_shell` (`cx = -48, 0, +48`, `R_stone = 15.50 mm`, `Z = 26..106.6 mm`)
+        # BOTH in front of AND behind the glass with `0.00 cm^2` arch overhang (`split at the exact 45° haunch Z = 101.95 mm`)!
+        in_mullion_x = (np.abs(X) >= 64.40) | ((np.abs(X) >= 16.40) & (np.abs(X) <= 31.60))
+        y_pil_min = np.where(in_mullion_x, 48.20, 49.40)
+        z_val_max = np.where(np.abs(X) >= 64.40, 112.05, 101.95)
+        valance_slab = sdf_box(X, Y, Z, -73.8, +73.8, y_pil_min, 52.60, z_bed0, z_val_max, r=0.40)
 
         def rounded_arch_bay_cut(cx):
             dx_b = np.abs(X - cx)
-            r_arch = 17.05
+            r_arch = 16.85
             z_spr = 90.40
-            # True circular arc throughout the visible stone arch zone (`Z <= 102.45 mm`, `|X - cx| >= 12.05 mm`),
-            # transitioning C1-tangentially at 45 deg (`Z = 114.51 - |X - cx|`) strictly ABOVE the concrete stone arch (`<= 106.65 mm`)
-            # and opening cleanly into 09's Z = 112.40 baffle wedge -> 100% rounded arch silhouette + 0.00 mm^2 flat ceiling!
             d_circle = np.hypot(dx_b, np.maximum(0.0, Z - z_spr)) - r_arch
-            d_tangent_cap = (dx_b + (Z - z_spr) - r_arch * 1.41421356) * 0.70710678
-            d_2d = np.where(Z <= z_spr, dx_b - r_arch, np.where(Z - z_spr <= dx_b, d_circle, d_tangent_cap))
-            return np.maximum(d_2d, np.maximum(24.80 - Z, np.maximum(34.0 - Y, Y - 56.00)))
+            d_2d = np.where(Z <= z_spr, dx_b - r_arch, d_circle)
+            return np.maximum(d_2d, np.maximum(24.80 - Z, np.maximum(34.0 - Y, Y - 54.00)))
 
         front_valance_and_mullions = sdf_diff(
             valance_slab,
@@ -300,34 +296,46 @@ def make_stage3_v17_0_sdfs():
             rounded_arch_bay_cut(+48.0),
         )
 
-        # Continuous Sealed Front Sill Dam + 6 Dry Glass Pads (`glass sits at Y = 53.15..56.65 mm`, `Z_pad = 25.25 mm` > floor!):
-        sill_rear = sdf_box(X, Y, Z, -73.8, +73.8, 46.80, 53.15, z_bed0, 25.40, r=0.45)
-        sill_front = sdf_box(X, Y, Z, -73.8, +73.8, 56.65, 58.85, z_bed0, 25.80, r=0.45)
+        # Continuous Sealed Front Sill Dam + 6 Dry Glass Pads (`glass sits at Y = 52.80..55.80 mm` inside `52.60..56.05 mm` slot):
+        sill_rear = sdf_box(X, Y, Z, -73.8, +73.8, 46.80, 52.60, z_bed0, 25.40, r=0.45)
+        sill_front = sdf_box(X, Y, Z, -73.8, +73.8, 56.05, 58.85, z_bed0, 25.80, r=0.45)
         glass_dry_pads = sdf_union(
-            sdf_box(X, Y, Z, -62.0, -56.0, 52.50, 56.80, z_bed0, 25.25, r=0.35),
-            sdf_box(X, Y, Z, -40.0, -34.0, 52.50, 56.80, z_bed0, 25.25, r=0.35),
-            sdf_box(X, Y, Z, -14.5, -9.0, 52.50, 56.80, z_bed0, 25.25, r=0.35),
-            sdf_box(X, Y, Z, +9.0, +14.5, 52.50, 56.80, z_bed0, 25.25, r=0.35),
-            sdf_box(X, Y, Z, +34.0, +40.0, 52.50, 56.80, z_bed0, 25.25, r=0.35),
-            sdf_box(X, Y, Z, +56.0, +62.0, 52.50, 56.80, z_bed0, 25.25, r=0.35),
+            sdf_box(X, Y, Z, -62.0, -56.0, 52.00, 56.25, z_bed0, 25.25, r=0.35),
+            sdf_box(X, Y, Z, -40.0, -34.0, 52.00, 56.25, z_bed0, 25.25, r=0.35),
+            sdf_box(X, Y, Z, -14.5, -9.0, 52.00, 56.25, z_bed0, 25.25, r=0.35),
+            sdf_box(X, Y, Z, +9.0, +14.5, 52.00, 56.25, z_bed0, 25.25, r=0.35),
+            sdf_box(X, Y, Z, +34.0, +40.0, 52.00, 56.25, z_bed0, 25.25, r=0.35),
+            sdf_box(X, Y, Z, +56.0, +62.0, 52.00, 56.25, z_bed0, 25.25, r=0.35),
         )
 
-        # FORGIVING `5.50–5.60 mm` DEEP GLASS C-CHANNELS (`Z = 19.95..106.95 mm`, meeting 09's `Z = 107.25 mm` front_skirt cleanly!):
+        # FORGIVING `4.85–4.90 mm` FRONT ROUNDED-ARCH C-CHANNELS (`2.80 mm` thick front frame `Y = 56.05..58.85 mm`,
+        # curving along the exact `R_front = 16.40 mm` circle up to the `45°` haunch `Z = 101.95 mm` where `09` completes the round arch!):
+        def _front_arch_cut_08(cx):
+            dx_f = np.abs(X - cx)
+            r_f = 16.40
+            z_sp_f = 90.40
+            d2_f = np.where(Z <= z_sp_f, dx_f - r_f, np.hypot(dx_f, np.maximum(0.0, Z - z_sp_f)) - r_f)
+            return np.maximum(d2_f, np.maximum(25.80 - Z, np.maximum(55.50 - Y, Y - 60.00)))
+
+        z_c_front_max = np.where(np.abs(X) >= 64.40, 106.95, 101.95)
+        front_arch_plate_08 = sdf_diff(
+            sdf_box(X, Y, Z, -73.80, +73.80, 56.05, 58.85, z_bed0, z_c_front_max, r=0.40),
+            _front_arch_cut_08(-48.0),
+            _front_arch_cut_08(0.0),
+            _front_arch_cut_08(+48.0),
+        )
         glass_c_channels_front = sdf_union(
-            sdf_box(X, Y, Z, -73.80, -70.20, 52.50, 58.85, z_bed0, 106.95, r=0.45),
-            sdf_box(X, Y, Z, -73.80, -64.60, 56.65, 58.85, z_bed0, 106.95, r=0.45),
-            sdf_box(X, Y, Z, +70.20, +73.80, 52.50, 58.85, z_bed0, 106.95, r=0.45),
-            sdf_box(X, Y, Z, +64.60, +73.80, 56.65, 58.85, z_bed0, 106.95, r=0.45),
-            sdf_box(X, Y, Z, -25.90, -22.10, 52.50, 58.85, z_bed0, 106.95, r=0.40),
-            sdf_box(X, Y, Z, -31.40, -16.60, 56.65, 58.85, z_bed0, 106.95, r=0.45),
-            sdf_box(X, Y, Z, +22.10, +25.90, 52.50, 58.85, z_bed0, 106.95, r=0.40),
-            sdf_box(X, Y, Z, +16.60, +31.40, 56.65, 58.85, z_bed0, 106.95, r=0.45),
+            front_arch_plate_08,
+            sdf_box(X, Y, Z, -73.80, -70.20, 52.00, 58.85, z_bed0, 106.95, r=0.45),
+            sdf_box(X, Y, Z, +70.20, +73.80, 52.00, 58.85, z_bed0, 106.95, r=0.45),
+            sdf_box(X, Y, Z, -25.90, -22.10, 52.00, 58.85, z_bed0, 101.95, r=0.40),
+            sdf_box(X, Y, Z, +22.10, +25.90, 52.00, 58.85, z_bed0, 101.95, r=0.40),
         )
         glass_cushion_ribs = sdf_union(
-            sdf_box(X, Y, Z, -73.80, -64.60, 48.20, 53.15, z_bed0, 112.05, r=0.45),
-            sdf_box(X, Y, Z, -31.40, -16.60, 48.20, 53.15, z_bed0, 112.05, r=0.45),
-            sdf_box(X, Y, Z, +16.60, +31.40, 48.20, 53.15, z_bed0, 112.05, r=0.45),
-            sdf_box(X, Y, Z, +64.60, +73.80, 48.20, 53.15, z_bed0, 112.05, r=0.45),
+            sdf_box(X, Y, Z, -73.80, -64.40, 48.20, 52.60, z_bed0, 112.05, r=0.45),
+            sdf_box(X, Y, Z, -31.60, -16.40, 48.20, 52.60, z_bed0, 101.95, r=0.45),
+            sdf_box(X, Y, Z, +16.40, +31.60, 48.20, 52.60, z_bed0, 101.95, r=0.45),
+            sdf_box(X, Y, Z, +64.40, +73.80, 48.20, 52.60, z_bed0, 112.05, r=0.45),
         )
 
         dc_dry_pedestal = sdf_box(X, Y, Z, +37.5, +59.0, 16.20, 34.40, z_bed0, 27.60, r=1.0)
@@ -416,63 +424,82 @@ def make_stage3_v17_0_sdfs():
         #    - Backing wall behind stained glass stays `53.15 - 50.10 = 3.05 mm` solid (`> 2.60 mm` Law 37 neck-audit!).
         # `cob_top_pass_u` stays at `Y = 35.00` across `|X| <= 71.0` (clearing the COB phosphor corner across the full span!),
         # and steps forward to `Y = 38.70` ONLY at `|X| >= 73.4` directly under `guide_rails` (`|X| >= 73.8, Y <= 38.0`) so `0` T-slot nose overhangs!
-        y_top_pass_back = 35.00 + 3.70 * np.clip((ax_abs - 71.00) / 2.40, 0.0, 1.0)
+        # D. ISOLATED REFLECTING CHAMBER (`3.70 mm` unbroken white wall `X = +64.40..+68.10` below `Z = 107.0 mm`!)
+        #    + NORMALIZED LEVEL `Z = 87.30 mm` SEMI-OPEN SIDE & REAR WIRE TUCK-BOX (`Zero Closed Holes!`):
+        y_top_pass_back = np.where(
+            X >= 63.50,
+            37.00,
+            35.00 + 3.80 * np.clip((ax_abs - 71.00) / 2.40, 0.0, 1.0),
+        )
+        # Keep `z_top_pass_floor >= 102.50 mm` across the chamber cheek (`X <= 67.50`) so ONLY a compact top-front COB exit port
+        # (`Y = 37.00..49.55, Z = 102.50..121.50`) opens out the side — sealing the reflecting chamber completely from the side channel!
         z_top_pass_floor = np.where(
-            X >= 52.0,
-            95.00 + np.maximum(0.0, 64.50 - X),
+            X >= 63.50,
+            102.50 - np.maximum(0.0, X - 67.50),
             106.00 + np.maximum(0.0, 64.50 - ax_abs),
         )
         cob_top_pass_u = np.maximum(
-            np.maximum(np.abs(X) - 82.0, np.maximum(y_top_pass_back - Y, Y - 50.10)),
+            np.maximum(np.abs(X) - 82.0, np.maximum(y_top_pass_back - Y, Y - 49.55)),
             np.maximum((z_top_pass_floor - Z) * 0.70710678, Z - 124.00),
         )
-        # Keep `cob_side_raceways` at `X >= +67.20` (`2.80 mm` outboard of `side_walls_main` inner face `X = +64.40`, so `0` interior boss tip!):
+        # Normalized, level `Z = 87.30 mm` Side Keeper Wall (`X = +74.10..+76.80 = 2.70 mm` thick, flat horizontal rim across `Y = 0.65..33.50`!)
+        # paired with a `3.10 mm` unbroken inner chamber wall (`X = +64.40..+67.50`) and C0-matched `45°` upper slot corbel:
         z_open_corbel_plus_x = (
-            87.50
-            + np.maximum(0.0, X - 59.50)
-            + np.maximum(0.0, 11.50 - Y)
-            + 1.85 * np.maximum(0.0, Y - 33.50)
+            93.50
+            + np.maximum(0.0, X - 67.50)
+            + np.maximum(0.0, 12.00 - Y)
+            + 1.65 * np.maximum(0.0, Y - 25.50)
         )
-        z_sweep_floor_y = 61.00 + 0.42 * np.clip(Y - 4.00, 0.0, 46.00)
+        z_sweep_floor_y = 61.00 + 0.35 * np.clip(Y - 4.00, 0.0, 44.00)
+        z_outer_lip_level = 87.30 + 2.20 * np.maximum(0.0, Y - 33.50)  # Flat, even `Z = 87.30 mm` top edge from `Y = 0.65` to `33.50`!
+        d_plus_x_outer_wall = np.minimum(X - 74.10, z_outer_lip_level - Z)
         cob_side_raceways = sdf_union(
-            # +X Wired Side Open Wraparound (`X >= +67.20, Y = -1.50..50.10`, open to +Z at front, +X on side, and -Y at rear!):
             np.maximum(
-                np.maximum(67.20 - X, np.maximum(-1.50 - Y, Y - 50.10)),
-                np.maximum(z_sweep_floor_y - Z, (Z - z_open_corbel_plus_x) * 0.48),
+                np.maximum(np.maximum(67.50 - X, d_plus_x_outer_wall), np.maximum(-1.50 - Y, Y - 49.55)),
+                np.maximum(z_sweep_floor_y - Z, (Z - z_open_corbel_plus_x) * 0.55),
             ),
-            # -X Cut-End Tolerance Pocket (`X <= -68.20, Y = 38.60..50.10` in front of T-slot support wall!):
             np.maximum(
-                np.maximum(X - (-68.20), np.maximum(38.60 - Y, Y - 50.10)),
+                np.maximum(X - (-68.20), np.maximum(38.60 - Y, Y - 49.55)),
                 np.maximum(102.00 - Z, Z - 124.00),
             ),
         )
-        # +X Open-Back Rear Corner Turn-In (`Y = -1.50..12.50, X = +46.0..+68.5` — inside rear spine wall `Y <= 6.5` + `45°` Y-corbel!):
-        z_rear_corner_ceil = 87.50 + np.maximum(0.0, X - 59.50) + np.maximum(0.0, 12.50 - Y)
+        # Normalized Rear Corner Slot (`Z = 87.30 mm` level right rear keeper wall matching the `Z = 87.30 mm` side wall rim!):
+        z_rear_corner_ceil = z_open_corbel_plus_x
         cob_rear_turn_in = np.maximum(
-            sdf_box(X, Y, Z, +46.0, +68.5, -1.50, +12.50, 57.50, 112.00, r=0.8),
-            (Z - z_rear_corner_ceil) * 0.70710678,
+            sdf_box(X, Y, Z, +47.6, +69.2, -1.50, +12.00, 87.30, 112.00, r=0.55),
+            (Z - z_rear_corner_ceil) * 0.55,
         )
         cob_harness_routing = sdf_union(cob_top_pass_u, cob_side_raceways, cob_rear_turn_in)
 
         # E. END-TO-END FULL-FIXTURE BACK-CENTER AQUEDUCT DRAINAGE (`X = 0` Rear Exit):
         z_trough_flr = 23.20 + 0.020 * np.abs(X)
         isolated_drainage = sdf_union(
-            np.maximum(sdf_box(X, Y, Z, -62.5, +62.5, 53.30, 56.55, z_trough_flr, 25.20, r=0.25), ((Z - 24.85) + np.abs(Y - 54.925) - 1.625) * 0.70710678),
-            np.maximum(sdf_box(X, Y, Z, -4.50, +4.50, 46.20, 56.40, 15.00, 26.20, r=0.35), ((Z - 22.80) + np.abs(X) - 4.50) * 0.70710678),
-            np.maximum(sdf_box(X, Y, Z, -5.60, +5.60, -2.00, 56.40, 15.00, 25.60, r=0.35), ((Z - 19.95) + np.abs(X) - 5.60) * 0.70710678),
+            np.maximum(sdf_box(X, Y, Z, -62.5, +62.5, 52.75, 55.90, z_trough_flr, 25.20, r=0.25), ((Z - 24.85) + np.abs(Y - 54.325) - 1.575) * 0.70710678),
+            np.maximum(sdf_box(X, Y, Z, -4.50, +4.50, 46.20, 55.80, 15.00, 26.20, r=0.35), ((Z - 22.80) + np.abs(X) - 4.50) * 0.70710678),
+            np.maximum(sdf_box(X, Y, Z, -5.60, +5.60, -2.00, 55.80, 15.00, 25.60, r=0.35), ((Z - 19.95) + np.abs(X) - 5.60) * 0.70710678),
             np.maximum(sdf_box(X, Y, Z, -8.50, +8.50, -2.00, +2.30, 15.00, 31.20, r=0.4), ((Z - 29.00) + (Y - 0.00)) * 0.70710678),
         )
 
-        # F. BENCH-SLIDE DC BARREL-JACK BAY + VERTICAL REAR ELECTRICS CHANNEL (`ZERO` Top-Saddle Hole!):
+        # F. SEMI-OPEN WIRE SLACK-TUCK BOX + DC BARREL-JACK BAY (`X = +33.5..+63.0 mm`, `Y = 4.15..24.2 mm`, `Z = 27.6..84.5 mm` internal vault
+        #    shielded behind `3.50 mm`-thick solid rear keeper walls `Y = 0.65..4.15 mm` on BOTH sides of an `8.40 mm` open lay-in slot!):
         dx_dc = np.abs(X - (+48.0))
         y_dc_max = 34.40 - 0.55 * np.maximum(0.0, Z - 37.50)
-        dc_bay_inner = np.maximum(
+        dc_bay_base = np.maximum(
             np.maximum(sdf_box(X, Y, Z, +34.5, +61.5, 7.20, +34.40, 27.60, 56.00, r=0.65), Y - y_dc_max),
             ((Z - 38.50) + dx_dc - 13.50) * 0.70710678,
         )
+        # Taller, Even, Normalized Internal Semi-Open Slack-Tuck Box (`Z = 27.6..96.0 mm`, `~34 cm^3` behind straight `Z = 87.30 mm` walls!):
+        z_slack_roof = 93.50 + np.maximum(0.0, 12.00 - Y) - np.maximum(0.0, 48.00 - X) - np.maximum(0.0, Y - 12.00)
+        slack_box_vault = np.maximum(
+            sdf_box(X, Y, Z, +34.0, +69.2, 4.20, +23.80, 27.60, 102.00, r=0.65),
+            (Z - z_slack_roof) * 0.70710678,
+        )
+        dc_bay_inner = sdf_union(dc_bay_base, slack_box_vault)
+
+        # Bottom DC Barrel-Jack Rear Entry (`11.8 mm` wide `X = +42.1..+53.9` at `Z = 23.6..33.5`, tapering cleanly at 45° into the straight `7.2 mm` slot!):
         dc_rear_entry = np.maximum(
-            sdf_box(X, Y, Z, +38.8, +57.5, -1.50, +20.40, 23.60, 48.50, r=0.5),
-            ((Z - 38.50) + np.abs(X - 48.15) - 9.35) * 0.70710678,
+            sdf_box(X, Y, Z, +42.1, +53.9, -1.50, +20.40, 23.60, 39.50, r=0.45),
+            ((Z - 33.50) + np.abs(X - 48.00) - 5.90) * 0.70710678,
         )
         dc_ufork_slot = sdf_union(
             sdf_cyl_z(X, Y, Z, +48.0, 27.0, 5.75, 15.0, 28.1, chamf_lo=0.0, chamf_hi=0.45),
@@ -481,10 +508,10 @@ def make_stage3_v17_0_sdfs():
             sdf_cone_frustum_z(X, Y, Z, +48.0, 27.0, 22.80, 24.25, 7.15, 5.75),
             sdf_cone_frustum_z(X, Y, Z, +48.0, 27.0, 19.60, 21.80, 8.80, 7.15),
         )
-        # Vertical wire channel runs from DC bay (`Z = 23.6`) up to `cob_rear_turn_in` (`Z = 88.0`, well below top saddle!)
+        # Straight, Normalized `7.20 mm` Vertical Tuck-Slot (`X = +47.60..+54.80 mm`, rising cleanly to `Z = 96.5 mm` between the even `Z = 87.30 mm` walls!):
         wire_ch_vert = np.maximum(
-            sdf_box(X, Y, Z, +46.0, +58.5, -1.50, +10.50, 23.60, 90.00, r=0.55),
-            ((Z - 83.50) + np.abs(X - 52.25) - 6.25) * 0.70710678,
+            sdf_box(X, Y, Z, +47.60, +54.80, -1.50, +11.80, 23.60, 97.50, r=0.45),
+            ((Z - 93.50) + np.abs(X - 51.20) - 3.60) * 0.70710678,
         )
 
         # Tactile PETG Cartouche (`✦•• 08 ^`) on lower dry exterior +X side wall (`Z = 48.0`, cleanly below `Z = 72` COB raceway!):
@@ -534,31 +561,52 @@ def make_stage3_v17_0_sdfs():
         # Relief notch at `|X| >= 64.05, Y = 51.20..56.55, Z <= 120.95` clearing `08`'s outer glass-channel webs (`0` overlap!)
         # with 45-deg bevel into `lid_plate` (`0.00 cm^2` upside-down overhang!):
         outer_web_clr = np.maximum(
-            np.maximum(64.05 - np.abs(X), np.maximum(49.70 - Y, Y - 56.55)),
+            np.maximum(64.05 - np.abs(X), np.maximum(49.20 - Y, Y - 56.10)),
             (Z - (120.95 - np.maximum(0.0, 65.20 - np.abs(X)))) * 0.70710678,
         )
+        # Divide `glass_top_pocket_09` into the 3 pane bays (`leaving solid 4.0 x 9.45 mm mullion ties at |X| = 21.95..26.05`!)
+        # AND carve the TRUE SEMICIRCULAR UPPER ROUND-ARCH CROWNS (`45° -> 90° -> 45°` on `R_front = 16.40`, `R_rear = 16.85`, `Z_sp = 90.40`):
+        def _pane_slot_09(x0_p, x1_p):
+            return np.maximum(
+                sdf_box(X, Y, Z, x0_p, x1_p, 52.55, 56.00, 100.00, 115.00, r=0.20),
+                (Z - (114.60 - np.abs(Y - 54.275))) * 0.70710678,
+            )
+
+        def _upper_round_arch_09(cx):
+            dx_u = np.abs(X - cx)
+            # Smooth linear ramp across the open glass slot (`Y = 52.8..55.8`) so zero horizontal step touches solid plastic!
+            r_u = 16.85 - 0.45 * np.clip((Y - 52.80) / 3.00, 0.0, 1.0)
+            d_circ_u = np.hypot(dx_u, np.maximum(0.0, Z - 90.40)) - r_u
+            return np.maximum(d_circ_u, np.maximum(100.00 - Z, np.maximum(48.80 - Y, Y - 60.00)))
+
         glass_top_pocket_09 = sdf_union(
-            np.maximum(
-                sdf_box(X, Y, Z, -70.20, +70.20, 53.10, 56.45, 106.00, 115.00, r=0.25),
-                (Z - (114.60 - np.abs(Y - 54.775))) * 0.70710678,
-            ),
+            _pane_slot_09(-69.85, -26.05),
+            _pane_slot_09(-21.95, +21.95),
+            _pane_slot_09(+26.05, +69.85),
+            _upper_round_arch_09(-48.0),
+            _upper_round_arch_09(0.0),
+            _upper_round_arch_09(+48.0),
             outer_web_clr,
         )
         cob_wedge = np.maximum(
-            sdf_box(X, Y, Z, -71.2, +71.2, 41.40, 58.65, 112.40, z_top_lid + 0.5, r=0.4),
+            sdf_box(X, Y, Z, -71.2, +71.2, 41.40, 58.85, 112.40, z_top_lid + 0.5, r=0.4),
             cob_plane,
         )
 
-        # Make `cob_recess` step walls >= 45 deg in `Z_slicer` while stopping <= 121.05 mm so `lid_plate` stays 3.95 mm solid (0 choke neck!):
+        # Make `cob_recess` step walls >= 45 deg in `Z_slicer` with ZERO flat bottom shelf (`Z_min = 98.0` terminated smoothly by `s_along`!):
         s_along = (Y - 44.70) * 0.462 - (Z - 116.60) * 0.887
         d_recess_top_45 = (Z - (121.05 - np.maximum(0.0, 0.95 - cob_plane))) * 0.70710678
         cob_recess = np.maximum(
-            np.maximum(sdf_box(X, Y, Z, -72.0, +72.0, 41.20, 52.80, 108.00, 121.10, r=0.2), np.maximum(cob_plane - 0.95, d_recess_top_45)),
+            np.maximum(sdf_box(X, Y, Z, -72.0, +72.0, 41.20, 52.30, 98.00, 121.10, r=0.2), np.maximum(cob_plane - 0.95, d_recess_top_45)),
             (np.abs(s_along) - 5.45 - np.maximum(0.0, 0.95 - cob_plane)) * 0.70710678,
         )
 
-        # Deepened Forgiving 2.20 mm-Thick Top Glass Keeper Lip (`X = -64.35..+64.35` between 08's +-64.60 C-channels, `Z = 107.25..125.0 mm`):
-        front_skirt = sdf_box(X, Y, Z, -64.35, +64.35, 56.45, 58.65, 107.25, z_top_lid, r=0.35)
+        # Full-Round Interlocking Arch Spandrel Block clipped rearwards by `cob_plane` + `45°` Y-corbel below `Z = 112.4` -> `0.00 cm^2` upside-down overhang!
+        y_spandrel_back = np.maximum(49.40, 49.40 - (Z - 112.40))
+        front_skirt = np.maximum(
+            sdf_box(X, Y, Z, -64.15, +64.15, 49.40, 58.85, 102.18, z_top_lid, r=0.35),
+            np.maximum(cob_plane, (y_spandrel_back - Y) * 0.70710678),
+        )
 
         # Rearward Conical Self-Piloting Bosses (`45°` taper, `0` overhang upside-down!) at `(X = +-61.00, Y = 31.40 mm)`:
         screw_bosses = sdf_union(
@@ -591,27 +639,26 @@ def make_stage3_v17_0_sdfs():
     def stained_glass_v17_0(X, Y, Z):
         # 3x identical interchangeable `42.50 x 88.00 x 3.00 mm` panes cut from ONE `5-7/8" x 7-7/8"` (`149.2 x 200.0 mm`) sheet!
         return sdf_union(
-            sdf_box(X, Y, Z, -69.30, -26.80, 53.35, 56.35, 25.35, 113.35),
-            sdf_box(X, Y, Z, -21.25, +21.25, 53.35, 56.35, 25.35, 113.35),
-            sdf_box(X, Y, Z, +26.80, +69.30, 53.35, 56.35, 25.35, 113.35),
+            sdf_box(X, Y, Z, -69.30, -26.80, 52.80, 55.80, 25.35, 113.35),
+            sdf_box(X, Y, Z, -21.25, +21.25, 52.80, 55.80, 25.35, 113.35),
+            sdf_box(X, Y, Z, +26.80, +69.30, 52.80, 55.80, 25.35, 113.35),
         )
 
     # Smooth C2-blended 3D centerline & swept envelope of the physical COB strip (`10x5 mm`, cut on right `-X` @ striation `-65 mm`)
-    # + `23x12.5x7.5 mm` translucent silicone boot + `Ø4.8 mm` wire snaking gently (`R_min >= 25 mm` boot, `R_min >= 18 mm` wire)
-    # around `+X` below the T-slot rail and into `dc_barrel_jack` with ZERO closed holes!
+    # + `23x12.5x7.5 mm` translucent silicone boot + `Ø4.8 mm` wire snaking gently (`R_min >= 25 mm` boot, `R_min >= 21 mm` wire)
+    # inside the `+X` semi-open side U-trough (`behind X = 73.2 mm keeper lip`) and into the Semi-Open Rear Slack-Tuck Box!
     def cob_harness_curve_points():
-        # Uniform B-spline evaluation over widely spaced gentle arc waypoints (`R_boot >= 21.0 mm`, `R_wire >= 19.0 mm`):
         ctrl = np.array([
             [-64.0, 42.40, 115.60],   # Cut right end (-X) at dark striation on 09 cradle
             [-20.0, 42.40, 115.60],
             [+20.0, 42.40, 115.60],
-            [+46.0, 43.00, 114.80],   # Gentle early transition for large-radius exit sweep
-            [+69.0, 44.00, 107.00],   # Smooth sweep out open Y=38.7..50.1 front-side chute
-            [+75.0, 34.00,  90.50],   # Sweeping backward cleanly BELOW +X T-slot rail (`+5.4mm` clear of `X=67.2` wall!)
-            [+74.0, 14.00,  78.00],   # Approaching open rear-left wraparound
-            [+61.5,  3.60,  70.00],   # Rounding open rear-left corner (100% open to -Y rear, 0 closed holes!)
-            [+52.2,  3.50,  55.00],   # Descending open rear vertical wire chase `wire_ch_vert`
-            [+50.2,  7.80,  38.50],   # Gentle R>=19mm curve forward into `dc_rear_entry`
+            [+60.0, 44.00, 114.80],   # Stay inside Y=37.0..49.55 exit port until completely out the +X side!
+            [+71.6, 44.00, 111.00],   # Come straight out the side (`X = 71.6 > 67.5` sealed chamber wall!)
+            [+71.3, 31.50,  90.50],   # THEN turn down & back into the X = 67.5..74.1 mm enclosed side pocket!
+            [+71.2, 13.00,  77.50],   # Running inside deep normalized side pocket
+            [+62.5,  8.50,  70.00],   # Sweeping inside internal Slack-Tuck Vault (`behind Z = 87.3 mm right rear wall!`)
+            [+52.0,  9.50,  55.00],   # Descending inside Semi-Open Slack-Tuck Box
+            [+49.5, 13.50,  39.00],   # Gentle curve inside internal slack vault
             [+48.2, 19.20,  31.20],   # Terminating cleanly behind solder lugs of `dc_barrel_jack`!
         ], dtype=np.float64)
         # Open uniform cubic B-spline (`C2` continuous everywhere — zero polygonal corner kinks!):
@@ -835,10 +882,10 @@ def build_and_export_all():
         (
             "09_Batch2_Stage3_Glass_Keeper_Cap_PETG.stl",
             fns["keeper_cap_09"],
-            ((-72.0, +72.0), (18.0, +60.0), (105.5, 126.5)),
+            ((-72.0, +72.0), (18.0, +60.0), (100.5, 126.5)),
             make_rot(rx_deg=180.0),
             0.42,
-            "PrusaMK4 V17.0 Stage3 09 Glass Keeper Cap PETG",
+            "PrusaMK4 V17.5 Stage3 09 Full-Round Arch Glass Keeper Cap PETG",
         ),
         (
             "10_Batch2_Stage3_Wall_French_Cleat_PETG.stl",
