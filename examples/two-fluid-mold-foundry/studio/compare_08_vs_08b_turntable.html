@@ -12,14 +12,15 @@
       <div class="flex items-center gap-1 overflow-x-auto whitespace-nowrap">
         <button id="vw-both" onclick="setView('both')" class="px-2.5 py-1 rounded font-medium border transition">Side-by-Side (`08` vs `08B`)</button>
         <button id="vw-08" onclick="setView('08')" class="px-2.5 py-1 rounded font-medium border transition">Non-Spin-Off `08`</button>
-        <button id="vw-08b" onclick="setView('08b')" class="px-2.5 py-1 rounded font-medium border transition">Spin-Off `08B` (Outward Bolts)</button>
+        <button id="vw-08b" onclick="setView('08b')" class="px-2.5 py-1 rounded font-medium border transition">Spin-Off `08B` (Rail Wings)</button>
       </div>
       <div class="flex items-center gap-2 min-w-0 flex-1 sm:flex-initial justify-end">
         <label class="text-[var(--muted-foreground)] flex items-center gap-1.5 min-w-0">
-          <span>`08B` Bolt Push</span>
-          <input id="push-slider" type="range" min="0" max="100" value="75" oninput="onPush(this.value)" class="accent-[var(--primary)] w-20 sm:w-28" />
-          <span id="push-lbl" class="font-mono tabular-nums text-[var(--foreground)] w-11">+1.9mm</span>
+          <span>Bolt Push</span>
+          <input id="push-slider" type="range" min="0" max="100" value="63" oninput="onPush(this.value)" class="accent-[var(--primary)] w-16 sm:w-24" />
+          <span id="push-lbl" class="font-mono tabular-nums text-[var(--foreground)] w-11">+2.2mm</span>
         </label>
+        <button id="btn-explode" onclick="toggleExplode()" class="px-2 py-1 rounded font-medium border bg-[var(--card)] text-[var(--foreground)] border-[var(--card-border)] shrink-0">Rails: Seated</button>
         <button id="btn-shell" onclick="toggleShell()" class="px-2 py-1 rounded font-medium border bg-[var(--card)] text-[var(--foreground)] border-[var(--card-border)] shrink-0">Concrete: Ghost</button>
       </div>
     </div>
@@ -28,19 +29,19 @@
     <div class="relative w-full rounded border border-[var(--card-border)] overflow-hidden" style="height: 368px;">
       <canvas id="gl-cmp" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
       <div id="load-msg" class="absolute inset-0 flex items-center justify-center bg-black/70 text-white text-xs font-mono">
-        Meshing 3D Non-Spin-Off `08` &amp; Spin-Off `08B` Cartridges…
+        Meshing 3D Non-Spin-Off `08` &amp; Guided Twin-Rail Spin-Off `08B` + `08C`/`08D` Wings…
       </div>
       <div class="absolute top-2 left-2.5 right-2.5 flex flex-wrap items-center justify-between gap-1.5 pointer-events-none text-xs">
         <span id="hud-top" class="px-2 py-0.5 rounded bg-black/80 text-sky-300 border border-slate-700 font-mono truncate max-w-full"></span>
         <div class="flex items-center gap-1.5 pointer-events-auto">
           <button onclick="setCam('rear')" class="px-2 py-0.5 rounded bg-black/75 text-amber-300 border border-amber-500/50 font-mono">Rear View</button>
-          <button onclick="setCam('front')" class="px-2 py-0.5 rounded bg-black/75 text-sky-300 border border-sky-500/50 font-mono">Front Arches</button>
-          <button onclick="setCam('wing')" class="px-2 py-0.5 rounded bg-black/75 text-emerald-300 border border-emerald-500/50 font-mono">Zoom Wing</button>
+          <button onclick="setCam('wing')" class="px-2 py-0.5 rounded bg-black/75 text-emerald-300 border border-emerald-500/50 font-mono">Zoom Rail Arms</button>
+          <button onclick="setCam('explode')" class="px-2 py-0.5 rounded bg-black/75 text-pink-300 border border-pink-500/50 font-mono">Pull Out Wings</button>
         </div>
       </div>
       <div class="absolute bottom-2 left-2.5 right-2.5 flex flex-wrap items-center justify-between gap-1.5 pointer-events-none text-xs text-slate-200">
         <span class="bg-black/75 px-2 py-0.5 rounded">Drag to rotate 360° · Shift+Drag to pan · Scroll to zoom</span>
-        <span class="bg-black/75 px-2 py-0.5 rounded font-mono text-emerald-300">White = `08` (C-Spring) · Mint = `08B` + Gold Captive Nuts + Cyan Outward M6×20 Bolts</span>
+        <span class="bg-black/75 px-2 py-0.5 rounded font-mono text-emerald-300">Green = `08C`/`08D` Twin-Rail Wings (13.8mm + 8.0mm Plunger Arms) · Gold = Steel M6 Nuts · Cyan = M6×20 Bolts</span>
       </div>
     </div>
   </div>
@@ -110,10 +111,6 @@
       const dr = Math.hypot(y - cy, z - cz) - r, dx = Math.abs(x - 0.5*(x0+x1)) - 0.5*(x1-x0);
       return Math.hypot(Math.max(dr,0), Math.max(dx,0)) + Math.min(Math.max(dr, dx), 0);
     }
-    function sCylZ(x, y, z, cx, cy, r, z0, z1) {
-      const dr = Math.hypot(x - cx, y - cy) - r, dz = Math.abs(z - 0.5*(z0+z1)) - 0.5*(z1-z0);
-      return Math.hypot(Math.max(dr,0), Math.max(dz,0)) + Math.min(Math.max(dr, dz), 0);
-    }
     function vaultEllipseDist(y, z, yBack, ry, zSp, rz) {
       if (z <= zSp) return y - (yBack + ry);
       const dy = Math.max(y - yBack, 0), dz = Math.max(z - zSp, 0);
@@ -156,7 +153,7 @@
         const dvIn = vaultEllipseDist(Math.max(y, 0.0), z, 0.0, depth, zSp, height - zSp) + (18.0 - 0.30 * tap);
         const cav = chPair(sBox(x, y, z, -((hw - 16.5) + tap), (hw - 16.5) + tap, -6.0, cavD, 17.0 - 0.22 * tap, (height - 17.6) + 0.30 * tap, 2.8), dvIn, 3.0);
         const rab = sBox(x, y, z, -(hw - 11.5), hw - 11.5, -3.0, 6.0, 15.5, 138.0, 2.2);
-        const gCh = Math.min(sBox(x, y, z, -83.2, -72.5, -2.0, 44.0, 112.0, 126.5, 1.4), sBox(x, y, z, 72.5, 83.2, -2.0, 44.0, 112.0, 126.5, 1.4));
+        const gCh = Math.min(sBox(x, y, z, -83.4, -72.5, -2.0, 44.0, 112.0, 126.5, 1.4), sBox(x, y, z, 72.5, 83.4, -2.0, 44.0, 112.0, 126.5, 1.4));
         const arches = Math.min(sDeepArchY(x, y, z, -48.0, 31.0, 26.0, 104.0, cavD, depth), sDeepArchY(x, y, z, 0.0, 31.0, 26.0, 104.0, cavD, depth), sDeepArchY(x, y, z, 48.0, 31.0, 26.0, 104.0, cavD, depth));
         return Math.max(outer, -cav, -rab, -gCh, -arches);
       }
@@ -166,7 +163,7 @@
         const dvIn = vaultEllipseDist(Math.max(y, 0.0), z, 0.0, depth, zSp, height - zSp) + (18.0 - 0.30 * tap) + 0.38;
         const cavM = chPair(sBox(x, y, z, -((hw - 16.5) + tap) + 0.5, (hw - 16.5) + tap - 0.5, -4.65, cavD - 0.55, 14.5, (height - 17.6) + 0.30 * tap - 0.38, 2.0), dvIn, 2.2);
         const rab = sBox(x, y, z, -(hw - 11.5) + 1.15, (hw - 11.5) - 1.15, -1.65, 4.65, 14.5, 136.65, 1.5);
-        const gM = Math.min(sBox(x, y, z, -82.5, -71.5, -1.5, 42.4, 112.5, 126.0, 0.8), sBox(x, y, z, 71.5, 82.5, -1.5, 42.4, 112.5, 126.0, 0.8));
+        const gM = Math.min(sBox(x, y, z, -84.6, -71.5, -1.5, 42.4, 112.5, 126.0, 0.8), sBox(x, y, z, 71.5, 84.6, -1.5, 42.4, 112.5, 126.0, 0.8));
         return Math.min(cavM, rab, gM, sBox(x, y, z, -120, 120, -20, 0.8, 0, 200));
       }
 
@@ -174,23 +171,43 @@
         const ax = Math.abs(x);
         const zFlr = (zBed0 + 3.6) + 0.022 * ax + 0.024 * Math.max(0.0, 49.0 - y);
         const floorSlab = sBox(x, y, z, -75.8, 75.8, 0.65, 58.75, zBed0, zFlr, 0.45);
-        const bp = sBox(x, y, z, -75.8, 75.8, 0.65, 6.50, zBed0, 150.10, 0.9);
+        const bpRaw = sBox(x, y, z, -75.8, 75.8, 0.65, 6.50, zBed0, 150.10, 0.9);
+        const bp = (isSpinOff && z >= 113.45) ? Math.max(bpRaw, ax - 75.35) : bpRaw;
         const tLow = clamp((84.0 - z) / 60.4, 0.0, 1.15), tHigh = clamp((z - 84.0) / 36.5, 0.0, 1.05);
         const yScoop = clamp(27.40 + 19.40 * Math.pow(tLow, 1.75) + 8.80 * Math.pow(tHigh, 2.0), 27.40, 47.20);
-        const scoop = sBox(x, y, z, -75.6, 75.6, 0.65, yScoop, zBed0, 120.55, 0.7);
+        const scoopRaw = sBox(x, y, z, -75.6, 75.6, 0.65, yScoop, zBed0, 120.55, 0.7);
+        const scoop = (isSpinOff && z >= 113.45) ? Math.max(scoopRaw, ax - 75.35) : scoopRaw;
         const header = Math.max(sBox(x, y, z, -72.8, 72.8, 0.65, 25.50, 94.00, 150.15, 1.0), ((z - 144.2) + (y - 20.5)) * 0.70710678);
 
-        const xInButt = isSpinOff ? 62.50 : 71.40;
-        const swMain = Math.min(
-          sBox(x, y, z, -76.8, -64.4, 0.65, 38.50, zBed0, 120.55, 0.55),
-          sBox(x, y, z, +64.4, +76.8, 0.65, 38.50, zBed0, 120.55, 0.55),
-          sBox(x, y, z, -73.8, -64.4, 37.00, 53.15, zBed0, 120.55, 0.55),
-          sBox(x, y, z, +64.4, +73.8, 37.00, 53.15, zBed0, 120.55, 0.55),
-          Math.max(sBox(x, y, z, -75.4, -xInButt, 0.65, 25.4, 98.0, 146.2, 0.55), ((105.0 - z) + Math.max(0.0, 64.4 - ax)) * 0.70710678),
-          Math.max(sBox(x, y, z, xInButt, +75.4, 0.65, 25.4, 98.0, 146.2, 0.55), ((105.0 - z) + Math.max(0.0, 64.4 - ax)) * 0.70710678),
-          Math.max(sBox(x, y, z, -73.5, -54.5, 24.5, 38.0, 94.0, 120.55, 0.6), ((104.5 - z) + (y - 31.5)) * 0.70710678),
-          Math.max(sBox(x, y, z, +54.5, +73.5, 24.5, 38.0, 94.0, 120.55, 0.6), ((104.5 - z) + (y - 31.5)) * 0.70710678)
-        );
+        let swMain;
+        if (!isSpinOff) {
+          swMain = Math.min(
+            sBox(x, y, z, -76.8, -64.4, 0.65, 38.50, zBed0, 120.55, 0.55),
+            sBox(x, y, z, +64.4, +76.8, 0.65, 38.50, zBed0, 120.55, 0.55),
+            sBox(x, y, z, -73.8, -64.4, 37.00, 53.15, zBed0, 120.55, 0.55),
+            sBox(x, y, z, +64.4, +73.8, 37.00, 53.15, zBed0, 120.55, 0.55),
+            Math.max(sBox(x, y, z, -75.4, -71.4, 0.65, 25.4, 98.0, 146.2, 0.55), ((105.0 - z) + Math.max(0.0, 64.4 - ax)) * 0.70710678),
+            Math.max(sBox(x, y, z, +71.4, +75.4, 0.65, 25.4, 98.0, 146.2, 0.55), ((105.0 - z) + Math.max(0.0, 64.4 - ax)) * 0.70710678),
+            Math.max(sBox(x, y, z, -73.5, -54.5, 24.5, 38.0, 94.0, 120.55, 0.6), ((104.5 - z) + (y - 31.5)) * 0.70710678),
+            Math.max(sBox(x, y, z, +54.5, +73.5, 24.5, 38.0, 94.0, 120.55, 0.6), ((104.5 - z) + (y - 31.5)) * 0.70710678)
+          );
+        } else {
+          const foreClip = Math.max(((109.5 - z) + Math.max(0, 64.4 - ax)) * 0.70710678, ((z - 127.8) + Math.max(0, y - 30.8)) * 0.70710678);
+          swMain = Math.min(
+            sBox(x, y, z, -76.80, -64.40, 0.65, 38.50, zBed0, 113.45, 0.45),
+            sBox(x, y, z, +64.40, +76.80, 0.65, 38.50, zBed0, 113.45, 0.45),
+            sBox(x, y, z, -75.35, -64.40, 0.65, 38.50, 111.50, 120.55, 0.45),
+            sBox(x, y, z, +64.40, +75.35, 0.65, 38.50, 111.50, 120.55, 0.45),
+            sBox(x, y, z, -73.80, -64.40, 37.00, 53.15, zBed0, 120.55, 0.55),
+            sBox(x, y, z, +64.40, +73.80, 37.00, 53.15, zBed0, 120.55, 0.55),
+            Math.max(sBox(x, y, z, -75.35, -62.50, 0.65, 25.40, 98.0, 146.20, 0.50), ((105.0 - z) + Math.max(0.0, 64.4 - ax)) * 0.70710678),
+            Math.max(sBox(x, y, z, +62.50, +75.35, 0.65, 25.40, 98.0, 146.20, 0.50), ((105.0 - z) + Math.max(0.0, 64.4 - ax)) * 0.70710678),
+            Math.max(sBox(x, y, z, -75.35, -71.55, 23.50, 35.20, 109.50, 128.20, 0.45), foreClip),
+            Math.max(sBox(x, y, z, +71.55, +75.35, 23.50, 35.20, 109.50, 128.20, 0.45), foreClip),
+            Math.max(sBox(x, y, z, -73.5, -54.5, 24.5, 38.0, 94.0, 120.55, 0.6), ((104.5 - z) + (y - 31.5)) * 0.70710678),
+            Math.max(sBox(x, y, z, +54.5, +73.5, 24.5, 38.0, 94.0, 120.55, 0.6), ((104.5 - z) + (y - 31.5)) * 0.70710678)
+          );
+        }
 
         const inMull = (ax >= 64.50) || (ax >= 16.50 && ax <= 31.50);
         const valSlab = sBox(x, y, z, -73.8, 73.8, inMull ? 48.20 : 49.60, 53.15, zBed0, 112.05, 0.45);
@@ -216,9 +233,10 @@
         const yTopBack = 35.0 + 3.7 * clamp((ax - 71.0) / 2.4, 0, 1);
         const zTopFlr = x >= 52.0 ? (95.0 + Math.max(0, 64.5 - x)) : (106.0 + Math.max(0, 64.5 - ax));
         const cobTop = Math.max(ax - 82.5, yTopBack - y, y - 50.1, (zTopFlr - z) * 0.70710678, z - 124.0);
-        const zOpenC = 87.5 + Math.max(0, x - 59.5) + Math.max(0, 11.5 - y) + 1.85 * Math.max(0, y - 33.5);
+        const zOpenRaw = 87.5 + Math.max(0, x - 59.5) + Math.max(0, 11.5 - y) + 1.85 * Math.max(0, y - 33.5);
+        const zOpenC = (isSpinOff && y <= 11.0) ? Math.min(zOpenRaw, 109.8) : zOpenRaw;
         const cobSide = Math.max(67.2 - x, -1.5 - y, y - 50.1, (61.0 + 0.42 * clamp(y - 4, 0, 46)) - z, (z - zOpenC) * 0.48);
-        const cobRear = Math.max(sBox(x, y, z, 46.0, 68.5, -1.5, 12.5, 57.5, 110.5, 0.8), (z - (87.5 + Math.max(0, x - 59.5) + Math.max(0, 12.5 - y))) * 0.70710678);
+        const cobRear = Math.max(sBox(x, y, z, 46.0, 68.5, -1.5, 12.5, 57.5, 109.8, 0.8), (z - Math.min(87.5 + Math.max(0, x - 59.5) + Math.max(0, 12.5 - y), 109.8)) * 0.70710678);
 
         const raw = Math.min(floorSlab, bp, scoop, header, swMain, valance, cChFront, dcPed);
         const subs = Math.min(cleatRec, westRear, thumbBay, drain, dcRear, wireVert, cobTop, cobSide, cobRear);
@@ -239,28 +257,47 @@
         return Math.max(Math.min(base, rails), -springSlot, allowedEnv(x, y, z), 19.95 - z);
       }
 
-      // Spin-Off `08B` Body (with Rear Allen Bays, Captive Steel Nut Slots, Central Gothic Vault Leaf-Spring; outer wing shoes separate so slider animates them!)
+      // Spin-Off `08B` V17.4 Body (with 29mm Rear Allen Bays, Top-Drop Captive Steel M6 Nut Chutes, AND 4x Internal V-Rail Sockets!)
       function spinOff08BBody(x, y, z) {
         const ax = Math.abs(x);
         const base = sharedCore(x, y, z, 20.85, true);
-        const hingeRoot = Math.min(
-          sBox(x, y, z, -82.0, -74.5, 29.5, 37.8, 112.9, 125.0, 0.45),
-          sBox(x, y, z, +74.5, +82.0, 29.5, 37.8, 112.9, 125.0, 0.45),
-          sBox(x, y, z, -80.0, -74.5, 0.65, 29.8, 112.9, 116.25, 0.4),
-          sBox(x, y, z, +74.5, +80.0, 0.65, 29.8, 112.9, 116.25, 0.4)
-        );
-        const allenBays = Math.max(sBox(x, y, z, -62.5, 62.5, -1.5, 22.0, 104.5, 144.0, 0.6), 38.0 - ax, ((z - (135.5 - Math.abs(ax - 50.25))) - Math.max(0, 7.3 - y)) * 0.70710678);
-        const nutSlots = Math.max(Math.abs(ax - 68.88) - 2.68, -1.5 - y, y - 18.1, 114.0 - z, ((z - 124.45) + Math.abs(ax - 68.88)) * 0.70710678);
-        const latBore = sCylX(x, y, z, 12.8, 119.2, 3.38, -76.0, 76.0);
+        const allenBays = Math.max(sBox(x, y, z, -62.5, 62.5, -1.5, 24.2, 104.5, 145.0, 0.6), 33.5 - ax, ((z - (140.0 - Math.abs(ax - 48.0))) - Math.max(0, 7.3 - y)) * 0.70710678);
+        const dyA = Math.abs(y - 5.95);
+        const aftSock = Math.max(dyA - 2.50, 113.45 - z, (z - 123.75 + dyA) * 0.70710678, 61.5 - ax, ax - 77.5);
+        const dyF = Math.abs(y - 27.25);
+        const zEnvF = Math.min(124.45, 117.95 + Math.max(0, ax - 71.55));
+        const foreSock = Math.max(dyF - 2.80, 113.45 - z, (z - zEnvF + dyF) * 0.70710678, 67.4 - ax, ax - 77.5);
+        const nutChute = Math.max(Math.abs(ax - 68.525) - 2.68, Math.abs(y - 16.45) - 5.20, 114.05 - z, z - 152.0);
+        const latBore = sCylX(x, y, z, 16.45, 119.15, 3.38, -77.5, 77.5);
         const leafArch = Math.max(sBox(x, y, z, -17.5, 17.5, -2.0, 26.2, 124.0, 145.0, 0.6), ((z - 144.4) + ax) * 0.70710678);
-        return Math.max(Math.min(base, hingeRoot), -allenBays, -nutSlots, -latBore, -leafArch, allowedEnv(x, y, z), 20.85 - z);
+        return Math.max(base, -allenBays, -aftSock, -foreSock, -nutChute, -latBore, -leafArch, allowedEnv(x, y, z), 20.85 - z);
       }
 
-      const shoeL08B = (x, y, z) => Math.max(sBox(x, y, z, -82.05, -76.7, 0.65, 29.5, 115.6, 125.0, 0.45), ((-x - 76.8) - (z - 112.9)) * 0.70710678, ((-x - 82.05) + (z - 123.95)) * 0.70710678);
-      const shoeR08B = (x, y, z) => Math.max(sBox(x, y, z, +76.7, +82.05, 0.65, 29.5, 115.6, 125.0, 0.45), ((x - 76.8) - (z - 112.9)) * 0.70710678, ((x - 82.05) + (z - 123.95)) * 0.70710678);
-      const nuts08B  = (x, y, z) => Math.min(sBox(x, y, z, -71.4, -66.3, 7.8, 17.8, 114.2, 124.0, 0.4), sBox(x, y, z, 66.3, 71.4, 7.8, 17.8, 114.2, 124.0, 0.4));
-      const boltL08B = (x, y, z) => Math.min(sCylX(x, y, z, 12.8, 119.2, 3.0, -76.8, -57.5), sCylX(x, y, z, 12.8, 119.2, 5.1, -61.5, -57.5));
-      const boltR08B = (x, y, z) => Math.min(sCylX(x, y, z, 12.8, 119.2, 3.0, +57.5, +76.8), sCylX(x, y, z, 12.8, 119.2, 5.1, +57.5, +61.5));
+      // Guided Twin-Rail Extendable Wings (`08C_Left` & `08D_Right` — Outer Shoe + 13.8mm Aft Arm + 8.0mm Fore Arm!)
+      function guidedWingSide(x, y, z, sgn) {
+        const u = sgn * x;
+        const uOut = 81.15 - 0.016 * clamp(y, 0.0, 36.0);
+        const shoe = Math.max(
+          sBox(u, y, z, 75.60, 81.25, 1.40, 35.40, 113.65, 124.75, 0.35),
+          u - uOut,
+          ((u - 79.95) + (113.65 - z)) * 0.70710678,
+          ((u - (uOut - 1.35)) + (z - 124.75)) * 0.70710678,
+          ((u - 77.20) + (y - 32.20)) * 0.70710678
+        );
+        const dyA = Math.abs(y - 5.95);
+        const aftArm = Math.max(dyA - 2.26, 113.65 - z, (z - 123.45 + dyA) * 0.70710678, 61.80 - u, u - 76.20, ((62.55 - u) + (z - 122.70)) * 0.70710678);
+        const dyF = Math.abs(y - 27.25);
+        const zEnvF = Math.min(124.15, 117.65 + Math.max(0, u - 71.80));
+        const foreArm = Math.max(dyF - 2.58, 113.65 - z, (z - zEnvF + dyF) * 0.70710678, 67.65 - u, u - 76.20, ((68.35 - u) + (z - 117.00)) * 0.70710678);
+        const boltCup = sCylX(u, y, z, 16.45, 119.15, 3.25, 75.0, 76.95);
+        return Math.max(Math.min(shoe, aftArm, foreArm), -boltCup);
+      }
+
+      const shoeL08B = (x, y, z) => guidedWingSide(x, y, z, -1.0);
+      const shoeR08B = (x, y, z) => guidedWingSide(x, y, z, +1.0);
+      const nuts08B  = (x, y, z) => Math.min(sBox(x, y, z, -71.05, -66.00, 11.45, 21.45, 114.20, 124.10, 0.4), sBox(x, y, z, 66.00, 71.05, 11.45, 21.45, 114.20, 124.10, 0.4));
+      const boltL08B = (x, y, z) => Math.min(sCylX(x, y, z, 16.45, 119.15, 3.0, -76.9, -56.9), sCylX(x, y, z, 16.45, 119.15, 5.1, -60.9, -56.9));
+      const boltR08B = (x, y, z) => Math.min(sCylX(x, y, z, 16.45, 119.15, 3.0, +56.9, +76.9), sCylX(x, y, z, 16.45, 119.15, 5.1, +56.9, +60.9));
 
       return { concreteShell, nonSpinOff08, spinOff08BBody, shoeL08B, shoeR08B, nuts08B, boltL08B, boltR08B };
     }
@@ -357,7 +394,7 @@
         vec3 L2 = normalize(vec3(-0.60, 0.45, 0.66));
         float d1 = max(dot(N, L1), 0.0), d2 = max(dot(N, L2), 0.0);
         vec3 lit = u_color.rgb * (0.36 + 0.52 * d1 + 0.26 * d2);
-        if (u_glow == 1) lit = min(lit * 1.24 + vec3(0.08), vec3(1.0));
+        if (u_glow == 1) lit = min(lit * 1.22 + vec3(0.06), vec3(1.0));
         outColor = vec4(lit, u_color.a);
       }`;
 
@@ -375,7 +412,8 @@
     let prog, locs, meshes = null;
     let viewMode = 'both'; // 'both' | '08' | '08b'
     let shellState = 1;    // 0 = Off, 1 = Ghost, 2 = Solid
-    let pushT = 0.75;      // 0..1 -> 0..+2.5mm outward bolt push on 08B!
+    let pushT = 0.63;      // 0..1 -> 0..+3.5mm outward bolt push on 08B!
+    let exploded = false;  // true -> pulls 08C/08D wings +24mm out of sockets so twin V-rail arms are completely exposed!
     let yaw = 0.28, pitch = 0.30, dist = 425;
     let panX = 0, panY = 22, panZ = 86;
     let dragging = false, panMode = false, lx = 0, ly = 0;
@@ -386,12 +424,12 @@
       meshes = {
         shell:  meshSDF(gl, s.concreteShell,  [[-95,95],[-2,80],[-2,170]], 2.3),
         m08:    meshSDF(gl, s.nonSpinOff08,   [[-84,84],[-2,60],[19,151]], 1.65),
-        m08B:   meshSDF(gl, s.spinOff08BBody, [[-83,83],[-2,60],[20,151]], 1.65),
-        shoeL:  meshSDF(gl, s.shoeL08B,       [[-84,-75],[0,31],[111,126]], 1.05),
-        shoeR:  meshSDF(gl, s.shoeR08B,       [[75,84],[0,31],[111,126]], 1.05),
-        nuts:   meshSDF(gl, s.nuts08B,        [[-73,73],[6,19],[113,125]], 1.05),
-        boltL:  meshSDF(gl, s.boltL08B,       [[-78,-56],[7,19],[113,125]], 0.95),
-        boltR:  meshSDF(gl, s.boltR08B,       [[56,78],[7,19],[113,125]], 0.95)
+        m08B:   meshSDF(gl, s.spinOff08BBody, [[-80,80],[-2,60],[20,151]], 1.60),
+        shoeL:  meshSDF(gl, s.shoeL08B,       [[-83,-60],[0,37],[112,126]], 0.85),
+        shoeR:  meshSDF(gl, s.shoeR08B,       [[60,83],[0,37],[112,126]], 0.85),
+        nuts:   meshSDF(gl, s.nuts08B,        [[-73,73],[10,23],[113,126]], 1.00),
+        boltL:  meshSDF(gl, s.boltL08B,       [[-78,-55],[10,23],[113,126]], 0.90),
+        boltR:  meshSDF(gl, s.boltR08B,       [[55,78],[10,23],[113,126]], 0.90)
       };
       document.getElementById('load-msg').classList.add('hidden');
       return meshes;
@@ -432,24 +470,26 @@
       gl.uniformMatrix4fv(locs.view, false, mat4LookAt(eye, tgt, [0, 0, 1]));
 
       const list = [];
-      const dxPush = 2.5 * pushT;
+      const dxBolt = 3.5 * pushT;
+      const dxWing = exploded ? 24.0 : dxBolt;
+      const dzNut  = exploded ? 20.0 : 0.0;
 
       if (viewMode === 'both' || viewMode === '08') {
         const ox = viewMode === 'both' ? -105.0 : 0.0;
         list.push({ mesh: m.m08, model: mat4Translate(ox, 0, 0), color: [0.90, 0.94, 0.99, 1.0], glow: 0 });
-        if (shellState > 0) {
+        if (shellState > 0 && !exploded) {
           list.push({ mesh: m.shell, model: mat4Translate(ox, 0, 0), color: shellState === 2 ? [0.36,0.39,0.44,1.0] : [0.42,0.48,0.56,0.30], glow: 0 });
         }
       }
       if (viewMode === 'both' || viewMode === '08b') {
         const ox = viewMode === 'both' ? +105.0 : 0.0;
-        list.push({ mesh: m.m08B,  model: mat4Translate(ox, 0, 0),          color: [0.82, 0.96, 0.92, 1.0], glow: 0 });
-        list.push({ mesh: m.shoeL, model: mat4Translate(ox - dxPush, 0, 0), color: [0.24, 0.88, 0.64, 1.0], glow: 1 });
-        list.push({ mesh: m.shoeR, model: mat4Translate(ox + dxPush, 0, 0), color: [0.24, 0.88, 0.64, 1.0], glow: 1 });
-        list.push({ mesh: m.nuts,  model: mat4Translate(ox, 0, 0),          color: [0.98, 0.80, 0.16, 1.0], glow: 1 });
-        list.push({ mesh: m.boltL, model: mat4Translate(ox - dxPush, 0, 0), color: [0.18, 0.88, 1.00, 1.0], glow: 1 });
-        list.push({ mesh: m.boltR, model: mat4Translate(ox + dxPush, 0, 0), color: [0.18, 0.88, 1.00, 1.0], glow: 1 });
-        if (shellState > 0) {
+        list.push({ mesh: m.m08B,  model: mat4Translate(ox, 0, 0),            color: [0.84, 0.95, 0.93, 1.0], glow: 0 });
+        list.push({ mesh: m.shoeL, model: mat4Translate(ox - dxWing, 0, 0),   color: [0.20, 0.88, 0.62, 1.0], glow: 1 });
+        list.push({ mesh: m.shoeR, model: mat4Translate(ox + dxWing, 0, 0),   color: [0.20, 0.88, 0.62, 1.0], glow: 1 });
+        list.push({ mesh: m.nuts,  model: mat4Translate(ox, 0, dzNut),        color: [0.98, 0.80, 0.16, 1.0], glow: 1 });
+        list.push({ mesh: m.boltL, model: mat4Translate(ox - dxBolt, 0, 0),   color: [0.18, 0.88, 1.00, 1.0], glow: 1 });
+        list.push({ mesh: m.boltR, model: mat4Translate(ox + dxBolt, 0, 0),   color: [0.18, 0.88, 1.00, 1.0], glow: 1 });
+        if (shellState > 0 && !exploded) {
           list.push({ mesh: m.shell, model: mat4Translate(ox, 0, 0), color: shellState === 2 ? [0.36,0.39,0.44,1.0] : [0.42,0.48,0.56,0.30], glow: 0 });
         }
       }
@@ -470,13 +510,16 @@
           (viewMode === v ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent' : 'bg-[var(--card)] text-[var(--foreground)] border-[var(--card-border)]');
       });
       const titles = {
-        both: 'LEFT: Non-Spin-Off `08` (Passive C-Spring)  |  RIGHT: Spin-Off `08B` (Outward M6×20 Bolts + Captive Nuts)',
-        '08': 'Non-Spin-Off `08` · +3.24 mm Wider & +2.85 mm Taller Passive C-Spring Wings (Zero Extra Screws)',
-        '08b': 'Spin-Off `08B` · Rear Allen Bays + Captive Steel M6 Nuts + Outward M6×20 Bolts + Gothic Vault Leaf-Spring'
+        both: 'LEFT: Non-Spin-Off `08` (C-Spring)  |  RIGHT: Spin-Off `08B` + `08C`/`08D` Twin-Rail Wings',
+        '08': 'Non-Spin-Off `08` · +3.24 mm Wider Passive C-Spring Wings (Zero Extra Hardware)',
+        '08b': exploded
+          ? 'EXPLODED RAIL VIEW · Twin 45° V-Rail Plunger Arms (13.8mm Aft + 8.0mm Fore) + Top-Drop Steel M6 Nuts'
+          : 'Spin-Off `08B` V17.4 · Captive Twin-Rail Wings Ride Inside Precision V-Sockets (0 → +3.5mm Linear Bolt Drive)'
       };
       document.getElementById('hud-top').textContent = titles[viewMode];
       const shLabels = ['Concrete: OFF', 'Concrete: Ghost', 'Concrete: Solid'];
       document.getElementById('btn-shell').textContent = shLabels[shellState];
+      document.getElementById('btn-explode').textContent = exploded ? 'Rails: Exploded' : 'Rails: Seated';
     }
 
     function setView(v) {
@@ -487,22 +530,34 @@
     }
 
     function setCam(preset) {
-      if (preset === 'rear') { yaw = 0.05; pitch = 0.22; panX = 0; panY = 22; panZ = 86; dist = viewMode === 'both' ? 415 : 265; }
-      else if (preset === 'front') { yaw = 3.08; pitch = 0.20; panX = 0; panY = 22; panZ = 86; dist = viewMode === 'both' ? 415 : 265; }
+      if (preset === 'rear') { exploded = false; yaw = 0.05; pitch = 0.22; panX = 0; panY = 22; panZ = 86; dist = viewMode === 'both' ? 415 : 265; }
       else if (preset === 'wing') {
         if (viewMode === 'both') viewMode = '08b';
-        yaw = 0.42; pitch = 0.44; panX = 58; panY = 14; panZ = 118; dist = 135;
+        exploded = false;
+        yaw = 0.48; pitch = 0.46; panX = 64; panY = 17; panZ = 119; dist = 122;
+      }
+      else if (preset === 'explode') {
+        if (viewMode === 'both') viewMode = '08b';
+        exploded = true;
+        yaw = 0.56; pitch = 0.36; panX = 68; panY = 18; panZ = 121; dist = 152;
       }
       syncUI(); drawFrame();
     }
 
-    function onPush(v) {
-      pushT = clamp(Number(v) / 100, 0, 1);
-      document.getElementById('push-lbl').textContent = '+' + (2.5 * pushT).toFixed(1) + 'mm';
-      drawFrame();
+    function toggleExplode() {
+      exploded = !exploded;
+      if (exploded && viewMode === 'both') { viewMode = '08b'; yaw = 0.52; pitch = 0.36; panX = 0; panY = 20; panZ = 112; dist = 245; }
+      syncUI(); drawFrame();
     }
 
-    function toggleShell() { shellState = (shellState + 1) % 3; syncUI(); drawFrame(); }
+    function onPush(v) {
+      exploded = false;
+      pushT = clamp(Number(v) / 100, 0, 1);
+      document.getElementById('push-lbl').textContent = '+' + (3.5 * pushT).toFixed(1) + 'mm';
+      syncUI(); drawFrame();
+    }
+
+    function toggleShell() { exploded = false; shellState = (shellState + 1) % 3; syncUI(); drawFrame(); }
 
     function init() {
       gl.getExtension('OES_element_index_uint');
@@ -535,8 +590,8 @@
         }
         drawFrame();
       });
-      canvas.addEventListener('pointerup', () => { dragging = false; });
-      canvas.addEventListener('wheel', e => { e.preventDefault(); dist = clamp(dist * (e.deltaY > 0 ? 1.08 : 0.92), 95, 880); drawFrame(); }, { passive: false });
+      window.addEventListener('pointerup', () => { dragging = false; });
+      canvas.addEventListener('wheel', e => { e.preventDefault(); dist = clamp(dist * (e.deltaY > 0 ? 1.08 : 0.92), 85, 880); drawFrame(); }, { passive: false });
       window.addEventListener('resize', drawFrame);
       window.addEventListener('themechange', drawFrame);
       syncUI();
