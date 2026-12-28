@@ -122,9 +122,9 @@ def main():
 
     fig = plt.figure(figsize=(19.0, 14.8), dpi=165, facecolor="#0b1017")
     fig.suptitle(
-        "V17.6 Complete Engineering Proof: True 180° Round-Arch Glass Holders (`08`/`08B` + `09`), Level `Z = 87.3 mm` Wire Box & Hanging Stress Flow\n"
+        "V17.7 Complete Engineering Proof: Flush Self-Locating `09` Cap + True 180° Round Arches, Level `Z = 87.3 mm` Wire Box & Stress Flow\n"
         "Rendered Directly From Actual Binary `.STL` Meshes (`Supports: NONE` Across All Parts) + Analytical 3D Cross-Sections & Load Paths",
-        color="#f8fafc", fontsize=12.6, fontweight="bold", y=0.981,
+        color="#f8fafc", fontsize=12.4, fontweight="bold", y=0.981,
     )
     gs = fig.add_gridspec(3, 2, left=0.045, right=0.975, bottom=0.045, top=0.925, wspace=0.13, hspace=0.23, height_ratios=[1.08, 1.05, 1.05])
 
@@ -133,18 +133,18 @@ def main():
     render_multi_stl(
         ax_1a,
         [(t_08, n_08, (0.87, 0.93, 0.99)), (t_09_seat, n_09_seat, (0.99, 0.94, 0.80))],
-        cam_dir=(0.08, +1.0, 0.10),
-        title="1A. Assembled Front `.STL` View (`08` + `09` Seated) — True `180°` Semicircular Round Arches!",
+        cam_dir=(0.08, +1.0, 0.12),
+        title="1A. Assembled Front `.STL` View (`08` + `09` Seated) — Flush `0.2 mm` Seam & 3-Sided Cradle!",
     )
     ax_1a.annotate(
-        "True `180°` Semicircular Round Arch!\n(`R = 16.4 mm` Front / `16.85 mm` Rear — Mirrors Concrete Arch)",
-        xy=(-48.0, 86.5), xytext=(-85.0, 108.0), color="#fde047", fontsize=7.3, fontweight="bold",
+        "Flush `0.20 mm` Hairline Across All Mullions, Arches & Corners!\n(`Z = 125 mm` Side Rims Cradle `09` Dead-Flush — Zero Hover!)",
+        xy=(-66.0, 102.0), xytext=(-85.0, 110.0), color="#fde047", fontsize=7.2, fontweight="bold",
         bbox=dict(boxstyle="round,pad=0.23", fc="#1e293b", ec="#fbbf24", lw=1.1),
         arrowprops=dict(arrowstyle="->", color="#fbbf24", lw=1.3),
     )
     ax_1a.annotate(
-        "`4.85 mm` Side C-Channel Wrap + `6.5–11.4 mm` Curved Top Capture (`±2 mm` Cut Margin!)",
-        xy=(48.0, 62.0), xytext=(+85.0, -18.0), ha="right", color="#7dd3fc", fontsize=7.3, fontweight="bold",
+        "`180°` Semicircular Round Arches + `4.85 mm` Side C-Channel Wrap!",
+        xy=(48.0, 84.0), xytext=(+85.0, -18.0), ha="right", color="#7dd3fc", fontsize=7.2, fontweight="bold",
         bbox=dict(boxstyle="round,pad=0.23", fc="#0f172a", ec="#38bdf8", lw=1.1),
         arrowprops=dict(arrowstyle="->", color="#38bdf8", lw=1.2),
     )
@@ -154,17 +154,17 @@ def main():
         ax_1b,
         [(t_08, n_08, (0.87, 0.93, 0.99)), (t_09_expl, n_09_expl, (0.99, 0.94, 0.80))],
         cam_dir=(-0.24, +0.94, 0.24),
-        title="1B. Exploded `.STL` Interlock (`09` Lifted `+22 mm`) — Screw Holes (`X = ±61, Y = 31.4`) & `0` Overhangs!",
+        title="1B. Exploded `.STL` Interlock (`09` Lifted `+22 mm`) — 3-Sided Self-Locating Cradle + Single `+X` COB Exit!",
     )
     ax_1b.annotate(
-        "`09` Prints Upside-Down (`0.00 cm²` Ovh!) +\n`M6` Screw Holes Intact @ `X = ±61, Y = 31.4 mm`",
-        xy=(-53.0, 118.0), xytext=(-86.0, 136.0), color="#fde047", fontsize=7.3, fontweight="bold",
+        "`09` Drops Straight Into 3-Sided Flush Cradle (`0.00 cm²` Ovh!)\n+ Conical Bosses Self-Pilot `X = ±61, Y = 31.4` Screw Holes!",
+        xy=(-53.0, 118.0), xytext=(-86.0, 136.0), color="#fde047", fontsize=7.2, fontweight="bold",
         bbox=dict(boxstyle="round,pad=0.23", fc="#1e293b", ec="#fbbf24", lw=1.1),
         arrowprops=dict(arrowstyle="->", color="#fbbf24", lw=1.2),
     )
     ax_1b.annotate(
-        "`08` / `08B` Climbs `0° → 45°` Only (`Z = 101.95 mm` Haunch = Zero Droop!)",
-        xy=(35.0, 80.0), xytext=(+86.0, -16.0), ha="right", color="#7dd3fc", fontsize=7.3, fontweight="bold",
+        "Closed `-X` Side + Single `+X` COB Exit Port (`Y = 36.85..49.55 mm`)",
+        xy=(68.0, 96.0), xytext=(+86.0, -16.0), ha="right", color="#7dd3fc", fontsize=7.2, fontweight="bold",
         bbox=dict(boxstyle="round,pad=0.23", fc="#0f172a", ec="#38bdf8", lw=1.1),
         arrowprops=dict(arrowstyle="->", color="#38bdf8", lw=1.2),
     )

@@ -116,17 +116,13 @@ def make_spinoff_v17_4_sdfs():
         t_low = np.clip((84.0 - Z) / 60.4, 0.0, 1.15)
         t_high = np.clip((Z - 84.0) / 36.5, 0.0, 1.05)
         y_scoop_clamped = np.clip(27.40 + 19.40 * (t_low ** 1.75) + 8.80 * (t_high ** 2.0), 27.40, 47.20)
-        scoop_raw = sdf_box(X, Y, Z, -75.6, +75.6, 0.65, y_scoop_clamped, z_bed0, 120.55, r=0.7)
+        scoop_raw = sdf_box(X, Y, Z, -75.6, +75.6, 0.65, y_scoop_clamped, z_bed0, 120.85, r=0.6)
         scoop_wall = np.where(Z >= Z_RAIL_BED_08B, np.maximum(scoop_raw, ax_abs - 75.35), scoop_raw)
 
         saddle_raw = sdf_box(X, Y, Z, -72.8, +72.8, 0.65, 25.50, 94.00, 150.15, r=1.0)
         cleat_header_beam = np.maximum(saddle_raw, ((Z - 144.2) + (Y - 20.5)) * 0.70710678)
 
-        # Solid Inner Captive-Nut + Twin-Rail Towers:
-        #   - Below `Z = 113.45 mm` (`Z_RAIL_BED_08B`): extends out to `|X| = 76.80 mm` (`forming an upward-facing rail shelf!`).
-        #   - Above `Z = 113.45 mm`: steps cleanly to `|X| = 75.35 mm` (`zero overhang ledge above the wing!`).
-        #   - Fore outer rail collar (`|X| = 71.55..75.35 mm` — outboard of `09` Keeper Cap's `71.04 mm`!) rises to `Z = 128.20 mm`
-        #     with `45°` front bevel so the Fore Rail Socket has a `>= 3.4 mm` solid outer collar!
+        # Solid Inner Captive-Nut + Twin-Rail Towers + Flush `Z = 120.85 mm` Deck & 3-Sided `Z = 125.00 mm` Cap Cradle Rims:
         nut_tower_corbel = ((105.00 - Z) + np.maximum(0.0, 64.40 - ax_abs)) * 0.70710678
         fore_collar_clip = np.maximum(
             ((109.50 - Z) + np.maximum(0.0, 64.40 - ax_abs)) * 0.70710678,
@@ -134,35 +130,40 @@ def make_spinoff_v17_4_sdfs():
         )
         side_walls_main = sdf_union(
             # Lower side wall (`Z <= 113.45 mm` out to `76.80 mm`, creating upward-facing wing bed at `Z = 113.45`!):
-            sdf_box(X, Y, Z, -76.80, -64.40, 0.65, 38.50, z_bed0, Z_RAIL_BED_08B, r=0.45),
-            sdf_box(X, Y, Z, +64.40, +76.80, 0.65, 38.50, z_bed0, Z_RAIL_BED_08B, r=0.45),
-            # Upper side wall (`Z = 112.0..120.55 mm` stepped cleanly to `|X| = 75.35 mm` across `Y = 0.65..38.50`):
-            sdf_box(X, Y, Z, -75.35, -64.40, 0.65, 38.50, 111.50, 120.55, r=0.45),
-            sdf_box(X, Y, Z, +64.40, +75.35, 0.65, 38.50, 111.50, 120.55, r=0.45),
-            # Front mullion flank (`Y = 37.00..52.50`):
-            sdf_box(X, Y, Z, -73.80, -64.40, 37.00, 52.50, z_bed0, 120.55, r=0.55),
-            sdf_box(X, Y, Z, +64.40, +73.80, 37.00, 52.50, z_bed0, 120.55, r=0.55),
-            # Main Aft + Nut Tower (`|X| = 62.50..75.35 mm`, `Y = 0.65..25.40 mm` — `0.81 mm` behind `09`!):
-            np.maximum(sdf_box(X, Y, Z, -75.35, -62.50, 0.65, 25.40, 98.0, 146.20, r=0.50), nut_tower_corbel),
-            np.maximum(sdf_box(X, Y, Z, +62.50, +75.35, 0.65, 25.40, 98.0, 146.20, r=0.50), nut_tower_corbel),
-            # Fore Outer Rail Collar (`|X| = 71.55..75.35 mm` — `0.51 mm` outboard of `09`! `Y = 23.50..35.20 mm`, `Z = 109.5..128.2`):
+            sdf_box(X, Y, Z, -76.80, -64.35, 0.65, 38.50, z_bed0, Z_RAIL_BED_08B, r=0.45),
+            sdf_box(X, Y, Z, +64.35, +76.80, 0.65, 38.50, z_bed0, Z_RAIL_BED_08B, r=0.45),
+            # Upper side wall (`Z = 111.50..120.85 mm` stepped cleanly to `|X| = 75.35 mm` across `Y = 0.65..38.50`):
+            sdf_box(X, Y, Z, -75.35, -64.35, 0.65, 38.50, 111.50, 120.85, r=0.45),
+            sdf_box(X, Y, Z, +64.35, +75.35, 0.65, 38.50, 111.50, 120.85, r=0.45),
+            # Front mullion flank (`Y = 37.00..52.50` rising flush to `Z = 120.85`):
+            sdf_box(X, Y, Z, -73.85, -64.35, 37.00, 52.50, z_bed0, 120.85, r=0.50),
+            sdf_box(X, Y, Z, +64.35, +73.85, 37.00, 52.50, z_bed0, 120.85, r=0.50),
+            # Flush `Z = 125.00 mm` Outer Side Cradle Rims (`|X| >= 70.70 mm` cradling `09` `|X| <= 70.35 mm` dead-flush!):
+            sdf_box(X, Y, Z, -75.35, -70.70, 23.50, 38.50, 111.50, 125.00, r=0.45),
+            sdf_box(X, Y, Z, -73.85, -70.70, 37.00, 58.85, 111.50, 125.00, r=0.45),
+            sdf_box(X, Y, Z, +70.70, +75.35, 23.50, 36.85, 111.50, 125.00, r=0.45),
+            sdf_box(X, Y, Z, +70.70, +73.85, 49.55, 58.85, 111.50, 125.00, r=0.45),
+            # Main Aft + Nut Tower (`|X| = 62.50..75.35 mm`, `Y = 0.65..25.45 mm` — `0.40 mm` behind `09`!):
+            np.maximum(sdf_box(X, Y, Z, -75.35, -62.50, 0.65, 25.45, 98.0, 146.20, r=0.50), nut_tower_corbel),
+            np.maximum(sdf_box(X, Y, Z, +62.50, +75.35, 0.65, 25.45, 98.0, 146.20, r=0.50), nut_tower_corbel),
+            # Fore Outer Rail Collar (`|X| = 71.55..75.35 mm` — outboard of `09`! `Y = 23.50..35.20 mm`, `Z = 109.5..128.2`):
             np.maximum(sdf_box(X, Y, Z, -75.35, -71.55, 23.50, 35.20, 109.50, 128.20, r=0.45), fore_collar_clip),
             np.maximum(sdf_box(X, Y, Z, +71.55, +75.35, 23.50, 35.20, 109.50, 128.20, r=0.45), fore_collar_clip),
-            # `09` Cap-Lock Boss Towers (`Y = 24.50..38.00`, `Z = 94.00..120.55`):
+            # `09` Cap-Lock Boss Towers (`Y = 24.50..38.10`, `Z = 94.00..120.85`):
             np.maximum(
-                sdf_box(X, Y, Z, -73.5, -54.5, 24.50, 38.00, 94.00, 120.55, r=0.6),
+                sdf_box(X, Y, Z, -73.5, -54.5, 24.50, 38.10, 94.00, 120.85, r=0.55),
                 ((104.50 - Z) + (Y - 31.50)) * 0.70710678,
             ),
             np.maximum(
-                sdf_box(X, Y, Z, +54.5, +73.5, 24.50, 38.00, 94.00, 120.55, r=0.6),
+                sdf_box(X, Y, Z, +54.5, +73.5, 24.50, 38.10, 94.00, 120.85, r=0.55),
                 ((104.50 - Z) + (Y - 31.50)) * 0.70710678,
             ),
         )
 
-        in_mullion_x = (ax_abs >= 64.40) | ((ax_abs >= 16.40) & (ax_abs <= 31.60))
+        in_mullion_x = (ax_abs >= 64.35) | ((ax_abs >= 16.40) & (ax_abs <= 31.60))
         y_pil_min = np.where(in_mullion_x, 48.20, 49.40)
-        z_val_max = np.where(ax_abs >= 64.40, 112.05, 101.95)
-        valance_slab = sdf_box(X, Y, Z, -73.8, +73.8, y_pil_min, 52.60, z_bed0, z_val_max, r=0.40)
+        z_val_max = np.where(ax_abs >= 64.35, 120.85, 101.95)
+        valance_slab = sdf_box(X, Y, Z, -73.85, +73.85, y_pil_min, 52.50, z_bed0, z_val_max, r=0.40)
 
         def rounded_arch_bay_cut(cx):
             dx_b = np.abs(X - cx)
@@ -197,25 +198,25 @@ def make_spinoff_v17_4_sdfs():
             d2_f = np.where(Z <= z_sp_f, dx_f - r_f, np.hypot(dx_f, np.maximum(0.0, Z - z_sp_f)) - r_f)
             return np.maximum(d2_f, np.maximum(25.80 - Z, np.maximum(55.50 - Y, Y - 60.00)))
 
-        z_c_front_max = np.where(ax_abs >= 64.40, 106.95, 101.95)
+        z_c_front_max = np.where(ax_abs >= 64.35, 120.85, 101.95)
         front_arch_plate_08b = sdf_diff(
-            sdf_box(X, Y, Z, -73.80, +73.80, 56.05, 58.85, z_bed0, z_c_front_max, r=0.40),
+            sdf_box(X, Y, Z, -73.85, +73.85, 56.05, 58.85, z_bed0, z_c_front_max, r=0.40),
             _front_arch_cut_08b(-48.0),
             _front_arch_cut_08b(0.0),
             _front_arch_cut_08b(+48.0),
         )
         glass_c_channels_front = sdf_union(
             front_arch_plate_08b,
-            sdf_box(X, Y, Z, -73.80, -70.20, 52.00, 58.85, z_bed0, 106.95, r=0.45),
-            sdf_box(X, Y, Z, +70.20, +73.80, 52.00, 58.85, z_bed0, 106.95, r=0.45),
+            sdf_box(X, Y, Z, -73.85, -70.05, 52.00, 58.85, z_bed0, 120.85, r=0.45),
+            sdf_box(X, Y, Z, +70.05, +73.85, 52.00, 58.85, z_bed0, 120.85, r=0.45),
             sdf_box(X, Y, Z, -25.90, -22.10, 52.00, 58.85, z_bed0, 101.95, r=0.40),
             sdf_box(X, Y, Z, +22.10, +25.90, 52.00, 58.85, z_bed0, 101.95, r=0.40),
         )
         glass_cushion_ribs = sdf_union(
-            sdf_box(X, Y, Z, -73.80, -64.40, 48.20, 52.60, z_bed0, 112.05, r=0.45),
-            sdf_box(X, Y, Z, -31.60, -16.40, 48.20, 52.60, z_bed0, 101.95, r=0.45),
-            sdf_box(X, Y, Z, +16.40, +31.60, 48.20, 52.60, z_bed0, 101.95, r=0.45),
-            sdf_box(X, Y, Z, +64.40, +73.80, 48.20, 52.60, z_bed0, 112.05, r=0.45),
+            sdf_box(X, Y, Z, -73.85, -64.35, 48.20, 52.50, z_bed0, 120.85, r=0.45),
+            sdf_box(X, Y, Z, -31.60, -16.40, 48.20, 52.50, z_bed0, 101.95, r=0.45),
+            sdf_box(X, Y, Z, +16.40, +31.60, 48.20, 52.50, z_bed0, 101.95, r=0.45),
+            sdf_box(X, Y, Z, +64.35, +73.85, 49.55, 52.50, z_bed0, 120.85, r=0.45),
         )
         dc_dry_pedestal = sdf_box(X, Y, Z, +37.5, +59.0, 16.20, 34.40, z_bed0, 27.60, r=1.0)
 
@@ -325,34 +326,30 @@ def make_spinoff_v17_4_sdfs():
                 nut_pkt,
                 sdf_cyl_z(X, Y, Z, cx_s, 31.40, 3.45, 102.50, 121.50, chamf_lo=0.0, chamf_hi=0.6),
                 sdf_cone_frustum_z(X, Y, Z, cx_s, 31.40, 99.00, 102.60, 0.20, 3.45),
-                sdf_cone_frustum_z(X, Y, Z, cx_s, 31.40, 118.00, 120.65, 3.45, 5.05),
+                sdf_cone_frustum_z(X, Y, Z, cx_s, 31.40, 118.00, 120.95, 3.45, 5.15),
             )
 
         cap_lock_stations = sdf_union(rearward_cap_nut_station(-1.0), rearward_cap_nut_station(+1.0))
 
-        # 4. Isolated Reflecting Chamber (`3.70 mm` unbroken wall `X = +64.4..+68.1` below `Z = 107.0 mm`!)
-        #    + Normalized Level `Z = 87.30 mm` Semi-Open Side & Rear Wire Tuck-Box:
-        y_top_pass_back = np.where(
-            X >= 63.50,
-            37.00,
-            35.00 + 3.80 * np.clip((ax_abs - 71.00) / 2.40, 0.0, 1.0),
-        )
+        # 4. Isolated Reflecting Chamber (`3.10 mm` unbroken wall `X = +64.4..+67.5` below `Z = 102.5 mm`!)
+        #    + Single Purposeful `+X` COB Exit Port (`0` exterior hole on `-X`, `100%` flush screw-boss deck `Y <= 36.2 mm`!):
+        y_top_pass_back = np.where(X >= 63.50, 36.85, 36.15)
         z_top_pass_floor = np.where(
             X >= 63.50,
             102.50 - np.maximum(0.0, X - 67.50),
-            106.00 + np.maximum(0.0, 64.50 - ax_abs),
+            111.40,
         )
         cob_top_pass_u = np.maximum(
-            np.maximum(ax_abs - 82.5, np.maximum(y_top_pass_back - Y, Y - 49.55)),
-            np.maximum((z_top_pass_floor - Z) * 0.70710678, Z - 124.00),
+            np.maximum(np.maximum(-70.10 - X, X - 82.5), np.maximum(y_top_pass_back - Y, Y - 49.55)),
+            np.maximum((z_top_pass_floor - Z) * 0.70710678, Z - 125.50),
         )
         z_open_corbel_plus_x = 93.50 + np.maximum(0.0, X - 67.50) + np.maximum(0.0, 12.00 - Y) + 1.65 * np.maximum(0.0, Y - 25.50)
         z_sweep_floor_y = 61.00 + 0.35 * np.clip(Y - 4.00, 0.0, 44.00)
         z_outer_lip_level = 87.30 + 2.20 * np.maximum(0.0, Y - 33.50)
         d_plus_x_outer_wall = np.minimum(X - 74.10, z_outer_lip_level - Z)
-        cob_side_raceways = sdf_union(
-            np.maximum(np.maximum(np.maximum(67.50 - X, d_plus_x_outer_wall), np.maximum(-1.50 - Y, Y - 49.55)), np.maximum(z_sweep_floor_y - Z, (Z - z_open_corbel_plus_x) * 0.55)),
-            np.maximum(np.maximum(X - (-68.20), np.maximum(38.60 - Y, Y - 49.55)), np.maximum(102.00 - Z, Z - 124.00)),
+        cob_side_raceways = np.maximum(
+            np.maximum(np.maximum(67.50 - X, d_plus_x_outer_wall), np.maximum(-1.50 - Y, Y - 49.55)),
+            np.maximum(z_sweep_floor_y - Z, (Z - z_open_corbel_plus_x) * 0.55),
         )
         z_rear_corner_ceil = z_open_corbel_plus_x
         cob_rear_turn_in = np.maximum(

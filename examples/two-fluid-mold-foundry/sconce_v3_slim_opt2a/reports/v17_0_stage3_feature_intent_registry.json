@@ -71,8 +71,8 @@
           "sdf_symbol": "side_walls_main",
           "polarity": "additive_solid",
           "functional_slot": "structural.lateral_chassis_cheeks",
-          "purpose": "Structural side walls with rearward Y=31.4 mm screw-boss corbels supporting the relocated 09 cap fasteners well behind the COB strip.",
-          "satisfies_requirements": ["REQ-FRC-01", "REQ-ENV-04"]
+          "purpose": "Structural side walls with Z=120.85 mm flush seating deck, Y=31.4 mm screw-boss corbels, and 3-sided Z=125.00 mm self-locating flush cradle rims (solid across -X, split only at the +X COB exit port) so 09 drops in dead-flush.",
+          "satisfies_requirements": ["REQ-FRC-01", "REQ-ENV-04", "REQ-KIN-01"]
         },
         {
           "feature_id": "F-08-07",
@@ -288,8 +288,8 @@
           "sdf_symbol": "lid_plate",
           "polarity": "additive_solid",
           "functional_slot": "enclosure.top_chamber_ceiling_plate",
-          "purpose": "Extended rearward ceiling plate (Y=26.0..58.2 mm) sealing the optical chamber and carrying the relocated Y=31.4 mm clamping screws behind the COB strip.",
-          "satisfies_requirements": ["REQ-PRT-02", "REQ-ENV-04"]
+          "purpose": "Flush-seated self-locating ceiling plate (X=-70.35..+70.35, Y=25.85..58.85, Z=121.05..125.00 mm) nesting inside 08/08B's 3-sided Z=125.00 mm cradle with a 0.20 mm hairline seam and zero hover.",
+          "satisfies_requirements": ["REQ-PRT-02", "REQ-ENV-04", "REQ-KIN-01"]
         },
         {
           "feature_id": "F-09-02",
@@ -304,7 +304,7 @@
           "sdf_symbol": "front_skirt",
           "polarity": "additive_solid",
           "functional_slot": "glazing.top_forgiving_c_channel_keeper_lip",
-          "purpose": "Full-round Romanesque arch spandrel saddle (Z=102.18..125.0 mm, straddling front and rear of all 3 glass panes with 9.45 mm solid inter-pane mullion ties) completing true 180-deg semicircular round-arch glass holders with 0.00 cm² upside-down overhang.",
+          "purpose": "Full-round Romanesque arch spandrel saddle (Z=102.15..125.0 mm, backed cleanly by cob_plane with 0.20 mm flush hairline contact across all 4 mullions and 3 semicircular round arches) with 0.00 cm² upside-down overhang.",
           "satisfies_requirements": ["REQ-OPT-01", "REQ-OPT-04"]
         },
         {
