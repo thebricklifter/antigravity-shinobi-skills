@@ -144,13 +144,13 @@ def main():
     )
     ax_08_rear.annotate(
         "Wider & Taller Passive C-Spring Wing\n(`|X| = 82.32 mm`, `+1.62 mm`/side vs V16)",
-        xy=(-81.5, 100.0), xytext=(-78.0, 132.0), color="#7dd3fc", fontsize=8.0, fontweight="bold",
+        xy=(-81.5, 100.0), xytext=(-89.5, 134.0), color="#7dd3fc", fontsize=7.6, fontweight="bold",
         bbox=dict(boxstyle="round,pad=0.25", fc="#0f172a", ec="#38bdf8", lw=1.1),
         arrowprops=dict(arrowstyle="->", color="#38bdf8", lw=1.2),
     )
     ax_08_rear.annotate(
         "100% Open-Back COB + Barrel-Jack\nWraparound (`0` Closed Holes!)",
-        xy=(56.0, 62.0), xytext=(8.0, 128.0), color="#fed7aa", fontsize=8.0, fontweight="bold",
+        xy=(56.0, 62.0), xytext=(15.0, 128.0), color="#fed7aa", fontsize=7.6, fontweight="bold",
         bbox=dict(boxstyle="round,pad=0.25", fc="#1e293b", ec="#f97316", lw=1.1),
         arrowprops=dict(arrowstyle="->", color="#f97316", lw=1.2),
     )
@@ -162,13 +162,13 @@ def main():
     )
     ax_08b_rear.annotate(
         "2× Rear Allen-Key Access Bays\n+ Captive Steel `M6` Nut Slots!",
-        xy=(-55.0, 99.0), xytext=(-81.0, 133.0), color="#6ee7b7", fontsize=8.0, fontweight="bold",
+        xy=(-55.0, 99.0), xytext=(-89.5, 134.0), color="#6ee7b7", fontsize=7.6, fontweight="bold",
         bbox=dict(boxstyle="round,pad=0.25", fc="#0f172a", ec="#10b981", lw=1.1),
         arrowprops=dict(arrowstyle="->", color="#10b981", lw=1.3),
     )
     ax_08b_rear.annotate(
         "`45°` Gothic Vault Leaf-Spring\n(`5.75 mm` Compliant Top Crown!)",
-        xy=(0.0, 118.0), xytext=(8.0, 133.0), color="#fde047", fontsize=8.0, fontweight="bold",
+        xy=(0.0, 118.0), xytext=(15.0, 133.0), color="#fde047", fontsize=7.6, fontweight="bold",
         bbox=dict(boxstyle="round,pad=0.25", fc="#1e293b", ec="#fbbf24", lw=1.1),
         arrowprops=dict(arrowstyle="->", color="#fbbf24", lw=1.2),
     )
