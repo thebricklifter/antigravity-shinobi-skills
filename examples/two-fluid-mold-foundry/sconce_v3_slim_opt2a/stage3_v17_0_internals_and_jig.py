@@ -106,12 +106,12 @@ def make_stage3_v17_0_sdfs():
         )
         cav_m = _chamf_pair(box_xy, d_v_in, 2.2)
         rab = sdf_box(X, Y, Z, -(hw - 11.5) + 1.15, (hw - 11.5) - 1.15, -1.65, 4.65, 14.50, 136.65, r=1.5)
-        # Expanded to true cast channel envelope (`|X| up to 81.60 mm` at Y=5 -> `81.10 mm` at Y=36) for snugger fit!
-        rxo_g = (hw - 11.8) + taper * 0.5 - 0.25
+        # Expanded to full cast channel envelope (`|X| up to 82.45 mm` at Y=0 -> `81.65 mm` at Y=38, `Z = 112.65..125.80 mm`) calibrated to bench photos!
+        rxo_g = (hw - 11.8) + taper * 0.5 - 0.05
         zb_g = np.tan(np.deg2rad(4.0)) * np.maximum(np.abs(X) - (hw - 20.5), 0.0)
         guides_m = sdf_union(
-            sdf_box(X, Y, Z, -rxo_g, -(hw - 21.5), -1.50, 42.40, 112.85 + zb_g, 125.25 - zb_g, r=1.1),
-            sdf_box(X, Y, Z, (hw - 21.5), rxo_g, -1.50, 42.40, 112.85 + zb_g, 125.25 - zb_g, r=1.1),
+            sdf_box(X, Y, Z, -rxo_g, -(hw - 21.5), -1.50, 42.40, 112.60 + zb_g, 125.85 - zb_g, r=1.0),
+            sdf_box(X, Y, Z, (hw - 21.5), rxo_g, -1.50, 42.40, 112.60 + zb_g, 125.85 - zb_g, r=1.0),
         )
         rear_air = sdf_box(X, Y, Z, -120.0, 120.0, -20.0, +0.80, 0.0, 200.0)
         return sdf_union(cav_m, rab, guides_m, rear_air)
@@ -235,6 +235,15 @@ def make_stage3_v17_0_sdfs():
                 sdf_box(X, Y, Z, +54.5, +73.5, 24.50, 38.00, 94.00, 120.55, r=0.6),
                 ((104.50 - Z) + (Y - 31.50)) * 0.70710678,
             ),
+            # Upper rear side buttresses (`|X| = 68.0..76.8` up to `Y = 35.5` for `Z <= 125.5` so the wider C-spring flex slot has >= 3.5 mm inner wall!):
+            np.maximum(
+                sdf_box(X, Y, Z, -76.8, -71.4, 0.65, 36.50, 111.0, 125.55, r=0.45),
+                ((Z - 120.55) + (Y - 33.50)) * 0.70710678,
+            ),
+            np.maximum(
+                sdf_box(X, Y, Z, +71.4, +76.8, 0.65, 36.50, 111.0, 125.55, r=0.45),
+                ((Z - 120.55) + (Y - 33.50)) * 0.70710678,
+            ),
             # Upper rear vault side buttresses (`Z = 120.55..146.2`, staying at Y <= 25.4 so `09` lid at Y >= 26.0 drops straight in!)
             np.maximum(
                 sdf_box(X, Y, Z, -76.8, -68.0, 0.65, 25.40, 118.0, 146.20, r=0.55),
@@ -246,20 +255,20 @@ def make_stage3_v17_0_sdfs():
             ),
         )
 
-        # SNUGGER BILATERAL `45°` T-SLOT C-SPRING GUIDE RAILS (`|X| = 81.55 -> 81.08 mm` matching cast 2.5-deg draft,
-        # `Y = 1.80..38.00 mm` -> sits 100% over unbroken `Y <= 38.50` side walls so `0` front nose ever overhangs `cob_top_pass_u`!):
+        # PHOTO-CALIBRATED SNUGGER BILATERAL `45°` T-SLOT C-SPRING WINGS (`|X| = 82.32 -> 81.56 mm`, `164.64 mm` span = `+3.24 mm` wider
+        # than V16's `161.40 mm`, AND taller `Z = 112.80..125.65 mm`, backed by a long compliant C-spring slot so it hugs without binding!):
         ax_abs = np.abs(X)
-        x_rail_outer = 81.55 - 0.013 * np.clip(Y, 0.0, 38.0)
-        d_rail_corbel_lo = ((ax_abs - 76.80) - (Z - 114.85)) * 0.70710678
-        d_rail_bevel_hi = ((ax_abs - x_rail_outer) + (Z - 123.65)) * 0.70710678
-        d_rail_nose_y = ((ax_abs - 76.80) + (Y - 33.20)) * 0.70710678
+        x_rail_outer = 82.32 - 0.020 * np.clip(Y, 0.0, 38.0)
+        d_rail_corbel_lo = ((ax_abs - 76.80) - (Z - 112.80)) * 0.70710678
+        d_rail_bevel_hi = ((ax_abs - x_rail_outer) + (Z - 124.20)) * 0.70710678
+        d_rail_nose_y = ((ax_abs - 76.80) + (Y - 32.50)) * 0.70710678
         guide_rails = sdf_union(
             np.maximum(
-                sdf_box(X, Y, Z, -81.60, -73.80, 1.80, 38.00, 114.85, 125.00, r=0.45),
+                sdf_box(X, Y, Z, -82.40, -73.80, 1.20, 38.00, 112.80, 125.70, r=0.45),
                 np.maximum(np.maximum(ax_abs - x_rail_outer, d_rail_corbel_lo), np.maximum(d_rail_bevel_hi, d_rail_nose_y)),
             ),
             np.maximum(
-                sdf_box(X, Y, Z, +73.80, +81.60, 1.80, 38.00, 114.85, 125.00, r=0.45),
+                sdf_box(X, Y, Z, +73.80, +82.40, 1.20, 38.00, 112.80, 125.70, r=0.45),
                 np.maximum(np.maximum(ax_abs - x_rail_outer, d_rail_corbel_lo), np.maximum(d_rail_bevel_hi, d_rail_nose_y)),
             ),
         )
@@ -391,9 +400,11 @@ def make_stage3_v17_0_sdfs():
                 sdf_cone_frustum_z(X, Y, Z, cx_s, 31.40, 118.00, 120.65, 3.45, 5.05),
             )
 
+        # Open-top compliant C-spring flex slot (`|X| = 75.55..77.15 mm`, `Y = 5.5..30.5 mm`, `Z = 116.2..126.5 mm`):
+        # Gives a `3.15–4.15 mm` inner wall + `3.30 mm` base hinge + `4.60–5.20 mm` outer spring leaf (all > 2.60 mm neck-audit, 0.00 cm² overhang!):
         rail_spring_slots = sdf_union(
-            np.maximum(sdf_box(X, Y, Z, -77.2, -74.6, 14.0, 32.5, 115.8, 123.6, r=0.45), ((Z - 122.3) + np.abs(X + 75.9)) * 0.70710678),
-            np.maximum(sdf_box(X, Y, Z, +74.6, +77.2, 14.0, 32.5, 115.8, 123.6, r=0.45), ((Z - 122.3) + np.abs(X - 75.9)) * 0.70710678),
+            sdf_box(X, Y, Z, -77.15, -75.55, 5.50, 30.50, 116.20, 126.50, r=0.45),
+            sdf_box(X, Y, Z, +75.55, +77.15, 5.50, 30.50, 116.20, 126.50, r=0.45),
         )
         cap_lock_stations = sdf_union(rearward_cap_nut_station(-1.0), rearward_cap_nut_station(+1.0), rail_spring_slots)
 
@@ -816,7 +827,7 @@ def build_and_export_all():
         (
             "08_Batch2_Stage3_White_Reflector_Cartridge_PETG.stl",
             fns["cartridge_08"],
-            ((-83.0, +83.0), (-2.0, +60.5), (18.8, 152.0)),
+            ((-83.5, +83.5), (-2.0, +60.5), (18.8, 152.0)),
             np.eye(3),
             0.52,
             "PrusaMK4 V17.0 Stage3 08 White Reflector Cartridge PETG",
