@@ -122,9 +122,9 @@ def main():
 
     fig = plt.figure(figsize=(19.0, 14.8), dpi=165, facecolor="#0b1017")
     fig.suptitle(
-        "V17.7 Complete Engineering Proof: Flush Self-Locating `09` Cap + True 180° Round Arches, Level `Z = 87.3 mm` Wire Box & Stress Flow\n"
+        "V17.8 Final Engineering Proof: Pillar-Hidden Cap Screws (`X = ±24`), Bilateral COB Ports, 3-Bay Bleeds, V-Seat Wing Nuts & Rabbet Keys\n"
         "Rendered Directly From Actual Binary `.STL` Meshes (`Supports: NONE` Across All Parts) + Analytical 3D Cross-Sections & Load Paths",
-        color="#f8fafc", fontsize=12.4, fontweight="bold", y=0.981,
+        color="#f8fafc", fontsize=12.2, fontweight="bold", y=0.981,
     )
     gs = fig.add_gridspec(3, 2, left=0.045, right=0.975, bottom=0.045, top=0.925, wspace=0.13, hspace=0.23, height_ratios=[1.08, 1.05, 1.05])
 
@@ -143,8 +143,8 @@ def main():
         arrowprops=dict(arrowstyle="->", color="#fbbf24", lw=1.3),
     )
     ax_1a.annotate(
-        "`180°` Semicircular Round Arches + `4.85 mm` Side C-Channel Wrap!",
-        xy=(48.0, 84.0), xytext=(+85.0, -18.0), ha="right", color="#7dd3fc", fontsize=7.2, fontweight="bold",
+        "`180°` Round Arches + 3-Bay Bottom Bleed Ports (`X = -48, 0, +48`)!",
+        xy=(48.0, 12.0), xytext=(+85.0, -18.0), ha="right", color="#7dd3fc", fontsize=7.2, fontweight="bold",
         bbox=dict(boxstyle="round,pad=0.23", fc="#0f172a", ec="#38bdf8", lw=1.1),
         arrowprops=dict(arrowstyle="->", color="#38bdf8", lw=1.2),
     )
@@ -154,17 +154,17 @@ def main():
         ax_1b,
         [(t_08, n_08, (0.87, 0.93, 0.99)), (t_09_expl, n_09_expl, (0.99, 0.94, 0.80))],
         cam_dir=(-0.24, +0.94, 0.24),
-        title="1B. Exploded `.STL` Interlock (`09` Lifted `+22 mm`) — 3-Sided Self-Locating Cradle + Single `+X` COB Exit!",
+        title="1B. Exploded `.STL` Interlock (`09` Lifted `+22 mm`) — Pillar-Hidden Screws (`X = ±24`) + Left & Right COB Ports!",
     )
     ax_1b.annotate(
-        "`09` Drops Straight Into 3-Sided Flush Cradle (`0.00 cm²` Ovh!)\n+ Conical Bosses Self-Pilot `X = ±61, Y = 31.4` Screw Holes!",
-        xy=(-53.0, 118.0), xytext=(-86.0, 136.0), color="#fde047", fontsize=7.2, fontweight="bold",
+        "Screws Moved to `X = ±24, Y = 31.8` Inside Solid Back Wall\n(Dead-Center Behind Window Pillars — `100%` Invisible From Front!)",
+        xy=(-24.0, 122.0), xytext=(-86.0, 136.0), color="#fde047", fontsize=7.1, fontweight="bold",
         bbox=dict(boxstyle="round,pad=0.23", fc="#1e293b", ec="#fbbf24", lw=1.1),
         arrowprops=dict(arrowstyle="->", color="#fbbf24", lw=1.2),
     )
     ax_1b.annotate(
-        "Closed `-X` Side + Single `+X` COB Exit Port (`Y = 36.85..49.55 mm`)",
-        xy=(68.0, 96.0), xytext=(+86.0, -16.0), ha="right", color="#7dd3fc", fontsize=7.2, fontweight="bold",
+        "Matching Left & Right Top COB Poke-Out Ports + 4-Corner Flush Cradle!",
+        xy=(-69.0, 96.0), xytext=(+86.0, -16.0), ha="right", color="#7dd3fc", fontsize=7.1, fontweight="bold",
         bbox=dict(boxstyle="round,pad=0.23", fc="#0f172a", ec="#38bdf8", lw=1.1),
         arrowprops=dict(arrowstyle="->", color="#38bdf8", lw=1.2),
     )

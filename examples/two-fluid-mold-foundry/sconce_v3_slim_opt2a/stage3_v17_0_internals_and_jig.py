@@ -106,12 +106,12 @@ def make_stage3_v17_0_sdfs():
         )
         cav_m = _chamf_pair(box_xy, d_v_in, 2.2)
         rab = sdf_box(X, Y, Z, -(hw - 11.5) + 1.15, (hw - 11.5) - 1.15, -1.65, 4.65, 14.50, 136.65, r=1.5)
-        # Expanded to full cast channel envelope (`|X| up to 82.45 mm` at Y=0 -> `81.65 mm` at Y=38, `Z = 112.65..125.80 mm`) calibrated to bench photos!
+        # Expanded to full cast channel envelope (`|X| up to 82.45 mm`, `Z = 115.20..125.85 mm` = true intersection of `dz_shell = 0.00` AND `+2.65 mm` draw-up!):
         rxo_g = (hw - 11.8) + taper * 0.5 - 0.05
         zb_g = np.tan(np.deg2rad(4.0)) * np.maximum(np.abs(X) - (hw - 20.5), 0.0)
         guides_m = sdf_union(
-            sdf_box(X, Y, Z, -rxo_g, -(hw - 21.5), -1.50, 42.40, 112.60 + zb_g, 125.85 - zb_g, r=1.0),
-            sdf_box(X, Y, Z, (hw - 21.5), rxo_g, -1.50, 42.40, 112.60 + zb_g, 125.85 - zb_g, r=1.0),
+            sdf_box(X, Y, Z, -rxo_g, -(hw - 21.5), -1.50, 42.40, 115.20 + zb_g, 125.85 - zb_g, r=0.9),
+            sdf_box(X, Y, Z, (hw - 21.5), rxo_g, -1.50, 42.40, 115.20 + zb_g, 125.85 - zb_g, r=0.9),
         )
         rear_air = sdf_box(X, Y, Z, -120.0, 120.0, -20.0, +0.80, 0.0, 200.0)
         return sdf_union(cav_m, rab, guides_m, rear_air)
@@ -205,44 +205,50 @@ def make_stage3_v17_0_sdfs():
         floor_raw = sdf_box(X, Y, Z, -75.8, +75.8, 0.65, 58.75, z_bed0, z_chamber_flr, r=0.45)
         floor_slab = np.maximum(floor_raw, ((20.55 - Z) + (np.abs(X) - 70.20)) * 0.70710678)
 
-        bp = sdf_box(X, Y, Z, -75.8, +75.8, 0.65, 6.50, z_bed0, 150.10, r=0.9)
+        bp_core = sdf_box(X, Y, Z, -75.8, +75.8, 0.65, 6.50, z_bed0, 150.10, r=0.9)
+        # Full-height bilateral Rear Masonry Rabbet Key Shoulders (`|X| = 75.8..80.05 mm, Y = 0.65..4.40 mm, Z = 25.5..135.2 mm` w/ 45° corbel):
+        rabbet_key_corbel = ((25.50 - Z) + np.maximum(0.0, np.abs(X) - 75.80)) * 0.70710678
+        bp = sdf_union(
+            bp_core,
+            np.maximum(sdf_box(X, Y, Z, -80.05, -75.00, 0.65, 4.40, 21.00, 135.20, r=0.45), rabbet_key_corbel),
+            np.maximum(sdf_box(X, Y, Z, +75.00, +80.05, 0.65, 4.40, 21.00, 135.20, r=0.45), rabbet_key_corbel),
+        )
         plumb_pads = sdf_union(
             sdf_box(X, Y, Z, -72.5, -60.0, -0.50, +2.00, z_bed0, 30.00, r=0.5),
             sdf_box(X, Y, Z, +60.0, +72.5, -0.50, +2.00, z_bed0, 30.00, r=0.5),
         )
 
-        # 100% Featureless X-Invariant Curved White Cyclorama Scoop (`0.00 mm` X-bump behind rounded windows!)
-        # Rises cleanly to `Z = 120.85 mm` (`0.20 mm` slip-fit below `09`'s `Z = 121.05 mm` flat underside — ZERO hover!):
+        # 100% Featureless X-Invariant Curved White Cyclorama Scoop (`0.00 mm` X-bump across all windows!),
+        # plus Pillar-Hidden Shroud Backing (`|X| = 17.6..30.4 mm`, dead-center behind the 17 mm concrete piers!) for `Y = 31.80 mm` cap screws:
         t_low = np.clip((84.0 - Z) / 60.4, 0.0, 1.15)
         t_high = np.clip((Z - 84.0) / 36.5, 0.0, 1.05)
         y_scoop_clamped = np.clip(27.40 + 19.40 * (t_low ** 1.75) + 8.80 * (t_high ** 2.0), 27.40, 47.20)
-        scoop_wall = sdf_box(X, Y, Z, -75.6, +75.6, 0.65, y_scoop_clamped, z_bed0, 120.85, r=0.6)
+        pillar_shroud = sdf_union(
+            np.maximum(
+                sdf_box(X, Y, Z, -30.4, -17.6, 26.0, 40.2, 94.0, 120.85, r=0.6),
+                np.maximum(((103.5 - Z) + (Y - 29.5)) * 0.70710678, ((Z - 111.4) + (Y - 39.6)) * 0.70710678),
+            ),
+            np.maximum(
+                sdf_box(X, Y, Z, +17.6, +30.4, 26.0, 40.2, 94.0, 120.85, r=0.6),
+                np.maximum(((103.5 - Z) + (Y - 29.5)) * 0.70710678, ((Z - 111.4) + (Y - 39.6)) * 0.70710678),
+            ),
+        )
+        scoop_wall = sdf_union(sdf_box(X, Y, Z, -75.6, +75.6, 0.65, y_scoop_clamped, z_bed0, 120.85, r=0.6), pillar_shroud)
 
         saddle_raw = sdf_box(X, Y, Z, -72.8, +72.8, 0.65, 25.50, 94.00, 150.15, r=1.0)
         cleat_header_beam = np.maximum(saddle_raw, ((Z - 144.2) + (Y - 20.5)) * 0.70710678)
 
-        # Side Structural Walls + Flush `Z = 120.85 mm` Cap Seating Deck + 3-Sided Self-Locating `Z = 125.00 mm` Flush Cradle Rims (`|X| >= 70.70 mm`!):
+        # Side Structural Walls + Flush `Z = 120.85 mm` Cap Seating Deck + 4-Corner `Z = 125.00 mm` Flush Cradle Rims
+        # (Split symmetrically at `Y = 36.85..49.55 mm` on BOTH `-X` and `+X` so the COB strip can poke out the right `-X` side too!):
         side_walls_main = sdf_union(
             sdf_box(X, Y, Z, -76.8, -64.35, 0.65, 38.50, z_bed0, 120.85, r=0.50),
             sdf_box(X, Y, Z, +64.35, +76.8, 0.65, 38.50, z_bed0, 120.85, r=0.50),
             sdf_box(X, Y, Z, -73.85, -64.35, 37.00, 52.50, z_bed0, 120.85, r=0.50),
             sdf_box(X, Y, Z, +64.35, +73.85, 37.00, 52.50, z_bed0, 120.85, r=0.50),
-            # Rearward screw boss blocks (`|X| = 54.5..73.5, Y = 24.5..38.1, Z = 94.0..120.85`, 45-deg corbel from scoop_wall!)
-            np.maximum(
-                sdf_box(X, Y, Z, -73.5, -54.5, 24.50, 38.10, 94.00, 120.85, r=0.55),
-                ((104.50 - Z) + (Y - 31.50)) * 0.70710678,
-            ),
-            np.maximum(
-                sdf_box(X, Y, Z, +54.5, +73.5, 24.50, 38.10, 94.00, 120.85, r=0.55),
-                ((104.50 - Z) + (Y - 31.50)) * 0.70710678,
-            ),
-            # Flush `Z = 125.00 mm` Outer Side Cradle Rims (`|X| >= 70.70 mm` cradling `09` `|X| <= 70.35 mm` dead-flush on Left & Right,
-            # continuous across full `-X` side `Y = 0.65..58.85` and split ONLY on `+X` for the purposeful `Y = 36.85..49.55` COB exit!):
-            sdf_box(X, Y, Z, -75.20, -70.70, 0.65, 38.50, 111.0, 125.00, r=0.45),
-            sdf_box(X, Y, Z, -73.85, -70.70, 37.00, 58.85, 111.0, 125.00, r=0.45),
+            sdf_box(X, Y, Z, -75.20, -70.70, 0.65, 36.85, 111.0, 125.00, r=0.45),
+            sdf_box(X, Y, Z, -73.85, -70.70, 49.55, 58.85, 111.0, 125.00, r=0.45),
             sdf_box(X, Y, Z, +70.70, +75.20, 0.65, 36.85, 111.0, 125.00, r=0.45),
             sdf_box(X, Y, Z, +70.70, +73.85, 49.55, 58.85, 111.0, 125.00, r=0.45),
-            # Upper rear side buttresses (`|X| = 71.4..76.8` up to `Y = 36.5` for `Z <= 125.55` so the C-spring flex slot has >= 3.5 mm inner wall!):
             np.maximum(
                 sdf_box(X, Y, Z, -76.8, -71.4, 0.65, 36.50, 111.0, 125.55, r=0.45),
                 ((Z - 120.85) + (Y - 33.50)) * 0.70710678,
@@ -251,7 +257,6 @@ def make_stage3_v17_0_sdfs():
                 sdf_box(X, Y, Z, +71.4, +76.8, 0.65, 36.50, 111.0, 125.55, r=0.45),
                 ((Z - 120.85) + (Y - 33.50)) * 0.70710678,
             ),
-            # Upper rear vault side buttresses (`Z = 120.85..146.2`, staying at Y <= 25.45 so `09` lid at Y >= 25.85 drops straight in!)
             np.maximum(
                 sdf_box(X, Y, Z, -76.8, -68.0, 0.65, 25.45, 118.0, 146.20, r=0.55),
                 ((Z - 120.85) + (Y - 25.45)) * 0.70710678,
@@ -262,20 +267,19 @@ def make_stage3_v17_0_sdfs():
             ),
         )
 
-        # PHOTO-CALIBRATED SNUGGER BILATERAL `45°` T-SLOT C-SPRING WINGS (`|X| = 82.32 -> 81.56 mm`, `164.64 mm` span = `+3.24 mm` wider
-        # than V16's `161.40 mm`, AND taller `Z = 112.80..125.65 mm`, backed by a long compliant C-spring slot so it hugs without binding!):
+        # PHOTO-CALIBRATED SNUGGER BILATERAL `45°` T-SLOT C-SPRING WINGS (`Z = 115.35..125.75 mm` outboard so `+2.65 mm` bolt draw-up has ZERO C-slot floor interference!):
         ax_abs = np.abs(X)
         x_rail_outer = 82.32 - 0.020 * np.clip(Y, 0.0, 38.0)
-        d_rail_corbel_lo = ((ax_abs - 76.80) - (Z - 112.80)) * 0.70710678
-        d_rail_bevel_hi = ((ax_abs - x_rail_outer) + (Z - 124.20)) * 0.70710678
+        d_rail_corbel_lo = ((ax_abs - 76.80) - (Z - 114.65)) * 0.70710678
+        d_rail_bevel_hi = ((ax_abs - x_rail_outer) + (Z - 124.35)) * 0.70710678
         d_rail_nose_y = ((ax_abs - 76.80) + (Y - 32.50)) * 0.70710678
         guide_rails = sdf_union(
             np.maximum(
-                sdf_box(X, Y, Z, -82.40, -73.80, 1.20, 38.00, 112.80, 125.70, r=0.45),
+                sdf_box(X, Y, Z, -82.40, -73.80, 1.20, 38.00, 114.65, 125.75, r=0.45),
                 np.maximum(np.maximum(ax_abs - x_rail_outer, d_rail_corbel_lo), np.maximum(d_rail_bevel_hi, d_rail_nose_y)),
             ),
             np.maximum(
-                sdf_box(X, Y, Z, +73.80, +82.40, 1.20, 38.00, 112.80, 125.70, r=0.45),
+                sdf_box(X, Y, Z, +73.80, +82.40, 1.20, 38.00, 114.65, 125.75, r=0.45),
                 np.maximum(np.maximum(ax_abs - x_rail_outer, d_rail_corbel_lo), np.maximum(d_rail_bevel_hi, d_rail_nose_y)),
             ),
         )
@@ -352,8 +356,18 @@ def make_stage3_v17_0_sdfs():
             front_valance_and_mullions, sill_rear, sill_front, glass_dry_pads,
             glass_c_channels_front, glass_cushion_ribs, dc_dry_pedestal,
         )
-        corner_clip = np.where(Z >= 112.5, (np.abs(X) + Y - 136.5) * 0.70710678, (np.abs(X) + Y - 130.8) * 0.70710678)
-        body_solid = np.maximum(raw_outer, np.maximum(corner_clip, ((20.55 - Z) + (np.abs(X) - 70.20)) * 0.70710678))
+        corner_clip = np.where(
+            Z <= 136.0,
+            np.where(Y <= 5.2, (np.abs(X) + Y - 150.0) * 0.70710678, np.where(Z >= 112.5, (np.abs(X) + Y - 136.5) * 0.70710678, (np.abs(X) + Y - 130.8) * 0.70710678)),
+            (np.abs(X) + Y - 130.8) * 0.70710678,
+        )
+        body_solid = np.maximum(
+            raw_outer,
+            np.maximum(
+                corner_clip,
+                np.maximum(((20.55 - Z) + (np.abs(X) - 70.20)) * 0.70710678, ((21.65 - Z) + (Y - 57.35)) * 0.70710678),
+            ),
+        )
 
         # ---------------- LAW 41–43 SUBTRACTIONS ----------------
         # A. COMPOUND DOVETAIL RECEIVER (`+2.45 mm` hang clearance, Law 41 Rule A vertical below Z = 31.80!):
@@ -397,51 +411,41 @@ def make_stage3_v17_0_sdfs():
         bolt_headroom_cone = sdf_cone_frustum_z(X, Y, Z, -48.0, 27.0, 50.70, 54.15, 3.45, 0.20)
         deadbolt_clevis_all = sdf_union(dock_clevis_v, unified_west_rear_bay, fwd_thumb_bay, rear_nut_pkt, bolt_thru_up, bolt_headroom_cone)
 
-        # C. RELOCATED REARWARD CAP SCREW + NUT STATIONS (`X = +-61.00, Y = 31.40 mm` — 10.5 mm CLEAR BEHIND COB STRIP!):
+        # C. 100% SHROUDED BACK-WALL / PILLAR-ALIGNED CAP SCREW + REAR-LOADED NUT STATIONS (`X = +-24.00, Y = 31.80 mm`!):
         def rearward_cap_nut_station(sign_x):
-            cx_s = sign_x * 61.00
+            cx_s = sign_x * 24.00
             dx_s = np.abs(X - cx_s)
-            s_from_front = 38.00 - Y
-            fl_s = np.maximum(0.0, 1.5 - np.maximum(0.0, s_from_front))
-            lip_s = 0.70 * np.clip(1.0 - (s_from_front - 1.2) / 1.2, 0.0, 1.0)
-            nut_pkt = np.maximum(
-                np.maximum(dx_s - (5.25 + fl_s), np.maximum((0.5 * dx_s + 0.8660254 * (31.40 - Y)) - 5.22, Y - 39.50)),
-                np.maximum((109.80 + lip_s) - Z, Z - (115.20 + np.maximum(0.0, (5.25 + fl_s) - dx_s))),
+            s_from_rear = Y - 25.00
+            fl_s = np.maximum(0.0, 1.4 - np.maximum(0.0, s_from_rear))
+            lip_s = 0.65 * np.clip(1.0 - (s_from_rear - 1.2) / 1.2, 0.0, 1.0)
+            nut_rear_tunnel = np.maximum(
+                np.maximum(dx_s - (5.25 + fl_s), np.maximum((0.5 * dx_s + 0.8660254 * (Y - 31.80)) - 5.22, -1.50 - Y)),
+                np.maximum((109.80 + lip_s) - Z, ((Z - 115.20) + dx_s - (5.25 + fl_s)) * 0.70710678),
             )
             return sdf_union(
-                nut_pkt,
-                sdf_cyl_z(X, Y, Z, cx_s, 31.40, 3.45, 102.50, 121.50, chamf_lo=0.0, chamf_hi=0.6),
-                sdf_cone_frustum_z(X, Y, Z, cx_s, 31.40, 99.00, 102.60, 0.20, 3.45),
-                sdf_cone_frustum_z(X, Y, Z, cx_s, 31.40, 118.00, 120.95, 3.45, 5.15),
+                nut_rear_tunnel,
+                sdf_cyl_z(X, Y, Z, cx_s, 31.80, 3.45, 102.50, 121.50, chamf_lo=0.0, chamf_hi=0.6),
+                sdf_cone_frustum_z(X, Y, Z, cx_s, 31.80, 99.20, 102.60, 0.20, 3.45),
+                sdf_cone_frustum_z(X, Y, Z, cx_s, 31.80, 118.00, 120.95, 3.45, 5.15),
             )
 
-        # Open-top compliant C-spring flex slot (`|X| = 75.55..77.15 mm`, `Y = 5.5..30.5 mm`, `Z = 116.2..126.5 mm`):
-        # Gives a `3.15–4.15 mm` inner wall + `3.30 mm` base hinge + `4.60–5.20 mm` outer spring leaf (all > 2.60 mm neck-audit, 0.00 cm² overhang!):
+        # Open-top compliant C-spring flex slot (`|X| = 75.55..77.15 mm`, `Y = 5.5..30.5 mm`, `Z = 118.10..126.5 mm`):
         rail_spring_slots = sdf_union(
-            sdf_box(X, Y, Z, -77.15, -75.55, 5.50, 30.50, 116.20, 126.50, r=0.45),
-            sdf_box(X, Y, Z, +75.55, +77.15, 5.50, 30.50, 116.20, 126.50, r=0.45),
+            sdf_box(X, Y, Z, -77.15, -75.55, 5.50, 30.50, 118.10, 126.50, r=0.45),
+            sdf_box(X, Y, Z, +75.55, +77.15, 5.50, 30.50, 118.10, 126.50, r=0.45),
         )
         cap_lock_stations = sdf_union(rearward_cap_nut_station(-1.0), rearward_cap_nut_station(+1.0), rail_spring_slots)
 
-        # D. LAW 43 100%-OPEN-SLOTTED GRADUAL `R >= 26 mm` COB + SILICONE BOOT + PRE-WIRED BARREL-JACK PATH (`ZERO CLOSED HOLES!`):
-        #    - Why 100% open-slotted? Once the DC barrel jack is soldered/wired onto the COB cable, NEITHER end can thread
-        #      through an enclosed hole! Every millimeter from `09`'s COB face -> through the open `Y = 41.0..50.1` chute in
-        #      front of the `+X` T-slot -> sweeping gently (`R >= 26 mm`) below the T-slot -> around the open rear-left corner
-        #      -> down `wire_ch_vert` -> into `dc_ufork_slot` is an OPEN-TOP / OPEN-SIDE / OPEN-BACK lay-in channel!
-        #    - Backing wall behind stained glass stays `53.15 - 50.10 = 3.05 mm` solid (`> 2.60 mm` Law 37 neck-audit!).
-        # `cob_top_pass_u` stays at `Y = 35.00` across `|X| <= 71.0` (clearing the COB phosphor corner across the full span!),
-        # and steps forward to `Y = 38.70` ONLY at `|X| >= 73.4` directly under `guide_rails` (`|X| >= 73.8, Y <= 38.0`) so `0` T-slot nose overhangs!
         # D. ISOLATED REFLECTING CHAMBER (`3.10 mm` unbroken white wall `X = +64.40..+67.50` below `Z = 102.5 mm`!)
-        #    + SINGLE PURPOSEFUL `+X` COB EXIT PORT (`0` exterior hole on `-X`, `100%` flush screw-boss deck `Y <= 36.2 mm`!):
-        y_top_pass_back = np.where(X >= 63.50, 36.85, 36.15)
+        #    + BILATERAL TOP COB PORTS (`+X` wired exit + `-X` right-side COB poke-out port so overhanging COB tails fit effortlessly!):
+        y_top_pass_back = np.where(np.abs(X) >= 63.50, 36.85, 35.80)
         z_top_pass_floor = np.where(
             X >= 63.50,
             102.50 - np.maximum(0.0, X - 67.50),
-            111.40,
+            np.where(X <= -63.50, 109.50 - np.maximum(0.0, (-67.50) - X), 111.40),
         )
-        # Stops cleanly at `X = -70.10 mm` (`leaving a solid 3.75 mm -X outer wall X = -73.85..-70.10 mm`!) while opening all the way out `+X` (`X <= +82.0 mm`):
         cob_top_pass_u = np.maximum(
-            np.maximum(np.maximum(-70.10 - X, X - 82.0), np.maximum(y_top_pass_back - Y, Y - 49.55)),
+            np.maximum(np.abs(X) - 82.0, np.maximum(y_top_pass_back - Y, Y - 49.55)),
             np.maximum((z_top_pass_floor - Z) * 0.70710678, Z - 125.50),
         )
         # Normalized, level `Z = 87.30 mm` Side Keeper Wall (`X = +74.10..+76.80 = 2.70 mm` thick, flat horizontal rim across `Y = 0.65..33.50`!)
@@ -467,11 +471,13 @@ def make_stage3_v17_0_sdfs():
         )
         cob_harness_routing = sdf_union(cob_top_pass_u, cob_side_raceways, cob_rear_turn_in)
 
-        # E. END-TO-END FULL-FIXTURE BACK-CENTER AQUEDUCT DRAINAGE (`X = 0` Rear Exit):
-        z_trough_flr = 23.20 + 0.020 * np.abs(X)
+        # E. 3-BAY GLASS & CHAMBER BLEED WEIRS (`X = -48.0`, `0.0`, `+48.0 mm`) + CENTRAL `X = 0` AQUEDUCT DRAINAGE:
+        z_trough_flr = 22.95 + 0.018 * np.abs(X)
         isolated_drainage = sdf_union(
-            np.maximum(sdf_box(X, Y, Z, -62.5, +62.5, 52.75, 55.90, z_trough_flr, 25.20, r=0.25), ((Z - 24.85) + np.abs(Y - 54.325) - 1.575) * 0.70710678),
-            np.maximum(sdf_box(X, Y, Z, -4.50, +4.50, 46.20, 55.80, 15.00, 26.20, r=0.35), ((Z - 22.80) + np.abs(X) - 4.50) * 0.70710678),
+            np.maximum(sdf_box(X, Y, Z, -68.5, +68.5, 52.75, 55.90, z_trough_flr, 25.20, r=0.25), ((Z - 24.85) + np.abs(Y - 54.325) - 1.575) * 0.70710678),
+            sdf_box(X, Y, Z, -50.40, -45.60, 45.80, 55.80, 23.15, 26.50, r=0.35),
+            sdf_box(X, Y, Z, +45.60, +50.40, 45.80, 55.80, 23.15, 26.50, r=0.35),
+            np.maximum(sdf_box(X, Y, Z, -4.50, +4.50, 45.80, 55.80, 15.00, 26.20, r=0.35), ((Z - 22.80) + np.abs(X) - 4.50) * 0.70710678),
             np.maximum(sdf_box(X, Y, Z, -5.60, +5.60, -2.00, 55.80, 15.00, 25.60, r=0.35), ((Z - 19.95) + np.abs(X) - 5.60) * 0.70710678),
             np.maximum(sdf_box(X, Y, Z, -8.50, +8.50, -2.00, +2.30, 15.00, 31.20, r=0.4), ((Z - 29.00) + (Y - 0.00)) * 0.70710678),
         )
@@ -580,34 +586,36 @@ def make_stage3_v17_0_sdfs():
             _upper_round_arch_09(+48.0),
             outer_web_clr,
         )
+        y_wedge_front = np.where(np.abs(X) <= 64.00, 50.50, 48.20)
         cob_wedge = np.maximum(
-            sdf_box(X, Y, Z, -64.00, +64.00, 41.40, 49.80, 112.45, z_top_lid + 0.5, r=0.4),
+            sdf_box(X, Y, Z, -70.35, +70.35, 41.40, y_wedge_front, 113.20, z_top_lid + 0.5, r=0.4),
             cob_plane,
         )
 
-        # Keep `cob_recess` (`Y <= 48.80 mm`) cleanly behind `front_skirt` (`Y >= 49.65 mm`) so it opens 100% out the top of `cob_wedge` in the upside-down print (`0.000 cm^2` overhang!):
+        # Keep `cob_recess` (`Y <= 48.80 mm` inside `|X| <= 64.0`, and `Y <= 50.50 mm` at the open ends `|X| > 64.0` -> ZERO front fin & `0.000 cm^2` overhang!):
+        y_rec_front = np.where(np.abs(X) <= 63.80, 48.80, 50.50)
         s_along = (Y - 44.70) * 0.462 - (Z - 116.60) * 0.887
         d_recess_top_45 = (Z - (120.95 - np.maximum(0.0, 0.95 - cob_plane))) * 0.70710678
         cob_recess = np.maximum(
-            np.maximum(sdf_box(X, Y, Z, -72.0, +72.0, 41.20, 48.80, 98.00, 121.00, r=0.2), np.maximum(cob_plane - 0.95, d_recess_top_45)),
+            np.maximum(sdf_box(X, Y, Z, -72.0, +72.0, 41.20, y_rec_front, 98.00, 121.00, r=0.2), np.maximum(cob_plane - 0.95, d_recess_top_45)),
             (np.abs(s_along) - 5.65 - np.maximum(0.0, 0.95 - cob_plane)) * 0.70710678,
         )
 
-        # Full-Round Interlocking Arch Spandrel Block (`Y = 49.65..58.85, Z = 102.15..125.00 mm` — `2.90 mm` rear web + `2.85 mm` front web, `0.000 cm^2` upside-down overhang AND `0.20 mm` flush hairline across all mullions & arches!):
+        # Full-Round Interlocking Arch Spandrel Block (`Y = 49.65..58.85, Z = 102.15..125.00 mm`):
         y_spandrel_back = np.full_like(Z, 49.65, dtype=np.float32)
         front_skirt = np.maximum(
             sdf_box(X, Y, Z, -64.00, +64.00, 49.65, 58.85, 102.15, z_top_lid, r=0.35),
             np.maximum(cob_plane, y_spandrel_back - Y),
         )
 
-        # Shortened Self-Piloting Conical Bosses (`Z = 119.45..121.20 mm`, nesting cleanly inside `08`'s `Z = 118.00..120.95 mm` countersinks with `+1.45 mm` clearance so they NEVER prop `09` up!):
+        # Pillar-Aligned Self-Piloting Conical Bosses (`X = +-24.00, Y = 31.80 mm` -> `2.60 mm` rear ligament behind Ø6.7 mm bore, `10.5 mm` behind COB!):
         screw_bosses = sdf_union(
-            sdf_cone_frustum_z(X, Y, Z, -61.00, 31.40, 119.45, 121.20, 3.55, 4.65),
-            sdf_cone_frustum_z(X, Y, Z, +61.00, 31.40, 119.45, 121.20, 3.55, 4.65),
+            sdf_cone_frustum_z(X, Y, Z, -24.00, 31.80, 119.45, 121.20, 3.55, 4.65),
+            sdf_cone_frustum_z(X, Y, Z, +24.00, 31.80, 119.45, 121.20, 3.55, 4.65),
         )
         screw_bores = sdf_union(
-            sdf_cyl_z(X, Y, Z, -61.00, 31.40, 3.35, 117.50, 127.00, chamf_lo=0.35, chamf_hi=0.55),
-            sdf_cyl_z(X, Y, Z, +61.00, 31.40, 3.35, 117.50, 127.00, chamf_lo=0.35, chamf_hi=0.55),
+            sdf_cyl_z(X, Y, Z, -24.00, 31.80, 3.35, 117.50, 127.00, chamf_lo=0.35, chamf_hi=0.55),
+            sdf_cyl_z(X, Y, Z, +24.00, 31.80, 3.35, 117.50, 127.00, chamf_lo=0.35, chamf_hi=0.55),
         )
 
         d_id_09 = sdf_foundry_cartouche_3d(

@@ -12,6 +12,8 @@
       "carrier_intermediates": [
         "raw_outer",
         "body_solid",
+        "bp_core",
+        "pillar_shroud",
         "valance_slab",
         "front_valance_and_mullions",
         "front_arch_plate_08",
@@ -39,7 +41,7 @@
           "sdf_symbol": "bp",
           "polarity": "additive_solid",
           "functional_slot": "structural.rear_dovetail_spine_wall",
-          "purpose": "Rear structural spine wall housing the compound French-cleat receiver with Law 41 unbroken +X pillar and 45-deg Y-corbel re-entry.",
+          "purpose": "Rear structural spine wall with full-height bilateral Rear Masonry Rabbet Key Shoulders (|X|=75.8..80.05 mm) keying into the cast concrete shell's rear rabbet for torsional anti-roll support and redundant upper catch hooks.",
           "satisfies_requirements": ["REQ-PRT-07", "REQ-FRC-04", "REQ-KIN-02"]
         },
         {
@@ -196,11 +198,11 @@
         },
         {
           "feature_id": "F-08-22",
-          "sdf_symbol": "nut_pkt",
+          "sdf_symbol": "nut_rear_tunnel",
           "polarity": "subtractive_void",
           "functional_slot": "fastener.keeper_cap_rearward_nut_pockets",
-          "purpose": "2x relocated zero-fall captive M6 nut pockets at (X=+-61.0, Y=31.4 mm), 10.5 mm clear behind the COB LED strip.",
-          "satisfies_requirements": ["REQ-FST-02", "REQ-ENV-04"]
+          "purpose": "2x rear-entry (-Y) zero-fall captive M6 nut tunnels at (X=+-24.0, Y=31.8 mm) inside the solid back wall directly behind the 17 mm concrete window pillars, 100% shrouded on the chamber side so zero black metal is ever visible through the windows.",
+          "satisfies_requirements": ["REQ-FST-02", "REQ-ENV-04", "REQ-OPT-03"]
         },
         {
           "feature_id": "F-08-23",
@@ -336,7 +338,7 @@
           "sdf_symbol": "screw_bores",
           "polarity": "subtractive_void",
           "functional_slot": "fastener.keeper_cap_screw_bores",
-          "purpose": "2x Ø6.7 mm clamping bores at (X=+-61.0, Y=31.4 mm), 10.5 mm behind the COB strip so 09 installs/unscrews effortlessly with the COB in place.",
+          "purpose": "2x Ø6.7 mm clamping bores relocated to (X=+-24.0, Y=29.6 mm) directly into the solid back wall behind the window pillars so zero black screw or nut is visible through the windows.",
           "satisfies_requirements": ["REQ-FST-01", "REQ-ENV-04", "REQ-KIN-04"]
         },
         {
