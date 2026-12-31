@@ -403,9 +403,9 @@ def build_toyo_jig_proof_plate():
 
     fig = plt.figure(figsize=(18.4, 11.4), dpi=165, facecolor="#0b1017")
     fig.suptitle(
-        "12_Batch2_Stage3_Toyo_TC17V_Glass_Cutter_Jig_PLA — Sized for Your `5-7/8\" × 7-7/8\"` (`149.2 × 200.0 mm`) Stock Glass!\n"
-        "Monolithic Stiff `PLA` (`Law 36`) • `5.00 mm` Toyo `TC-17V` Precision V-Guide • Yields UP TO 6 `42.5 × 88.0 mm` Panes From ONE Sheet!",
-        color="#f8fafc", fontsize=12.8, fontweight="bold", y=0.975,
+        "12_Batch2_Stage3_Toyo_TC17V_Glass_Cutter_Jig_PLA — Calibrated for 20 cm × 15 cm (200.0 × 150.0 mm) Glass Plates\n"
+        "Monolithic Stiff PLA (Law 36) • Photo-Verified 5.00 mm Toyo TC-17V Guide + Z = 6.2 mm Edge Runout • Yields 6 (42.5 × 88.0 mm) Panes Per Plate",
+        color="#f8fafc", fontsize=12.4, fontweight="bold", y=0.975,
     )
     gs = fig.add_gridspec(2, 2, left=0.05, right=0.975, bottom=0.06, top=0.90, wspace=0.16, hspace=0.22)
 
@@ -413,14 +413,14 @@ def build_toyo_jig_proof_plate():
     ax1 = fig.add_subplot(gs[0, 0])
     render_stl_iso(
         ax1, jig_stl, cam_dir=(0.55, -0.66, 0.51), part_rgb=(0.82, 0.90, 0.98),
-        title="1. Prusa MK4 Build-Plate View (`162.5 × 23.0 × 169.0 mm`, `PLA`, `Supports: NONE`)",
+        title="1. Prusa MK4 Build-Plate View (170.5 × 22.5 × 175.0 mm, PLA, Supports: NONE)",
     )
     ax1.text(
         0.03, 0.04,
-        "• `151.4 mm` clear pocket fits `5-7/8\"` (`149.23 mm`) sheets smoothly\n"
-        "• Upright `169.0 mm` Z-height fits Prusa MK4 (`210 mm` limit) w/ `0` bridges!\n"
-        "• Elevated `R = 2.1 mm` snap fulcrum atop left wall keeps right deck dead-flat!",
-        transform=ax1.transAxes, color="#e2e8f0", fontsize=8.1,
+        "• 156.0 mm full-height clear pocket fits 15.0 cm (150 mm) plates w/ +6.0 mm margin\n"
+        "• 4.20 mm vertical slot clears 2.5–3.8 mm cathedral/opalescent stained glass\n"
+        "• Z = 6.2 mm end-fence nose runouts let Toyo wheel roll 100% off both glass edges",
+        transform=ax1.transAxes, color="#e2e8f0", fontsize=7.9,
         bbox=dict(boxstyle="round,pad=0.34", fc="#0f172a", ec="#38bdf8", lw=1.0, alpha=0.92),
     )
 
@@ -443,73 +443,73 @@ def build_toyo_jig_proof_plate():
     ax2.add_patch(FancyBboxPatch((-5.60, 25.40), 11.20, 4.20, boxstyle="round,pad=0.2", fc="#eab308", ec="white", lw=1.1))
 
     ax2.annotate(
-        "`45°` Self-Centering V-Funnel (`17.9 mm` Mouth)\nDrop Cutter In Without Looking!",
+        "45° Self-Centering V-Funnel (17.9 mm Mouth)\nDrop Cutter In Without Looking",
         xy=(5.8, 20.5), xytext=(5.5, 26.2), color="#fde047", fontsize=8.1, fontweight="bold",
         bbox=dict(boxstyle="round,pad=0.26", fc="#1e293b", ec="#fbbf24", lw=1.0),
         arrowprops=dict(arrowstyle="->", color="#fbbf24", lw=1.2),
     )
     ax2.annotate(
-        "`5.34 mm` Precision Parallel Cheeks\nLocks `5.00 mm` Toyo Head to `±0.17 mm`!",
+        "5.34 mm Precision Parallel Cheeks\nLocks 5.00 mm Toyo Head to ±0.17 mm",
         xy=(-2.67, 13.5), xytext=(-17.4, 21.5), color="#7dd3fc", fontsize=8.1, fontweight="bold",
         bbox=dict(boxstyle="round,pad=0.26", fc="#0f172a", ec="#38bdf8", lw=1.0),
         arrowprops=dict(arrowstyle="->", color="#38bdf8", lw=1.2),
     )
     ax2.annotate(
-        "`3.0 mm` Stained Glass + Sub-Wheel\nChip-Relief Micro-Groove (`X = 0.00`)",
+        "3.0 mm Stained Glass + Sub-Wheel\nChip-Relief Micro-Groove (X = 0.00)",
         xy=(0.0, 7.9), xytext=(-17.2, 0.8), color="#5eead4", fontsize=8.0, fontweight="bold",
         bbox=dict(boxstyle="round,pad=0.26", fc="#0f172a", ec="#14b8a6", lw=1.0),
         arrowprops=dict(arrowstyle="->", color="#14b8a6", lw=1.2),
     )
-    ax2.set_title("2. Toyo `TC-17V` (`5.00 mm` Head) Nested Inside V-to-Parallel Channel", color="#f8fafc", fontsize=10.2, fontweight="bold")
+    ax2.set_title("2. Toyo TC-17V (5.00 mm Head) Nested Inside V-to-Parallel Channel", color="#f8fafc", fontsize=10.2, fontweight="bold")
     ax2.set_xlabel("X Offset from Wheel Score Line (mm)", color="#cbd5e1", fontsize=8.5)
     ax2.set_ylabel("Z_jig Above Bench (mm)", color="#cbd5e1", fontsize=8.5)
     ax2.tick_params(colors="#94a3b8", labelsize=8)
 
-    # ---------------- PANEL 3 & 4: Top-Down Bench View Showing `5-7/8" x 7-7/8"` 6-Pane Cut Plan ----------------
+    # ---------------- PANEL 3 & 4: Top-Down Bench View Showing `20 cm x 15 cm` (`200.0 x 150.0 mm`) 6-Pane Cut Plan ----------------
     us_t, vs_t, img_t = raycast_multi_ortho(
         [(jig_fn, (0.88, 0.92, 0.97), None)],
-        (-98.0, 122.0, 390), (-89.0, 86.0, 310), (24.5, -0.5, 110),
+        (-98.0, 122.0, 390), (-92.0, 89.0, 310), (24.5, -0.5, 110),
         lambda U, V, W: (U, V, W),
         light_dir=(0.35, -0.42, 0.84),
     )
 
     ax3 = fig.add_subplot(gs[1, 0])
     ax3.imshow(img_t, extent=[us_t[0], us_t[-1], vs_t[0], vs_t[-1]], origin="lower", aspect="equal")
-    # Overlay actual `5-7/8" × 7-7/8"` (`149.23 × 200.03 mm`) glass sheet (`X = -88..+112.03`, `Y = -75.6..+73.63`)
-    ax3.add_patch(FancyBboxPatch((-88.0, -75.6), 200.03, 149.23, boxstyle="square,pad=0", fc="#14b8a6", ec="#5eead4", lw=1.8, alpha=0.34))
-    ax3.plot([0.0, 0.0], [-82.0, 79.0], "--", color="#fbbf24", lw=2.4)
+    # Overlay actual `20 cm × 15 cm` (`200.0 × 150.0 mm`) glass plate (`X = -88..+112.0`, `Y = -78.0..+72.0`)
+    ax3.add_patch(FancyBboxPatch((-88.0, -78.0), 200.0, 150.0, boxstyle="square,pad=0", fc="#14b8a6", ec="#5eead4", lw=1.8, alpha=0.34))
+    ax3.plot([0.0, 0.0], [-85.0, 82.0], "--", color="#fbbf24", lw=2.4)
     ax3.annotate(
-        "STEP 1: Slide `5-7/8\" × 7-7/8\"` (`149.2 × 200.0 mm`) Sheet\nAgainst Left (`-88`) & Bottom (`-75.6`) Stops -> Score `88`!\n(Right Deck Is Dead-Flat so `200 mm` Sheet Never Tilts!)",
-        xy=(0.0, 18.0), xytext=(-68.0, 44.0), color="#fef08a", fontsize=7.9, fontweight="bold",
+        "STEP 1: Slide 20 × 15 cm (200 × 150 mm) Plate\nAgainst Left (-88) & Bottom (-78) Stops → Score Slot 88 (2×)\n(164 mm Flat Deck Supports 82% of Plate — Zero Tilt)",
+        xy=(0.0, 18.0), xytext=(-68.0, 44.0), color="#fef08a", fontsize=7.8, fontweight="bold",
         bbox=dict(boxstyle="round,pad=0.28", fc="#1e293b", ec="#fbbf24", lw=1.1),
         arrowprops=dict(arrowstyle="->", color="#fbbf24", lw=1.3),
     )
     ax3.annotate(
-        "Elevated `R = 2.1 mm` Snap Bar\nAtop Left Rail (`X = -91.25`)",
-        xy=(-91.25, -25.0), xytext=(-32.0, -68.0), color="#fda4af", fontsize=7.9, fontweight="bold",
+        "Elevated R = 2.1 mm Snap Bar\nAtop Left Rail (X = -91.25)",
+        xy=(-91.25, -25.0), xytext=(-32.0, -70.0), color="#fda4af", fontsize=7.9, fontweight="bold",
         bbox=dict(boxstyle="round,pad=0.26", fc="#1e293b", ec="#fb7185", lw=1.1),
         arrowprops=dict(arrowstyle="->", color="#fb7185", lw=1.2),
     )
-    ax3.set_title("3. Step 1 (`Slot 88`): Cross-Cut `5-7/8\" × 7-7/8\"` -> TWO `88.0 × 149.2 mm` Strips", color="#f8fafc", fontsize=10.2, fontweight="bold")
+    ax3.set_title("3. Step 1 (Slot 88): Cross-Cut 20 × 15 cm Plate → Two 88.0 × 150.0 mm Strips", color="#f8fafc", fontsize=10.1, fontweight="bold")
     ax3.set_xlabel("X_jig (mm)", color="#cbd5e1", fontsize=8.5)
     ax3.set_ylabel("Y_jig (mm)", color="#cbd5e1", fontsize=8.5)
     ax3.tick_params(colors="#94a3b8", labelsize=8)
 
     ax4 = fig.add_subplot(gs[1, 1])
     ax4.imshow(img_t, extent=[us_t[0], us_t[-1], vs_t[0], vs_t[-1]], origin="lower", aspect="equal")
-    # Overlay rotated `149.23 × 88.0 mm` strip (`X = -88..+61.23`, `Y = -75.6..+12.4`) -> yields THREE `42.5 × 88.0 mm` panes!
-    ax4.add_patch(FancyBboxPatch((-88.0, -75.6), 42.5, 88.0, boxstyle="square,pad=0", fc="#38bdf8", ec="#bae6fd", lw=2.0, alpha=0.48))
-    ax4.add_patch(FancyBboxPatch((-45.5, -75.6), 42.5, 88.0, boxstyle="square,pad=0", fc="#38bdf8", ec="#bae6fd", lw=1.4, ls="--", alpha=0.30))
-    ax4.add_patch(FancyBboxPatch((-3.0, -75.6), 42.5, 88.0, boxstyle="square,pad=0", fc="#38bdf8", ec="#bae6fd", lw=1.4, ls="--", alpha=0.22))
-    ax4.add_patch(FancyBboxPatch((39.5, -75.6), 21.73, 88.0, boxstyle="square,pad=0", fc="#94a3b8", ec="#cbd5e1", lw=1.0, ls=":", alpha=0.20))
-    ax4.plot([-45.5, -45.5], [-82.0, 22.0], "--", color="#38bdf8", lw=2.4)
+    # Overlay rotated `150.0 × 88.0 mm` strip (`X = -88..+62.0`, `Y = -78.0..+10.0`) -> yields THREE `42.5 × 88.0 mm` panes!
+    ax4.add_patch(FancyBboxPatch((-88.0, -78.0), 42.5, 88.0, boxstyle="square,pad=0", fc="#38bdf8", ec="#bae6fd", lw=2.0, alpha=0.48))
+    ax4.add_patch(FancyBboxPatch((-45.5, -78.0), 42.5, 88.0, boxstyle="square,pad=0", fc="#38bdf8", ec="#bae6fd", lw=1.4, ls="--", alpha=0.30))
+    ax4.add_patch(FancyBboxPatch((-3.0, -78.0), 42.5, 88.0, boxstyle="square,pad=0", fc="#38bdf8", ec="#bae6fd", lw=1.4, ls="--", alpha=0.22))
+    ax4.add_patch(FancyBboxPatch((39.5, -78.0), 22.5, 88.0, boxstyle="square,pad=0", fc="#94a3b8", ec="#cbd5e1", lw=1.0, ls=":", alpha=0.20))
+    ax4.plot([-45.5, -45.5], [-85.0, 22.0], "--", color="#38bdf8", lw=2.4)
     ax4.annotate(
-        "STEP 2: Rotate `88 × 149.2 mm` Strip `90°`,\nScore `Slot 42` 3× -> THREE `42.5 × 88.0 mm` Panes!\n(ONE `5-7/8\" × 7-7/8\"` Sheet = 6 Full Panes!)",
-        xy=(-45.5, -18.0), xytext=(-68.0, 38.0), color="#bae6fd", fontsize=8.0, fontweight="bold",
+        "STEP 2: Rotate 88 × 150 mm Strip 90° (100% On Deck),\nScore Slot 42 (3×) → Three 42.5 × 88.0 mm Panes\n(One 20 × 15 cm Plate = 6 Full Panes = 2 Sconces)",
+        xy=(-45.5, -18.0), xytext=(-68.0, 38.0), color="#bae6fd", fontsize=7.9, fontweight="bold",
         bbox=dict(boxstyle="round,pad=0.28", fc="#0f172a", ec="#38bdf8", lw=1.1),
         arrowprops=dict(arrowstyle="->", color="#38bdf8", lw=1.3),
     )
-    ax4.set_title("4. Step 2 (`Slot 42`): Rip 3 Panes per Strip = 6 Panes From ONE `5-7/8\" × 7-7/8\"` Sheet!", color="#f8fafc", fontsize=10.2, fontweight="bold")
+    ax4.set_title("4. Step 2 (Slot 42): Rip 3 Panes per Strip = 6 Panes From One 20 × 15 cm Plate", color="#f8fafc", fontsize=10.1, fontweight="bold")
     ax4.set_xlabel("X_jig (mm)", color="#cbd5e1", fontsize=8.5)
     ax4.set_ylabel("Y_jig (mm)", color="#cbd5e1", fontsize=8.5)
     ax4.tick_params(colors="#94a3b8", labelsize=8)

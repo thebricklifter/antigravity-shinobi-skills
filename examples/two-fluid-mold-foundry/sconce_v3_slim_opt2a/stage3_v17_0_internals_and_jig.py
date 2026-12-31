@@ -764,36 +764,39 @@ def make_toyo_glass_jig_12_sdf():
         (`0.00 mm^2` overhang!), AND gives a full `155 mm`-long elevated `R = 2.1 mm` breaking fulcrum right on top of the left rail!!
     """
     def toyo_glass_jig_12(X, Y, Z):
-        # 1. Rigid 5.0 mm PLA Reference Bed Slab (`X in [-94.5, +64.0]` = 158.5 mm, `Y in [-86.5, +82.5]` = 169.0 mm <= 210 mm MK4 Z!):
-        base_slab = sdf_box(X, Y, Z, -94.5, +64.0, -86.5, +82.5, 0.0, 5.00, r=0.8)
-        ext_slab = sdf_box(X, Y, Z, +52.0, +68.0, -86.5, +82.5, 0.0, 5.00, r=0.8)
+        # 1. Rigid 5.0 mm PLA Reference Bed Slab (`X in [-94.5, +76.0]` = 170.5 mm -> supports 82% of 200mm plate in Step 1 & 100% of 150mm strip in Step 2!
+        #    `Y in [-89.0, +86.0]` = 175.0 mm <= 210 mm MK4 Z!):
+        base_slab = sdf_box(X, Y, Z, -94.5, +64.0, -89.0, +86.0, 0.0, 5.00, r=0.8)
+        ext_slab = sdf_box(X, Y, Z, +52.0, +76.0, -89.0, +86.0, 0.0, 5.00, r=0.8)
 
-        # 2. Left Datum Wall (`X = -88.00 mm` stop face!) + Bottom Squaring Fence (`Y = -75.60 mm` stop face -> `151.40 mm` clear Y for `5-7/8"`!):
-        left_datum_wall = sdf_box(X, Y, Z, -94.5, -88.00, -86.5, +82.5, 0.0, 14.50, r=0.45)
-        bottom_squaring_fence = sdf_box(X, Y, Z, -94.5, +68.0, -86.5, -75.60, 0.0, 14.50, r=0.45)
-        print_base_foot = sdf_box(X, Y, Z, -94.5, +56.0, -86.5, -75.60, 0.0, 23.00, r=0.6)
+        # 2. Left Datum Wall (`X = -88.00 mm` stop face!) + Bottom Squaring Fence (`Y = -78.00 mm` stop face -> `156.00 mm` full-height clear Y pocket
+        #    for Hayden's `20 cm x 15 cm` = `200.0 x 150.0 mm` glass plates with `+6.0 mm` easy tolerance!):
+        left_datum_wall = sdf_box(X, Y, Z, -94.5, -88.00, -89.0, +86.0, 0.0, 14.50, r=0.45)
+        bottom_squaring_fence = sdf_box(X, Y, Z, -94.5, +76.0, -89.0, -78.00, 0.0, 14.50, r=0.45)
+        print_base_foot = sdf_box(X, Y, Z, -94.5, +60.0, -89.0, -78.00, 0.0, 22.50, r=0.6)
         ext_foot = np.maximum(
-            sdf_box(X, Y, Z, +55.0, +68.0, -86.5, -75.60, 0.0, 14.50, r=0.5),
-            ((Z - 5.00) + (Y - (-75.60))) * 0.70710678,
+            sdf_box(X, Y, Z, +58.0, +76.0, -89.0, -78.00, 0.0, 14.50, r=0.5),
+            ((Z - 5.00) + (Y - (-78.00))) * 0.70710678,
         )
 
-        # 3. Two Monolithic Toyo `TC-17V` V-Channel Guide Bridges (`Slot 42 @ X = -45.50` -> 42.5mm; `Slot 88 @ X = 0.00` -> 88.0mm):
-        #    Clear glass pocket spans `Y = -75.60 .. +75.80 mm` (`151.40 mm` -> fits `5-7/8"` = `149.23 mm` glass with +2.17 mm clearance!)
+        # 3. Two Monolithic Toyo `TC-17V` V-Channel Guide Bridges (`Slot 42 @ X = -45.50` -> 42.50 mm; `Slot 88 @ X = 0.00` -> 88.00 mm):
+        #    - Clear vertical glass pocket `Z = 5.00 .. 9.20 mm` (`4.20 mm` tall -> clears `2.5-3.8 mm` cathedral/textured glass effortlessly!)
+        #    - Clear horizontal Y pocket `Y = -78.00 .. +78.00 mm` (`156.00 mm` at FULL `Z = 9.20 mm` height -> zero corner rub on `150 mm` plates!)
         def cutter_bridge_solid(cx):
-            rail_bar = sdf_box(X, Y, Z, cx - 12.20, cx + 12.20, -86.5, +82.5, 8.75, 23.00, r=0.55)
+            rail_bar = sdf_box(X, Y, Z, cx - 12.20, cx + 12.20, -89.0, +86.0, 9.20, 22.50, r=0.55)
             top_tie = np.maximum(
-                sdf_box(X, Y, Z, cx - 12.20, cx + 12.20, +75.80, +82.5, 0.0, 23.00, r=0.55),
-                ((75.80 + np.maximum(0.0, 8.75 - Z)) - Y) * 0.70710678,
+                sdf_box(X, Y, Z, cx - 12.20, cx + 12.20, +78.00, +86.0, 0.0, 22.50, r=0.55),
+                ((78.00 + np.maximum(0.0, 9.20 - Z)) - Y) * 0.70710678,
             )
             return sdf_union(rail_bar, top_tie)
 
         bridges = sdf_union(cutter_bridge_solid(-45.50), cutter_bridge_solid(0.00))
 
-        # 4. Elevated `R = 2.1 mm` Snap-Breaking Fulcrum Bar atop the Left Datum Rail (`X = -91.25, Z = 14.50..16.60, Y = -72..+78`):
-        #    Leaves the entire `X = -88..+68` glass scoring deck 100% unobstructed for `7-7/8"` (`200.03 mm`) overhanging sheets!
+        # 4. Elevated `R = 2.1 mm` Snap-Breaking Fulcrum Bar atop the Left Datum Rail (`X = -91.25, Z = 14.50..16.60, Y = -75..+81`):
+        #    Leaves the entire `X = -88..+76` glass scoring deck 100% unobstructed for `200.0 mm` (`20 cm`) overhanging sheets!
         snap_fulcrum_clean = np.maximum(
             np.maximum(np.hypot(X - (-91.25), Z - 14.50) - 2.10, 14.20 - Z),
-            np.maximum(((Z - 14.50) - (Y - (-75.60))) * 0.70710678, Y - 78.0),
+            np.maximum(((Z - 14.50) - (Y - (-78.00))) * 0.70710678, Y - 81.0),
         )
 
         solid_jig = sdf_union(base_slab, ext_slab, left_datum_wall, bottom_squaring_fence, print_base_foot, ext_foot, bridges, snap_fulcrum_clean)
@@ -801,23 +804,26 @@ def make_toyo_glass_jig_12_sdf():
         # ---------------- SUBTRACTIONS ----------------
         def toyo_v_channel_cut(cx):
             dx = np.abs(X - cx)
-            w_half = 2.67 + np.maximum(0.0, Z - 17.20)
+            # `5.34 mm` parallel lower cheeks (`Z = 9.20..15.60 mm` = `6.40 mm` tall around the `5.00 mm` Toyo TC-17V block -> +-0.17 mm tracking!)
+            # flaring at `45°` above `Z = 15.60 mm` to a wide `19.1 mm` funnel mouth so the `Ø12 mm` brass ferrule clears even at `45°` hand tilt!
+            w_half = 2.67 + np.maximum(0.0, Z - 15.60)
             d_profile = (dx - w_half) * 0.70710678
-            # Lower `main_slot` floor to `Z = 7.10 mm` inside the end fences (`|Y| >= 75.55`) while keeping `Z = 8.75 mm` bridge clearance
-            # over the glass (`Y in [-75.6, +75.8]`), PLUS a `2.8 mm`-wide wheel runout groove down to `Z = 7.05 mm` at both ends so
-            # the Toyo carbide wheel rolls 100% off BOTH edges of `2.5–3.3 mm` stained glass without ever hitting a plastic lip!
-            sub_score_v = np.maximum((dx - 1.35 + np.maximum(0.0, 5.00 - Z)) * 0.70710678, np.maximum(4.35 - Z, Z - 8.20))
-            main_slot = np.maximum(d_profile, np.maximum(8.15 - Z, Z - 25.00))
+            # Photo-verified against Hayden's Toyo TC-17V (`carbide wheel protrudes ~1.1 mm below 5.0 mm aluminum V-nose`):
+            # Drop `main_slot` floor down to `Z = 6.20 mm` (`1.80 mm` BELOW top of `3.0 mm` glass!) all the way through both end fences
+            # (`Y = -91..+88`), plus a continuous sub-wheel relief / end runout V-groove (`Z = 4.35..6.30 mm`) so the wheel rolls 100%
+            # cleanly onto and off BOTH edges of the `150 mm` & `88 mm` glass without the aluminum nose EVER touching plastic!
+            sub_score_v = np.maximum((dx - 1.35 + np.maximum(0.0, 5.00 - Z)) * 0.70710678, np.maximum(4.35 - Z, Z - 6.60))
+            main_slot = np.maximum(d_profile, np.maximum(6.20 - Z, Z - 25.00))
             end_wheel_runout = np.maximum(
-                np.maximum(dx - 1.55, np.minimum(Y - (-73.50), (+73.50) - Y)),
-                np.maximum((7.05 + np.maximum(0.0, dx - 0.85)) - Z, Z - 9.20),
+                np.maximum(dx - 1.60, np.minimum(Y - (-75.00), (+75.00) - Y)),
+                np.maximum((5.25 + np.maximum(0.0, dx - 0.85)) - Z, Z - 6.60),
             )
-            return np.maximum(sdf_union(main_slot, sub_score_v, end_wheel_runout), np.maximum(-89.0 - Y, Y - 85.0))
+            return np.maximum(sdf_union(main_slot, sub_score_v, end_wheel_runout), np.maximum(-91.5 - Y, Y - 88.5))
 
         v_channels = sdf_union(toyo_v_channel_cut(-45.50), toyo_v_channel_cut(0.00))
 
         corner_relief = np.maximum(
-            np.hypot(X - (-88.00), Y - (-75.60)) - 2.60,
+            np.hypot(X - (-88.00), Y - (-78.00)) - 2.60,
             np.maximum(4.50 - Z, Z - 15.50),
         )
         dx_th = np.abs(X - (-22.75))
@@ -829,7 +835,7 @@ def make_toyo_glass_jig_12_sdf():
 
         d_id_12 = sdf_foundry_cartouche_3d(
             X, Y, Z,
-            center=(-22.75, +52.0, 0.0),
+            center=(-22.75, +49.5, 0.0),
             u_axis=(1, 0, 0),
             v_axis=(0, 1, 0),
             n_outward=(0, 0, -1),
@@ -842,7 +848,7 @@ def make_toyo_glass_jig_12_sdf():
         )
         d_mark_42 = sdf_foundry_cartouche_3d(
             X, Y, Z,
-            center=(-45.50 - 7.40, -25.0, 23.00),
+            center=(-45.50 - 7.40, -25.0, 22.50),
             u_axis=(0, 1, 0),
             v_axis=(-1, 0, 0),
             n_outward=(0, 0, 1),
@@ -855,7 +861,7 @@ def make_toyo_glass_jig_12_sdf():
         )
         d_mark_88 = sdf_foundry_cartouche_3d(
             X, Y, Z,
-            center=(0.00 + 7.40, -25.0, 23.00),
+            center=(0.00 + 7.40, -25.0, 22.50),
             u_axis=(0, 1, 0),
             v_axis=(-1, 0, 0),
             n_outward=(0, 0, 1),
@@ -908,10 +914,10 @@ def build_and_export_all():
         (
             "12_Batch2_Stage3_Toyo_TC17V_Glass_Cutter_Jig_PLA.stl",
             jig_fn,
-            ((-96.5, +70.0), (-88.5, +84.5), (-1.5, 24.8)),
+            ((-96.5, +78.0), (-91.0, +88.0), (-1.5, 24.5)),
             make_rot(rx_deg=90.0),
             0.50,
-            "PrusaMK4 V17.1 Stage3 12 Toyo TC17V Glass Cutter Jig PLA (5-7/8 x 7-7/8 Stock)",
+            "PrusaMK4 V18.0 Stage3 12 Toyo TC17V Glass Cutter Jig PLA (20x15cm / 200x150mm Stock)",
         ),
     ]
 

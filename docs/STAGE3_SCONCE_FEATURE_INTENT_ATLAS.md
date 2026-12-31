@@ -57,18 +57,18 @@
 | `F-09-08` | `d_id_09` | `subtractive_void` | `identification.part_09_cartouche` | Zero-island 45-deg V-chisel ID cartouche (`✦•• 09 v`) on 09's dry top deck. | `REQ-MAT-02`, `REQ-PRT-06` |
 
 ## Part `10_Batch2_Stage3_Wall_French_Cleat_PETG` — `french_cleat_v17_0()`
-- **Role:** Masonry-mounted compound-dovetail French cleat with true 3-body series-clamp clevis block (Z=19.35..30.00 mm, protruding 0.60 mm below 08's floor so tightening the M6 bolt vise-locks Concrete Shell + 10 Cleat + 08 Insert with zero sliding!).
+- **Role:** V18.0 Heavy-Wall Anti-Droop Hooked French Cleat (8.70 mm thick, positive upward Y-Z hook Z=69.05->73.10 mm, 4.60 mm-deep flat-bottomed stadium masonry screw counterbores with 10.8-13.1 mm solid outer walls, and true 3-body series-clamp clevis block Z=19.35..30.00 mm).
 - **Exported STL:** `10_Batch2_Stage3_Wall_French_Cleat_PETG.stl`
 
 | Feature ID | CAD Symbol | Polarity | Functional Slot | What It Is For (Why It Exists & What Breaks Without It) | Linked Requirements |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `F-10-01` | `d_plate` | `additive_solid` | `mounting.compound_dovetail_wall_plate` | Compound-tapered A-frame dovetail wall plate (+2.45 mm drop-in engagement) holding the sconce hands-free by gravity before bolting. | `REQ-FRC-02`, `REQ-FRC-03`, `REQ-FST-05` |
+| `F-10-01` | `d_plate` | `additive_solid` | `mounting.compound_dovetail_wall_plate` | 8.70 mm-thick compound-undercut dovetail wall plate with positive upward Y-Z hook (Z=69.05->73.10 mm) and +1.82 mm/side X-flare preventing forward slide-off or droop rocking without the screw. | `REQ-FRC-02`, `REQ-FRC-03`, `REQ-FST-05` |
 | `F-10-02` | `tongue_core` | `additive_solid` | `fastener.clevis_series_clamp_block` | Solid 10.65 mm-tall V-clevis clamping block (Z=19.35..30.00 mm) sandwiched directly between concrete_shell's drawn-up floor and 08's V-clevis ceiling (0.00 mm bolt sliding!). | `REQ-FRC-02`, `REQ-FST-05`, `REQ-FST-06` |
 | `F-10-03` | `tongue_gusset` | `additive_solid` | `structural.deep_keel_arm_root_girder` | Monolithic 13.2 mm-tall deep-keel root girder uniting the screw arm and wall plate (SF > 4.0 under Law 37). | `REQ-FRC-01`, `REQ-FRC-02`, `REQ-FRC-03` |
 | `F-10-04` | `xy_root_fillet` | `additive_solid` | `structural.arm_to_girder_xy_fillet` | 45-deg XY root fillet smoothing perimeter stress flow from tongue_gusset into tongue_core. | `REQ-FRC-02`, `REQ-FRC-03` |
 | `F-10-05` | `deadbolt_thru` | `subtractive_void` | `fastener.clevis_teardrop_bolt_barrel` | Ø6.76 mm teardrop-crowned security-bolt barrel printing support-free in rx=90-deg orientation. | `REQ-PRT-02`, `REQ-FST-05`, `REQ-FST-06` |
 | `F-10-06` | `entry_cone` | `subtractive_void` | `fastener.bottom_bolt_lead_in_cone` | Conical bottom lead-in funnel at Z=19.0..21.1 mm self-piloting the upward M6 bolt. | `REQ-KIN-02`, `REQ-FST-06` |
-| `F-10-07` | `masonry_anchor_slots` | `subtractive_void` | `mounting.slotted_masonry_anchor_holes` | 2x horizontal leveling slots (+-2.3 mm X adjustment + flush countersinks) at X=+-13.0, Z=50.5 mm for brownstone Tapcon anchors. | `REQ-FST-01`, `REQ-FST-04` |
+| `F-10-07` | `masonry_anchor_slots` | `subtractive_void` | `mounting.slotted_masonry_anchor_holes` | 2x horizontal leveling masonry slots (+-1.5 mm X adjustment, Ø5.3 mm shaft) lowered to Z=38.50, X=+-14.80 mm with 4.60 mm-deep x Ø10.90 mm flat-bottomed stadium counterbores (5.35 mm total head clearance -> 100% sub-flush for Tapcon hex/flat, pan, and socket heads) surrounded by 10.8-13.1 mm solid outer walls. | `REQ-FST-01`, `REQ-FST-04` |
 | `F-10-08` | `center_drain_arch` | `subtractive_void` | `drainage.cleat_rear_aqueduct_arch` | 45-deg Gothic bottom arch keeping X in [-9.5, +9.5 mm] 100% open up to Z=31.82 mm for 08's Rear Downspout Chimney. | `REQ-ENV-01`, `REQ-SYS-01` |
 | `F-10-09` | `v_sight` | `subtractive_void` | `mounting.centerline_sight_notch` | Center X=0 V-sighting notch for chalk-line plumb alignment on masonry. | `REQ-KIN-02` |
 | `F-10-10` | `d_id_10` | `subtractive_void` | `identification.part_10_cartouche` | Zero-island 45-deg V-chisel PETG cartouche (`✦•• 10 ^`) on the front wall-away face. | `REQ-MAT-02`, `REQ-PRT-06` |

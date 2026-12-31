@@ -42,8 +42,8 @@
     "min_shell_wall_clearance_mm": 1.65
   },
   "glazing_and_arches": {
-    "raw_glass_stock_in": "5-7/8 x 7-7/8",
-    "raw_glass_stock_mm": [149.23, 200.03, 3.00],
+    "raw_glass_stock_in": "20 cm x 15 cm",
+    "raw_glass_stock_mm": [150.00, 200.00, 3.00],
     "panes_yield_per_sheet": 6,
     "target_glass_pane_mm": [42.50, 88.00, 3.00],
     "min_vertical_c_channel_wrap_mm": 4.85,
