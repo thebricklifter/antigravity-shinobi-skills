@@ -100,6 +100,12 @@
 - **Verification Protocol (`slicer-overhang-audit`):** Run slicer-overhang-audit (Law 41 fine-pitch EDT single-layer reach scan with opposing-anchor dot-product bridge filter); either preserve >= 2.4 mm unbroken Layer-1-grounded pillars between adjacent cutouts or chamfer any saddle wall re-entry along wall thickness at 45 deg.
 - **Binary Pass Threshold:** `hanging_pendant_tip_count == 0 (max 1-sided cantilever reach <= 1.85 mm per 0.30 mm layer)`
 
+#### `REQ-PRT-08` — Canonical Single-Primitive Cavities, Unbroken Partition Walls & Viewer-to-STL Voxel Parity *(Law 44)*
+- **Origin / Failure Prevented:** Patchwork Boolean sub-boxes (dc_bay_base + slack_box_vault + wire_ch_vert) created a bumpy top-left cable pocket and L-steps, while a full-span sCylX(-77.5,77.5) shortcut in the WebGL viewer punched a bogus circular hole through 08B's wing bolt chamber wall into the top-screw cavity.
+- **Relevance Rule:** `{"all_traits": ["produces_stl_mesh"]}` — Active whenever 3D printable .stl meshes with internal cavities, fastener bays, or paired WebGL viewers are produced.
+- **Verification Protocol (`boolean-hygiene-audit`):** Run `mold_foundry_cli.py boolean-hygiene-audit`: verify <=1 monotonic roof peak and 0 stalactite cusps per cavity, 100% solid partition walls between adjacent stations, <=0.60 mm tunnel width continuity, and >=98% JS-to-Python voxel IoU parity.
+- **Binary Pass Threshold:** `0 multi-peak bumpy roofs, 0 stalactites, 100% solid partition walls, 0 L-steps, and JS viewer IoU >= min_iou`
+
 ### Phase 3 — `FRC`: Structural Forces, Root Bending Substantiality & Load Paths
 
 #### `REQ-FRC-01` — Zero 3D-EDT Structural Choke Necks Across All Solid Lobes *(Law 31)*

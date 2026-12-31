@@ -253,6 +253,23 @@
       "pass_threshold": "hanging_pendant_tip_count == 0 (max 1-sided cantilever reach <= 1.85 mm per 0.30 mm layer)"
     },
     {
+      "id": "REQ-PRT-08",
+      "phase": 2,
+      "domain": "PRT",
+      "title": "Canonical Single-Primitive Cavities, Unbroken Partition Walls & Viewer-to-STL Voxel Parity",
+      "law_ref": "Law 44",
+      "origin_lesson": "Patchwork Boolean sub-boxes (dc_bay_base + slack_box_vault + wire_ch_vert) created a bumpy top-left cable pocket and L-steps, while a full-span sCylX(-77.5,77.5) shortcut in the WebGL viewer punched a bogus circular hole through 08B's wing bolt chamber wall into the top-screw cavity.",
+      "relevance_rule": {
+        "all_traits": [
+          "produces_stl_mesh"
+        ]
+      },
+      "how_to_decide_relevance": "Active whenever 3D printable .stl meshes with internal cavities, fastener bays, or paired WebGL viewers are produced.",
+      "verification_protocol": "Run `mold_foundry_cli.py boolean-hygiene-audit`: verify <=1 monotonic roof peak and 0 stalactite cusps per cavity, 100% solid partition walls between adjacent stations, <=0.60 mm tunnel width continuity, and >=98% JS-to-Python voxel IoU parity.",
+      "cli_gate": "boolean-hygiene-audit",
+      "pass_threshold": "0 multi-peak bumpy roofs, 0 stalactites, 100% solid partition walls, 0 L-steps, and JS viewer IoU >= min_iou"
+    },
+    {
       "id": "REQ-FRC-01",
       "phase": 3,
       "domain": "FRC",

@@ -260,13 +260,15 @@ def make_spinoff_v17_4_sdfs():
         #       point-down (flats vertical -> zero spin!) DEAD-COAXIAL (`0.00 mm` error!) with `Z_BOLT_CTR = 119.80 mm`!
         #     - Clamped `1.60 mm` lead-in chamfer + front fingertip cutout (`Y >= 14.20 mm`, forward of the `Y = 0.65..14.20 mm`
         #       concrete vault contact ridge!) preserves `~18.7 cm^2` of unbroken full-width top concrete vault contact!
+        # Flush `|X| = 64.20..77.50, Y = 9.65..27.50 mm` top nut-loading bay (`eliminates skinny 2.5 mm outer corner prongs while preserving >=18.2 cm^2 top vault saddle!` + 45° corbel on `Z = 128.20` step):
         funnel_flare = np.clip(Z - 126.60, 0.0, 1.60)
         w_nut_half_x = 2.72 + funnel_flare
         w_nut_half_y = 5.22 + funnel_flare
         z_hex_v_seat = (Z_BOLT_CTR - 5.95) + 0.57735 * np.abs(Y - Y_BOLT_CTR)
+        z_finger_flr = 128.20 + np.maximum(0.0, 11.25 - Y)
         nut_front_finger_bay = sdf_union(
-            sdf_box(X, Y, Z, -77.50, -63.80, 14.20, 27.50, 128.20, 152.00, r=0.60),
-            sdf_box(X, Y, Z, +63.80, +77.50, 14.20, 27.50, 128.20, 152.00, r=0.60),
+            np.maximum(sdf_box(X, Y, Z, -77.50, -64.20, 9.65, 27.50, 128.20, 152.00, r=0.60), (z_finger_flr - Z) * 0.70710678),
+            np.maximum(sdf_box(X, Y, Z, +64.20, +77.50, 9.65, 27.50, 128.20, 152.00, r=0.60), (z_finger_flr - Z) * 0.70710678),
         )
         captive_wing_nuts = sdf_union(
             nut_front_finger_bay,
@@ -319,8 +321,8 @@ def make_spinoff_v17_4_sdfs():
             ((Z - 30.22) + dx_d) * 0.70710678,
         )
         sym_nut_rear_bay = np.maximum(
-            sdf_box(X, Y, Z, -58.50, -37.50, -1.50, +8.95, 15.00, 58.00, r=0.45),
-            ((Z - (46.50 + 1.05 * np.maximum(0.0, 8.95 - Y))) + dx_d) * 0.60,
+            sdf_box(X, Y, Z, -57.20, -38.80, -1.50, +8.95, 15.00, 58.00, r=0.45),
+            ((Z - (45.20 + 1.05 * np.maximum(0.0, 8.95 - Y))) + dx_d) * 0.60,
         )
         low_arm_pass = np.maximum(
             sdf_box(X, Y, Z, -48.00, -24.00, -1.50, +8.95, 15.00, 44.00, r=0.40),
@@ -328,8 +330,8 @@ def make_spinoff_v17_4_sdfs():
         )
         unified_west_rear_bay = np.minimum(sym_nut_rear_bay, low_arm_pass)
         fwd_thumb_bay = np.maximum(
-            sdf_box(X, Y, Z, -61.5, -36.5, 8.35, +20.80, 33.80, 55.00, r=0.5),
-            ((Z - 39.25) + np.abs(X - (-49.00)) - 12.50) * 0.70710678,
+            sdf_box(X, Y, Z, -57.20, -38.80, 8.35, +20.80, 33.80, 55.00, r=0.5),
+            ((Z - 45.20) + dx_d) * 0.70710678,
         )
         s_from_rear = Y - 20.20
         flare_nb = np.maximum(0.0, 1.5 - np.maximum(0.0, s_from_rear))
@@ -346,14 +348,14 @@ def make_spinoff_v17_4_sdfs():
             cx_s = sign_x * 24.00
             dx_s = np.abs(X - cx_s)
             s_from_rear = Y - 11.40
-            fl_s = np.maximum(0.0, 1.4 - np.maximum(0.0, s_from_rear))
+            fl_s = np.maximum(0.0, 1.15 - np.maximum(0.0, s_from_rear))
             lip_s = 0.65 * np.clip(1.0 - (s_from_rear - 1.2) / 1.2, 0.0, 1.0)
             tab_ubay = sdf_box(X, Y, Z, cx_s - 9.00, cx_s + 9.00, 10.20, 26.80, 120.85, 152.00, r=0.80)
             nut_rear_tunnel = sdf_union(
                 tab_ubay,
                 np.maximum(
                     np.maximum(dx_s - (5.25 + fl_s), np.maximum((0.5 * dx_s + 0.8660254 * (Y - 18.20)) - 5.22, -1.50 - Y)),
-                    np.maximum((109.80 + lip_s) - Z, ((Z - 115.20) + dx_s - (5.25 + fl_s)) * 0.70710678),
+                    np.maximum((109.05 + lip_s) - Z, ((Z - 114.25) + dx_s - (5.25 + fl_s)) * 0.70710678),
                 ),
             )
             return sdf_union(
@@ -377,9 +379,10 @@ def make_spinoff_v17_4_sdfs():
             np.maximum(ax_abs - 82.5, np.maximum(y_top_pass_back - Y, Y - 49.55)),
             np.maximum((z_top_pass_floor - Z) * 0.70710678, Z - 125.50),
         )
+        z_box_roof = 67.50 + (X - 36.80)
         z_upper_corbel = (
-            95.50
-            + 1.05 * np.maximum(0.0, X - 67.40)
+            98.10
+            + 1.00 * np.maximum(0.0, X - 67.40)
             + 1.05 * np.maximum(0.0, 10.00 - Y)
             + 1.45 * np.maximum(0.0, Y - 24.00)
         )
@@ -388,10 +391,9 @@ def make_spinoff_v17_4_sdfs():
             np.maximum(np.maximum(67.40 - X, X - 77.50), np.maximum(6.50 - Y, Y - 49.55)),
             np.maximum(z_sweep_floor_y - Z, (Z - z_upper_corbel) * 0.54),
         )
-        z_rear_turn_ceil = 90.20 + 1.05 * np.maximum(0.0, 14.50 - Y) - 0.65 * np.maximum(0.0, 56.00 - X)
         cob_rear_turn_in = np.maximum(
-            sdf_box(X, Y, Z, +42.00, +71.80, -1.50, +14.50, 82.50, 106.00, r=0.55),
-            (Z - z_rear_turn_ceil) * 0.58,
+            sdf_box(X, Y, Z, +53.00, +71.50, -1.50, +6.60, 82.50, 106.00, r=0.45),
+            (Z - z_box_roof) * 0.70710678,
         )
         cob_harness_routing = sdf_union(cob_top_pass_u, cob_side_raceways, cob_rear_turn_in)
 
@@ -406,33 +408,21 @@ def make_spinoff_v17_4_sdfs():
             np.maximum(sdf_box(X, Y, Z, -8.50, +8.50, -2.00, +2.30, 15.00, 31.20, r=0.4), ((Z - 29.00) + Y) * 0.70710678),
         )
 
-        dx_dc = np.abs(X - (+48.0))
-        y_dc_max = 34.40 - 0.55 * np.maximum(0.0, Z - 37.50)
-        dc_bay_base = np.maximum(
-            np.maximum(sdf_box(X, Y, Z, +36.8, +61.5, 7.20, +34.40, 27.60, 54.00, r=0.65), Y - y_dc_max),
-            ((Z - 38.50) + dx_dc - 13.50) * 0.70710678,
-        )
-        z_box_roof = 102.00 - 1.00 * np.abs(X - 56.00) - 0.85 * np.maximum(0.0, Y - 6.00)
-        slack_box_vault = np.maximum(
-            sdf_box(X, Y, Z, +36.8, +71.8, 4.20, +25.00, 27.60, 104.00, r=0.75),
-            (Z - z_box_roof) * 0.58,
-        )
-        dc_bay_inner = np.minimum(dc_bay_base, slack_box_vault)
-
-        dc_rear_entry = np.maximum(
-            sdf_box(X, Y, Z, +42.00, +54.00, -1.50, +20.40, 23.85, 39.50, r=0.45),
-            ((Z - 33.50) + np.abs(X - 48.00) - 6.00) * 0.70710678,
+        y_box_front = 25.00 + np.clip(46.50 - Z, 0.0, 9.00)
+        dc_bay_inner = np.maximum(
+            np.maximum(sdf_box(X, Y, Z, +36.80, +71.50, 4.20, +34.00, 27.60, 105.00, r=0.75), (Y - y_box_front) * 0.70710678),
+            (Z - z_box_roof) * 0.70710678,
         )
         dc_ufork_slot = sdf_union(
             sdf_cyl_z(X, Y, Z, +48.0, 27.0, 5.75, 15.0, 28.1, chamf_lo=0.0, chamf_hi=0.45),
-            sdf_box(X, Y, Z, +42.00, +54.00, -1.50, 27.0, 23.60, 28.1, r=0.35),
+            sdf_box(X, Y, Z, +42.25, +53.75, -1.50, 27.0, 23.60, 28.1, r=0.35),
             sdf_cyl_z(X, Y, Z, +48.0, 27.0, 7.15, 15.0, 22.85, chamf_lo=0.0, chamf_hi=0.0),
             sdf_cone_frustum_z(X, Y, Z, +48.0, 27.0, 22.80, 24.25, 7.15, 5.75),
             sdf_cone_frustum_z(X, Y, Z, +48.0, 27.0, 19.60, 21.80, 8.80, 7.15),
         )
         wire_ch_vert = np.maximum(
-            sdf_box(X, Y, Z, +42.00, +54.00, -1.50, +11.80, 23.85, 96.00, r=0.45),
-            ((Z - 90.00) + np.abs(X - 48.00) - 6.00) * 0.70710678,
+            sdf_box(X, Y, Z, +42.25, +53.75, -1.50, +6.60, 23.85, 86.00, r=0.40),
+            (Z - z_box_roof) * 0.70710678,
         )
 
         d_id_82 = sdf_foundry_cartouche_3d(
@@ -460,7 +450,6 @@ def make_spinoff_v17_4_sdfs():
             cob_harness_routing,
             isolated_drainage,
             dc_bay_inner,
-            dc_rear_entry,
             dc_ufork_slot,
             wire_ch_vert,
             d_id_82,

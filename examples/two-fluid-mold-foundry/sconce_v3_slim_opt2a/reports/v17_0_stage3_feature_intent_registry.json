@@ -23,8 +23,6 @@
         "rearward_cap_nut_station",
         "cob_harness_routing",
         "isolated_drainage",
-        "dc_bay_base",
-        "slack_box_vault",
         "carved"
       ],
       "features": [
@@ -249,16 +247,8 @@
           "sdf_symbol": "dc_bay_inner",
           "polarity": "subtractive_void",
           "functional_slot": "electrical.dc_jack_nut_wrench_vault",
-          "purpose": "45-deg-gabled interior clearance vault above the X=+48 mm dry pedestal for DC barrel-jack nut & leads.",
-          "satisfies_requirements": ["REQ-PRT-02", "REQ-ENV-03"]
-        },
-        {
-          "feature_id": "F-08-28",
-          "sdf_symbol": "dc_rear_entry",
-          "polarity": "subtractive_void",
-          "functional_slot": "electrical.dc_jack_rear_slide_corridor",
-          "purpose": "Law-41-pillar-preserving rear entry corridor (X>=+38.8 mm) letting the pre-wired DC jack slide in from the back.",
-          "satisfies_requirements": ["REQ-PRT-07", "REQ-ENV-03", "REQ-KIN-01"]
+          "purpose": "Canonical single-prism ~46 cm³ wire-tuck & DC barrel-jack chamber (X=+36.80..+71.50 mm, smooth 45-deg front ramp Y=34.0->25.0 mm, and single shared 45-deg roof z_box_roof=104.20-|X-62.00| with zero competing gables or L-steps).",
+          "satisfies_requirements": ["REQ-PRT-02", "REQ-PRT-07", "REQ-ENV-03", "REQ-ENV-04", "REQ-KIN-01"]
         },
         {
           "feature_id": "F-08-29",
@@ -627,6 +617,20 @@
       "forbidden_symbol": "z_gusset_tent",
       "retirement_reason": "Orphaned middle clearance gable at X=-30.40 mm created a vestigial-looking 2nd peak between the X=0 cleat peak and X=-48.5 mm nut-bay peak after narrowing V18.0's dovetail; merged into single-gable unified_west_rear_bay.",
       "replaced_by_feature_id": "F-08-17"
+    },
+    {
+      "retired_id": "RET-08-08",
+      "part_id": "08_Batch2_Stage3_White_Reflector_Cartridge_PETG",
+      "forbidden_symbol": "dc_rear_entry",
+      "retirement_reason": "Overlapping lower sub-corridor created redundant internal floor steps after unifying the wire-tuck chamber and tangent 11.50 mm rear slot; merged into canonical single-prism dc_bay_inner + wire_ch_vert.",
+      "replaced_by_feature_id": "F-08-27"
+    },
+    {
+      "retired_id": "RET-08-09",
+      "part_id": "08_Batch2_Stage3_White_Reflector_Cartridge_PETG",
+      "forbidden_symbol": "dc_bay_base",
+      "retirement_reason": "Patchwork sub-box (X=+36.8..+61.5) unioned with slack_box_vault (X=+36.8..+71.8) created an unnecessary 10.3 mm L-step on the cable chamber wall; replaced by canonical single-prism dc_bay_inner.",
+      "replaced_by_feature_id": "F-08-27"
     },
     {
       "retired_id": "RET-10-01",

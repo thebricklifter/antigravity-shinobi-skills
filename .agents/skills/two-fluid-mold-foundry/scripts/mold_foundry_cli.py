@@ -4648,6 +4648,220 @@ def cmd_cob_harness_and_glazing_audit(args):
     print(f"Success! V17.0 cob-harness-and-glazing-audit (Law 43) passed with 0 violations. Report: {args.output}")
 
 
+def cmd_boolean_hygiene_audit(args):
+    """
+    V18.6 Boolean Hygiene, Cavity-Wall Simplicity & Viewer-to-STL Voxel Parity Gate (Law 44 / REQ-PRT-08):
+      Permanently prevents random jagged / vestigial CSG artifacts and 3D-viewer drift via 4 mathematical checks:
+        1. `cavity_roof_checks`: Slices interior cavities along X-Z and verifies <= 1 monotonic/gable roof peak
+           (`0` competing multi-apex bumpy pockets and `0` downward-pointing `▼` stalactite cusps > 0.85 mm).
+        2. `partition_wall_checks`: Samples 3D grids across solid walls separating adjacent functional bays
+           (`e.g. wing bolt chamber vs top screw bay`, `rear cap nut tunnel vs open top bay`) and requires
+           `100.0%` unbroken solid occupancy (`0` accidental cross-bore holes or pinholes).
+        3. `tunnel_width_checks`: Verifies multi-segment corridors (`e.g. rear nut bay -> thumb tunnel`,
+           `cable chamber across Z`) maintain flush constant X-width (`step_delta_mm <= max_step_mm`, `0` L-steps).
+        4. `viewer_parity` (when `viewer_html` is present & macOS JavaScriptCore `jsc` is available):
+           Evaluates the interactive WebGL viewer's JS SDFs on a 3D voxel grid against the canonical Python SDFs,
+           requiring `IoU >= min_iou` AND `100.0%` partition-wall solidity in JS too.
+    """
+    import importlib.util
+    import re
+    import subprocess
+    import tempfile
+
+    spec_path = os.path.abspath(args.spec_json)
+    spec_dir = os.path.dirname(spec_path)
+    spec = json.load(open(spec_path, "r", encoding="utf-8"))
+    violations = []
+    report_items = {"cavity_roofs": [], "partition_walls": [], "tunnel_widths": [], "viewer_parity": []}
+
+    # Load Python SDF callables mapped by module + factory:
+    loaded_factories = {}
+
+    def get_py_sdf(entry):
+        mod_rel = entry["python_module"]
+        mod_abs = os.path.abspath(os.path.join(spec_dir, mod_rel)) if not os.path.isabs(mod_rel) else mod_rel
+        fac_name = entry["factory_fn"]
+        key = (mod_abs, fac_name)
+        if key not in loaded_factories:
+            m_dir = os.path.dirname(mod_abs)
+            if m_dir not in sys.path:
+                sys.path.insert(0, m_dir)
+            m_spec = importlib.util.spec_from_file_location(f"_hygiene_{len(loaded_factories)}", mod_abs)
+            mod = importlib.util.module_from_spec(m_spec)
+            m_spec.loader.exec_module(mod)
+            loaded_factories[key] = getattr(mod, fac_name)()
+        d = loaded_factories[key]
+        return d[entry["part_key"]] if isinstance(d, dict) else d
+
+    # 1. Monotonic / Single-Peak Cavity Roof Checks:
+    for rc in spec.get("cavity_roof_checks", []):
+        fn = get_py_sdf(rc)
+        xs = np.linspace(float(rc["x_min"]), float(rc["x_max"]), int(rc.get("nx", 160)), dtype=np.float32)
+        zs = np.linspace(float(rc["z_min"]), float(rc["z_max"]), int(rc.get("nz", 180)), dtype=np.float32)
+        yv = float(rc["y_slice"])
+        X, Z = np.meshgrid(xs, zs, indexing="ij")
+        void_m = fn(X, np.full_like(X, yv), Z) > 0.0
+        # Highest void Z at each X where void exists:
+        has_void = void_m.any(axis=1)
+        z_ceil = np.array([float(zs[np.where(void_m[i])[0][-1]]) if has_void[i] else np.nan for i in range(len(xs))])
+        valid = z_ceil[np.isfinite(z_ceil)]
+        # Smooth 3-pt median to suppress grid discretization jitter (< 0.4 mm):
+        if len(valid) >= 7:
+            sm = np.convolve(valid, np.ones(5) / 5.0, mode="valid")
+            dz = np.diff(sm)
+            # Count prominent local maxima & local minima (stalactite cusps) > 0.90 mm prominence:
+            peaks = 0
+            stalactites = 0
+            for idx_p in range(2, len(sm) - 2):
+                left_drop = sm[idx_p] - np.min(sm[:idx_p])
+                right_drop = sm[idx_p] - np.min(sm[idx_p + 1:])
+                if sm[idx_p] > sm[idx_p - 1] and sm[idx_p] >= np.max(sm[idx_p - 2:idx_p + 3]) and left_drop > 0.90 and right_drop > 0.90:
+                    peaks += 1
+                left_rise = np.max(sm[:idx_p]) - sm[idx_p]
+                right_rise = np.max(sm[idx_p + 1:]) - sm[idx_p]
+                if sm[idx_p] < sm[idx_p - 1] and sm[idx_p] <= np.min(sm[idx_p - 2:idx_p + 3]) and left_rise > 0.90 and right_rise > 0.90:
+                    stalactites += 1
+        else:
+            peaks, stalactites = 0, 0
+        max_peaks = int(rc.get("max_allowed_peaks", 1))
+        ok = (peaks <= max_peaks) and (stalactites == 0)
+        if not ok:
+            violations.append(
+                f"Cavity roof '{rc['name']}' has {peaks} competing peaks (max {max_peaks}) and {stalactites} downward stalactite cusps!"
+            )
+        report_items["cavity_roofs"].append({
+            "name": rc["name"],
+            "peaks_detected": peaks,
+            "stalactite_cusps_detected": stalactites,
+            "passed": ok,
+        })
+
+    # 2. Unbroken Solid Partition Wall Checks:
+    for pw in spec.get("partition_wall_checks", []):
+        fn = get_py_sdf(pw)
+        bx, by, bz = pw["bbox_mm"]
+        X, Y, Z = np.meshgrid(
+            np.linspace(float(bx[0]), float(bx[1]), 18, dtype=np.float32),
+            np.linspace(float(by[0]), float(by[1]), 18, dtype=np.float32),
+            np.linspace(float(bz[0]), float(bz[1]), 18, dtype=np.float32),
+            indexing="ij",
+        )
+        solid_frac = float((fn(X, Y, Z) <= 0.0).mean())
+        min_req = float(pw.get("min_solid_fraction", 1.0))
+        ok = solid_frac >= min_req - 1e-6
+        if not ok:
+            violations.append(
+                f"Partition wall '{pw['name']}' breached! solid_fraction={solid_frac:.4f} < {min_req:.4f} (accidental hole/pinhole!)."
+            )
+        report_items["partition_walls"].append({
+            "name": pw["name"],
+            "solid_fraction": round(solid_frac, 5),
+            "passed": ok,
+        })
+
+    # 3. Step-Free Constant-Width Tunnel / Room Checks:
+    for tw in spec.get("tunnel_width_checks", []):
+        fn = get_py_sdf(tw)
+        xs = np.linspace(float(tw["x_min"]), float(tw["x_max"]), 220, dtype=np.float32)
+        ys = np.linspace(float(tw["y_min"]), float(tw["y_max"]), 24, dtype=np.float32)
+        zv = float(tw["z_slice"])
+        X, Y = np.meshgrid(xs, ys, indexing="ij")
+        void_m = fn(X, Y, np.full_like(X, zv)) > 0.0
+        dx_step = float(xs[1] - xs[0])
+        widths = [float(void_m[:, j].sum()) * dx_step for j in range(len(ys)) if void_m[:, j].any()]
+        span_delta = (max(widths) - min(widths)) if widths else 999.0
+        max_step = float(tw.get("max_width_delta_mm", 0.75))
+        ok = bool(widths) and (span_delta <= max_step)
+        if not ok:
+            violations.append(
+                f"Tunnel/cavity '{tw['name']}' has Boolean stair-step width jump {span_delta:.2f} mm > {max_step:.2f} mm!"
+            )
+        report_items["tunnel_widths"].append({
+            "name": tw["name"],
+            "min_width_mm": round(min(widths), 2) if widths else 0.0,
+            "max_width_mm": round(max(widths), 2) if widths else 0.0,
+            "width_delta_mm": round(span_delta, 2),
+            "passed": ok,
+        })
+
+    # 4. Interactive WebGL 3D Viewer Voxel Parity Check (`jsc`):
+    vp = spec.get("viewer_parity")
+    jsc_bin = "/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc"
+    if vp and os.path.exists(jsc_bin):
+        html_p = vp["viewer_html"]
+        html_abs = os.path.abspath(os.path.join(spec_dir, html_p)) if not os.path.isabs(html_p) else html_p
+        if os.path.exists(html_abs):
+            html_txt = open(html_abs, "r", encoding="utf-8").read()
+            js_blocks = re.findall(r"<script[^>]*>(.*?)</script>", html_txt, re.S)
+            js_src = js_blocks[-1]
+            sdf_js = js_src.split("function meshSDF(")[0]
+            sdf_js = sdf_js[sdf_js.find("const clamp"):]
+            xs = np.linspace(-82.0, 82.0, 65)
+            ys = np.linspace(-1.0, 59.0, 25)
+            zs = np.linspace(20.0, 150.0, 53)
+            js_keys = [it["js_key"] for it in vp["parts"]]
+            sample_obj = ", ".join(f"{k}: sample(S.{k})" for k in js_keys)
+            probe_code = (
+                f"{sdf_js}\nconst S = {vp.get('js_builder_fn', 'buildBothSDFs')}();\n"
+                f"const xs={xs.tolist()}, ys={ys.tolist()}, zs={zs.tolist()};\n"
+                "function sample(fn){const o=[];for(let i=0;i<xs.length;i++)for(let j=0;j<ys.length;j++)"
+                "for(let k=0;k<zs.length;k++)o.push(fn(xs[i],ys[j],zs[k])<=0?1:0);return o;}\n"
+                f"print(JSON.stringify({{{sample_obj}}}));\n"
+            )
+            with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False) as tf:
+                tf.write(probe_code)
+                tf_path = tf.name
+            try:
+                js_out = json.loads(subprocess.check_output([jsc_bin, tf_path], timeout=25).decode("utf-8"))
+            finally:
+                if os.path.exists(tf_path):
+                    os.unlink(tf_path)
+            X, Y, Z = np.meshgrid(xs.astype(np.float32), ys.astype(np.float32), zs.astype(np.float32), indexing="ij")
+            for it in vp["parts"]:
+                py_fn = get_py_sdf(it)
+                py_occ = py_fn(X, Y, Z) <= 0.0
+                js_occ = np.array(js_out[it["js_key"]], dtype=bool).reshape(X.shape)
+                iou = float(np.logical_and(py_occ, js_occ).sum()) / max(int(np.logical_or(py_occ, js_occ).sum()), 1)
+                min_iou = float(it.get("min_iou", 0.960))
+                wall_ok = True
+                for wb in it.get("solid_wall_bboxes", []):
+                    m_w = (
+                        (X >= wb[0][0]) & (X <= wb[0][1])
+                        & (Y >= wb[1][0]) & (Y <= wb[1][1])
+                        & (Z >= wb[2][0]) & (Z <= wb[2][1])
+                    )
+                    if m_w.any() and float(js_occ[m_w].mean()) < 1.0 - 1e-6:
+                        wall_ok = False
+                        violations.append(f"JS viewer '{it['js_key']}' breached solid partition wall {wb}!")
+                ok = (iou >= min_iou) and wall_ok
+                if iou < min_iou:
+                    violations.append(f"JS viewer '{it['js_key']}' drifted from Python SDF: IoU={iou:.4f} < {min_iou:.4f}!")
+                report_items["viewer_parity"].append({
+                    "js_key": it["js_key"],
+                    "iou": round(iou, 4),
+                    "min_iou": min_iou,
+                    "partition_walls_intact": wall_ok,
+                    "passed": ok,
+                })
+
+    passed = len(violations) == 0
+    payload = {
+        "spec_json": spec_path,
+        "version": "V18.6",
+        "law": "Law 44",
+        "passed": passed,
+        "checks": report_items,
+        "violations": violations,
+    }
+    os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
+    with open(args.output, "w", encoding="utf-8") as f:
+        json.dump(payload, f, indent=2)
+    if not passed:
+        print(f"BOOLEAN HYGIENE & VIEWER PARITY AUDIT FAILED (Law 44): {violations}! Details: {args.output}", file=sys.stderr)
+        sys.exit(1)
+    print(f"Success! V18.6 boolean-hygiene-audit (Law 44) passed with 0 jagged/vestigial violations. Report: {args.output}")
+
+
 def main():
     p = argparse.ArgumentParser(description="Two-Fluid Silicone & Concrete Mold Foundry CLI (V16.2)")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -4894,6 +5108,14 @@ def main():
     p_chg.add_argument("--spec-json", required=True, help="Path to cob_harness & glazing_and_arches JSON spec")
     p_chg.add_argument("--output", required=True, help="Output JSON report path")
     p_chg.set_defaults(func=cmd_cob_harness_and_glazing_audit)
+
+    p_bha = sub.add_parser(
+        "boolean-hygiene-audit",
+        help="V18.6 Monotonic cavity roofs, unbroken partition walls, step-free tunnels & JS-viewer parity gate (Law 44)",
+    )
+    p_bha.add_argument("--spec-json", required=True, help="Path to boolean hygiene & viewer parity JSON spec")
+    p_bha.add_argument("--output", required=True, help="Output JSON report path")
+    p_bha.set_defaults(func=cmd_boolean_hygiene_audit)
 
     args = p.parse_args()
     args.func(args)

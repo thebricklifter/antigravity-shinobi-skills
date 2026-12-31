@@ -74,6 +74,9 @@
     "feature-ledger-audit": {
       "args": ["--spec-json", "v17_0_stage3_feature_intent_registry.json", "--require-stl"]
     },
+    "boolean-hygiene-audit": {
+      "args": ["--spec-json", "v18_6_boolean_hygiene_spec.json"]
+    },
     "visual-and-receipt-gate": {
       "proof_png": "/Users/hayden/.gemini/antigravity/brain/c6424677-7656-4525-9f50-742af711b4ad/stage3_v17_0_c_channel_cob_loop_and_3body_clamp_proof.png"
     }

@@ -1,0 +1,138 @@
+{
+  "cavity_roof_checks": [
+    {
+      "name": "08_wire_tuck_chamber_unbroken_45deg_roof",
+      "python_module": "../stage3_v17_0_internals_and_jig.py",
+      "factory_fn": "make_stage3_v17_0_sdfs",
+      "part_key": "cartridge_08",
+      "y_slice": 8.0,
+      "x_min": 37.5,
+      "x_max": 71.0,
+      "z_min": 28.0,
+      "z_max": 108.0,
+      "max_allowed_peaks": 1
+    },
+    {
+      "name": "08B_wire_tuck_chamber_unbroken_45deg_roof",
+      "python_module": "../stage3_v17_2_spinoff_08b_wedge_wings.py",
+      "factory_fn": "make_spinoff_v17_4_sdfs",
+      "part_key": "cartridge_08b",
+      "y_slice": 8.0,
+      "x_min": 37.5,
+      "x_max": 71.0,
+      "z_min": 28.0,
+      "z_max": 106.0,
+      "max_allowed_peaks": 1
+    },
+    {
+      "name": "08_left_nut_bay_symmetrical_single_gable",
+      "python_module": "../stage3_v17_0_internals_and_jig.py",
+      "factory_fn": "make_stage3_v17_0_sdfs",
+      "part_key": "cartridge_08",
+      "y_slice": 12.0,
+      "x_min": -56.8,
+      "x_max": -39.2,
+      "z_min": 34.0,
+      "z_max": 52.0,
+      "max_allowed_peaks": 1
+    }
+  ],
+  "partition_wall_checks": [
+    {
+      "name": "08B_left_allen_bay_to_top_cap_screw_wall_solid",
+      "python_module": "../stage3_v17_2_spinoff_08b_wedge_wings.py",
+      "factory_fn": "make_spinoff_v17_4_sdfs",
+      "part_key": "cartridge_08b",
+      "bbox_mm": [[-37.1, -33.5], [11.5, 22.0], [112.0, 125.0]],
+      "min_solid_fraction": 1.0
+    },
+    {
+      "name": "08B_right_allen_bay_to_top_cap_screw_wall_solid",
+      "python_module": "../stage3_v17_2_spinoff_08b_wedge_wings.py",
+      "factory_fn": "make_spinoff_v17_4_sdfs",
+      "part_key": "cartridge_08b",
+      "bbox_mm": [[33.5, 37.1], [11.5, 22.0], [112.0, 125.0]],
+      "min_solid_fraction": 1.0
+    },
+    {
+      "name": "08_rear_wall_behind_top_cap_ubays_pinhole_free",
+      "python_module": "../stage3_v17_0_internals_and_jig.py",
+      "factory_fn": "make_stage3_v17_0_sdfs",
+      "part_key": "cartridge_08",
+      "bbox_mm": [[18.0, 30.0], [1.5, 9.6], [121.0, 125.0]],
+      "min_solid_fraction": 1.0
+    },
+    {
+      "name": "08B_wire_chamber_to_right_allen_bay_floor_solid",
+      "python_module": "../stage3_v17_2_spinoff_08b_wedge_wings.py",
+      "factory_fn": "make_spinoff_v17_4_sdfs",
+      "part_key": "cartridge_08b",
+      "bbox_mm": [[38.0, 62.0], [6.0, 22.0], [104.5, 107.4]],
+      "min_solid_fraction": 1.0
+    }
+  ],
+  "tunnel_width_checks": [
+    {
+      "name": "08_left_nut_rear_to_thumb_bay_flush_width",
+      "python_module": "../stage3_v17_0_internals_and_jig.py",
+      "factory_fn": "make_stage3_v17_0_sdfs",
+      "part_key": "cartridge_08",
+      "x_min": -63.0,
+      "x_max": -38.85,
+      "y_min": 2.0,
+      "y_max": 19.5,
+      "z_slice": 36.0,
+      "max_width_delta_mm": 0.60
+    },
+    {
+      "name": "08_wire_tuck_chamber_rectangular_width_no_L_step",
+      "python_module": "../stage3_v17_0_internals_and_jig.py",
+      "factory_fn": "make_stage3_v17_0_sdfs",
+      "part_key": "cartridge_08",
+      "x_min": 36.6,
+      "x_max": 73.5,
+      "y_min": 9.5,
+      "y_max": 32.5,
+      "z_slice": 35.0,
+      "max_width_delta_mm": 0.60
+    }
+  ],
+  "viewer_parity": {
+    "viewer_html": "/Users/hayden/.gemini/antigravity/brain/c6424677-7656-4525-9f50-742af711b4ad/compare_08_vs_08b_turntable.html",
+    "js_builder_fn": "buildBothSDFs",
+    "parts": [
+      {
+        "js_key": "nonSpinOff08",
+        "python_module": "../stage3_v17_0_internals_and_jig.py",
+        "factory_fn": "make_stage3_v17_0_sdfs",
+        "part_key": "cartridge_08",
+        "min_iou": 0.990
+      },
+      {
+        "js_key": "spinOff08BBody",
+        "python_module": "../stage3_v17_2_spinoff_08b_wedge_wings.py",
+        "factory_fn": "make_spinoff_v17_4_sdfs",
+        "part_key": "cartridge_08b",
+        "min_iou": 0.985,
+        "solid_wall_bboxes": [
+          [[-37.1, -33.5], [11.5, 22.0], [114.0, 124.0]],
+          [[33.5, 37.1], [11.5, 22.0], [114.0, 124.0]]
+        ]
+      },
+      {
+        "js_key": "keeperCap09",
+        "python_module": "../stage3_v17_0_internals_and_jig.py",
+        "factory_fn": "make_stage3_v17_0_sdfs",
+        "part_key": "keeper_cap_09",
+        "min_iou": 0.955
+      },
+      {
+        "js_key": "frenchCleat10",
+        "python_module": "../stage3_v17_0_internals_and_jig.py",
+        "factory_fn": "make_stage3_v17_0_sdfs",
+        "part_key": "french_cleat_10",
+        "min_iou": 0.990
+      }
+    ]
+  }
+}
