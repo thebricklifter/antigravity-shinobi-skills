@@ -368,7 +368,8 @@ def make_stage3_v17_0_sdfs():
         )
 
         # ---------------- LAW 41–43 SUBTRACTIONS ----------------
-        # A. V18.0 ANTI-DROOP HOOKED COMPOUND DOVETAIL RECEIVER (`8.95 mm` deep, `3.82 mm` solid wall to `dc_rear_entry` -> `0` slivers!):
+        # A. V18.2 ANTI-DROOP HOOKED COMPOUND DOVETAIL RECEIVER (`8.95 mm` deep, `3.82 mm` solid wall to `dc_rear_entry` -> `0` slivers!)
+        #    + BILATERAL `2.55 mm`-DEEP PROUD SCREW-HEAD CLEARANCE DETENTS (`X = +-13.20 mm, Y = 8.95..11.50 mm, Z = 25.5..47.05 mm`):
         y_rel_r = np.maximum(0.0, Y - (-0.50))
         dov_flare_r = np.minimum(2.24, 0.45 * np.maximum(0.0, y_rel_r - 2.00))
         z_eff_r = np.maximum(31.80, Z)
@@ -378,19 +379,31 @@ def make_stage3_v17_0_sdfs():
             np.maximum(15.00 - Z, (Z - (68.30 + y_rel_r)) * 0.70710678),
         )
 
+        dx_sd = np.abs(np.abs(X) - 13.20)
+        y_sd_max = np.minimum(
+            11.50,
+            np.minimum(
+                8.95 + np.maximum(0.0, Z - 25.50),
+                8.95 + np.maximum(0.0, 47.05 - Z),
+            ),
+        )
+        cleat_screw_detents = np.maximum(
+            np.maximum(dx_sd - 7.00, np.maximum(7.50 - Y, Y - y_sd_max)),
+            np.maximum(25.50 - Z, ((Z - 44.50) + np.maximum(0.0, dx_sd - 4.45)) * 0.70710678),
+        )
+
         # B. LAW 42 ZERO-SLOP 3-BODY 45-DEG V-CLEVIS (`apex Z = 30.22 mm` -> 0.00 mm^2 flat ceiling!)
-        #    + LOWERED SPRING-WASHER CAPTIVE M6 NUT (`Z = 33.80..39.15 mm`) + LAW 41 RULE B 45-DEG Y-CORBEL REAR BAY:
+        #    + LOWERED SPRING-WASHER CAPTIVE M6 NUT (`Z = 33.80..39.15 mm`)
+        #    + SINGLE-GABLE LAW 41 Y-CORBEL REAR BAY (orphaned X=-30.4 mystery middle peak eliminated -> clean 2-peak silhouette!):
         dx_d = np.abs(X - (-48.0))
         dock_clevis_v = np.maximum(
             sdf_box(X, Y, Z, -55.4, -40.6, -1.50, +34.80, 15.00, 30.80, r=0.4),
             ((Z - 30.22) + dx_d) * 0.70710678,
         )
-        z_west_gable = 52.00 - np.abs(X - (-48.50))
-        z_gusset_tent = 43.80 - np.abs(X - (-30.40))
-        z_west_env = np.maximum(z_west_gable, z_gusset_tent)
+        z_west_gable = 54.20 - np.where(X < -48.50, 1.05 * (-48.50 - X), 0.52 * (X - (-48.50)))
         unified_west_rear_bay = np.maximum(
-            sdf_box(X, Y, Z, -61.5, -12.0, -1.50, +8.95, 15.00, 66.00, r=0.45),
-            ((Z - z_west_env) - np.maximum(0.0, 8.95 - Y)) * 0.70710678,
+            sdf_box(X, Y, Z, -61.5, -12.0, -1.50, +8.95, 15.00, 68.00, r=0.45),
+            ((Z - z_west_gable) - 1.15 * np.maximum(0.0, 8.95 - Y)) * 0.58,
         )
         fwd_thumb_bay = np.maximum(
             sdf_box(X, Y, Z, -61.5, -36.5, 8.35, +20.80, 33.80, 55.00, r=0.5),
@@ -539,6 +552,7 @@ def make_stage3_v17_0_sdfs():
         carved = sdf_diff(
             body_solid,
             cleat_rec,
+            cleat_screw_detents,
             deadbolt_clevis_all,
             cap_lock_stations,
             cob_harness_routing,

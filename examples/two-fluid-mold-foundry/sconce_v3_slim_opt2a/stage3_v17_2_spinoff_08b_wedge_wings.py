@@ -289,7 +289,7 @@ def make_spinoff_v17_4_sdfs():
         # Vestigial `vault_leaf_spring_arch` REMOVED so `08B` keeps 100% solid full-width top concrete vault contact!
         vault_leaf_spring_arch = np.full_like(X, 999.0, dtype=np.float32)
 
-        # 3. V18.0 Anti-Droop Hooked Compound Dovetail Receiver + 3-Body V-Clevis + Lowered Spring-Washer M6 Nut:
+        # 3. V18.2 Anti-Droop Hooked Compound Dovetail Receiver + Proud Screw-Head Relief Detents + Clean 2-Peak Rear Bay:
         y_rel_r = np.maximum(0.0, Y - (-0.50))
         w_rec = 35.95 - 0.94 * (np.maximum(31.80, Z) - 31.80) + np.minimum(2.24, 0.45 * np.maximum(0.0, y_rel_r - 2.00))
         cleat_rec = np.maximum(
@@ -297,15 +297,28 @@ def make_spinoff_v17_4_sdfs():
             np.maximum(15.00 - Z, (Z - (68.30 + y_rel_r)) * 0.70710678),
         )
 
+        dx_sd = np.abs(ax_abs - 13.20)
+        y_sd_max = np.minimum(
+            11.50,
+            np.minimum(
+                8.95 + np.maximum(0.0, Z - 25.50),
+                8.95 + np.maximum(0.0, 47.05 - Z),
+            ),
+        )
+        cleat_screw_detents = np.maximum(
+            np.maximum(dx_sd - 7.00, np.maximum(7.50 - Y, Y - y_sd_max)),
+            np.maximum(25.50 - Z, ((Z - 44.50) + np.maximum(0.0, dx_sd - 4.45)) * 0.70710678),
+        )
+
         dx_d = np.abs(X - (-48.0))
         dock_clevis_v = np.maximum(
             sdf_box(X, Y, Z, -55.4, -40.6, -1.50, +34.80, 15.00, 30.80, r=0.4),
             ((Z - 30.22) + dx_d) * 0.70710678,
         )
-        z_west_env = np.maximum(52.00 - np.abs(X - (-48.50)), 43.80 - np.abs(X - (-30.40)))
+        z_west_gable = 54.20 - np.where(X < -48.50, 1.05 * (-48.50 - X), 0.52 * (X - (-48.50)))
         unified_west_rear_bay = np.maximum(
-            sdf_box(X, Y, Z, -61.5, -12.0, -1.50, +8.95, 15.00, 66.00, r=0.45),
-            ((Z - z_west_env) - np.maximum(0.0, 8.95 - Y)) * 0.70710678,
+            sdf_box(X, Y, Z, -61.5, -12.0, -1.50, +8.95, 15.00, 68.00, r=0.45),
+            ((Z - z_west_gable) - 1.15 * np.maximum(0.0, 8.95 - Y)) * 0.58,
         )
         fwd_thumb_bay = np.maximum(
             sdf_box(X, Y, Z, -61.5, -36.5, 8.35, +20.80, 33.80, 55.00, r=0.5),
@@ -431,6 +444,7 @@ def make_spinoff_v17_4_sdfs():
             guided_rail_wing_system,
             vault_leaf_spring_arch,
             cleat_rec,
+            cleat_screw_detents,
             deadbolt_clevis_all,
             cap_lock_stations,
             cob_harness_routing,

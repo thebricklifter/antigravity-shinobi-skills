@@ -145,8 +145,16 @@
           "sdf_symbol": "cleat_rec",
           "polarity": "subtractive_void",
           "functional_slot": "mounting.compound_dovetail_receiver_pocket",
-          "purpose": "Compound-wedge A-frame dovetail socket (+2.45 mm lift entry, vertical below Z=31.8 mm per Law 41 Rule A) wedging 08 tight against the wall.",
+          "purpose": "Compound-wedge anti-droop dovetail socket (8.95 mm deep, +2.45 mm lift entry, vertical below Z=31.8 mm per Law 41 Rule A) wedging 08 tight against the wall.",
           "satisfies_requirements": ["REQ-PRT-07", "REQ-FST-05", "REQ-KIN-02"]
+        },
+        {
+          "feature_id": "F-08-15B",
+          "sdf_symbol": "cleat_screw_detents",
+          "polarity": "subtractive_void",
+          "functional_slot": "mounting.proud_screw_head_clearance_detents",
+          "purpose": "Bilateral 2.55 mm-deep x 14.0 mm-wide self-supporting 45-deg teardrop relief tracks (X=+-13.20 mm, Y=8.95..11.50 mm, Z=25.5..47.05 mm) recessed into the floor of cleat_rec so even if masonry screw heads or washers protrude proud of the French cleat, 08/08B hooks on and slides down smoothly with zero interference.",
+          "satisfies_requirements": ["REQ-PRT-02", "REQ-FST-01", "REQ-KIN-02"]
         },
         {
           "feature_id": "F-08-16",
@@ -161,7 +169,7 @@
           "sdf_symbol": "unified_west_rear_bay",
           "polarity": "subtractive_void",
           "functional_slot": "mounting.law41_corbel_rear_cleat_bay",
-          "purpose": "Unified -X rear pocket with 45-deg outward Y-corbel saddle re-entry (Law 41 Rule B) accommodating 10's deep-keel girder with 0 hanging tips.",
+          "purpose": "Single-gable -X rear nut/gusset bay centered at X=-48.50 mm with steep Law 41 outward Y-corbel saddle re-entry into cleat_rec (eliminating the orphaned X=-30.40 mm middle peak for a clean 2-peak back wall with 0 hanging tips).",
           "satisfies_requirements": ["REQ-PRT-07", "REQ-FRC-02", "REQ-KIN-02"]
         },
         {
@@ -620,6 +628,13 @@
       "forbidden_symbol": "wire_top_slot",
       "retirement_reason": "Exiting the COB cable straight back over the top saddle forced a sharp kink; replaced by gradual below-T-slot side raceway loop (`cob_side_raceways` + `cob_rear_turn_in`).",
       "replaced_by_feature_id": "F-08-25"
+    },
+    {
+      "retired_id": "RET-08-07",
+      "part_id": "08_Batch2_Stage3_White_Reflector_Cartridge_PETG",
+      "forbidden_symbol": "z_gusset_tent",
+      "retirement_reason": "Orphaned middle clearance gable at X=-30.40 mm created a vestigial-looking 2nd peak between the X=0 cleat peak and X=-48.5 mm nut-bay peak after narrowing V18.0's dovetail; merged into single-gable unified_west_rear_bay.",
+      "replaced_by_feature_id": "F-08-17"
     }
   ]
 }
