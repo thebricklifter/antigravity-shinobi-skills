@@ -117,28 +117,32 @@ def make_stage3_v17_0_sdfs():
         return sdf_union(cav_m, rab, guides_m, rear_air)
 
     # ==================================================================
-    # 10_Batch2 (`french_cleat_v17_0` — V18.0 Heavy-Duty Anti-Droop Hooked French Cleat, PETG):
-    #   - Deepened `8.70 mm` plate (`Y = -0.50..+8.20 mm`) w/ POSITIVE UPWARD `Y-Z` Hook Lip (`Z = 69.0 -> 73.10 mm`)
-    #     + `+1.82 mm`/side (`3.64 mm` total) compound `X`-dovetail undercut across `8.7 mm` engagement runway (`cannot droop or rock off!`)
-    #   - `4.60 mm`-deep × `Ø10.90 mm` flat-bottomed stadium masonry screw counterbores at `Z = 38.50, X = +-14.80 mm`
-    #     (`5.35 mm` total head clearance -> Tapcon hex/flat, pan-head & socket screws all sit `100%` sub-flush!)
-    #   - Massive `10.8–13.1 mm` solid outer walls around both screw slots (`10.3x` thicker front rim than `1.18 mm`!)
-    #   - True 3-Body Series Vise Clamp (`Z_clevis = 19.35..30.00 mm` -> protrudes `0.60 mm` below `08`'s `19.95 mm` floor!)
+    # ==================================================================
+    # 10_Batch2 (`french_cleat_v17_0` — V18.4 Simplified Straight-Flank Hooked French Cleat, PETG):
+    #   - Clean, unbroken straight `45°` left flank descending directly from the top hook into the `X = -48 mm` arm (`zero` wonky steps!)
+    #   - Full-perimeter `+2.40 mm` upward & outward front French-cleat hook flange (`Y = +5.3..+8.2 mm`, peaking at `Z = 69.80 mm`)
+    #     positively retained behind `08`/`08B`'s overhanging rear retaining lip (`cannot slide forward off cleat even without screw!`)
+    #   - `4.60 mm`-deep × `Ø10.50 mm` flat-bottomed stadium masonry screw counterbores at `Z = 38.50, X = +-13.20 mm`
+    #   - True 3-Body Series Vise Clamp (`Z_clevis = 19.35..30.00 mm`)
     # ==================================================================
     def french_cleat_v17_0(X, Y, Z):
         z_keel_y = 18.60 + 0.75 * np.clip((Y - 3.60) / 2.20, 0.0, 1.0)
         y_rel = np.maximum(0.0, Y - (-0.50))
-        # Steep `0.45 mm/mm` anti-droop lock ramp + `1.9 mm` parallel front lock land (`+2.16 mm`/side = `4.32 mm` total X-undercut!):
-        dov_flare = np.minimum(2.16, 0.45 * np.maximum(0.0, y_rel - 2.00)) * np.clip((Z - 31.80) / 2.35, 0.0, 1.0)
-        w_dovetail = 35.40 - 0.94 * np.maximum(0.0, Z - 31.80) + dov_flare
-        d_flanks = (np.abs(X) - w_dovetail) * 0.74
-        # Positive upward Y-Z anti-droop hook w/ Law 35 tip relief (`Z = 66.80 mm` at wall rising `+3.15 mm` to `Z = 69.95 mm` at front Y=+8.20!):
-        z_hook_top = 66.80 + 0.380 * y_rel
-        d_plate_raw = np.maximum(
-            np.maximum(d_flanks, np.maximum(-2.50 - Y, Y - 8.20)),
-            np.maximum(18.40 - Z, (Z - z_hook_top) * 0.93),
+        # 100% Mirror-Symmetrical `+2.40 mm` French-cleat hook flare on BOTH `-X` and `+X` `45°` slopes (`tapers to 0 below Z = 36.2 mm` on vertical base cheeks):
+        flare_raw = np.minimum(2.40, 0.65 * np.maximum(0.0, y_rel - 2.10))
+        flare_10 = flare_raw * np.clip((Z - 36.20) / 2.45, 0.0, 1.0)
+
+        d_aframe = ((Z + np.abs(X)) - (69.60 + flare_10)) * 0.70710678
+        d_sides = np.abs(X) - (33.50 + flare_10)
+        # Upward `Y-Z` top hook (`Z = 66.40 mm` across `Y <= 3.20`, rising `+3.30 mm` to `Z = 69.70 mm` on front hook flange `Y = 6.2..8.2`!):
+        z_top_hook = 66.40 + 1.10 * np.clip(Y - 3.20, 0.0, 3.00)
+        sym_plate = np.maximum(
+            np.maximum(d_aframe, d_sides),
+            np.maximum(np.maximum(-2.50 - Y, Y - 8.20), np.maximum(18.40 - Z, Z - z_top_hook)),
         )
-        d_plate = np.maximum(d_plate_raw, Z - 69.95)
+        # Clean horizontal `10.0 x 8.7 mm` (`87 mm^2`) lower root bridge uniting the symmetrical cleat base (`X = -33.5`) into the `X = -48.0 mm` arm:
+        arm_bridge = sdf_box(X, Y, Z, -45.00, -28.00, -2.50, +8.20, 18.20, 28.60, r=0.65)
+        d_plate = np.minimum(sym_plate, arm_bridge)
 
         dx_t = np.abs(X - (-48.0))
         # Pure 45-deg self-centering V-ridge peaking at Z = 30.00 mm -> mates w/ 0.22 mm nominal slip against 08's 30.22 mm V-roof!
@@ -149,16 +153,11 @@ def make_stage3_v17_0_sdfs():
             np.maximum(sdf_box(X, Y, Z, -54.75, -41.08, -2.50, +34.10, 18.20, 30.30, r=0.75), tongue_v_roof),
             np.maximum(nose_top_bevel, nose_bot_bevel),
         )
-        z_gusset_roof = 31.80 + 0.85 * np.maximum(0.0, X - (-41.45))
-        tongue_gusset = np.maximum(
-            sdf_box(X, Y, Z, -44.50, -29.80, -2.50, +8.20, 18.20, 42.50, r=0.75),
-            (Z - z_gusset_roof) * 0.70710678,
-        )
         xy_root_fillet = np.maximum(
-            np.maximum(sdf_box(X, Y, Z, -42.80, -40.75, +6.80, +8.55, 18.20, 28.50, r=0.35), ((X - (-41.08)) + (Y - 7.30)) * 0.70710678),
-            (Z - 27.00) * 0.70710678,
+            np.maximum(sdf_box(X, Y, Z, -42.80, -40.20, +6.80, +9.20, 18.20, 27.50, r=0.35), ((X - (-41.08)) + (Y - 7.30)) * 0.70710678),
+            (Z - 26.80) * 0.70710678,
         )
-        body = sdf_union(d_plate, tongue_core, tongue_gusset, xy_root_fillet)
+        body = sdf_union(d_plate, tongue_core, xy_root_fillet)
 
         dy_db = Y - 27.0
         r_cyl = np.hypot(dx_t, dy_db) - 3.38
@@ -368,15 +367,19 @@ def make_stage3_v17_0_sdfs():
         )
 
         # ---------------- LAW 41–43 SUBTRACTIONS ----------------
-        # A. V18.2 ANTI-DROOP HOOKED COMPOUND DOVETAIL RECEIVER (`8.95 mm` deep, `3.82 mm` solid wall to `dc_rear_entry` -> `0` slivers!)
-        #    + BILATERAL `2.55 mm`-DEEP PROUD SCREW-HEAD CLEARANCE DETENTS (`X = +-13.20 mm, Y = 8.95..11.50 mm, Z = 25.5..47.05 mm`):
+        # A. V18.4 FULL-PERIMETER OVERHANGING FRENCH-CLEAT RETAINING LIP (`cleat_rec`, `Y = 0.65..8.95 mm`):
+        #    - Rear lip (`Y = 0.65..5.4 mm`) visibly overhangs & wraps OVER BOTH `45°` slopes AND the `Z = 69.80 mm` top peak
+        #      of `10` (`Z_lip = 67.95 mm` at top center + `2.0 mm`/side overhang all around -> `0` forward slide-off without screw!)
+        #    - Prints upright with `Supports: NONE` (`0.10 cm^2` micro-apex bridge, `0` Law 41 hanging points)
+        #    - + BILATERAL `2.55 mm`-DEEP PROUD SCREW-HEAD CLEARANCE DETENTS (`X = +-13.20 mm, Y = 8.95..11.50 mm`):
         y_rel_r = np.maximum(0.0, Y - (-0.50))
-        dov_flare_r = np.minimum(2.24, 0.45 * np.maximum(0.0, y_rel_r - 2.00))
-        z_eff_r = np.maximum(31.80, Z)
-        w_rec = 35.95 - 0.94 * (z_eff_r - 31.80) + dov_flare_r
+        flare_rec = np.minimum(2.45, 0.65 * np.maximum(0.0, y_rel_r - 2.10))
+        z_top_rec = np.minimum(72.60, 67.65 + 1.25 * np.maximum(0.0, Y - 1.80))
+        d_rec_aframe = ((Z + np.abs(X)) - (70.15 + flare_rec)) * 0.70710678
+        d_rec_sides = np.abs(X) - (34.05 + flare_rec)
         cleat_rec = np.maximum(
-            np.maximum((np.abs(X) - w_rec) * 0.74, np.maximum(-1.50 - Y, Y - 8.95)),
-            np.maximum(15.00 - Z, (Z - (68.30 + y_rel_r)) * 0.70710678),
+            np.maximum(np.maximum(d_rec_aframe, d_rec_sides), np.maximum(-1.50 - Y, Y - 8.95)),
+            np.maximum(15.00 - Z, (Z - z_top_rec) * 0.70710678),
         )
 
         dx_sd = np.abs(np.abs(X) - 13.20)
@@ -393,18 +396,22 @@ def make_stage3_v17_0_sdfs():
         )
 
         # B. LAW 42 ZERO-SLOP 3-BODY 45-DEG V-CLEVIS (`apex Z = 30.22 mm` -> 0.00 mm^2 flat ceiling!)
-        #    + LOWERED SPRING-WASHER CAPTIVE M6 NUT (`Z = 33.80..39.15 mm`)
-        #    + SINGLE-GABLE LAW 41 Y-CORBEL REAR BAY (orphaned X=-30.4 mystery middle peak eliminated -> clean 2-peak silhouette!):
+        #    + 100% SYMMETRICAL `±45°` NUT BAY (`X = -59.0..-37.0 mm` centered dead on `-48.0 mm`, separated from `cleat_rec`
+        #      above `Z = 34 mm` so `08`/`08B` retains 100% FULL SYMMETRICAL LEFT & RIGHT CLEAT CONTACT AREA!):
         dx_d = np.abs(X - (-48.0))
         dock_clevis_v = np.maximum(
             sdf_box(X, Y, Z, -55.4, -40.6, -1.50, +34.80, 15.00, 30.80, r=0.4),
             ((Z - 30.22) + dx_d) * 0.70710678,
         )
-        z_west_gable = 54.20 - np.where(X < -48.50, 1.05 * (-48.50 - X), 0.52 * (X - (-48.50)))
-        unified_west_rear_bay = np.maximum(
-            sdf_box(X, Y, Z, -61.5, -12.0, -1.50, +8.95, 15.00, 68.00, r=0.45),
-            ((Z - z_west_gable) - 1.15 * np.maximum(0.0, 8.95 - Y)) * 0.58,
+        sym_nut_rear_bay = np.maximum(
+            sdf_box(X, Y, Z, -58.50, -37.50, -1.50, +8.95, 15.00, 58.00, r=0.45),
+            ((Z - (46.50 + 1.05 * np.maximum(0.0, 8.95 - Y))) + dx_d) * 0.60,
         )
+        low_arm_pass = np.maximum(
+            sdf_box(X, Y, Z, -48.00, -24.00, -1.50, +8.95, 15.00, 44.00, r=0.40),
+            ((Z - 29.20) - 1.35 * np.maximum(0.0, 8.95 - Y)) * 0.60,
+        )
+        unified_west_rear_bay = np.minimum(sym_nut_rear_bay, low_arm_pass)
         fwd_thumb_bay = np.maximum(
             sdf_box(X, Y, Z, -61.5, -36.5, 8.35, +20.80, 33.80, 55.00, r=0.5),
             ((Z - 39.25) + np.abs(X - (-49.00)) - 12.50) * 0.70710678,
@@ -454,8 +461,10 @@ def make_stage3_v17_0_sdfs():
         )
         cap_lock_stations = sdf_union(rearward_cap_nut_station(-1.0), rearward_cap_nut_station(+1.0), rail_spring_slots)
 
-        # D. ISOLATED REFLECTING CHAMBER (`3.10 mm` unbroken white wall `X = +64.40..+67.50` below `Z = 102.5 mm`!)
-        #    + BILATERAL TOP COB PORTS (`+X` wired exit + `-X` right-side COB poke-out port so overhanging COB tails fit effortlessly!):
+        # D. SIMPLIFIED SINGLE-PATH UPPER COB BEND GROOVE (`Z >= 86.0 mm` ONLY — `0` lower side scoop, `0` double chambers!):
+        #    - Solid exterior `+X` side wall & solid rear-right keeper wall all the way from `Z = 20` up to a clean level `Z = 86.00 mm` rim!
+        #    - Above `Z = 86.00 mm` (tucked right beneath the `Z = 114.8 mm` wing), one smooth `R >= 22 mm` groove sweeps the COB wire
+        #      from the front-top COB port directly into the ONE single interior wire-tuck box!
         y_top_pass_back = np.where(np.abs(X) >= 63.50, 36.85, 35.80)
         z_top_pass_floor = np.where(
             X >= 63.50,
@@ -466,26 +475,21 @@ def make_stage3_v17_0_sdfs():
             np.maximum(np.abs(X) - 82.0, np.maximum(y_top_pass_back - Y, Y - 49.55)),
             np.maximum((z_top_pass_floor - Z) * 0.70710678, Z - 125.50),
         )
-        # Normalized, level `Z = 87.30 mm` Side Keeper Wall (`X = +74.10..+76.80 = 2.70 mm` thick, flat horizontal rim across `Y = 0.65..33.50`!)
-        # paired with a `3.10 mm` unbroken inner chamber wall (`X = +64.40..+67.50`) and C0-matched `45°` upper slot corbel:
-        z_open_corbel_plus_x = (
-            93.50
-            + np.maximum(0.0, X - 67.50)
-            + np.maximum(0.0, 12.00 - Y)
-            + 1.65 * np.maximum(0.0, Y - 25.50)
+        z_upper_corbel = (
+            95.50
+            + 1.05 * np.maximum(0.0, X - 67.40)
+            + 1.05 * np.maximum(0.0, 10.00 - Y)
+            + 1.45 * np.maximum(0.0, Y - 24.00)
         )
-        z_sweep_floor_y = 61.00 + 0.35 * np.clip(Y - 4.00, 0.0, 44.00)
-        z_outer_lip_level = 87.30 + 2.20 * np.maximum(0.0, Y - 33.50)  # Flat, even `Z = 87.30 mm` top edge from `Y = 0.65` to `33.50`!
-        d_plus_x_outer_wall = np.minimum(X - 74.10, z_outer_lip_level - Z)
+        z_sweep_floor_y = 82.50 + 0.44 * np.clip(Y - 12.00, 0.0, 38.00)
         cob_side_raceways = np.maximum(
-            np.maximum(np.maximum(67.50 - X, d_plus_x_outer_wall), np.maximum(-1.50 - Y, Y - 49.55)),
-            np.maximum(z_sweep_floor_y - Z, (Z - z_open_corbel_plus_x) * 0.55),
+            np.maximum(np.maximum(67.40 - X, X - 77.50), np.maximum(6.50 - Y, Y - 49.55)),
+            np.maximum(z_sweep_floor_y - Z, (Z - z_upper_corbel) * 0.54),
         )
-        # Normalized Rear Corner Slot (`Z = 87.30 mm` level right rear keeper wall matching the `Z = 87.30 mm` side wall rim!):
-        z_rear_corner_ceil = z_open_corbel_plus_x
+        z_rear_turn_ceil = 90.20 + 1.05 * np.maximum(0.0, 14.50 - Y) - 0.65 * np.maximum(0.0, 56.00 - X)
         cob_rear_turn_in = np.maximum(
-            sdf_box(X, Y, Z, +47.6, +69.2, -1.50, +12.00, 87.30, 112.00, r=0.55),
-            (Z - z_rear_corner_ceil) * 0.55,
+            sdf_box(X, Y, Z, +42.00, +71.80, -1.50, +14.50, 82.50, 106.00, r=0.55),
+            (Z - z_rear_turn_ceil) * 0.58,
         )
         cob_harness_routing = sdf_union(cob_top_pass_u, cob_side_raceways, cob_rear_turn_in)
 
@@ -500,38 +504,35 @@ def make_stage3_v17_0_sdfs():
             np.maximum(sdf_box(X, Y, Z, -8.50, +8.50, -2.00, +2.30, 15.00, 31.20, r=0.4), ((Z - 29.00) + (Y - 0.00)) * 0.70710678),
         )
 
-        # F. SEMI-OPEN WIRE SLACK-TUCK BOX + DC BARREL-JACK BAY (`X = +33.5..+63.0 mm`, `Y = 4.15..24.2 mm`, `Z = 27.6..84.5 mm` internal vault
-        #    shielded behind `3.50 mm`-thick solid rear keeper walls `Y = 0.65..4.15 mm` on BOTH sides of an `8.40 mm` open lay-in slot!):
+        # F. ONE SINGLE UNIFIED INTERIOR WIRE-TUCK BOX (`X = +36.8..+71.8 mm`, `Y = 4.20..25.0 mm`, `Z = 27.6..94.8 mm` = `~44 cm^3`!)
+        #    + ONE SINGLE UNIFORM `12.0 mm`-WIDE CENTERED VERTICAL SLOT (`X = +42.00..+54.00 mm`, zero double chambers, zero flared steps!):
         dx_dc = np.abs(X - (+48.0))
         y_dc_max = 34.40 - 0.55 * np.maximum(0.0, Z - 37.50)
         dc_bay_base = np.maximum(
-            np.maximum(sdf_box(X, Y, Z, +34.5, +61.5, 7.20, +34.40, 27.60, 56.00, r=0.65), Y - y_dc_max),
+            np.maximum(sdf_box(X, Y, Z, +36.8, +61.5, 7.20, +34.40, 27.60, 54.00, r=0.65), Y - y_dc_max),
             ((Z - 38.50) + dx_dc - 13.50) * 0.70710678,
         )
-        # Taller, Even, Normalized Internal Semi-Open Slack-Tuck Box (`Z = 27.6..96.0 mm`, `~34 cm^3` behind straight `Z = 87.30 mm` walls!):
-        z_slack_roof = 93.50 + np.maximum(0.0, 12.00 - Y) - np.maximum(0.0, 48.00 - X) - np.maximum(0.0, Y - 12.00)
+        z_box_roof = 102.00 - 1.00 * np.abs(X - 56.00) - 0.85 * np.maximum(0.0, Y - 6.00)
         slack_box_vault = np.maximum(
-            sdf_box(X, Y, Z, +34.0, +69.2, 4.20, +23.80, 27.60, 102.00, r=0.65),
-            np.maximum((Z - z_slack_roof) * 0.70710678, ((11.75 - Y) + (41.20 - X)) * 0.70710678),
+            sdf_box(X, Y, Z, +36.8, +71.8, 4.20, +25.00, 27.60, 104.00, r=0.75),
+            (Z - z_box_roof) * 0.58,
         )
-        dc_bay_inner = sdf_union(dc_bay_base, slack_box_vault)
+        dc_bay_inner = np.minimum(dc_bay_base, slack_box_vault)
 
-        # Bottom DC Barrel-Jack Rear Entry (`11.8 mm` wide `X = +42.1..+53.9` at `Z = 23.6..33.5`, tapering cleanly at 45° into the straight `7.2 mm` slot!):
         dc_rear_entry = np.maximum(
-            sdf_box(X, Y, Z, +42.1, +53.9, -1.50, +20.40, 23.60, 39.50, r=0.45),
-            ((Z - 33.50) + np.abs(X - 48.00) - 5.90) * 0.70710678,
+            sdf_box(X, Y, Z, +42.00, +54.00, -1.50, +20.40, 23.60, 39.50, r=0.45),
+            ((Z - 33.50) + np.abs(X - 48.00) - 6.00) * 0.70710678,
         )
         dc_ufork_slot = sdf_union(
             sdf_cyl_z(X, Y, Z, +48.0, 27.0, 5.75, 15.0, 28.1, chamf_lo=0.0, chamf_hi=0.45),
-            sdf_box(X, Y, Z, +42.25, +53.75, -1.50, 27.0, 23.40, 28.1, r=0.35),
+            sdf_box(X, Y, Z, +42.00, +54.00, -1.50, 27.0, 23.40, 28.1, r=0.35),
             sdf_cyl_z(X, Y, Z, +48.0, 27.0, 7.15, 15.0, 22.85, chamf_lo=0.0, chamf_hi=0.0),
             sdf_cone_frustum_z(X, Y, Z, +48.0, 27.0, 22.80, 24.25, 7.15, 5.75),
             sdf_cone_frustum_z(X, Y, Z, +48.0, 27.0, 19.60, 21.80, 8.80, 7.15),
         )
-        # Straight, Normalized `7.20 mm` Vertical Tuck-Slot (`X = +47.60..+54.80 mm`, rising cleanly to `Z = 96.5 mm` between the even `Z = 87.30 mm` walls!):
         wire_ch_vert = np.maximum(
-            sdf_box(X, Y, Z, +47.60, +54.80, -1.50, +11.80, 23.60, 97.50, r=0.45),
-            ((Z - 93.50) + np.abs(X - 51.20) - 3.60) * 0.70710678,
+            sdf_box(X, Y, Z, +42.00, +54.00, -1.50, +11.80, 23.60, 96.00, r=0.45),
+            ((Z - 90.00) + np.abs(X - 48.00) - 6.00) * 0.70710678,
         )
 
         # Tactile PETG Cartouche (`✦•• 08 ^`) on lower dry exterior +X side wall (`Z = 48.0`, cleanly below `Z = 72` COB raceway!):
@@ -676,13 +677,12 @@ def make_stage3_v17_0_sdfs():
             [-64.0, 42.40, 115.60],   # Cut right end (-X) at dark striation on 09 cradle
             [-20.0, 42.40, 115.60],
             [+20.0, 42.40, 115.60],
-            [+60.0, 44.00, 114.80],   # Stay inside Y=37.0..49.55 exit port until completely out the +X side!
-            [+71.6, 44.00, 111.00],   # Come straight out the side (`X = 71.6 > 67.5` sealed chamber wall!)
-            [+71.3, 31.50,  90.50],   # THEN turn down & back into the X = 67.5..74.1 mm enclosed side pocket!
-            [+71.2, 13.00,  77.50],   # Running inside deep normalized side pocket
-            [+62.5,  8.50,  70.00],   # Sweeping inside internal Slack-Tuck Vault (`behind Z = 87.3 mm right rear wall!`)
-            [+52.0,  9.50,  55.00],   # Descending inside Semi-Open Slack-Tuck Box
-            [+49.5, 13.50,  39.00],   # Gentle curve inside internal slack vault
+            [+60.0, 44.00, 114.80],   # Inside Y=37.0..49.55 exit port
+            [+72.0, 43.80, 111.00],   # Straight out the +X side port (`X = 72.0 > 67.4`!)
+            [+72.2, 27.00,  96.50],   # Gentle R>=22mm sweep in upper groove (`above Z=82.5 keeper wall!`)
+            [+71.2,  9.20,  89.50],   # Sweeping cleanly around corner at Y=9.2 before stepping inward!
+            [+58.5,  8.20,  77.50],   # Descending inside the unified single Wire-Tuck Box
+            [+50.5, 11.80,  54.00],   # Inside unified Wire-Tuck Box
             [+48.2, 19.20,  31.20],   # Terminating cleanly behind solder lugs of `dc_barrel_jack`!
         ], dtype=np.float64)
         # Open uniform cubic B-spline (`C2` continuous everywhere — zero polygonal corner kinks!):

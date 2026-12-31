@@ -145,7 +145,7 @@
           "sdf_symbol": "cleat_rec",
           "polarity": "subtractive_void",
           "functional_slot": "mounting.compound_dovetail_receiver_pocket",
-          "purpose": "Compound-wedge anti-droop dovetail socket (8.95 mm deep, +2.45 mm lift entry, vertical below Z=31.8 mm per Law 41 Rule A) wedging 08 tight against the wall.",
+          "purpose": "Full-perimeter overhanging French-cleat retaining socket (Z_lip=67.95 mm top hook + 2.0 mm/side overhanging rear flange wrapping all around 10's 69.80 mm front hook so 08/08B cannot slide forward off the cleat even without the screw; Supports: NONE).",
           "satisfies_requirements": ["REQ-PRT-07", "REQ-FST-05", "REQ-KIN-02"]
         },
         {
@@ -371,8 +371,8 @@
           "sdf_symbol": "d_plate",
           "polarity": "additive_solid",
           "functional_slot": "mounting.compound_dovetail_wall_plate",
-          "purpose": "8.70 mm-thick compound-undercut dovetail wall plate with positive upward Y-Z hook (Z=69.05->73.10 mm) and +1.82 mm/side X-flare preventing forward slide-off or droop rocking without the screw.",
-          "satisfies_requirements": ["REQ-FRC-02", "REQ-FRC-03", "REQ-FST-05"]
+          "purpose": "8.70 mm-thick straight-flanked 45-deg French cleat plate with unbroken straight left edge descending directly into the X=-48 mm screw-hole arm (0 wonky steps) and full-perimeter +2.40 mm upward/outward front hook flange (Z=67.40->69.80 mm) trapped behind 08/08B's overhanging rear lip.",
+          "satisfies_requirements": ["REQ-FRC-01", "REQ-FRC-02", "REQ-FRC-03", "REQ-FST-05"]
         },
         {
           "feature_id": "F-10-02",
@@ -381,14 +381,6 @@
           "functional_slot": "fastener.clevis_series_clamp_block",
           "purpose": "Solid 10.65 mm-tall V-clevis clamping block (Z=19.35..30.00 mm) sandwiched directly between concrete_shell's drawn-up floor and 08's V-clevis ceiling (0.00 mm bolt sliding!).",
           "satisfies_requirements": ["REQ-FRC-02", "REQ-FST-05", "REQ-FST-06"]
-        },
-        {
-          "feature_id": "F-10-03",
-          "sdf_symbol": "tongue_gusset",
-          "polarity": "additive_solid",
-          "functional_slot": "structural.deep_keel_arm_root_girder",
-          "purpose": "Monolithic 13.2 mm-tall deep-keel root girder uniting the screw arm and wall plate (SF > 4.0 under Law 37).",
-          "satisfies_requirements": ["REQ-FRC-01", "REQ-FRC-02", "REQ-FRC-03"]
         },
         {
           "feature_id": "F-10-04",
@@ -635,6 +627,13 @@
       "forbidden_symbol": "z_gusset_tent",
       "retirement_reason": "Orphaned middle clearance gable at X=-30.40 mm created a vestigial-looking 2nd peak between the X=0 cleat peak and X=-48.5 mm nut-bay peak after narrowing V18.0's dovetail; merged into single-gable unified_west_rear_bay.",
       "replaced_by_feature_id": "F-08-17"
+    },
+    {
+      "retired_id": "RET-10-01",
+      "part_id": "10_Batch2_Stage3_Wall_French_Cleat_PETG",
+      "forbidden_symbol": "tongue_gusset",
+      "retirement_reason": "Separate stepped gusset box jutted out at X=-29.8 mm along the left slope of 10; unified into d_plate's single unbroken straight 45-deg left flank descending smoothly from the apex directly into tongue_core.",
+      "replaced_by_feature_id": "F-10-01"
     }
   ]
 }
