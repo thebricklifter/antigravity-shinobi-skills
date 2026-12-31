@@ -532,7 +532,7 @@
           "sdf_symbol": "v_channels",
           "polarity": "subtractive_void",
           "functional_slot": "jig.toyo_tc17v_v_funnel_precision_slots",
-          "purpose": "Open-ended 45-deg wide V-entry funnel (17.9 mm mouth) narrowing into a 5.34 mm parallel precision guide land (+-0.17 mm wheel tracking for the 5.00 mm Toyo TC-17V head, open at both ends for the rear axle/oil screw).",
+          "purpose": "Open-ended 45-deg wide V-entry funnel (19.7 mm mouth) narrowing into a 6.40 mm-tall FDM-calibrated entrapping guide throat (5.64->5.86 mm CAD = ~0.20 mm/side physical PLA slip-fit around the 5.00 mm Toyo TC-17V block, zero bind risk, +-0.20 mm wheel tracking).",
           "satisfies_requirements": ["REQ-PRT-02", "REQ-KIN-01"]
         },
         {

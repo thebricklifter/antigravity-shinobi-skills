@@ -443,14 +443,14 @@ def build_toyo_jig_proof_plate():
     ax2.add_patch(FancyBboxPatch((-5.60, 25.40), 11.20, 4.20, boxstyle="round,pad=0.2", fc="#eab308", ec="white", lw=1.1))
 
     ax2.annotate(
-        "45° Self-Centering V-Funnel (17.9 mm Mouth)\nDrop Cutter In Without Looking",
-        xy=(5.8, 20.5), xytext=(5.5, 26.2), color="#fde047", fontsize=8.1, fontweight="bold",
+        "45° Self-Centering V-Funnel (19.7 mm Mouth)\nDrop Cutter In Without Looking",
+        xy=(6.2, 20.5), xytext=(5.5, 26.2), color="#fde047", fontsize=8.1, fontweight="bold",
         bbox=dict(boxstyle="round,pad=0.26", fc="#1e293b", ec="#fbbf24", lw=1.0),
         arrowprops=dict(arrowstyle="->", color="#fbbf24", lw=1.2),
     )
     ax2.annotate(
-        "5.34 mm Precision Parallel Cheeks\nLocks 5.00 mm Toyo Head to ±0.17 mm",
-        xy=(-2.67, 13.5), xytext=(-17.4, 21.5), color="#7dd3fc", fontsize=8.1, fontweight="bold",
+        "5.64→5.86 mm FDM-Calibrated Cheeks (6.4 mm Tall)\n~0.20 mm/Side Printed Slip-Fit (Zero Bind, ±0.20 mm Lock!)",
+        xy=(-2.85, 13.5), xytext=(-17.6, 21.5), color="#7dd3fc", fontsize=7.8, fontweight="bold",
         bbox=dict(boxstyle="round,pad=0.26", fc="#0f172a", ec="#38bdf8", lw=1.0),
         arrowprops=dict(arrowstyle="->", color="#38bdf8", lw=1.2),
     )

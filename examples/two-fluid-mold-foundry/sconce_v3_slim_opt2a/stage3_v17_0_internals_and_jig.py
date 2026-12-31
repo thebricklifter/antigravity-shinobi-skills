@@ -797,9 +797,9 @@ def make_toyo_glass_jig_12_sdf():
         #    - Clear vertical glass pocket `Z = 5.00 .. 9.20 mm` (`4.20 mm` tall -> clears `2.5-3.8 mm` cathedral/textured glass effortlessly!)
         #    - Clear horizontal Y pocket `Y = -78.00 .. +78.00 mm` (`156.00 mm` at FULL `Z = 9.20 mm` height -> zero corner rub on `150 mm` plates!)
         def cutter_bridge_solid(cx):
-            rail_bar = sdf_box(X, Y, Z, cx - 12.20, cx + 12.20, -89.0, +86.0, 9.20, 22.50, r=0.55)
+            rail_bar = sdf_box(X, Y, Z, cx - 12.40, cx + 12.40, -89.0, +86.0, 9.20, 22.50, r=0.55)
             top_tie = np.maximum(
-                sdf_box(X, Y, Z, cx - 12.20, cx + 12.20, +78.00, +86.0, 0.0, 22.50, r=0.55),
+                sdf_box(X, Y, Z, cx - 12.40, cx + 12.40, +78.00, +86.0, 0.0, 22.50, r=0.55),
                 ((78.00 + np.maximum(0.0, 9.20 - Z)) - Y) * 0.70710678,
             )
             return sdf_union(rail_bar, top_tie)
@@ -818,10 +818,13 @@ def make_toyo_glass_jig_12_sdf():
         # ---------------- SUBTRACTIONS ----------------
         def toyo_v_channel_cut(cx):
             dx = np.abs(X - cx)
-            # `5.34 mm` parallel lower cheeks (`Z = 9.20..15.60 mm` = `6.40 mm` tall around the `5.00 mm` Toyo TC-17V block -> +-0.17 mm tracking!)
-            # flaring at `45°` above `Z = 15.60 mm` to a wide `19.1 mm` funnel mouth so the `Ø12 mm` brass ferrule clears even at `45°` hand tilt!
-            w_half = 2.67 + np.maximum(0.0, Z - 15.60)
-            d_profile = (dx - w_half) * 0.70710678
+            # V18.3 FDM-Calibrated Entrapping Slip-Fit Guide (`5.64 mm` lower throat `Z = 9.20..12.20` + subtle `1.8°` micro-taper
+            # to `5.86 mm` at `Z = 15.60`, then `45°` V-funnel to `19.66 mm` mouth):
+            # - Accounts for ~0.20 mm Prusa MK4 PLA wall squish + stamped lettering on the `5.00 mm` Toyo TC-17V block (`~0.20 mm`/side
+            #   real printed running clearance -> zero binding/reprint risk while keeping `6.40 mm`-tall cheek entrapment & `±0.20 mm` tracking!).
+            d_lower_guide = dx - (2.82 + 0.03235 * np.clip(Z - 12.20, 0.0, 3.40))
+            d_upper_funnel = ((dx - 2.93) - (Z - 15.60)) * 0.70710678
+            d_profile = np.minimum(d_lower_guide, d_upper_funnel)
             # Photo-verified against Hayden's Toyo TC-17V (`carbide wheel protrudes ~1.1 mm below 5.0 mm aluminum V-nose`):
             # Drop `main_slot` floor down to `Z = 6.20 mm` (`1.80 mm` BELOW top of `3.0 mm` glass!) all the way through both end fences
             # (`Y = -91..+88`), plus a continuous sub-wheel relief / end runout V-groove (`Z = 4.35..6.30 mm`) so the wheel rolls 100%
@@ -862,7 +865,7 @@ def make_toyo_glass_jig_12_sdf():
         )
         d_mark_42 = sdf_foundry_cartouche_3d(
             X, Y, Z,
-            center=(-45.50 - 7.40, -25.0, 22.50),
+            center=(-45.50 - 7.65, -25.0, 22.50),
             u_axis=(0, 1, 0),
             v_axis=(-1, 0, 0),
             n_outward=(0, 0, 1),
@@ -875,7 +878,7 @@ def make_toyo_glass_jig_12_sdf():
         )
         d_mark_88 = sdf_foundry_cartouche_3d(
             X, Y, Z,
-            center=(0.00 + 7.40, -25.0, 22.50),
+            center=(0.00 + 7.65, -25.0, 22.50),
             u_axis=(0, 1, 0),
             v_axis=(-1, 0, 0),
             n_outward=(0, 0, 1),
