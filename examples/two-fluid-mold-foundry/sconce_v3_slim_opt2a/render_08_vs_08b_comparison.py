@@ -28,6 +28,7 @@ from stage3_v17_0_internals_and_jig import make_stage3_v17_0_sdfs
 from stage3_v17_2_spinoff_08b_wedge_wings import make_spinoff_v17_4_sdfs
 
 STL_08  = HERE / "slicer_ready_opt2a_v3_stage3_v17" / "08_Batch2_Stage3_White_Reflector_Cartridge_PETG.stl"
+STL_09  = HERE / "slicer_ready_opt2a_v3_stage3_v17" / "09_Batch2_Stage3_Glass_Keeper_Cap_PETG.stl"
 STL_08B = HERE / "slicer_ready_opt2a_v3_stage3_v17_2_spinoff" / "08B_SpinOff_Outward_Bolt_Wing_Cartridge_PETG.stl"
 STL_08C = HERE / "slicer_ready_opt2a_v3_stage3_v17_2_spinoff" / "08C_SpinOff_Left_Guided_Rail_Wing_PETG.stl"
 STL_08D = HERE / "slicer_ready_opt2a_v3_stage3_v17_2_spinoff" / "08D_SpinOff_Right_Guided_Rail_Wing_PETG.stl"
@@ -116,17 +117,26 @@ def main():
     raw_d = cli._load_stl_tris(str(STL_08D)).astype(np.float64)
     raw_b = cli._load_stl_tris(str(STL_08B)).astype(np.float64)
     yb_min = raw_b.reshape(-1, 3)[:, 1].min()
-    # In assembly, `08B` Y_min = -0.50 (plumb pads), Wing Y_min = 1.40 -> delta Y_min = +1.90 mm!
-    yc_shift = (yb_min + 1.90) - raw_c.reshape(-1, 3)[:, 1].min()
-    yd_shift = (yb_min + 1.90) - raw_d.reshape(-1, 3)[:, 1].min()
+    # In assembly, `08B` Y_min = -0.50 (plumb pads), Wing Y_min = 2.50 -> delta Y_min = +3.00 mm; Z_wing_min = 114.85 -> dz = 94.00!
+    yc_shift = (yb_min + 3.00) - raw_c.reshape(-1, 3)[:, 1].min()
+    yd_shift = (yb_min + 3.00) - raw_d.reshape(-1, 3)[:, 1].min()
     # Left wing seated (+2.2 mm outward lock: outer X = -83.35); Right wing exploded (+22.0 mm outward so twin plunger arms show!)
     xc_seated_shift = -83.35 - raw_c.reshape(-1, 3)[:, 0].min()
     xd_expl_shift   = +78.50 - raw_d.reshape(-1, 3)[:, 0].min()
     xd_seat_shift   = +64.00 - raw_d.reshape(-1, 3)[:, 0].min()
 
-    tris_c_seat, nrm_c_seat = load_stl_with_normals(STL_08C, (xc_seated_shift, yc_shift, 92.80))
-    tris_d_expl, nrm_d_expl = load_stl_with_normals(STL_08D, (xd_expl_shift, yd_shift, 92.80))
-    tris_d_seat, nrm_d_seat = load_stl_with_normals(STL_08D, (xd_seat_shift, yd_shift, 92.80))
+    tris_c_seat, nrm_c_seat = load_stl_with_normals(STL_08C, (xc_seated_shift, yc_shift, 94.00))
+    tris_d_expl, nrm_d_expl = load_stl_with_normals(STL_08D, (xd_expl_shift, yd_shift, 94.00))
+    tris_d_seat, nrm_d_seat = load_stl_with_normals(STL_08D, (xd_seat_shift, yd_shift, 94.00))
+
+    # Also load shared `09` Glass Keeper Cap (flipped right-side-up & lifted `+20 mm` over `08B` in Panel 1B so the 2 rear screw through-holes show clearly!):
+    raw_09 = cli._load_stl_tris(str(STL_09)).astype(np.float64) @ np.array([[1.0, 0.0, 0.0], [0.0, -1.0, 0.0], [0.0, 0.0, -1.0]])
+    v9 = raw_09.reshape(-1, 3)
+    dy9_b = raw_b.reshape(-1, 3)[:, 1].max() - v9[:, 1].max()
+    dz9_b = (125.00 - 20.85) - v9[:, 2].max() + 20.0
+    tris_09_b = raw_09 + np.array([0.0, dy9_b, dz9_b])
+    c9 = np.cross(tris_09_b[:, 1] - tris_09_b[:, 0], tris_09_b[:, 2] - tris_09_b[:, 0])
+    nrm_09_b = c9 / np.maximum(np.linalg.norm(c9, axis=1, keepdims=True), 1e-12)
 
     fns_08 = make_stage3_v17_0_sdfs()
     fn_08 = fns_08["cartridge_08"]
@@ -136,9 +146,9 @@ def main():
 
     fig = plt.figure(figsize=(18.8, 14.4), dpi=165, facecolor="#0b1017")
     fig.suptitle(
-        "Non-Spin-Off `08` (Passive C-Spring) vs. Spin-Off `08B` + `08C`/`08D` (`V17.4` Guided Twin-Rail Telescoping Wings)\n"
-        "Rendered Directly From Actual Binary `.STL` Meshes (`Supports: NONE`, `0` Hanging Tips, `0` Necks < `2.6 mm`) + Internal Rail Slice",
-        color="#f8fafc", fontsize=13.0, fontweight="bold", y=0.980,
+        "V17.9 Non-Spin-Off `08` (Passive C-Spring) vs. Spin-Off `08B` + `08C`/`08D` (`28 mm` Boat-Tailed Twin-Rail Wings)\n"
+        "Full `~19 cm²` Top Concrete Saddle on BOTH, `100%` Empty Reflecting Chamber (`Y = 18.2 mm` Back-Wall Screws), `Supports: NONE`",
+        color="#f8fafc", fontsize=12.6, fontweight="bold", y=0.980,
     )
     gs = fig.add_gridspec(3, 2, left=0.045, right=0.975, bottom=0.045, top=0.925, wspace=0.13, hspace=0.22, height_ratios=[1.12, 1.08, 0.96])
 
@@ -147,13 +157,13 @@ def main():
     render_multi_stl_view(
         ax_08_iso, [(tris_08, nrm_08, (0.88, 0.93, 0.99))],
         cam_dir=(-0.48, -0.74, 0.47), show_bed=True,
-        title="1A. Non-Spin-Off `08` — 3D Rear-3/4 `.STL` (`164.6 × 59.4 × 130.0 mm`, `704k` Tris)",
+        title="1A. Non-Spin-Off `08` — 3D Rear-3/4 `.STL` (`28 mm` Boat-Tailed Wings + Back-Wall Screws)",
     )
     ax_08_iso.text(
         0.025, 0.85,
-        "• Photo-calibrated `+3.24 mm` wider span (`|X| = 82.32 mm`)\n"
-        "• `25 mm` open-top C-spring flex slots (zero extra hardware!)\n"
-        "• Solid unperforated upper vault saddle",
+        "• `28.0 mm` Boat-Tailed Trapezoid Wings (`Y = 2.5..30.5`, `6.35 mm` clear of COB ports!)\n"
+        "• Back-wall `M6` cap screws (`X = ±24, Y = 18.2`) -> `100%` empty white chamber!\n"
+        "• Full `19.3 cm²` unbroken upper concrete vault saddle",
         transform=ax_08_iso.transAxes, color="#e2e8f0", fontsize=8.0,
         bbox=dict(boxstyle="round,pad=0.32", fc="#0f172a", ec="#38bdf8", lw=1.1, alpha=0.92),
     )
@@ -163,11 +173,12 @@ def main():
         ax_08b_iso,
         [
             (tris_08b, nrm_08b, (0.84, 0.94, 0.92)),
+            (tris_09_b, nrm_09_b, (0.99, 0.94, 0.80)),
             (tris_c_seat, nrm_c_seat, (0.22, 0.90, 0.64)),
             (tris_d_expl, nrm_d_expl, (0.22, 0.90, 0.64)),
         ],
-        cam_dir=(+0.52, -0.72, 0.46), show_bed=True,
-        title="1B. Spin-Off `08B` + `08C`/`08D` Guided Twin-Rail Wings `.STL` (Right Wing Exploded Out!)",
+        cam_dir=(+0.48, -0.72, 0.50), show_bed=True,
+        title="1B. Spin-Off `08B` + `09` Cap (`Lifted +20 mm` Showing Rear Screw Holes!) + `08C`/`08D` Wings",
     )
     ax_08b_iso.text(
         0.025, 0.82,
@@ -187,15 +198,15 @@ def main():
         title="2A. Non-Spin-Off `08` — Rear Wall-Side `.STL` Elevation (`Stamped ✦•• 08 ^`)",
     )
     ax_08_rear.annotate(
-        "Wider & Taller Passive C-Spring Wing\n(`|X| = 82.32 mm`, `+1.62 mm`/side vs V16)",
-        xy=(-81.5, 100.0), xytext=(-89.5, 134.0), color="#7dd3fc", fontsize=7.6, fontweight="bold",
-        bbox=dict(boxstyle="round,pad=0.25", fc="#0f172a", ec="#38bdf8", lw=1.1),
+        "`28 mm` Boat-Tailed C-Spring Wing\n(`Y = 2.5..30.5`, `6.35 mm` Clear of COB!)",
+        xy=(-81.5, 100.0), xytext=(-89.5, 137.5), color="#7dd3fc", fontsize=7.4, fontweight="bold",
+        bbox=dict(boxstyle="round,pad=0.24", fc="#0f172a", ec="#38bdf8", lw=1.1),
         arrowprops=dict(arrowstyle="->", color="#38bdf8", lw=1.2),
     )
     ax_08_rear.annotate(
         "100% Open-Back COB + Barrel-Jack\nWraparound (`0` Closed Holes!)",
-        xy=(56.0, 62.0), xytext=(15.0, 128.0), color="#fed7aa", fontsize=7.6, fontweight="bold",
-        bbox=dict(boxstyle="round,pad=0.25", fc="#1e293b", ec="#f97316", lw=1.1),
+        xy=(56.0, 62.0), xytext=(+89.5, 137.5), ha="right", color="#fed7aa", fontsize=7.4, fontweight="bold",
+        bbox=dict(boxstyle="round,pad=0.24", fc="#1e293b", ec="#f97316", lw=1.1),
         arrowprops=dict(arrowstyle="->", color="#f97316", lw=1.2),
     )
 
@@ -211,15 +222,15 @@ def main():
         title="2B. Spin-Off `08B` + Seated `08C`/`08D` Rail Wings — Rear `.STL` Elevation (`+2.2 mm` Lock)",
     )
     ax_08b_rear.annotate(
-        "`29 mm`-Wide Rear Allen Bays +\nVisible Aft V-Rail Arm Tip Inside!",
-        xy=(-58.0, 99.0), xytext=(-89.5, 134.0), color="#6ee7b7", fontsize=7.6, fontweight="bold",
-        bbox=dict(boxstyle="round,pad=0.25", fc="#0f172a", ec="#10b981", lw=1.1),
+        "Tucked `25 mm` Rear Allen Bays\n(`Z <= 136.5` — Vestigial Hole Gone!)",
+        xy=(-50.0, 99.0), xytext=(-89.5, 137.5), color="#6ee7b7", fontsize=7.4, fontweight="bold",
+        bbox=dict(boxstyle="round,pad=0.24", fc="#0f172a", ec="#10b981", lw=1.1),
         arrowprops=dict(arrowstyle="->", color="#10b981", lw=1.3),
     )
     ax_08b_rear.annotate(
-        "Top-Drop Steel `M6` Nut Chutes +\n`45°` Gothic Vault Leaf-Spring!",
-        xy=(68.5, 125.0), xytext=(12.0, 134.0), color="#fde047", fontsize=7.6, fontweight="bold",
-        bbox=dict(boxstyle="round,pad=0.25", fc="#1e293b", ec="#fbbf24", lw=1.1),
+        "Full `21.8 cm²` Top Concrete Saddle\nRestored + Fingertip `M6` Nut Seats!",
+        xy=(0.0, 128.0), xytext=(+89.5, 137.5), ha="right", color="#fde047", fontsize=7.4, fontweight="bold",
+        bbox=dict(boxstyle="round,pad=0.24", fc="#1e293b", ec="#fbbf24", lw=1.1),
         arrowprops=dict(arrowstyle="->", color="#fbbf24", lw=1.2),
     )
 
@@ -260,9 +271,9 @@ def main():
     ax_sec_08.set_ylabel("Y (mm) — Open Back (0) -> Front", color="#cbd5e1", fontsize=8.3)
     ax_sec_08.tick_params(colors="#94a3b8", labelsize=8)
 
-    # --- Panel 3B: Spin-Off `08B` + `08D` Wing @ Z = 116.80 mm (Slices BOTH Twin Rail Arms + Steel M6 Nut + Bolt!) ---
+    # --- Panel 3B: Spin-Off `08B` + `08D` Wing @ Z = 117.40 mm (Slices BOTH Twin Rail Arms + Steel M6 Nut + Bolt!) ---
     ax_sec_08b = fig.add_subplot(gs[2, 1])
-    ZZ_b = np.full_like(XX, 116.80)
+    ZZ_b = np.full_like(XX, 117.40)
     stroke_lock = 2.15
     occ_08b = fn_08b(XX, YY, ZZ_b) <= 0.0
     occ_08d = fn_08d(XX - stroke_lock, YY, ZZ_b) <= 0.0

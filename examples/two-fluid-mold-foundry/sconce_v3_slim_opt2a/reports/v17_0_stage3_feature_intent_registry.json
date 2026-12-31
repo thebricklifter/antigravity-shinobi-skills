@@ -13,7 +13,7 @@
         "raw_outer",
         "body_solid",
         "bp_core",
-        "pillar_shroud",
+        "tab_ubay",
         "valance_slab",
         "front_valance_and_mullions",
         "front_arch_plate_08",
@@ -283,7 +283,7 @@
       "cad_function": "keeper_cap_v17_0",
       "stl_path": "../slicer_ready_opt2a_v3_stage3_v17/09_Batch2_Stage3_Glass_Keeper_Cap_PETG.stl",
       "part_summary": "Rearward-screw optical chamber lid with full-span open-ended 27.5-deg downward COB emitter cradle and deepened 5.4 mm top glass C-channel keeper skirt, printed upside-down with 0.00 cm² overhang.",
-      "carrier_intermediates": ["solid_09", "carved_09", "outer_web_clr", "_pane_slot_09", "_upper_round_arch_09", "y_spandrel_back"],
+      "carrier_intermediates": ["solid_09", "carved_09", "lid_main", "rear_mount_tabs", "outer_web_clr", "_pane_slot_09", "_upper_round_arch_09", "y_spandrel_back"],
       "features": [
         {
           "feature_id": "F-09-01",

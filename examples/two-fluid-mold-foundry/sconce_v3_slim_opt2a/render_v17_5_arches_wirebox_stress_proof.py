@@ -112,19 +112,19 @@ def main():
     vb = t_08b.reshape(-1, 3)
     raw_c = cli._load_stl_tris(str(STL_08C)).astype(np.float64)
     raw_d = cli._load_stl_tris(str(STL_08D)).astype(np.float64)
-    yc_sh = (vb[:, 1].min() + 1.90) - raw_c.reshape(-1, 3)[:, 1].min()
-    yd_sh = (vb[:, 1].min() + 1.90) - raw_d.reshape(-1, 3)[:, 1].min()
-    t_c, n_c = load_stl_transformed(STL_08C, offset_xyz=(-83.35 - raw_c.reshape(-1, 3)[:, 0].min(), yc_sh, 92.80))
-    t_d, n_d = load_stl_transformed(STL_08D, offset_xyz=(+64.00 - raw_d.reshape(-1, 3)[:, 0].min(), yd_sh, 92.80))
+    yc_sh = (vb[:, 1].min() + 3.00) - raw_c.reshape(-1, 3)[:, 1].min()
+    yd_sh = (vb[:, 1].min() + 3.00) - raw_d.reshape(-1, 3)[:, 1].min()
+    t_c, n_c = load_stl_transformed(STL_08C, offset_xyz=(-83.35 - raw_c.reshape(-1, 3)[:, 0].min(), yc_sh, 94.00))
+    t_d, n_d = load_stl_transformed(STL_08D, offset_xyz=(+64.00 - raw_d.reshape(-1, 3)[:, 0].min(), yd_sh, 94.00))
 
     f0 = make_stage3_v17_0_sdfs()
     sp = make_spinoff_v17_4_sdfs()
 
     fig = plt.figure(figsize=(19.0, 14.8), dpi=165, facecolor="#0b1017")
     fig.suptitle(
-        "V17.8 Final Engineering Proof: Pillar-Hidden Cap Screws (`X = ±24`), Bilateral COB Ports, 3-Bay Bleeds, V-Seat Wing Nuts & Rabbet Keys\n"
+        "V17.9 Final Engineering Proof: Deep Back-Wall Cap Screws (`X = ±24, Y = 18.2`), `100%` Empty Chamber, `28 mm` Boat-Tailed Wings & Full `08B` Saddle\n"
         "Rendered Directly From Actual Binary `.STL` Meshes (`Supports: NONE` Across All Parts) + Analytical 3D Cross-Sections & Load Paths",
-        color="#f8fafc", fontsize=12.2, fontweight="bold", y=0.981,
+        color="#f8fafc", fontsize=11.9, fontweight="bold", y=0.981,
     )
     gs = fig.add_gridspec(3, 2, left=0.045, right=0.975, bottom=0.045, top=0.925, wspace=0.13, hspace=0.23, height_ratios=[1.08, 1.05, 1.05])
 
@@ -153,12 +153,12 @@ def main():
     render_multi_stl(
         ax_1b,
         [(t_08, n_08, (0.87, 0.93, 0.99)), (t_09_expl, n_09_expl, (0.99, 0.94, 0.80))],
-        cam_dir=(-0.24, +0.94, 0.24),
-        title="1B. Exploded `.STL` Interlock (`09` Lifted `+22 mm`) — Pillar-Hidden Screws (`X = ±24`) + Left & Right COB Ports!",
+        cam_dir=(-0.26, +0.74, 0.62),
+        title="1B. Exploded `.STL` Interlock (`09` Lifted `+22 mm`) — Back-Wall Screw Tabs & Through-Holes (`X = ±24, Y = 18.2`)!",
     )
     ax_1b.annotate(
-        "Screws Moved to `X = ±24, Y = 31.8` Inside Solid Back Wall\n(Dead-Center Behind Window Pillars — `100%` Invisible From Front!)",
-        xy=(-24.0, 122.0), xytext=(-86.0, 136.0), color="#fde047", fontsize=7.1, fontweight="bold",
+        "Rear Tabs + `Ø6.7 mm` Through-Holes (`X = ±24, Y = 18.2`)\n(`3.75 mm` Head Margin — Reflecting Chamber `100%` Unblemished!)",
+        xy=(-24.0, 134.0), xytext=(-86.0, 149.0), color="#fde047", fontsize=7.1, fontweight="bold",
         bbox=dict(boxstyle="round,pad=0.23", fc="#1e293b", ec="#fbbf24", lw=1.1),
         arrowprops=dict(arrowstyle="->", color="#fbbf24", lw=1.2),
     )
@@ -267,7 +267,7 @@ def main():
     xs_f = np.linspace(-93.0, 93.0, 420, dtype=np.float32)
     zs_f = np.linspace(-2.0, 170.0, 340, dtype=np.float32)
     XF, ZF = np.meshgrid(xs_f, zs_f, indexing="ij")
-    YF_c = np.full_like(XF, 16.45)
+    YF_c = np.full_like(XF, 16.50)
     m_sh_f = f0["concrete_shell"](XF, YF_c, ZF - 2.45) <= 0.0
     m_8b_f = sp["cartridge_08b"](XF, YF_c, ZF) <= 0.0
     m_wc_f = sp["wing_left_08c"](XF + 2.20, YF_c, ZF) <= 0.0
@@ -282,10 +282,10 @@ def main():
     img_f[(m_wc_f | m_wd_f).T] = [0.20, 0.90, 0.62]
     ax_3b.imshow(img_f, extent=[xs_f[0], xs_f[-1], zs_f[0], zs_f[-1]], origin="lower", aspect="equal")
 
-    # Overlay M6 bolts & steel nuts at Z = 119.15 mm + bottom clamp bolt at X = -48 mm:
+    # Overlay M6 bolts & steel nuts at Z = 119.80 mm + bottom clamp bolt at X = -48 mm:
     ax_3b.add_patch(FancyBboxPatch((-51.0, 10.5), 6.0, 27.0, boxstyle="square,pad=0", fc="#38bdf8", ec="white", lw=1.0))
-    ax_3b.add_patch(FancyBboxPatch((+59.0, 116.15), 20.0, 6.0, boxstyle="square,pad=0", fc="#38bdf8", ec="white", lw=0.9))
-    ax_3b.add_patch(FancyBboxPatch((-79.0, 116.15), 20.0, 6.0, boxstyle="square,pad=0", fc="#38bdf8", ec="white", lw=0.9))
+    ax_3b.add_patch(FancyBboxPatch((+59.0, 116.80), 20.0, 6.0, boxstyle="square,pad=0", fc="#38bdf8", ec="white", lw=0.9))
+    ax_3b.add_patch(FancyBboxPatch((-79.0, 116.80), 20.0, 6.0, boxstyle="square,pad=0", fc="#38bdf8", ec="white", lw=0.9))
 
     ax_3b.annotate(
         "Eccentric Bottom Bolt (`X = -48 mm`)\nCreates `845 N·mm` Roll Torque (`+X` Sag)!\nResisted Across `128 mm` Span (`Only 6.6 N` @ `+X` Wing!)",

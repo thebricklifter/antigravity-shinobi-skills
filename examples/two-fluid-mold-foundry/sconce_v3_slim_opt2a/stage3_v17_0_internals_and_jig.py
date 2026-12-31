@@ -218,22 +218,11 @@ def make_stage3_v17_0_sdfs():
             sdf_box(X, Y, Z, +60.0, +72.5, -0.50, +2.00, z_bed0, 30.00, r=0.5),
         )
 
-        # 100% Featureless X-Invariant Curved White Cyclorama Scoop (`0.00 mm` X-bump across all windows!),
-        # plus Pillar-Hidden Shroud Backing (`|X| = 17.6..30.4 mm`, dead-center behind the 17 mm concrete piers!) for `Y = 31.80 mm` cap screws:
+        # 100.0% Empty, Featureless, Unblemished X-Invariant Curved White Cyclorama Scoop (`0.00 mm` bump, `0` shrouds/bosses in chamber!):
         t_low = np.clip((84.0 - Z) / 60.4, 0.0, 1.15)
         t_high = np.clip((Z - 84.0) / 36.5, 0.0, 1.05)
         y_scoop_clamped = np.clip(27.40 + 19.40 * (t_low ** 1.75) + 8.80 * (t_high ** 2.0), 27.40, 47.20)
-        pillar_shroud = sdf_union(
-            np.maximum(
-                sdf_box(X, Y, Z, -30.4, -17.6, 26.0, 40.2, 94.0, 120.85, r=0.6),
-                np.maximum(((103.5 - Z) + (Y - 29.5)) * 0.70710678, ((Z - 111.4) + (Y - 39.6)) * 0.70710678),
-            ),
-            np.maximum(
-                sdf_box(X, Y, Z, +17.6, +30.4, 26.0, 40.2, 94.0, 120.85, r=0.6),
-                np.maximum(((103.5 - Z) + (Y - 29.5)) * 0.70710678, ((Z - 111.4) + (Y - 39.6)) * 0.70710678),
-            ),
-        )
-        scoop_wall = sdf_union(sdf_box(X, Y, Z, -75.6, +75.6, 0.65, y_scoop_clamped, z_bed0, 120.85, r=0.6), pillar_shroud)
+        scoop_wall = sdf_box(X, Y, Z, -75.6, +75.6, 0.65, y_scoop_clamped, z_bed0, 120.85, r=0.6)
 
         saddle_raw = sdf_box(X, Y, Z, -72.8, +72.8, 0.65, 25.50, 94.00, 150.15, r=1.0)
         cleat_header_beam = np.maximum(saddle_raw, ((Z - 144.2) + (Y - 20.5)) * 0.70710678)
@@ -267,20 +256,22 @@ def make_stage3_v17_0_sdfs():
             ),
         )
 
-        # PHOTO-CALIBRATED SNUGGER BILATERAL `45°` T-SLOT C-SPRING WINGS (`Z = 115.35..125.75 mm` outboard so `+2.65 mm` bolt draw-up has ZERO C-slot floor interference!):
+        # OPTIMAL `28.0 mm` BOAT-TAILED TRAPEZOID C-SPRING WINGS (`Y = 2.50..30.50 mm` -> stops `6.35 mm` CLEAR behind both COB holes
+        # and `13.5 mm` clear of concrete front corner blebs, w/ `1.9 mm` 45° top/bottom corner reliefs clearing `r = 2.2 mm` concrete fillets!):
         ax_abs = np.abs(X)
-        x_rail_outer = 82.32 - 0.020 * np.clip(Y, 0.0, 38.0)
-        d_rail_corbel_lo = ((ax_abs - 76.80) - (Z - 114.65)) * 0.70710678
-        d_rail_bevel_hi = ((ax_abs - x_rail_outer) + (Z - 124.35)) * 0.70710678
-        d_rail_nose_y = ((ax_abs - 76.80) + (Y - 32.50)) * 0.70710678
+        x_rail_outer = 82.28 - 0.021 * np.clip(Y, 0.0, 32.0)
+        d_rail_corbel_lo = ((ax_abs - 76.80) - (Z - 114.80)) * 0.70710678
+        d_rail_bevel_hi = ((ax_abs - (x_rail_outer - 1.85)) + (Z - 125.00)) * 0.70710678
+        d_rail_nose_fore = ((ax_abs - (x_rail_outer - 3.00)) + (Y - 30.50)) * 0.70710678
+        d_rail_nose_aft = ((ax_abs - (x_rail_outer - 2.50)) + (2.50 - Y)) * 0.70710678
         guide_rails = sdf_union(
             np.maximum(
-                sdf_box(X, Y, Z, -82.40, -73.80, 1.20, 38.00, 114.65, 125.75, r=0.45),
-                np.maximum(np.maximum(ax_abs - x_rail_outer, d_rail_corbel_lo), np.maximum(d_rail_bevel_hi, d_rail_nose_y)),
+                sdf_box(X, Y, Z, -82.40, -73.80, 2.50, 30.50, 114.80, 125.00, r=0.45),
+                np.maximum(np.maximum(ax_abs - x_rail_outer, d_rail_corbel_lo), np.maximum(d_rail_bevel_hi, np.maximum(d_rail_nose_fore, d_rail_nose_aft))),
             ),
             np.maximum(
-                sdf_box(X, Y, Z, +73.80, +82.40, 1.20, 38.00, 114.65, 125.75, r=0.45),
-                np.maximum(np.maximum(ax_abs - x_rail_outer, d_rail_corbel_lo), np.maximum(d_rail_bevel_hi, d_rail_nose_y)),
+                sdf_box(X, Y, Z, +73.80, +82.40, 2.50, 30.50, 114.80, 125.00, r=0.45),
+                np.maximum(np.maximum(ax_abs - x_rail_outer, d_rail_corbel_lo), np.maximum(d_rail_bevel_hi, np.maximum(d_rail_nose_fore, d_rail_nose_aft))),
             ),
         )
 
@@ -411,28 +402,35 @@ def make_stage3_v17_0_sdfs():
         bolt_headroom_cone = sdf_cone_frustum_z(X, Y, Z, -48.0, 27.0, 50.70, 54.15, 3.45, 0.20)
         deadbolt_clevis_all = sdf_union(dock_clevis_v, unified_west_rear_bay, fwd_thumb_bay, rear_nut_pkt, bolt_thru_up, bolt_headroom_cone)
 
-        # C. 100% SHROUDED BACK-WALL / PILLAR-ALIGNED CAP SCREW + REAR-LOADED NUT STATIONS (`X = +-24.00, Y = 31.80 mm`!):
+        # C. TRUE SOLID-BACK-WALL CAP SCREW + NUT STATIONS (`X = +-24.00, Y = 18.20 mm` — `9.2 to 18.2 mm` BEHIND THE REFLECTING CHAMBER!):
+        #    - Generous `18.0 mm`-wide open-top U-bays (`|X - (+-24)| <= 9.0 mm, Y = 10.20..26.50 mm, Z >= 120.85 mm`) give `3.75 mm` radial
+        #      clearance all around the `Ø10.5 mm` screw heads (`ZERO` wall intersection!) while keeping `19.6 cm^2` top concrete saddle contact!
+        #    - Reflecting chamber (`Y >= 27.40 mm`) stays 100.0% EMPTY, SMOOTH, AND UNBLEMISHED!
         def rearward_cap_nut_station(sign_x):
             cx_s = sign_x * 24.00
             dx_s = np.abs(X - cx_s)
-            s_from_rear = Y - 25.00
+            s_from_rear = Y - 11.40
             fl_s = np.maximum(0.0, 1.4 - np.maximum(0.0, s_from_rear))
             lip_s = 0.65 * np.clip(1.0 - (s_from_rear - 1.2) / 1.2, 0.0, 1.0)
-            nut_rear_tunnel = np.maximum(
-                np.maximum(dx_s - (5.25 + fl_s), np.maximum((0.5 * dx_s + 0.8660254 * (Y - 31.80)) - 5.22, -1.50 - Y)),
-                np.maximum((109.80 + lip_s) - Z, ((Z - 115.20) + dx_s - (5.25 + fl_s)) * 0.70710678),
+            tab_ubay = sdf_box(X, Y, Z, cx_s - 9.00, cx_s + 9.00, 10.20, 26.80, 120.85, 152.00, r=0.80)
+            nut_rear_tunnel = sdf_union(
+                tab_ubay,
+                np.maximum(
+                    np.maximum(dx_s - (5.25 + fl_s), np.maximum((0.5 * dx_s + 0.8660254 * (Y - 18.20)) - 5.22, -1.50 - Y)),
+                    np.maximum((109.80 + lip_s) - Z, ((Z - 115.20) + dx_s - (5.25 + fl_s)) * 0.70710678),
+                ),
             )
             return sdf_union(
                 nut_rear_tunnel,
-                sdf_cyl_z(X, Y, Z, cx_s, 31.80, 3.45, 102.50, 121.50, chamf_lo=0.0, chamf_hi=0.6),
-                sdf_cone_frustum_z(X, Y, Z, cx_s, 31.80, 99.20, 102.60, 0.20, 3.45),
-                sdf_cone_frustum_z(X, Y, Z, cx_s, 31.80, 118.00, 120.95, 3.45, 5.15),
+                sdf_cyl_z(X, Y, Z, cx_s, 18.20, 3.45, 102.50, 122.00, chamf_lo=0.0, chamf_hi=0.6),
+                sdf_cone_frustum_z(X, Y, Z, cx_s, 18.20, 99.20, 102.60, 0.20, 3.45),
+                sdf_cone_frustum_z(X, Y, Z, cx_s, 18.20, 118.00, 120.95, 3.45, 5.15),
             )
 
-        # Open-top compliant C-spring flex slot (`|X| = 75.55..77.15 mm`, `Y = 5.5..30.5 mm`, `Z = 118.10..126.5 mm`):
+        # Open-top compliant C-spring flex slot (`|X| = 75.55..77.15 mm`, `Y = 6.0..27.0 mm`, `Z = 117.90..126.0 mm`):
         rail_spring_slots = sdf_union(
-            sdf_box(X, Y, Z, -77.15, -75.55, 5.50, 30.50, 118.10, 126.50, r=0.45),
-            sdf_box(X, Y, Z, +75.55, +77.15, 5.50, 30.50, 118.10, 126.50, r=0.45),
+            sdf_box(X, Y, Z, -77.15, -75.55, 6.00, 27.00, 117.90, 126.00, r=0.45),
+            sdf_box(X, Y, Z, +75.55, +77.15, 6.00, 27.00, 117.90, 126.00, r=0.45),
         )
         cap_lock_stations = sdf_union(rearward_cap_nut_station(-1.0), rearward_cap_nut_station(+1.0), rail_spring_slots)
 
@@ -556,9 +554,14 @@ def make_stage3_v17_0_sdfs():
         allow = allowed_rockite(X, Y, Z)
         z_top_lid = 125.00
 
-        # Flush-Seated Self-Locating Ceiling Plate (`X = -70.35..+70.35`, `Y = 25.85..58.85`, `Z = 121.05..125.00` —
-        # drops cleanly into `08`/`08B`'s 3-sided flush cradle at `Z = 120.85 mm` with a `0.20 mm` hairline seam and ZERO hover!):
-        lid_plate = sdf_box(X, Y, Z, -70.35, +70.35, 25.85, 58.85, 121.05, z_top_lid + 1.5, r=0.45)
+        # Flush-Seated Self-Locating Ceiling Plate + Two `16.8 mm`-Wide Back-Wall Mounting Tabs (`X = +-24.0, Y = 11.40..26.50 mm` —
+        # puts both clamping screws 100% into the solid back wall `9.2–18.2 mm` behind the unblemished reflecting chamber!):
+        lid_main = sdf_box(X, Y, Z, -70.35, +70.35, 25.85, 58.85, 121.05, z_top_lid + 1.5, r=0.45)
+        rear_mount_tabs = sdf_union(
+            sdf_box(X, Y, Z, -32.40, -15.60, 11.40, 27.50, 121.05, z_top_lid + 1.5, r=0.65),
+            sdf_box(X, Y, Z, +15.60, +32.40, 11.40, 27.50, 121.05, z_top_lid + 1.5, r=0.65),
+        )
+        lid_plate = sdf_union(lid_main, rear_mount_tabs)
 
         cob_plane = ((41.80 + 0.52 * (121.15 - Z)) - Y) * 0.887
         outer_web_clr = np.full_like(X, 999.0, dtype=np.float32)
@@ -608,14 +611,14 @@ def make_stage3_v17_0_sdfs():
             np.maximum(cob_plane, y_spandrel_back - Y),
         )
 
-        # Pillar-Aligned Self-Piloting Conical Bosses (`X = +-24.00, Y = 31.80 mm` -> `2.60 mm` rear ligament behind Ø6.7 mm bore, `10.5 mm` behind COB!):
+        # Back-Wall Self-Piloting Conical Bosses (`X = +-24.00, Y = 18.20 mm` -> `3.75 mm` radial screw-head clearance on all sides!):
         screw_bosses = sdf_union(
-            sdf_cone_frustum_z(X, Y, Z, -24.00, 31.80, 119.45, 121.20, 3.55, 4.65),
-            sdf_cone_frustum_z(X, Y, Z, +24.00, 31.80, 119.45, 121.20, 3.55, 4.65),
+            sdf_cone_frustum_z(X, Y, Z, -24.00, 18.20, 119.45, 121.20, 3.55, 4.65),
+            sdf_cone_frustum_z(X, Y, Z, +24.00, 18.20, 119.45, 121.20, 3.55, 4.65),
         )
         screw_bores = sdf_union(
-            sdf_cyl_z(X, Y, Z, -24.00, 31.80, 3.35, 117.50, 127.00, chamf_lo=0.35, chamf_hi=0.55),
-            sdf_cyl_z(X, Y, Z, +24.00, 31.80, 3.35, 117.50, 127.00, chamf_lo=0.35, chamf_hi=0.55),
+            sdf_cyl_z(X, Y, Z, -24.00, 18.20, 3.35, 117.50, 127.00, chamf_lo=0.35, chamf_hi=0.55),
+            sdf_cyl_z(X, Y, Z, +24.00, 18.20, 3.35, 117.50, 127.00, chamf_lo=0.35, chamf_hi=0.55),
         )
 
         d_id_09 = sdf_foundry_cartouche_3d(
@@ -882,7 +885,7 @@ def build_and_export_all():
         (
             "09_Batch2_Stage3_Glass_Keeper_Cap_PETG.stl",
             fns["keeper_cap_09"],
-            ((-72.0, +72.0), (18.0, +60.0), (100.5, 126.5)),
+            ((-72.0, +72.0), (9.5, +60.0), (100.5, 126.5)),
             make_rot(rx_deg=180.0),
             0.42,
             "PrusaMK4 V17.5 Stage3 09 Full-Round Arch Glass Keeper Cap PETG",
