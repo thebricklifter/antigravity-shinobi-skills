@@ -289,12 +289,12 @@ def make_spinoff_v17_4_sdfs():
         # Vestigial `vault_leaf_spring_arch` REMOVED so `08B` keeps 100% solid full-width top concrete vault contact!
         vault_leaf_spring_arch = np.full_like(X, 999.0, dtype=np.float32)
 
-        # 3. Compound Dovetail Receiver + 3-Body V-Clevis + Lowered Spring-Washer M6 Nut:
+        # 3. V18.0 Anti-Droop Hooked Compound Dovetail Receiver + 3-Body V-Clevis + Lowered Spring-Washer M6 Nut:
         y_rel_r = np.maximum(0.0, Y - (-0.50))
-        w_rec = 36.18 - 0.85 * (np.maximum(31.80, Z) - 31.80) + 0.36 * np.maximum(0.0, y_rel_r - 2.30)
+        w_rec = 35.95 - 0.94 * (np.maximum(31.80, Z) - 31.80) + np.minimum(2.24, 0.45 * np.maximum(0.0, y_rel_r - 2.00))
         cleat_rec = np.maximum(
-            np.maximum((ax_abs - w_rec) * 0.76, np.maximum(-1.50 - Y, Y - 7.30)),
-            np.maximum(15.00 - Z, (Z + y_rel_r - 77.20) * 0.70710678),
+            np.maximum((ax_abs - w_rec) * 0.74, np.maximum(-1.50 - Y, Y - 8.95)),
+            np.maximum(15.00 - Z, (Z - (68.30 + y_rel_r)) * 0.70710678),
         )
 
         dx_d = np.abs(X - (-48.0))
@@ -304,11 +304,11 @@ def make_spinoff_v17_4_sdfs():
         )
         z_west_env = np.maximum(52.00 - np.abs(X - (-48.50)), 43.80 - np.abs(X - (-30.40)))
         unified_west_rear_bay = np.maximum(
-            sdf_box(X, Y, Z, -61.5, -12.0, -1.50, +7.30, 15.00, 66.00, r=0.45),
-            ((Z - z_west_env) - np.maximum(0.0, 7.30 - Y)) * 0.70710678,
+            sdf_box(X, Y, Z, -61.5, -12.0, -1.50, +8.95, 15.00, 66.00, r=0.45),
+            ((Z - z_west_env) - np.maximum(0.0, 8.95 - Y)) * 0.70710678,
         )
         fwd_thumb_bay = np.maximum(
-            sdf_box(X, Y, Z, -61.5, -36.5, 6.80, +20.60, 33.80, 55.00, r=0.5),
+            sdf_box(X, Y, Z, -61.5, -36.5, 8.35, +20.80, 33.80, 55.00, r=0.5),
             ((Z - 39.25) + np.abs(X - (-49.00)) - 12.50) * 0.70710678,
         )
         s_from_rear = Y - 20.20
@@ -392,7 +392,7 @@ def make_spinoff_v17_4_sdfs():
         z_slack_roof = 93.50 + np.maximum(0.0, 12.00 - Y) - np.maximum(0.0, 48.00 - X) - np.maximum(0.0, Y - 12.00)
         slack_box_vault = np.maximum(
             sdf_box(X, Y, Z, +34.0, +69.2, 4.20, +23.80, 27.60, 102.00, r=0.65),
-            (Z - z_slack_roof) * 0.70710678,
+            np.maximum((Z - z_slack_roof) * 0.70710678, ((11.75 - Y) + (41.20 - X)) * 0.70710678),
         )
         dc_bay_inner = sdf_union(dc_bay_base, slack_box_vault)
 

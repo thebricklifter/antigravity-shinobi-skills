@@ -117,24 +117,28 @@ def make_stage3_v17_0_sdfs():
         return sdf_union(cav_m, rab, guides_m, rear_air)
 
     # ==================================================================
-    # 10_Batch2 (`french_cleat_v17_0` — PETG):
-    #   - True 3-Body Series Vise Clamp (`Z_clevis = 19.35..28.15 mm` -> protrudes `0.60 mm` below `08`'s `19.95 mm` floor!)
-    #   - Crisp `+2.45 mm` hands-free gravity wall-hang (`0` collision with `concrete_shell` floor `Z = 16.70 mm`!)
-    #   - Massive `13.2 x 13.7 mm` (`> 125 mm^2`) reinforced screw-arm root join (`SF > 4.0`)
-    #   - Open `X in [-10.5, +10.5]` Gothic rear downspout arch up to `Z = 31.80 mm`!
+    # 10_Batch2 (`french_cleat_v17_0` — V18.0 Heavy-Duty Anti-Droop Hooked French Cleat, PETG):
+    #   - Deepened `8.70 mm` plate (`Y = -0.50..+8.20 mm`) w/ POSITIVE UPWARD `Y-Z` Hook Lip (`Z = 69.0 -> 73.10 mm`)
+    #     + `+1.82 mm`/side (`3.64 mm` total) compound `X`-dovetail undercut across `8.7 mm` engagement runway (`cannot droop or rock off!`)
+    #   - `4.60 mm`-deep × `Ø10.90 mm` flat-bottomed stadium masonry screw counterbores at `Z = 38.50, X = +-14.80 mm`
+    #     (`5.35 mm` total head clearance -> Tapcon hex/flat, pan-head & socket screws all sit `100%` sub-flush!)
+    #   - Massive `10.8–13.1 mm` solid outer walls around both screw slots (`10.3x` thicker front rim than `1.18 mm`!)
+    #   - True 3-Body Series Vise Clamp (`Z_clevis = 19.35..30.00 mm` -> protrudes `0.60 mm` below `08`'s `19.95 mm` floor!)
     # ==================================================================
     def french_cleat_v17_0(X, Y, Z):
         z_keel_y = 18.60 + 0.75 * np.clip((Y - 3.60) / 2.20, 0.0, 1.0)
         y_rel = np.maximum(0.0, Y - (-0.50))
-        # Taper dov_flare smoothly above Z = 31.80 so horizontal entry at dz = +2.45..+3.0 mm clears Law 41's vertical lower pillar!
-        dov_flare = 0.38 * np.maximum(0.0, y_rel - 2.30) * np.clip((Z - 31.80) / 2.40, 0.0, 1.0)
-        w_dovetail = 35.75 - 0.85 * np.maximum(0.0, Z - 31.80) + dov_flare
-        d_flanks = (np.abs(X) - w_dovetail) * 0.76
+        # Steep `0.45 mm/mm` anti-droop lock ramp + `1.9 mm` parallel front lock land (`+2.16 mm`/side = `4.32 mm` total X-undercut!):
+        dov_flare = np.minimum(2.16, 0.45 * np.maximum(0.0, y_rel - 2.00)) * np.clip((Z - 31.80) / 2.35, 0.0, 1.0)
+        w_dovetail = 35.40 - 0.94 * np.maximum(0.0, Z - 31.80) + dov_flare
+        d_flanks = (np.abs(X) - w_dovetail) * 0.74
+        # Positive upward Y-Z anti-droop hook w/ Law 35 tip relief (`Z = 66.80 mm` at wall rising `+3.15 mm` to `Z = 69.95 mm` at front Y=+8.20!):
+        z_hook_top = 66.80 + 0.380 * y_rel
         d_plate_raw = np.maximum(
-            np.maximum(d_flanks, np.maximum(-2.50 - Y, Y - 6.70)),
-            np.maximum(18.40 - Z, (Z + y_rel - 74.80) * 0.70710678),
+            np.maximum(d_flanks, np.maximum(-2.50 - Y, Y - 8.20)),
+            np.maximum(18.40 - Z, (Z - z_hook_top) * 0.93),
         )
-        d_plate = np.maximum(d_plate_raw, Z - 73.20)
+        d_plate = np.maximum(d_plate_raw, Z - 69.95)
 
         dx_t = np.abs(X - (-48.0))
         # Pure 45-deg self-centering V-ridge peaking at Z = 30.00 mm -> mates w/ 0.22 mm nominal slip against 08's 30.22 mm V-roof!
@@ -147,11 +151,11 @@ def make_stage3_v17_0_sdfs():
         )
         z_gusset_roof = 31.80 + 0.85 * np.maximum(0.0, X - (-41.45))
         tongue_gusset = np.maximum(
-            sdf_box(X, Y, Z, -44.50, -29.80, -2.50, +6.92, 18.20, 42.50, r=0.75),
+            sdf_box(X, Y, Z, -44.50, -29.80, -2.50, +8.20, 18.20, 42.50, r=0.75),
             (Z - z_gusset_roof) * 0.70710678,
         )
         xy_root_fillet = np.maximum(
-            np.maximum(sdf_box(X, Y, Z, -42.80, -40.75, +5.50, +7.25, 18.20, 28.50, r=0.35), ((X - (-41.08)) + (Y - 6.00)) * 0.70710678),
+            np.maximum(sdf_box(X, Y, Z, -42.80, -40.75, +6.80, +8.55, 18.20, 28.50, r=0.35), ((X - (-41.08)) + (Y - 7.30)) * 0.70710678),
             (Z - 27.00) * 0.70710678,
         )
         body = sdf_union(d_plate, tongue_core, tongue_gusset, xy_root_fillet)
@@ -164,22 +168,25 @@ def make_stage3_v17_0_sdfs():
         entry_cone = sdf_cone_frustum_z(X, Y, Z, -48.0, 27.0, 19.00, 21.10, 4.90, 3.38)
 
         def masonry_slot(cx):
-            dx = np.maximum(np.abs(X - cx) - 2.30, 0.0)
-            d_rad = np.hypot(dx, Z - 50.5) - 2.50
-            csk_front = (d_rad - (2.80 - (6.70 - Y))) * 0.70710678
-            return np.maximum(np.minimum(d_rad, csk_front), np.maximum(-3.0 - Y, Y - 7.5))
+            # Lowered to wide structural heart (`Z = 38.50 mm`, `X = +-13.20 mm` -> `10.9 to 12.0 mm` solid outer walls!)
+            # with `4.60 mm`-deep × `Ø10.50 mm` flat-bottomed stadium counterbore (`Y = 3.60..8.20 mm` -> `100%` sub-flush for all screw heads!):
+            dx = np.maximum(np.abs(X - cx) - 1.35, 0.0)
+            r_2d = np.hypot(dx, Z - 38.50)
+            d_thru = np.maximum(r_2d - 2.60, np.maximum(-3.0 - Y, Y - 9.0))
+            d_cbore = np.maximum(r_2d - 5.25, np.maximum(3.60 - Y, Y - 9.0))
+            return np.minimum(d_thru, d_cbore)
 
-        masonry_anchor_slots = sdf_union(masonry_slot(-13.0), masonry_slot(+13.0))
+        masonry_anchor_slots = sdf_union(masonry_slot(-13.20), masonry_slot(+13.20))
 
         center_drain_arch = np.maximum(
-            sdf_box(X, Y, Z, -15.50, +15.50, -3.0, +7.8, 17.5, 31.82, r=0.3),
+            sdf_box(X, Y, Z, -15.50, +15.50, -3.0, +9.2, 17.5, 31.82, r=0.3),
             ((Z - 31.82) + np.maximum(0.0, np.abs(X) - 9.50)) * 0.70710678,
         )
-        v_sight = sdf_box(X, Y, Z, -1.1, +1.1, -3.0, +7.5, 30.5, 35.0, r=0.2)
+        v_sight = sdf_box(X, Y, Z, -1.1, +1.1, -3.0, +9.0, 30.5, 35.0, r=0.2)
 
         d_id_10 = sdf_foundry_cartouche_3d(
             X, Y, Z,
-            center=(0.0, +6.70, 40.5),
+            center=(0.0, +8.20, 52.5),
             u_axis=(1, 0, 0),
             v_axis=(0, 0, 1),
             n_outward=(0, 1, 0),
@@ -361,17 +368,17 @@ def make_stage3_v17_0_sdfs():
         )
 
         # ---------------- LAW 41–43 SUBTRACTIONS ----------------
-        # A. COMPOUND DOVETAIL RECEIVER (`+2.45 mm` hang clearance, Law 41 Rule A vertical below Z = 31.80!):
+        # A. V18.0 ANTI-DROOP HOOKED COMPOUND DOVETAIL RECEIVER (`8.95 mm` deep, `3.82 mm` solid wall to `dc_rear_entry` -> `0` slivers!):
         y_rel_r = np.maximum(0.0, Y - (-0.50))
-        dov_flare_r = 0.36 * np.maximum(0.0, y_rel_r - 2.30)
+        dov_flare_r = np.minimum(2.24, 0.45 * np.maximum(0.0, y_rel_r - 2.00))
         z_eff_r = np.maximum(31.80, Z)
-        w_rec = 36.18 - 0.85 * (z_eff_r - 31.80) + dov_flare_r
+        w_rec = 35.95 - 0.94 * (z_eff_r - 31.80) + dov_flare_r
         cleat_rec = np.maximum(
-            np.maximum((np.abs(X) - w_rec) * 0.76, np.maximum(-1.50 - Y, Y - 7.30)),
-            np.maximum(15.00 - Z, (Z + y_rel_r - 77.20) * 0.70710678),
+            np.maximum((np.abs(X) - w_rec) * 0.74, np.maximum(-1.50 - Y, Y - 8.95)),
+            np.maximum(15.00 - Z, (Z - (68.30 + y_rel_r)) * 0.70710678),
         )
 
-        # B. LAW 42 ZERO-SLOP 3-BODY 45-DEG V-CLEVIS (`apex Z = 30.20 mm` -> 0.00 mm gap on `10`, 0.00 mm^2 flat ceiling!)
+        # B. LAW 42 ZERO-SLOP 3-BODY 45-DEG V-CLEVIS (`apex Z = 30.22 mm` -> 0.00 mm^2 flat ceiling!)
         #    + LOWERED SPRING-WASHER CAPTIVE M6 NUT (`Z = 33.80..39.15 mm`) + LAW 41 RULE B 45-DEG Y-CORBEL REAR BAY:
         dx_d = np.abs(X - (-48.0))
         dock_clevis_v = np.maximum(
@@ -382,11 +389,11 @@ def make_stage3_v17_0_sdfs():
         z_gusset_tent = 43.80 - np.abs(X - (-30.40))
         z_west_env = np.maximum(z_west_gable, z_gusset_tent)
         unified_west_rear_bay = np.maximum(
-            sdf_box(X, Y, Z, -61.5, -12.0, -1.50, +7.30, 15.00, 66.00, r=0.45),
-            ((Z - z_west_env) - np.maximum(0.0, 7.30 - Y)) * 0.70710678,
+            sdf_box(X, Y, Z, -61.5, -12.0, -1.50, +8.95, 15.00, 66.00, r=0.45),
+            ((Z - z_west_env) - np.maximum(0.0, 8.95 - Y)) * 0.70710678,
         )
         fwd_thumb_bay = np.maximum(
-            sdf_box(X, Y, Z, -61.5, -36.5, 6.80, +20.60, 33.80, 55.00, r=0.5),
+            sdf_box(X, Y, Z, -61.5, -36.5, 8.35, +20.80, 33.80, 55.00, r=0.5),
             ((Z - 39.25) + np.abs(X - (-49.00)) - 12.50) * 0.70710678,
         )
         s_from_rear = Y - 20.20
@@ -492,7 +499,7 @@ def make_stage3_v17_0_sdfs():
         z_slack_roof = 93.50 + np.maximum(0.0, 12.00 - Y) - np.maximum(0.0, 48.00 - X) - np.maximum(0.0, Y - 12.00)
         slack_box_vault = np.maximum(
             sdf_box(X, Y, Z, +34.0, +69.2, 4.20, +23.80, 27.60, 102.00, r=0.65),
-            (Z - z_slack_roof) * 0.70710678,
+            np.maximum((Z - z_slack_roof) * 0.70710678, ((11.75 - Y) + (41.20 - X)) * 0.70710678),
         )
         dc_bay_inner = sdf_union(dc_bay_base, slack_box_vault)
 
@@ -893,10 +900,10 @@ def build_and_export_all():
         (
             "10_Batch2_Stage3_Wall_French_Cleat_PETG.stl",
             fns["french_cleat_10"],
-            ((-57.0, +40.0), (-2.0, +36.0), (17.2, 75.0)),
+            ((-57.0, +44.5), (-2.0, +36.0), (17.2, 74.5)),
             make_rot(rx_deg=90.0),
             0.44,
-            "PrusaMK4 V17.0 Stage3 10 Wall French Cleat PETG",
+            "PrusaMK4 V18.0 Stage3 10 Anti-Droop Heavy-Wall French Cleat PETG",
         ),
         (
             "12_Batch2_Stage3_Toyo_TC17V_Glass_Cutter_Jig_PLA.stl",

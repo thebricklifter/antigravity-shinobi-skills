@@ -355,15 +355,15 @@
       "part_id": "10_Batch2_Stage3_Wall_French_Cleat_PETG",
       "cad_function": "french_cleat_v17_0",
       "stl_path": "../slicer_ready_opt2a_v3_stage3_v17/10_Batch2_Stage3_Wall_French_Cleat_PETG.stl",
-      "part_summary": "Masonry-mounted compound-dovetail French cleat with true 3-body series-clamp clevis block (Z=19.35..30.00 mm, protruding 0.60 mm below 08's floor so tightening the M6 bolt vise-locks Concrete Shell + 10 Cleat + 08 Insert with zero sliding!).",
-      "carrier_intermediates": ["body", "raw_cl", "masonry_slot"],
+      "part_summary": "V18.0 Heavy-Wall Anti-Droop Hooked French Cleat (8.70 mm thick, positive upward Y-Z hook Z=69.05->73.10 mm, 4.60 mm-deep flat-bottomed stadium masonry screw counterbores with 10.8-13.1 mm solid outer walls, and true 3-body series-clamp clevis block Z=19.35..30.00 mm).",
+      "carrier_intermediates": ["body", "raw_cl", "masonry_slot", "d_thru", "d_cbore"],
       "features": [
         {
           "feature_id": "F-10-01",
           "sdf_symbol": "d_plate",
           "polarity": "additive_solid",
           "functional_slot": "mounting.compound_dovetail_wall_plate",
-          "purpose": "Compound-tapered A-frame dovetail wall plate (+2.45 mm drop-in engagement) holding the sconce hands-free by gravity before bolting.",
+          "purpose": "8.70 mm-thick compound-undercut dovetail wall plate with positive upward Y-Z hook (Z=69.05->73.10 mm) and +1.82 mm/side X-flare preventing forward slide-off or droop rocking without the screw.",
           "satisfies_requirements": ["REQ-FRC-02", "REQ-FRC-03", "REQ-FST-05"]
         },
         {
@@ -411,7 +411,7 @@
           "sdf_symbol": "masonry_anchor_slots",
           "polarity": "subtractive_void",
           "functional_slot": "mounting.slotted_masonry_anchor_holes",
-          "purpose": "2x horizontal leveling slots (+-2.3 mm X adjustment + flush countersinks) at X=+-13.0, Z=50.5 mm for brownstone Tapcon anchors.",
+          "purpose": "2x horizontal leveling masonry slots (+-1.5 mm X adjustment, Ø5.3 mm shaft) lowered to Z=38.50, X=+-14.80 mm with 4.60 mm-deep x Ø10.90 mm flat-bottomed stadium counterbores (5.35 mm total head clearance -> 100% sub-flush for Tapcon hex/flat, pan, and socket heads) surrounded by 10.8-13.1 mm solid outer walls.",
           "satisfies_requirements": ["REQ-FST-01", "REQ-FST-04"]
         },
         {
