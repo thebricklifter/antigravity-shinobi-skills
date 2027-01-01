@@ -231,14 +231,15 @@ def make_spinoff_v17_4_sdfs():
         body_solid = np.maximum(raw_outer, np.maximum(corner_clip, ((21.45 - Z) + (ax_abs - 70.20)) * 0.70710678))
 
         # ---------------- SUBTRACTIONS ----------------
-        # 1a. V18.7 Long-Stroke Rear Allen-Wrench & Bolt-Loading Bays (`|X| = 35.70..64.35 mm` = `28.65 mm` clear horizontal X width,
-        #     `31.65 mm` w/ bore entry — accepts `M6 x 25 mm` button-head at `0°` horizontal drop-in AND `M6 x 30 mm` via easy `10°` tip-in,
-        #     while keeping `tab_ubay` (`|X| <= 33.00`) 100% compatible with already-printed `09` (`2.70 mm` solid partition wall!)
-        #     and `z_allen_gable = 140.30 - |ax - 50.025|` >= `125.97 mm` at `|X| = 64.35` so screw heads NEVER wedge early!):
-        z_allen_gable = 140.30 - np.abs(ax_abs - 50.025)
+        # 1a. V18.8 Full-Length `33.05 mm` (`36.05 mm` w/ Bore Mouth!) `0°` Bolt-Action Wing Chambers (`|X| = 31.40..64.45 mm`):
+        #     - Matched with `09`'s `X = ±21.50 mm` back-wall tabs (`tab_ubay |X| <= 28.60 mm` -> `2.80 mm` unbroken solid partition wall!)
+        #     - Satisfies Law 24 (`L_trench >= L_bolt + H_head + 4.0 mm` = `32.30 mm`) for `M6 x 25 mm` (`+4.75 mm` pure `0°` finger margin!)
+        #       AND accepts `M6 x 30 mm` (`33.30 mm` overall) straight in horizontally (`36.05 mm` w/ bore mouth)!
+        #     - Non-wedging roof `z_allen_gable = 142.55 - |ax - 47.925|` stays at `Z = 126.02 mm` at BOTH walls (`0` early head wedging!).
+        z_allen_gable = 142.55 - np.abs(ax_abs - 47.925)
         rear_allen_bays = np.maximum(
-            sdf_box(X, Y, Z, -64.35, +64.35, -1.50, +23.60, 108.00, 141.00, r=0.55),
-            np.maximum(35.70 - ax_abs, (Z - z_allen_gable) * 0.70710678),
+            sdf_box(X, Y, Z, -64.45, +64.45, -1.50, +23.60, 108.00, 143.20, r=0.55),
+            np.maximum(31.40 - ax_abs, (Z - z_allen_gable) * 0.70710678),
         )
 
         # 1b. Aft Linear V-Rail Socket (`Y = 3.60..8.60 mm` = `5.00 mm` wide, `Z = 114.65..124.35 mm`,
@@ -343,12 +344,12 @@ def make_spinoff_v17_4_sdfs():
         deadbolt_clevis_all = sdf_union(dock_clevis_v, unified_west_rear_bay, fwd_thumb_bay, rear_nut_pkt, bolt_thru_up, bolt_headroom_cone)
 
         def rearward_cap_nut_station(sign_x):
-            cx_s = sign_x * 24.00
+            cx_s = sign_x * 21.50
             dx_s = np.abs(X - cx_s)
             s_from_rear = Y - 11.40
             fl_s = np.maximum(0.0, 1.15 - np.maximum(0.0, s_from_rear))
             lip_s = 0.65 * np.clip(1.0 - (s_from_rear - 1.2) / 1.2, 0.0, 1.0)
-            tab_ubay = sdf_box(X, Y, Z, cx_s - 9.00, cx_s + 9.00, 10.20, 26.80, 120.85, 152.00, r=0.80)
+            tab_ubay = sdf_box(X, Y, Z, cx_s - 7.10, cx_s + 7.10, 10.20, 26.80, 120.85, 152.00, r=0.80)
             nut_rear_tunnel = sdf_union(
                 tab_ubay,
                 np.maximum(

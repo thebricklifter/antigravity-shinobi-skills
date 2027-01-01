@@ -436,12 +436,12 @@ def make_stage3_v17_0_sdfs():
         #      clearance all around the `Ø10.5 mm` screw heads (`ZERO` wall intersection!) while keeping `19.6 cm^2` top concrete saddle contact!
         #    - Reflecting chamber (`Y >= 27.40 mm`) stays 100.0% EMPTY, SMOOTH, AND UNBLEMISHED!
         def rearward_cap_nut_station(sign_x):
-            cx_s = sign_x * 24.00
+            cx_s = sign_x * 21.50
             dx_s = np.abs(X - cx_s)
             s_from_rear = Y - 11.40
             fl_s = np.maximum(0.0, 1.15 - np.maximum(0.0, s_from_rear))
             lip_s = 0.65 * np.clip(1.0 - (s_from_rear - 1.2) / 1.2, 0.0, 1.0)
-            tab_ubay = sdf_box(X, Y, Z, cx_s - 9.00, cx_s + 9.00, 10.20, 26.80, 120.85, 152.00, r=0.80)
+            tab_ubay = sdf_box(X, Y, Z, cx_s - 7.10, cx_s + 7.10, 10.20, 26.80, 120.85, 152.00, r=0.80)
             # Apex capped at `114.25 + 5.25 + 1.15 = 120.65 mm < 120.85 mm` (`119.50 mm` at `Y >= 10.20`) -> ZERO pinhole into `tab_ubay`!
             nut_rear_tunnel = sdf_union(
                 tab_ubay,
@@ -574,8 +574,8 @@ def make_stage3_v17_0_sdfs():
         # puts both clamping screws 100% into the solid back wall `9.2–18.2 mm` behind the unblemished reflecting chamber!):
         lid_main = sdf_box(X, Y, Z, -70.35, +70.35, 25.85, 58.85, 121.05, z_top_lid + 1.5, r=0.45)
         rear_mount_tabs = sdf_union(
-            sdf_box(X, Y, Z, -32.40, -15.60, 11.40, 27.50, 121.05, z_top_lid + 1.5, r=0.65),
-            sdf_box(X, Y, Z, +15.60, +32.40, 11.40, 27.50, 121.05, z_top_lid + 1.5, r=0.65),
+            sdf_box(X, Y, Z, -28.00, -15.00, 11.40, 27.50, 121.05, z_top_lid + 1.5, r=0.65),
+            sdf_box(X, Y, Z, +15.00, +28.00, 11.40, 27.50, 121.05, z_top_lid + 1.5, r=0.65),
         )
         lid_plate = sdf_union(lid_main, rear_mount_tabs)
 
@@ -627,14 +627,14 @@ def make_stage3_v17_0_sdfs():
             np.maximum(cob_plane, y_spandrel_back - Y),
         )
 
-        # Back-Wall Self-Piloting Conical Bosses (`X = +-24.00, Y = 18.20 mm` -> `3.75 mm` radial screw-head clearance on all sides!):
+        # Back-Wall Self-Piloting Conical Bosses (`X = +-21.50, Y = 18.20 mm` -> opens `33.05 mm` 0-deg horizontal wing-bolt bays on `08B`!):
         screw_bosses = sdf_union(
-            sdf_cone_frustum_z(X, Y, Z, -24.00, 18.20, 119.45, 121.20, 3.55, 4.65),
-            sdf_cone_frustum_z(X, Y, Z, +24.00, 18.20, 119.45, 121.20, 3.55, 4.65),
+            sdf_cone_frustum_z(X, Y, Z, -21.50, 18.20, 119.45, 121.20, 3.55, 4.65),
+            sdf_cone_frustum_z(X, Y, Z, +21.50, 18.20, 119.45, 121.20, 3.55, 4.65),
         )
         screw_bores = sdf_union(
-            sdf_cyl_z(X, Y, Z, -24.00, 18.20, 3.35, 117.50, 127.00, chamf_lo=0.35, chamf_hi=0.55),
-            sdf_cyl_z(X, Y, Z, +24.00, 18.20, 3.35, 117.50, 127.00, chamf_lo=0.35, chamf_hi=0.55),
+            sdf_cyl_z(X, Y, Z, -21.50, 18.20, 3.35, 117.50, 127.00, chamf_lo=0.35, chamf_hi=0.55),
+            sdf_cyl_z(X, Y, Z, +21.50, 18.20, 3.35, 117.50, 127.00, chamf_lo=0.35, chamf_hi=0.55),
         )
 
         d_id_09 = sdf_foundry_cartouche_3d(

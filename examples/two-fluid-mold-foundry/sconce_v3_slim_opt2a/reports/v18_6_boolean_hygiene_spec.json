@@ -43,7 +43,7 @@
       "python_module": "../stage3_v17_2_spinoff_08b_wedge_wings.py",
       "factory_fn": "make_spinoff_v17_4_sdfs",
       "part_key": "cartridge_08b",
-      "bbox_mm": [[-35.45, -33.25], [11.5, 22.0], [112.0, 125.0]],
+      "bbox_mm": [[-31.15, -28.85], [11.5, 22.0], [112.0, 125.0]],
       "min_solid_fraction": 1.0
     },
     {
@@ -51,7 +51,7 @@
       "python_module": "../stage3_v17_2_spinoff_08b_wedge_wings.py",
       "factory_fn": "make_spinoff_v17_4_sdfs",
       "part_key": "cartridge_08b",
-      "bbox_mm": [[33.25, 35.45], [11.5, 22.0], [112.0, 125.0]],
+      "bbox_mm": [[28.85, 31.15], [11.5, 22.0], [112.0, 125.0]],
       "min_solid_fraction": 1.0
     },
     {
@@ -59,7 +59,7 @@
       "python_module": "../stage3_v17_0_internals_and_jig.py",
       "factory_fn": "make_stage3_v17_0_sdfs",
       "part_key": "cartridge_08",
-      "bbox_mm": [[18.0, 30.0], [1.5, 9.6], [121.0, 125.0]],
+      "bbox_mm": [[16.5, 26.5], [1.5, 9.6], [121.0, 125.0]],
       "min_solid_fraction": 1.0
     },
     {
@@ -115,8 +115,8 @@
         "part_key": "cartridge_08b",
         "min_iou": 0.985,
         "solid_wall_bboxes": [
-          [[-35.45, -33.25], [11.5, 22.0], [114.0, 124.0]],
-          [[33.25, 35.45], [11.5, 22.0], [114.0, 124.0]]
+          [[-31.15, -28.85], [11.5, 22.0], [114.0, 124.0]],
+          [[28.85, 31.15], [11.5, 22.0], [114.0, 124.0]]
         ]
       },
       {
