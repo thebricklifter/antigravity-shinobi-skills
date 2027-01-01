@@ -152,8 +152,8 @@ def make_spinoff_v17_4_sdfs():
             sdf_box(X, Y, Z, -73.85, -70.70, 49.55, 58.85, 111.50, 125.00, r=0.45),
             sdf_box(X, Y, Z, +70.70, +75.35, 23.50, 36.85, 111.50, 125.00, r=0.45),
             sdf_box(X, Y, Z, +70.70, +73.85, 49.55, 58.85, 111.50, 125.00, r=0.45),
-            np.maximum(sdf_box(X, Y, Z, -75.35, -62.50, 0.65, 25.45, 98.0, 146.20, r=0.50), nut_tower_corbel),
-            np.maximum(sdf_box(X, Y, Z, +62.50, +75.35, 0.65, 25.45, 98.0, 146.20, r=0.50), nut_tower_corbel),
+            np.maximum(sdf_box(X, Y, Z, -75.35, -63.80, 0.65, 25.45, 98.0, 146.20, r=0.50), nut_tower_corbel),
+            np.maximum(sdf_box(X, Y, Z, +63.80, +75.35, 0.65, 25.45, 98.0, 146.20, r=0.50), nut_tower_corbel),
             np.maximum(sdf_box(X, Y, Z, -75.35, -71.55, 23.50, 35.20, 109.50, 128.20, r=0.45), fore_collar_clip),
             np.maximum(sdf_box(X, Y, Z, +71.55, +75.35, 23.50, 35.20, 109.50, 128.20, r=0.45), fore_collar_clip),
         )
@@ -231,58 +231,56 @@ def make_spinoff_v17_4_sdfs():
         body_solid = np.maximum(raw_outer, np.maximum(corner_clip, ((21.45 - Z) + (ax_abs - 70.20)) * 0.70710678))
 
         # ---------------- SUBTRACTIONS ----------------
-        # 1a. Tucked Rear Allen-Wrench & Bolt-Loading Bays (`|X| = 37.50..62.50 mm` = `25.0 mm` clear X width for horizontal M6x20 bolt drop-in,
-        #     `Y = -1.5..24.20 mm`, `Z = 108.0..136.5 mm` — TUCKED 100% UNDERNEATH THE `Z = 138..150.15 mm` TOP CONCRETE VAULT SADDLE
-        #     so `08B` retains the FULL `19.6 cm^2` concrete shell top contact saddle, with ZERO vestigial center hole!):
-        z_allen_gable = 136.50 - np.abs(ax_abs - 50.00)
+        # 1a. V18.7 Long-Stroke Rear Allen-Wrench & Bolt-Loading Bays (`|X| = 35.70..64.35 mm` = `28.65 mm` clear horizontal X width,
+        #     `31.65 mm` w/ bore entry — accepts `M6 x 25 mm` button-head at `0°` horizontal drop-in AND `M6 x 30 mm` via easy `10°` tip-in,
+        #     while keeping `tab_ubay` (`|X| <= 33.00`) 100% compatible with already-printed `09` (`2.70 mm` solid partition wall!)
+        #     and `z_allen_gable = 140.30 - |ax - 50.025|` >= `125.97 mm` at `|X| = 64.35` so screw heads NEVER wedge early!):
+        z_allen_gable = 140.30 - np.abs(ax_abs - 50.025)
         rear_allen_bays = np.maximum(
-            sdf_box(X, Y, Z, -62.50, +62.50, -1.50, +24.20, 108.00, 138.00, r=0.6),
-            np.maximum(37.50 - ax_abs, (Z - z_allen_gable) * 0.70710678),
+            sdf_box(X, Y, Z, -64.35, +64.35, -1.50, +23.60, 108.00, 141.00, r=0.55),
+            np.maximum(35.70 - ax_abs, (Z - z_allen_gable) * 0.70710678),
         )
 
         # 1b. Aft Linear V-Rail Socket (`Y = 3.60..8.60 mm` = `5.00 mm` wide, `Z = 114.65..124.35 mm`,
-        #     extending all the way through `|X| = 62.50..77.00 mm` cleanly below `z_allen_gable`!)
-        #     Includes a gentle `0.28 mm` compliant park-detent bead on the rear wall at `|X| = 68.50 mm`!
-        detent_bead = 0.28 * np.exp(-0.5 * ((ax_abs - 68.50) / 0.95) ** 2) * np.where(Y < Y_AFT_CTR, 1.0, 0.0)
+        #     extending all the way through `|X| = 61.50..77.50 mm` cleanly below `z_allen_gable`!)
+        #     Includes a gentle `0.28 mm` compliant park-detent bead on the rear wall at `|X| = 69.80 mm`!
+        detent_bead = 0.28 * np.exp(-0.5 * ((ax_abs - 69.80) / 0.95) ** 2) * np.where(Y < Y_AFT_CTR, 1.0, 0.0)
         aft_rail_2d = _aft_rail_profile_2d(Y - detent_bead, Z, half_w=2.50, z_flr=Z_RAIL_BED_08B, z_peak=124.35)
         aft_rail_sockets = np.maximum(aft_rail_2d, np.maximum(61.50 - ax_abs, ax_abs - 77.50))
 
-        # 1c. Fore Linear V-Rail Socket (`Y = 24.10..29.70 mm` = `5.60 mm` wide, `Z = 114.65..124.55 -> 118.10 mm`,
-        #     extending `7.95 mm` deep into `08B` from `|X| = 75.35` to `|X| = 67.40 mm`, leaving `2.75 mm` solid roof under `120.85`!):
+        # 1c. Extended Fore Linear V-Rail Socket (`Y = 24.10..29.70 mm` = `5.60 mm` wide, `|X| = 65.00..77.50 mm` = `10.35 mm` deep!):
         fore_rail_3d = _fore_rail_profile_3d(
             ax_abs, Y, Z,
             half_w=2.80, z_flr=Z_RAIL_BED_08B, z_outer_peak=124.55, z_inner_peak=118.10, x_step=71.55,
         )
-        fore_rail_sockets = np.maximum(fore_rail_3d, np.maximum(67.40 - ax_abs, ax_abs - 77.50))
+        fore_rail_sockets = np.maximum(fore_rail_3d, np.maximum(65.00 - ax_abs, ax_abs - 77.50))
 
-        # 1d. Fingertip-Accessible Top-Drop Captive Steel `M6` Hex-Nut Chutes (`|X| = 65.80..71.25 mm`, `Y = 16.50 ± 5.22 mm`):
-        #     - Exact `120°` (`±30°`) upward-facing hexagonal V-cradle floor seats a standard `10.0 mm` DIN 934 M6 hex nut
-        #       point-down (flats vertical -> zero spin!) DEAD-COAXIAL (`0.00 mm` error!) with `Z_BOLT_CTR = 119.80 mm`!
-        #     - Clamped `1.60 mm` lead-in chamfer + front fingertip cutout (`Y >= 14.20 mm`, forward of the `Y = 0.65..14.20 mm`
-        #       concrete vault contact ridge!) preserves `~18.7 cm^2` of unbroken full-width top concrete vault contact!
-        # Flush `|X| = 64.20..77.50, Y = 9.65..27.50 mm` top nut-loading bay (`eliminates skinny 2.5 mm outer corner prongs while preserving >=18.2 cm^2 top vault saddle!` + 45° corbel on `Z = 128.20` step):
-        funnel_flare = np.clip(Z - 126.60, 0.0, 1.60)
-        w_nut_half_x = 2.72 + funnel_flare
+        # 1d. Outboard-Shifted Top-Drop Captive Steel `M6` Hex-Nut Chutes (`center |X| = 69.85 mm`, `|X| = 67.17..72.53 mm`):
+        #     - Leaves `67.17 - 64.35 = 2.82 mm` solid inner thrust wall AND `75.35 - 72.53 = 2.82 mm` solid outer rail wall (`both >= 2.60 mm`!)
+        #     - Shortens dead-air distance to wing thrust dimple (`u = 76.25 mm`) to just `11.90 mm` from bolt-head wall (`64.35 mm`) ->
+        #       gives `+4.10 mm` stroke w/ `M6x16`, `+8.10 mm` (`+6.50 mm` w/ washer) w/ `M6x20`, and `+13.10 mm` w/ `M6x25`!
+        funnel_flare = np.clip(Z - 126.80, 0.0, 1.40)
+        w_nut_half_x = 2.68 + funnel_flare
         w_nut_half_y = 5.22 + funnel_flare
         z_hex_v_seat = (Z_BOLT_CTR - 5.95) + 0.57735 * np.abs(Y - Y_BOLT_CTR)
-        z_finger_flr = 128.20 + np.maximum(0.0, 11.25 - Y)
+        z_finger_flr = 128.20 + np.maximum(0.0, 11.45 - Y)
         nut_front_finger_bay = sdf_union(
-            np.maximum(sdf_box(X, Y, Z, -77.50, -64.20, 9.65, 27.50, 128.20, 152.00, r=0.60), (z_finger_flr - Z) * 0.70710678),
-            np.maximum(sdf_box(X, Y, Z, +64.20, +77.50, 9.65, 27.50, 128.20, 152.00, r=0.60), (z_finger_flr - Z) * 0.70710678),
+            np.maximum(sdf_box(X, Y, Z, -77.50, -65.75, 9.85, 27.50, 128.20, 152.00, r=0.55), (z_finger_flr - Z) * 0.70710678),
+            np.maximum(sdf_box(X, Y, Z, +65.75, +77.50, 9.85, 27.50, 128.20, 152.00, r=0.55), (z_finger_flr - Z) * 0.70710678),
         )
         captive_wing_nuts = sdf_union(
             nut_front_finger_bay,
             np.maximum(
-                np.maximum(np.abs(ax_abs - 68.525) - w_nut_half_x, np.abs(Y - Y_BOLT_CTR) - w_nut_half_y),
+                np.maximum(np.abs(ax_abs - 69.85) - w_nut_half_x, np.abs(Y - Y_BOLT_CTR) - w_nut_half_y),
                 np.maximum((z_hex_v_seat - Z) * 0.8660254, Z - 152.00),
             ),
         )
 
-        # 1e. Outward Lateral `M6` Bolt Teardrop Bores (`Y = 16.50, Z = 119.80 mm`, through `|X| = 61.50..77.50 mm`):
+        # 1e. Outward Lateral `M6` Bolt Teardrop Bores (`Y = 16.50, Z = 119.80 mm`, through `|X| = 63.80..77.50 mm`):
         r_lat = np.hypot(Y - Y_BOLT_CTR, Z - Z_BOLT_CTR) - 3.38
         td_lat = np.maximum(((Z - Z_BOLT_CTR) + np.abs(Y - Y_BOLT_CTR) - 4.78) * 0.70710678, Z - 123.65)
         d_lat_2d = np.where(Z > Z_BOLT_CTR, np.minimum(r_lat, td_lat), r_lat)
-        lateral_bolt_bores = np.maximum(d_lat_2d, np.maximum(61.50 - ax_abs, ax_abs - 77.50))
+        lateral_bolt_bores = np.maximum(d_lat_2d, np.maximum(63.80 - ax_abs, ax_abs - 77.50))
 
         guided_rail_wing_system = sdf_union(
             rear_allen_bays, aft_rail_sockets, fore_rail_sockets, captive_wing_nuts, lateral_bolt_bores,
@@ -491,27 +489,26 @@ def make_spinoff_v17_4_sdfs():
                 np.maximum(aft_2d, np.maximum(61.80 - u, u - 76.20)),
                 aft_tip_chamf,
             )
-            # Smooth `0.32 mm` retracted-park detent dimple at `u = 68.50 mm` + `+2.2 mm` lock detent at `u = 66.30 mm`:
-            det_0 = sdf_cyl_z(u, Y, Z, 68.50, 3.84, 0.58, Z_WING_MIN - 0.5, 124.5)
-            det_1 = sdf_cyl_z(u, Y, Z, 66.30, 3.84, 0.52, Z_WING_MIN - 0.5, 124.5)
+            # Smooth `0.32 mm` retracted-park detent dimple at `u = 69.80 mm` + `+3.2 mm` lock detent at `u = 66.60 mm`:
+            det_0 = sdf_cyl_z(u, Y, Z, 69.80, 3.84, 0.58, Z_WING_MIN - 0.5, 124.5)
+            det_1 = sdf_cyl_z(u, Y, Z, 66.60, 3.84, 0.52, Z_WING_MIN - 0.5, 124.5)
             aft_arm = sdf_diff(aft_arm_raw, det_0, det_1)
 
-            # 3. Fore Telescoping V-Rail Plunger Arm (`Y = 24.32..29.48 mm` -> `5.16 mm` wide Poka-Yoke key,
-            #    `0.22 mm`/side slip inside `5.60 mm` socket! Extends `7.95 mm` inward from `u = 75.60` to `u = 67.65 mm`!):
+            # 3. Extended Fore Telescoping V-Rail Plunger Arm (`Y = 24.32..29.48 mm` -> `5.16 mm` wide Poka-Yoke key,
+            #    `10.30 mm` deep from `u = 75.60` to `u = 65.30 mm` -> retains `>= 4.8 mm` rail engagement even at `+5.5 mm` extension!):
             fore_3d = _fore_rail_profile_3d(
                 u, Y, Z,
                 half_w=2.58, z_flr=Z_WING_MIN, z_outer_peak=124.25, z_inner_peak=117.85, x_step=71.80,
             )
-            fore_tip_chamf = ((68.35 - u) + (Z - 117.20)) * 0.70710678
+            fore_tip_chamf = ((66.00 - u) + (Z - 117.20)) * 0.70710678
             fore_arm = np.maximum(
-                np.maximum(fore_3d, np.maximum(67.65 - u, u - 76.20)),
+                np.maximum(fore_3d, np.maximum(65.30 - u, u - 76.20)),
                 fore_tip_chamf,
             )
 
-            # 4. Self-Centering Conical `M6` Bolt-Tip Thrust Pocket (`u = 75.60..76.95 mm` = `1.35 mm` deep,
-            #    leaving `81.15 - 76.95 = 4.20 mm` solid outer shoe wall `>> 2.60 mm`!):
+            # 4. Shallow `0.65 mm` Self-Centering Conical `M6` Bolt-Tip Dimple (`u = 75.60..76.25 mm` -> `+0.70 mm` extra stroke & `4.95 mm` solid shoe!):
             r_bp = np.hypot(Y - Y_BOLT_CTR, Z - Z_BOLT_CTR)
-            bolt_cup = np.maximum(r_bp - (3.30 - 0.35 * np.clip((u - 75.60) / 1.35, 0.0, 1.0)), np.maximum(75.00 - u, u - 76.95))
+            bolt_cup = np.maximum(r_bp - (3.25 - 0.55 * np.clip((u - 75.60) / 0.65, 0.0, 1.0)), np.maximum(75.00 - u, u - 76.25))
 
             # 5. Foundry Identification Cartouche on Top Horizontal Shoe Deck (`83` = Left Wing, `84` = Right Wing):
             d_id = sdf_foundry_cartouche_3d(
@@ -534,10 +531,25 @@ def make_spinoff_v17_4_sdfs():
 
         return wing_fn
 
+    def retrofit_pushrod_pellets_08e(X, Y, Z):
+        """
+        Zero-Reprint 2-Minute Retrofit Thrust-Extension Pellets (`2x Ø6.12 x 4.65 mm` flat-bottomed PETG pins):
+        Drops into the outer `Ø6.76 mm` bolt bores of an ALREADY-PRINTED V18.6 `08B` between the captive M6 nut
+        (`|X| = 71.25 mm`) and wing cup (`|X| = 76.95 mm`), instantly adding `+4.65 mm` of outward wing throw
+        using existing `M6 x 20` screws without reprinting `08B`!
+        """
+        def pellet_at(cx):
+            r = np.hypot(X - cx, Y)
+            body_cyl = np.maximum(r - 3.06, np.maximum(-1.0 - Z, Z - 4.65))
+            top_cone = ((r - 2.10) + (Z - 4.65)) * 0.70710678
+            return np.maximum(np.maximum(body_cyl, top_cone), 0.0 - Z)
+        return sdf_union(pellet_at(-6.0), pellet_at(+6.0))
+
     return {
         "cartridge_08b": cartridge_08b,
         "wing_left_08c": make_guided_rail_wing_sdf(-1.0),
         "wing_right_08d": make_guided_rail_wing_sdf(+1.0),
+        "retrofit_pellets_08e": retrofit_pushrod_pellets_08e,
         "allow_with_real_cast_slots": allow_with_real_cast_slots,
         "base_fns": base_fns,
     }
